@@ -5,7 +5,7 @@ function normalise(text: string): string {
 }
 
 /** Every word must match. An exact value, then a matching start, come first. */
-export function searchOptions(options: XOption[], query: string): XOption[] {
+export function searchOptions<T extends XOption>(options: T[], query: string): T[] {
     const needle = normalise(query);
 
     if (needle === '') {
@@ -14,7 +14,7 @@ export function searchOptions(options: XOption[], query: string): XOption[] {
 
     const words = needle.split(/\s+/);
 
-    function rank(option: XOption): number {
+    function rank(option: T): number {
         if (normalise(String(option.value)) === needle) {
             return 0;
         }

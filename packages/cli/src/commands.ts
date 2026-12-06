@@ -12,6 +12,7 @@ import {
     readConfig,
     relativeTo,
     runInstall,
+    useRouter,
     useThemeFont,
     write,
     writeConfig,
@@ -117,11 +118,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
 
     write(cwd, relativeTo(config.css, 'base.css'), readRegistryFile('css', 'base.css'));
     write(cwd, relativeTo(config.css, 'theme.css'), themeFile(options));
-    write(
-        cwd,
-        `${config.components}/config.ts`,
-        readRegistryFile('x', 'config.ts').replace("loader: 'dots'", `loader: '${options.loader}'`),
-    );
+    write(cwd, `${config.components}/config.ts`, useRouter(cwd, readRegistryFile('x', 'config.ts').replace("loader: 'dots'", `loader: '${options.loader}'`)));
     importStyles(cwd, config.css);
     useThemeFont(cwd, config.css);
 

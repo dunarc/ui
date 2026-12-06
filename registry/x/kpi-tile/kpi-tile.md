@@ -1,0 +1,24 @@
+# XKpiTile
+
+One headline number on a dashboard.
+
+```vue
+<script setup lang="ts">
+import { Wallet } from '@lucide/vue';
+import { XKpiTile } from '@/components/x/kpi-tile';
+</script>
+
+<template>
+    <XKpiTile label="Revenue" value="$12,480" :icon="Wallet" :trend="{ direction: 'up', label: '12% from last month' }" />
+    <XKpiTile label="Refunds" :value="3" :trend="{ direction: 'up', label: '2 more', good: false }" />
+</template>
+```
+
+| Prop | Purpose |
+| --- | --- |
+| `label`, `value`, `hint` | The text. There are `label`, `value` and `footer` slots too |
+| `trend` | `{ direction: 'up', 'down' or 'flat', label, good? }`. Set `good` when up is bad |
+| `variant` | `hero` fills the tile with the brand colour. Use one per row |
+| `icon`, `loading`, `empty` | Icon, loading state, and text for no value |
+
+For a tile with its own period menu use XKpiPeriodTile.

@@ -117,6 +117,14 @@ export function importStyles(cwd: string, css: string): void {
     }
 }
 
+/** Makes XLink use the router the project already has. */
+export function useRouter(cwd: string, config: string): string {
+    const installed = packages(cwd);
+    const [from, name] = installed['@inertiajs/vue3'] ? ['@inertiajs/vue3', 'Link'] : installed['vue-router'] ? ['vue-router', 'RouterLink'] : [];
+
+    return name ? `import { ${name} } from '${from}';\n${config.replace("link: 'a' as", `link: ${name} as`)}` : config;
+}
+
 /** Starter kits hard-code their own font in @theme, and the last @theme wins. */
 export function useThemeFont(cwd: string, css: string): void {
     const content = read(cwd, css) ?? '';

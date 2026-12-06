@@ -1,0 +1,345 @@
+// @vitest-environment jsdom
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+import type { Component } from 'vue';
+import { foldItems, labelTicks, niceTicks, seriesColors } from './chart/scale';
+import { xConfig } from './config';
+import { useXConfirm, XConfirmHost } from './confirm';
+import { formatDateTime } from './date-time';
+import { XLink } from './link';
+import { formatMoney } from './money';
+import { pageList } from './pagination';
+import { activeHref } from './sidebar/active';
+import { useXTable, XTable, type XTableOptions, type XTableState } from './table';
+import { presetRange } from './table/dates';
+import { XThemeToggle } from './theme-toggle';
+import { useXToast, XToaster } from './toast';
+import { XWizard } from './wizard';
+
+const button = (label: string) => [...document.querySelectorAll('button')].find((element) => (element.getAttribute('aria-label') ?? element.textContent)!.trim() === label)!;
+
+let mounted: VueWrapper[] = [];
+
+/** Mounts on the page, so panels that open elsewhere can be found. */
+function show(...args: Parameters<typeof mount>): VueWrapper {
+    const wrapper = mount(args[0], { ...args[1], attachTo: document.body }) as VueWrapper;
+    mounted.push(wrapper);
+
+    return wrapper;
+}
+
+beforeAll(() => {
+    globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+    globalThis.reportError = vi.fn();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+});
+
+afterEach(() => {
+    mounted.forEach((wrapper) => wrapper.unmount());
+    mounted = [];
+    document.body.replaceChildren();
+});
+
+describe('XLink', () => {
+    const Router = defineComponent({ props: { to: String }, setup: (props) => () => h('a', { href: props.to, 'data-router': '' }) });
+
+    beforeEach(() => void Object.assign(xConfig, { link: Router }));
+    afterEach(() => void Object.assign(xConfig, { link: 'a' }));
+
+    const usesRouter = (href: string, external = false) => mount(XLink, { props: { href, external } }).attributes('data-router') !== undefined;
+
+    it('sends pages of this app through the router, and nothing else', () => {
+        expect(['/customers', '?page=2', window.location.origin, `${window.location.origin}/customers`].map((href) => usesRouter(href))).toEqual([true, true, true, true]);
+        expect(['https://example.com', `${window.location.origin}.example.com/`, '//example.com', 'mailto:a@example.com', '#files'].map((href) => usesRouter(href))).toEqual([false, false, false, false, false]);
+        expect(usesRouter('/invoice.pdf', true)).toBe(false);
+    });
+
+    it('opens external links safely, and says so', () => {
+        const link = mount(XLink, { props: { href: '/invoice.pdf', external: true }, slots: { default: 'Invoice' } });
+
+        expect(link.attributes()).toMatchObject({ target: '_blank', rel: 'noopener noreferrer' });
+        expect(link.text()).toBe('Invoice (opens in a new tab)');
+    });
+});
+
+describe('toasts', () => {
+    const toast = useXToast();
+    const shown = () => document.querySelector('.x-toaster')!.textContent!.trim();
+
+    beforeEach(() => toast.clear());
+
+    it('shows the newest three', async () => {
+        show(XToaster);
+        ['One', 'Two', 'Three', 'Four'].forEach((title) => toast.info(title));
+        await flushPromises();
+
+        expect(shown()).not.toContain('One');
+        expect(shown()).toContain('Four');
+    });
+
+    it('turns a progress toast into the result, even after it was closed', async () => {
+        show(XToaster);
+        const id = toast.progress('Uploading');
+        toast.setProgress(id, 40);
+        await flushPromises();
+        expect(shown()).toContain('40%');
+
+        toast.dismiss(id);
+        toast.complete(id, 'Uploaded');
+        await flushPromises();
+        expect(shown()).toContain('Uploaded');
+        expect(shown()).not.toContain('%');
+    });
+
+    it('shows backend messages and ignores anything else', async () => {
+        show(XToaster);
+        [null, undefined, 'text', {}, { type: 'success', message: 'Customer saved' }].forEach((payload) => toast.flash(payload));
+        await flushPromises();
+
+        expect(shown()).toBe('Customer saved');
+    });
+});
+
+describe('confirm', () => {
+    const ask = useXConfirm().require;
+
+    it('answers false when cancelled, and when another question replaces it', async () => {
+        show(XConfirmHost);
+        const first = ask({ title: 'First?' });
+        const second = ask({ title: 'Second?' });
+        await flushPromises();
+        button('Cancel').click();
+
+        expect(await Promise.all([first, second])).toEqual([false, false]);
+    });
+
+    it('waits for the typed name', async () => {
+        show(XConfirmHost);
+        const answer = ask({ title: 'Delete?', confirmPhrase: 'Acme' });
+        await flushPromises();
+        expect(button('Confirm').disabled).toBe(true);
+
+        const input = document.querySelector('input')!;
+        input.value = 'Acme';
+        input.dispatchEvent(new Event('input'));
+        await flushPromises();
+        button('Confirm').click();
+
+        expect(await answer).toBe(true);
+    });
+
+    it('stays open when the action fails, so it can be tried again', async () => {
+        show(XConfirmHost);
+        const onConfirm = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce(undefined);
+        const answer = ask({ title: 'Send?', onConfirm });
+        await flushPromises();
+        button('Confirm').click();
+        await flushPromises();
+        expect(document.querySelector('[role=dialog]')).not.toBeNull();
+        expect(reportError).toHaveBeenCalled();
+
+        button('Confirm').click();
+        expect(await answer).toBe(true);
+    });
+});
+
+describe('XTable', () => {
+    type Customer = { id: number; name: string; status: { value: string; label: string }; joined: string | null; spent: { minor: number; formatted: string } };
+
+    const customer = (id: number, name: string, status: string, joined: string | null, minor: number): Customer => ({ id, name, status: { value: status, label: status.toUpperCase() }, joined, spent: { minor, formatted: `$${minor / 100}` } });
+    const rows = [customer(1, 'Zara', 'active', '2026-12-01', 900), customer(2, 'Ada', 'paused', null, 10000), customer(3, 'Musa', 'active', '2026-01-15', 2000)];
+
+    function table(options: Partial<XTableOptions<Customer>> = {}, props: Record<string, unknown> = {}) {
+        let state!: XTableState<Customer>;
+        const wrapper = show(
+            defineComponent(() => {
+                state = useXTable<Customer>({
+                    id: 'test',
+                    columns: ['name', 'status', 'joined', 'spent'].map((key) => ({ key, label: key, sortable: true })),
+                    filters: [
+                        { key: 'status', label: 'Status', type: 'checkbox', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }] },
+                        { key: 'joined', label: 'Joined', type: 'date' },
+                    ],
+                    ...options,
+                });
+
+                return () => h(XTable as Component, { table: state, rows, itemLabel: 'customers', ...props });
+            }),
+        );
+        const names = () => rows.map((row) => row.name).filter((name) => wrapper.text().includes(name)).sort((a, b) => wrapper.text().indexOf(a) - wrapper.text().indexOf(b));
+
+        return { wrapper, state, names };
+    }
+
+    beforeEach(() => localStorage.clear());
+
+    it('sorts money by amount and keeps empty cells last both ways', async () => {
+        const { state, names } = table();
+        state.toggleSort('spent');
+        await flushPromises();
+        expect(names()).toEqual(['Zara', 'Musa', 'Ada']);
+
+        state.toggleSort('joined');
+        await flushPromises();
+        expect(names()).toEqual(['Musa', 'Zara', 'Ada']);
+        state.toggleSort('joined');
+        await flushPromises();
+        expect(names()).toEqual(['Zara', 'Musa', 'Ada']);
+    });
+
+    it('searches what is shown, filters by value, and offers a way back', async () => {
+        const { state, names, wrapper } = table();
+        state.setSearch('$100');
+        await flushPromises();
+        expect(names()).toEqual(['Ada']);
+
+        state.setFilters({ status: ['active'] });
+        await flushPromises();
+        expect(wrapper.text()).toContain('No matches');
+
+        button('Clear search and filters').click();
+        await flushPromises();
+        expect(names()).toHaveLength(3);
+    });
+
+    it('removes one filter value at a time', async () => {
+        const { state } = table();
+        state.setFilters({ status: ['active', 'paused'] });
+        expect(state.active.map((filter) => filter.label)).toEqual(['Status: Active', 'Status: Paused']);
+        expect(state.active[0]!.without).toEqual(['paused']);
+    });
+
+    it('steps back when the last page empties', async () => {
+        const { state, names } = table({ pagination: { perPage: 2 } });
+        state.setPage(2);
+        await flushPromises();
+        expect(names()).toEqual(['Musa']);
+
+        state.page = 5;
+        state.setSearch('a');
+        await flushPromises();
+        expect(state.page).toBe(1);
+    });
+
+    it('asks the server, and reads its state back from the address', async () => {
+        const onQuery = vi.fn();
+        const query = { search: 'a', status: ['active', 'nonsense'], joined_preset: 'custom', joined_from: '2026-01-01', joined_to: '2026-02-01', page: '3' };
+        const { state, names, wrapper } = table({ onQuery, query }, { meta: { current_page: 3, last_page: 4, per_page: 10, total: 34 } });
+
+        expect(state.query()).toEqual({ search: 'a', status: ['active'], joined_preset: 'custom', joined_from: '2026-01-01', joined_to: '2026-02-01', page: 3 });
+        expect(names()).toEqual(['Zara', 'Ada', 'Musa']);
+        expect(wrapper.text()).toContain('34');
+
+        state.toggleSort('name');
+        expect(onQuery.mock.lastCall![0]).toMatchObject({ sort: 'name', direction: 'asc' });
+        expect(onQuery.mock.lastCall![0]).not.toHaveProperty('page');
+
+        onQuery.mock.lastCall![1].onStart();
+        expect(state.loading).toBe(true);
+        onQuery.mock.lastCall![1].onFinish();
+        expect(state.loading).toBe(false);
+    });
+
+    it('selects the whole page, and remembers hidden columns', async () => {
+        const { state, wrapper } = table({ selectable: true, pagination: { perPage: 2 } });
+        await wrapper.get('[aria-label="Select all on this page"]').trigger('click');
+        expect(state.selectedIds).toEqual([1, 2]);
+
+        state.toggleColumn('spent');
+        const again = table();
+        await flushPromises();
+        expect(again.state.visibleColumns.map((column) => column.key)).toEqual(['name', 'status', 'joined']);
+    });
+
+    it('works out date ranges', () => {
+        const now = new Date(2026, 2, 1);
+
+        expect(presetRange('last-7-days', now)).toMatchObject({ start: '2026-02-23', end: '2026-03-01' });
+        expect(presetRange('this-week', now)).toMatchObject({ start: '2026-02-23', end: '2026-03-01' });
+        expect(presetRange('last-month', now)).toMatchObject({ start: '2026-02-01', end: '2026-02-28' });
+    });
+});
+
+describe('XWizard', () => {
+    it('stays on a step until it passes, then submits at the end', async () => {
+        const beforeNext = vi.fn().mockResolvedValueOnce(false);
+        const wrapper = show(XWizard, { props: { steps: [{ value: 'a', title: 'Company' }, { value: 'b', title: 'Team' }], beforeNext } });
+        const next = async () => {
+            await wrapper.get('form').trigger('submit');
+            await flushPromises();
+        };
+
+        await next();
+        expect(wrapper.get('h2').text()).toBe('Company');
+        await next();
+        expect(document.activeElement!.textContent).toBe('Team');
+        expect(wrapper.emitted('submit')).toBeUndefined();
+        await next();
+        expect(wrapper.emitted('submit')).toHaveLength(1);
+    });
+});
+
+describe('XThemeToggle', () => {
+    it('applies the choice and saves it for the server', async () => {
+        show(XThemeToggle);
+        button('Dark mode').click();
+        await flushPromises();
+
+        expect(document.documentElement.classList.contains('dark')).toBe(true);
+        expect(button('Dark mode').getAttribute('aria-pressed')).toBe('true');
+        expect(document.cookie).toContain('appearance=dark');
+        button('Light mode').click();
+        expect(document.documentElement.classList.contains('dark')).toBe(false);
+    });
+});
+
+describe('formatting', () => {
+    it('follows each currency', () => {
+        expect([formatMoney(125000, 'USD'), formatMoney(125000, 'NGN'), formatMoney(-500, 'GBP'), formatMoney(1250, 'JPY'), formatMoney(125000000, 'NGN', true), formatMoney(60000, 'USD', true)]).toEqual(['$1,250.00', '₦1,250.00', '-£5.00', '¥1,250', '₦1.3M', '$600']);
+    });
+
+    it('keeps the day, whatever the timezone', () => {
+        expect(formatDateTime('2026-12-06')?.formatted).toBe('6 Dec, 2026');
+        expect(formatDateTime('2026-12-06 00:05')?.formatted).toBe('6 Dec, 2026 at 12:05 AM');
+        expect(formatDateTime('soon')).toBeNull();
+    });
+
+    it('keeps page buttons in place', () => {
+        expect(pageList(1, 3)).toEqual([1, 2, 3]);
+        expect([1, 4, 5, 17, 20].map((page) => pageList(page, 20).length)).toEqual([7, 7, 7, 7, 7]);
+        expect(pageList(10, 20)).toEqual([1, null, 9, 10, 11, null, 20]);
+    });
+});
+
+describe('XSidebar', () => {
+    it('highlights the closest link', () => {
+        const groups = [{ items: [{ label: 'Home', href: '/' }, { label: 'Settings', href: 'https://app.test/settings', children: [{ label: 'Team', href: '/settings/team' }] }] }];
+
+        expect(['/', '/settings/billing?tab=1', '/settings/team/4', '/settings-old'].map((page) => activeHref(groups, page))).toEqual(['/', 'https://app.test/settings', '/settings/team', undefined]);
+    });
+});
+
+describe('charts', () => {
+    it('use round steps that include zero', () => {
+        expect(niceTicks([3100, 7300])).toEqual([0, 2000, 4000, 6000, 8000]);
+        expect(niceTicks([-40, 90])).toEqual([-50, 0, 50, 100]);
+        expect(niceTicks([0.1, 0.3])).toEqual([0, 0.1, 0.2, 0.3]);
+        expect(niceTicks([]).length).toBeGreaterThan(1);
+    });
+
+    it('always label the newest point', () => {
+        expect(labelTicks(12, 360)).toEqual([2, 5, 8, 11]);
+        expect(labelTicks(3, 0)).toEqual([2]);
+    });
+
+    it('never repeat a colour, and add up what does not fit', () => {
+        expect(seriesColors([{}])).toEqual(['var(--primary-ink)']);
+        expect(seriesColors(Array.from({ length: 9 }, () => ({}))).at(-1)).toBe('var(--muted-foreground)');
+        expect(foldItems([5, 4, 3, 2].map((value) => ({ label: String(value), value })), 3).at(-1)).toMatchObject({ label: 'Other', value: 5 });
+    });
+});

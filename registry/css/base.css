@@ -33,7 +33,20 @@
     --destructive: hsl(0 72% 45%);
     --destructive-foreground: hsl(0 0% 100%);
     --destructive-hover: hsl(0 72% 37%);
-    --destructive-ink: hsl(0 72% 42%);
+    --destructive-ink: hsl(0 72% 40%);
+    --success-ink: hsl(142 72% 24%);
+    --warning-ink: hsl(32 95% 26%);
+    --info-ink: hsl(217 75% 40%);
+
+    /* Chart series, always used in this order. Neighbours stay distinct for colour-blind readers. */
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #ee7fac;
+    --chart-6: #008a17;
+    --chart-7: #6a4ce2;
+    --chart-8: #ec4647;
 
     /* The only drop shadow in the system, for menus. Everything else stays flat. */
     --elevation-menu: 0 1px 2px hsl(0 0% 5% / 0.06), 0 12px 32px -4px hsl(0 0% 5% / 0.14);
@@ -60,7 +73,18 @@
     --muted-foreground: hsl(0 0% 66%);
     --border: hsl(0 0% 24%);
     --border-strong: hsl(0 0% 38%);
-    --destructive-ink: hsl(0 85% 70%);
+    --destructive-ink: hsl(0 85% 72%);
+    --success-ink: hsl(142 55% 60%);
+    --warning-ink: hsl(40 90% 62%);
+    --info-ink: hsl(213 90% 74%);
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #e24d8b;
+    --chart-6: #0aac23;
+    --chart-7: #9887ef;
+    --chart-8: #eb6263;
     --elevation-menu: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -4px rgb(0 0 0 / 0.6);
 }
 
@@ -87,6 +111,28 @@
     --animate-pop-out: x-pop 90ms ease-in reverse forwards;
     --animate-fade-in: x-fade 150ms ease-out;
     --animate-fade-out: x-fade 120ms ease-in reverse forwards;
+
+    /* Set --x-slide to the edge it comes from, such as [--x-slide:100%_0]. */
+    --animate-slide-in: x-slide 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-slide-out: x-slide 160ms ease-in reverse forwards;
+    --animate-expand: x-expand 180ms ease-out;
+    --animate-collapse: x-expand 140ms ease-in reverse forwards;
+
+    @keyframes x-slide {
+        from {
+            translate: var(--x-slide);
+        }
+    }
+
+    /* Reka measures the content, so accordions and collapsible groups can animate to it. */
+    @keyframes x-expand {
+        from {
+            height: 0;
+        }
+        to {
+            height: var(--reka-collapsible-content-height);
+        }
+    }
 
     @keyframes x-pop {
         from {
@@ -131,6 +177,17 @@
     --color-destructive-foreground: var(--destructive-foreground);
     --color-destructive-hover: var(--destructive-hover);
     --color-destructive-ink: var(--destructive-ink);
+    --color-success-ink: var(--success-ink);
+    --color-warning-ink: var(--warning-ink);
+    --color-info-ink: var(--info-ink);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-chart-6: var(--chart-6);
+    --color-chart-7: var(--chart-7);
+    --color-chart-8: var(--chart-8);
 }
 
 @layer base {

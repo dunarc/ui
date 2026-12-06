@@ -142,6 +142,28 @@ describe('init', () => {
     });
 });
 
+describe('links', () => {
+    const withPackage = (name?: string) => project({ 'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0', ...(name && { [name]: '1.0.0' }) } }) });
+
+    it.each([
+        ['@inertiajs/vue3', 'Link'],
+        ['vue-router', 'RouterLink'],
+    ])('use %s when it is installed', async (name, component) => {
+        const cwd = withPackage(name);
+        await init(cwd, initOptions);
+
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain(`import { ${component} } from '${name}';`);
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain(`link: ${component} as`);
+    });
+
+    it('stay ordinary without a router', async () => {
+        const cwd = withPackage();
+        await init(cwd, initOptions);
+
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("link: 'a' as");
+    });
+});
+
 describe('add', () => {
     it('brings only what a component needs', async () => {
         const cwd = project();

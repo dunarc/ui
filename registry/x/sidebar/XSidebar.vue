@@ -1,0 +1,69 @@
+<script setup lang="ts">
+import { provide, ref, useId, watch } from 'vue';
+import { cn } from '@/components/x/lib/utils';
+import { XSheet } from '@/components/x/sheet';
+import { sidebarKey } from './context';
+import type { XNavGroup } from './types';
+import XSidebarNav from './XSidebarNav.vue';
+import XSidebarTrigger from './XSidebarTrigger.vue';
+
+/** Wide on large screens. False shows icons only. */
+const open = defineModel<boolean>('open', { default: true });
+
+const props = withDefaults(
+    defineProps<{
+        groups: XNavGroup[];
+        /** Address of the current page, which highlights its link. With Inertia: usePage().url. */
+        current: string;
+        label?: string;
+    }>(),
+    { label: 'Main' },
+);
+
+defineSlots<{
+    /** Top of the sidebar. */
+    logo?: (props: { collapsed: boolean }) => unknown;
+    /** Bottom of the sidebar, such as the account menu. */
+    footer?: (props: { collapsed: boolean }) => unknown;
+    /** The bar above the page, after the menu button. */
+    header?: () => unknown;
+    default?: () => unknown;
+}>();
+
+const mobileOpen = ref(false);
+const mainId = useId();
+
+function toggle(): void {
+    open.value = !open.value;
+    // The name Laravel's starter kits read, so the server renders the saved width.
+    document.cookie = `sidebar_state=${open.value};path=/;max-age=604800;SameSite=Lax`;
+}
+
+provide(sidebarKey, { open, mobileOpen, toggle });
+
+watch(() => props.current, () => (mobileOpen.value = false));
+</script>
+
+<template>
+    <div class="x-sidebar flex min-h-dvh w-full">
+        <a :href="`#${mainId}`" class="sr-only z-50 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+
+        <aside :class="cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
+            <div v-if="$slots.logo" :class="cn('flex h-16 shrink-0 items-center overflow-hidden px-6', !open && 'justify-center px-0')"><slot name="logo" :collapsed="!open" /></div>
+            <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" /></div>
+            <div v-if="$slots.footer" class="shrink-0 border-t border-border p-3"><slot name="footer" :collapsed="!open" /></div>
+        </aside>
+
+        <XSheet v-model:open="mobileOpen" title="Menu" side="left" size="sm">
+            <div class="-mx-2 flex min-h-full flex-col gap-6">
+                <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" @navigate="mobileOpen = false" />
+                <div v-if="$slots.footer" class="border-t border-border pt-4"><slot name="footer" :collapsed="false" /></div>
+            </div>
+        </XSheet>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6"><XSidebarTrigger /><slot name="header" /></header>
+            <main :id="mainId" tabindex="-1" class="min-w-0 flex-1 p-4 outline-none md:p-6"><slot /></main>
+        </div>
+    </div>
+</template>

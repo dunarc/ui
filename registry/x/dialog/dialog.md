@@ -25,7 +25,7 @@ import { XInput } from '@/components/x/input';
 | `v-model:open` | Boolean |
 | `title` | Required |
 | `description` | One sentence under the title |
-| `size` | `sm`, `md` or `lg` |
+| `size` | `sm`, `md`, `lg`, `xl` or `full` |
 | `persistent` | Only your own buttons can close it. Use while saving |
 
 Slots: default, `footer`, and `trigger` for one button that opens it.

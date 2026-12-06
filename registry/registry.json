@@ -4,15 +4,55 @@
             "name": "core",
             "description": "Class merging, shared control styles and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/control.ts", "lib/format-input.ts"],
+            "files": ["lib/utils.ts", "lib/control.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts"],
             "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0"},
             "requires": []
+        },
+        {
+            "name": "accordion",
+            "description": "Questions or sections that open and close.",
+            "category": "Data display",
+            "files": ["accordion/XAccordion.vue", "accordion/index.ts", "accordion/types.ts", "accordion/accordion.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "address-card",
+            "description": "Postal address with its country flag.",
+            "category": "Data display",
+            "files": ["address-card/XAddressCard.vue", "address-card/index.ts", "address-card/types.ts", "address-card/address-card.md"],
+            "dependencies": {},
+            "requires": ["card", "countries"]
+        },
+        {
+            "name": "alert",
+            "description": "Message that stays on the page.",
+            "category": "Feedback and status",
+            "files": ["alert/XAlert.vue", "alert/index.ts", "alert/alert.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "app-logo",
+            "description": "Project logo with light and dark versions.",
+            "category": "Layout and type",
+            "files": ["app-logo/XAppLogo.vue", "app-logo/index.ts", "app-logo/app-logo.md"],
+            "dependencies": {},
+            "requires": ["link"]
+        },
+        {
+            "name": "asset-gallery",
+            "description": "Files as tiles, with a viewer for images and PDFs.",
+            "category": "Data display",
+            "files": ["asset-gallery/XAssetGallery.vue", "asset-gallery/XAssetViewer.vue", "asset-gallery/XPdfPage.vue", "asset-gallery/XPdfThumb.vue", "asset-gallery/assets.ts", "asset-gallery/index.ts", "asset-gallery/pdf.ts", "asset-gallery/asset-gallery.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
+            "requires": ["badge", "button", "empty-state", "loaders"]
         },
         {
             "name": "avatar",
             "description": "Photo with initials as a fallback.",
             "category": "Data display",
-            "files": ["avatar/XAvatar.vue", "avatar/index.ts", "avatar/avatar.md"],
+            "files": ["avatar/XAvatar.vue", "avatar/XAvatarGroup.vue", "avatar/index.ts", "avatar/avatar.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": []
         },
@@ -25,12 +65,44 @@
             "requires": ["avatar", "button", "dialog", "field"]
         },
         {
+            "name": "badge",
+            "description": "Small label or count.",
+            "category": "Feedback and status",
+            "files": ["badge/XBadge.vue", "badge/index.ts", "badge/badge.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "breadcrumb",
+            "description": "Links back up from the current page.",
+            "category": "Navigation",
+            "files": ["breadcrumb/XBreadcrumb.vue", "breadcrumb/index.ts", "breadcrumb/types.ts", "breadcrumb/breadcrumb.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["link"]
+        },
+        {
             "name": "button",
             "description": "Button with severities, schemes, sizes, icons and loading states.",
             "category": "Form fields",
-            "files": ["button/XButton.vue", "button/variants.ts", "button/index.ts", "button/button.md"],
+            "files": ["button/XButton.vue", "button/index.ts", "button/variants.ts", "button/button.md"],
             "dependencies": {"class-variance-authority": "^0.7.1", "reka-ui": "^2.12.0"},
             "requires": ["loaders"]
+        },
+        {
+            "name": "card",
+            "description": "Flat panel with a title, actions and footer.",
+            "category": "Data display",
+            "files": ["card/XCard.vue", "card/index.ts", "card/card.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "chart",
+            "description": "Line, bar and donut charts.",
+            "category": "Data display",
+            "files": ["chart/XBarChart.vue", "chart/XChartFrame.vue", "chart/XDonutChart.vue", "chart/XLineChart.vue", "chart/XSeriesChart.vue", "chart/index.ts", "chart/scale.ts", "chart/tooltip.ts", "chart/types.ts", "chart/chart.md"],
+            "dependencies": {"@unovis/ts": "^1.8.1", "@unovis/vue": "^1.8.1"},
+            "requires": []
         },
         {
             "name": "checkbox",
@@ -41,12 +113,36 @@
             "requires": ["field"]
         },
         {
+            "name": "chip",
+            "description": "Rounded tag that can be removed.",
+            "category": "Feedback and status",
+            "files": ["chip/XChip.vue", "chip/index.ts", "chip/chip.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": []
+        },
+        {
             "name": "combobox",
             "description": "Searchable option list behind a trigger you design. Powers the selects.",
             "category": "Form fields",
             "files": ["combobox/XCombobox.vue", "combobox/index.ts", "combobox/search.ts", "combobox/types.ts", "combobox/combobox.md"],
             "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
             "requires": []
+        },
+        {
+            "name": "command",
+            "description": "Search palette with a keyboard shortcut, search button and key labels.",
+            "category": "Overlays",
+            "files": ["command/XCommandPalette.vue", "command/XKbd.vue", "command/XSearchTrigger.vue", "command/index.ts", "command/keys.ts", "command/types.ts", "command/command.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["combobox", "link", "loaders"]
+        },
+        {
+            "name": "confirm",
+            "description": "Asks before something important, with a reason or typed phrase.",
+            "category": "Feedback and status",
+            "files": ["confirm/XConfirmDialog.vue", "confirm/XConfirmHost.vue", "confirm/index.ts", "confirm/state.ts", "confirm/confirm.md"],
+            "dependencies": {},
+            "requires": ["button", "checkbox", "dialog", "input", "textarea"]
         },
         {
             "name": "countries",
@@ -73,6 +169,15 @@
             "requires": ["button", "field"]
         },
         {
+            "name": "date-time",
+            "description": "Date and time, written one way everywhere.",
+            "category": "Data display",
+            "files": ["date-time/XDateTime.vue", "date-time/format.ts", "date-time/index.ts", "date-time/date-time.md"],
+            "dependencies": {},
+            "requires": [],
+            "laravel": {"files": ["app/Support/DateTimeDisplay.php"], "composer": {}}
+        },
+        {
             "name": "dialog",
             "description": "Modal dialog with title, scrolling body and footer.",
             "category": "Overlays",
@@ -81,10 +186,42 @@
             "requires": ["button"]
         },
         {
+            "name": "drawer",
+            "description": "Panel from the bottom that can be dragged closed.",
+            "category": "Overlays",
+            "files": ["drawer/XDrawer.vue", "drawer/index.ts", "drawer/drawer.md"],
+            "dependencies": {"vaul-vue": "^0.4.1"},
+            "requires": []
+        },
+        {
+            "name": "dropdown-menu",
+            "description": "Button that opens a list of actions.",
+            "category": "Overlays",
+            "files": ["dropdown-menu/XDropdownMenu.vue", "dropdown-menu/XDropdownMenuCheckbox.vue", "dropdown-menu/XDropdownMenuItem.vue", "dropdown-menu/XDropdownMenuLabel.vue", "dropdown-menu/XDropdownMenuRadio.vue", "dropdown-menu/XDropdownMenuSeparator.vue", "dropdown-menu/XDropdownMenuSub.vue", "dropdown-menu/index.ts", "dropdown-menu/itemClass.ts", "dropdown-menu/dropdown-menu.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["link"]
+        },
+        {
+            "name": "empty-overlay",
+            "description": "Empty card with a faint sketch of what will be there.",
+            "category": "Feedback and status",
+            "files": ["empty-overlay/XEmptyOverlay.vue", "empty-overlay/index.ts", "empty-overlay/empty-overlay.md"],
+            "dependencies": {},
+            "requires": ["empty-state"]
+        },
+        {
+            "name": "empty-state",
+            "description": "Message for an empty list or page.",
+            "category": "Feedback and status",
+            "files": ["empty-state/XEmptyState.vue", "empty-state/index.ts", "empty-state/empty-state.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": []
+        },
+        {
             "name": "field",
             "description": "Label, hint and error layout shared by every form control.",
             "category": "Form fields",
-            "files": ["field/XField.vue", "field/XFormLabel.vue", "field/XFieldHint.vue", "field/XErrorTip.vue", "field/index.ts", "field/field.md"],
+            "files": ["field/XErrorTip.vue", "field/XField.vue", "field/XFieldHint.vue", "field/XFormLabel.vue", "field/index.ts", "field/field.md"],
             "dependencies": {},
             "requires": []
         },
@@ -97,6 +234,22 @@
             "requires": ["button", "field", "progress"]
         },
         {
+            "name": "gauge",
+            "description": "Half-circle dial for a score.",
+            "category": "Feedback and status",
+            "files": ["gauge/XGauge.vue", "gauge/index.ts", "gauge/types.ts", "gauge/gauge.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "hover-card",
+            "description": "Preview that appears on hover.",
+            "category": "Overlays",
+            "files": ["hover-card/XHoverCard.vue", "hover-card/index.ts", "hover-card/hover-card.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
             "name": "input",
             "description": "Text input with label, hint, error, icons and password reveal.",
             "category": "Form fields",
@@ -105,10 +258,42 @@
             "requires": ["button", "field"]
         },
         {
+            "name": "kpi-period-tile",
+            "description": "Headline number with its own period menu.",
+            "category": "Data display",
+            "files": ["kpi-period-tile/XKpiPeriodTile.vue", "kpi-period-tile/index.ts", "kpi-period-tile/kpi-period-tile.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["dropdown-menu", "kpi-tile", "link", "money"]
+        },
+        {
+            "name": "kpi-tile",
+            "description": "Headline number with a trend.",
+            "category": "Data display",
+            "files": ["kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["skeleton"]
+        },
+        {
+            "name": "layout",
+            "description": "Grid, page width, spacing and screen-size helpers.",
+            "category": "Layout and type",
+            "files": ["layout/XGridContainer.vue", "layout/XMaxWidthContainer.vue", "layout/XMediaQuery.vue", "layout/XSpacer.vue", "layout/index.ts", "layout/layout.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "link",
+            "description": "Link that uses the project router.",
+            "category": "Navigation",
+            "files": ["link/XLink.vue", "link/index.ts", "link/internal.ts", "link/link.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "loaders",
             "description": "Six loading animations: dots, ring, spokes, bars, pulse and bounce.",
             "category": "Feedback and status",
-            "files": ["loaders/XLoader.vue", "loaders/variants.ts", "loaders/index.ts", "loaders/loaders.md"],
+            "files": ["loaders/XLoader.vue", "loaders/index.ts", "loaders/variants.ts", "loaders/loaders.md"],
             "dependencies": {},
             "requires": []
         },
@@ -119,6 +304,15 @@
             "files": ["media-picker/XMediaPicker.vue", "media-picker/XMediaTile.vue", "media-picker/index.ts", "media-picker/types.ts", "media-picker/media-picker.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["button", "field"]
+        },
+        {
+            "name": "money",
+            "description": "Amount of money, written one way everywhere.",
+            "category": "Data display",
+            "files": ["money/XMoney.vue", "money/format.ts", "money/index.ts", "money/money.md"],
+            "dependencies": {},
+            "requires": [],
+            "laravel": {"files": ["app/Support/MoneyDisplay.php"], "composer": {}}
         },
         {
             "name": "money-input",
@@ -145,6 +339,30 @@
             "requires": ["field"]
         },
         {
+            "name": "page-back",
+            "description": "Back button for detail pages.",
+            "category": "Navigation",
+            "files": ["page-back/XPageBack.vue", "page-back/index.ts", "page-back/page-back.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "link"]
+        },
+        {
+            "name": "pagination",
+            "description": "Moves through the pages of a list.",
+            "category": "Navigation",
+            "files": ["pagination/XPagination.vue", "pagination/index.ts", "pagination/pages.ts", "pagination/pagination.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "person-preview",
+            "description": "Person with contact details on hover.",
+            "category": "Data display",
+            "files": ["person-preview/XPersonLabel.vue", "person-preview/XPersonPreview.vue", "person-preview/index.ts", "person-preview/types.ts", "person-preview/person-preview.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["avatar", "button", "hover-card", "link"]
+        },
+        {
             "name": "phone-input",
             "description": "International phone input with a country picker. Adds Laravel validation.",
             "category": "Form fields",
@@ -152,6 +370,14 @@
             "dependencies": {"@lucide/vue": "^1.17.0", "libphonenumber-js": "^1.13.18", "reka-ui": "^2.12.0"},
             "requires": ["combobox", "countries", "field"],
             "laravel": {"files": ["app/Actions/Phone/NormalizePhoneNumber.php", "app/Rules/PhoneNumber.php"], "composer": {"giggsey/libphonenumber-for-php": "^9.0"}}
+        },
+        {
+            "name": "popover",
+            "description": "Small panel beside a button.",
+            "category": "Overlays",
+            "files": ["popover/XPopover.vue", "popover/index.ts", "popover/popover.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
         },
         {
             "name": "progress",
@@ -178,6 +404,14 @@
             "requires": ["field"]
         },
         {
+            "name": "scroll-area",
+            "description": "Scrolling box with a slim scrollbar.",
+            "category": "Layout and type",
+            "files": ["scroll-area/XScrollArea.vue", "scroll-area/index.ts", "scroll-area/scroll-area.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
             "name": "select",
             "description": "Single or multiple select with search, groups, chips and clear.",
             "category": "Form fields",
@@ -194,6 +428,63 @@
             "requires": ["field"]
         },
         {
+            "name": "separator",
+            "description": "Thin line, with optional text such as \"or\".",
+            "category": "Layout and type",
+            "files": ["separator/XSeparator.vue", "separator/index.ts", "separator/separator.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "sheet",
+            "description": "Panel that slides in from the side.",
+            "category": "Overlays",
+            "files": ["sheet/XSheet.vue", "sheet/index.ts", "sheet/sheet.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "sheet-nav",
+            "description": "Section navigation for phones.",
+            "category": "Navigation",
+            "files": ["sheet-nav/XSheetNav.vue", "sheet-nav/index.ts", "sheet-nav/types.ts", "sheet-nav/sheet-nav.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["drawer", "link"]
+        },
+        {
+            "name": "sidebar",
+            "description": "Dashboard frame with a collapsible sidebar and phone menu.",
+            "category": "Navigation",
+            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/active.ts", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["badge", "button", "dropdown-menu", "link", "sheet", "tooltip"]
+        },
+        {
+            "name": "simple-table",
+            "description": "Short, fixed list in rows.",
+            "category": "Data display",
+            "files": ["simple-table/XSimpleTable.vue", "simple-table/index.ts", "simple-table/types.ts", "simple-table/simple-table.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "skeleton",
+            "description": "Placeholder for content that is loading.",
+            "category": "Feedback and status",
+            "files": ["skeleton/XSkeleton.vue", "skeleton/index.ts", "skeleton/skeleton.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "status-badge",
+            "description": "Status of a record, with an icon and colour.",
+            "category": "Feedback and status",
+            "files": ["status-badge/XStatusBadge.vue", "status-badge/index.ts", "status-badge/types.ts", "status-badge/status-badge.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": [],
+            "laravel": {"files": ["app/Enums/Concerns/DisplaysStatus.php", "app/Enums/StatusColour.php"], "composer": {}}
+        },
+        {
             "name": "switch",
             "description": "On and off switch.",
             "category": "Form fields",
@@ -202,12 +493,60 @@
             "requires": ["field"]
         },
         {
+            "name": "table",
+            "description": "List with search, filters, sorting, paging and bulk actions.",
+            "category": "Data display",
+            "files": ["table/XTable.vue", "table/XTableFilterField.vue", "table/XTableFilters.vue", "table/XTableRow.vue", "table/XTableRowMenu.vue", "table/dates.ts", "table/filters.ts", "table/index.ts", "table/rows.ts", "table/types.ts", "table/useXTable.ts", "table/table.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["badge", "button", "checkbox", "chip", "date-picker", "dropdown-menu", "empty-state", "field", "input", "link", "pagination", "select", "sheet", "skeleton"]
+        },
+        {
+            "name": "tabs",
+            "description": "Sections of one page, shown one at a time.",
+            "category": "Navigation",
+            "files": ["tabs/XTabs.vue", "tabs/index.ts", "tabs/types.ts", "tabs/tabs.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
             "name": "textarea",
             "description": "Multi-line text input that can grow with its text.",
             "category": "Form fields",
             "files": ["textarea/XTextarea.vue", "textarea/index.ts", "textarea/textarea.md"],
             "dependencies": {},
             "requires": ["field"]
+        },
+        {
+            "name": "theme-toggle",
+            "description": "Light, dark or device colour mode.",
+            "category": "Navigation",
+            "files": ["theme-toggle/XThemeToggle.vue", "theme-toggle/index.ts", "theme-toggle/useTheme.ts", "theme-toggle/theme-toggle.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": []
+        },
+        {
+            "name": "toast",
+            "description": "Short message about something that just happened.",
+            "category": "Feedback and status",
+            "files": ["toast/XToaster.vue", "toast/index.ts", "toast/state.ts", "toast/toast.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["loaders"]
+        },
+        {
+            "name": "tooltip",
+            "description": "Short explanation on hover or focus.",
+            "category": "Overlays",
+            "files": ["tooltip/XTooltip.vue", "tooltip/index.ts", "tooltip/tooltip.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "typography",
+            "description": "Headings and text in the system sizes.",
+            "category": "Layout and type",
+            "files": ["typography/XHeading.vue", "typography/XSubHeading.vue", "typography/XText.vue", "typography/index.ts", "typography/variants.ts", "typography/typography.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "user-select",
@@ -224,6 +563,14 @@
             "files": ["value-stepper/XValueStepper.vue", "value-stepper/index.ts", "value-stepper/value-stepper.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["button"]
+        },
+        {
+            "name": "wizard",
+            "description": "Long form split into steps.",
+            "category": "Navigation",
+            "files": ["wizard/XWizard.vue", "wizard/index.ts", "wizard/types.ts", "wizard/wizard.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "progress"]
         }
     ]
 }

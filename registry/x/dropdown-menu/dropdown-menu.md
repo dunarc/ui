@@ -1,0 +1,31 @@
+# XDropdownMenu
+
+A button that opens a list of actions.
+
+```vue
+<script setup lang="ts">
+import { Pencil, Trash2 } from '@lucide/vue';
+import { XButton } from '@/components/x/button';
+import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/components/x/dropdown-menu';
+</script>
+
+<template>
+    <XDropdownMenu>
+        <template #trigger><XButton severity="secondary">Actions</XButton></template>
+        <XDropdownMenuItem :icon="Pencil" href="/invoices/12/edit">Edit</XDropdownMenuItem>
+        <XDropdownMenuSeparator />
+        <XDropdownMenuItem :icon="Trash2" danger @select="remove">Delete</XDropdownMenuItem>
+    </XDropdownMenu>
+</template>
+```
+
+| Component | Use |
+| --- | --- |
+| `XDropdownMenu` | `side`, `align`, `v-model:open`, and a `trigger` slot |
+| `XDropdownMenuItem` | `icon`, `href`, `danger`, `disabled`, `shortcut`, `@select` |
+| `XDropdownMenuCheckbox` | On or off with `v-model`. The menu stays open |
+| `XDropdownMenuRadio` | One of several `options`, with `v-model` |
+| `XDropdownMenuSub` | A nested menu, with `label` and `icon` |
+| `XDropdownMenuLabel`, `XDropdownMenuSeparator` | Headings and lines |
+
+Ask before deleting, with useXConfirm. To choose a form value use XSelect.

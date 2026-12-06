@@ -1,0 +1,31 @@
+<script setup lang="ts">
+import { DropdownMenuItem } from 'reka-ui';
+import type { Component, HTMLAttributes } from 'vue';
+import { XLink } from '@/components/x/link';
+import { cn } from '@/components/x/lib/utils';
+import { menuItemClass } from './itemClass';
+
+const props = defineProps<{
+    icon?: Component;
+    /** Makes the item a link. */
+    href?: string;
+    /** Red, for deleting. */
+    danger?: boolean;
+    disabled?: boolean;
+    /** Keys shown on the right, such as ⌘D. */
+    shortcut?: string;
+    class?: HTMLAttributes['class'];
+}>();
+
+defineEmits<{ select: [event: Event] }>();
+</script>
+
+<template>
+    <DropdownMenuItem as-child :disabled="disabled" @select="$emit('select', $event)">
+        <XLink as="div" :href="href" :class="cn(menuItemClass, danger && 'text-destructive-ink data-highlighted:bg-destructive-ink/10', props.class)">
+            <component :is="icon" v-if="icon" :class="!danger && 'text-muted-foreground'" :stroke-width="1.5" aria-hidden="true" />
+            <span class="min-w-0 flex-1"><slot /></span>
+            <span v-if="shortcut" class="text-xs text-muted-foreground">{{ shortcut }}</span>
+        </XLink>
+    </DropdownMenuItem>
+</template>

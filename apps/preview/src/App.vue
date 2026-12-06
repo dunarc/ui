@@ -5,6 +5,7 @@ import { XButton, type XButtonScheme, type XButtonSeverity, type XButtonSize } f
 import { XInput } from '@/components/x/input';
 import { XLoader, xLoaderVariants, type XLoaderVariant } from '@/components/x/loaders';
 import { defaultTheme, densities, isHex, presets, themeRules, type Density, type ThemeOptions } from '../../../packages/cli/src/theme';
+import DisplayDemo from './DisplayDemo.vue';
 import FormsDemo from './FormsDemo.vue';
 
 const theme = reactive<ThemeOptions>({ ...defaultTheme });
@@ -64,7 +65,7 @@ function save(): void {
             <code class="text-xs break-words text-muted-foreground">{{ command }}</code>
         </aside>
 
-        <main class="flex flex-col gap-12">
+        <main class="flex min-w-0 flex-col gap-12">
             <section class="flex flex-col gap-5">
                 <h2 class="text-2xl font-semibold">Button</h2>
                 <div v-for="scheme in schemes" :key="scheme" class="flex flex-wrap items-center gap-3">
@@ -112,6 +113,7 @@ function save(): void {
             </section>
 
             <FormsDemo />
+            <DisplayDemo />
         </main>
     </div>
 </template>

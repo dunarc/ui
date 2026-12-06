@@ -20,3 +20,5 @@ import { XAvatar } from '@/components/x/avatar';
 | `size` | `xs`, `sm`, `md`, `lg` or `xl` |
 | `colorful` | A background colour based on the name |
 | `decorative` | Set when the name is written beside it |
+
+XAvatarGroup overlaps several, and counts the rest: `<XAvatarGroup :people="[{ name: 'Ada Lovelace', src: null }]" :max="4" />`.

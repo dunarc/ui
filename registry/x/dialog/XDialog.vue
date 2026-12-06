@@ -3,6 +3,7 @@ import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
+import { backdropClass, guardClose } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
 
 const open = defineModel<boolean>('open', { default: false });
@@ -11,7 +12,7 @@ const props = withDefaults(
     defineProps<{
         title: string;
         description?: string;
-        size?: 'sm' | 'md' | 'lg';
+        size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
         /** Only your own buttons can close it. Use while something is saving. */
         persistent?: boolean;
         class?: HTMLAttributes['class'];
@@ -26,20 +27,14 @@ defineSlots<{
     footer?: () => unknown;
 }>();
 
-const sizeClass = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl' };
-
-function guard(event: Event): void {
-    if (props.persistent) {
-        event.preventDefault();
-    }
-}
+const sizeClass = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-6xl', full: 'h-[calc(100dvh-2rem)] max-w-none' };
 </script>
 
 <template>
     <DialogRoot v-model:open="open">
         <DialogTrigger v-if="$slots.trigger" as-child><slot name="trigger" /></DialogTrigger>
         <DialogPortal>
-            <DialogOverlay class="fixed inset-0 z-50 bg-black/60 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in motion-reduce:animate-none" />
+            <DialogOverlay :class="backdropClass" />
             <DialogContent
                 v-bind="description ? {} : { 'aria-describedby': undefined }"
                 :class="
@@ -49,14 +44,14 @@ function guard(event: Event): void {
                         props.class,
                     )
                 "
-                @escape-key-down="guard"
-                @interact-outside="guard"
+                @escape-key-down="guardClose($event, persistent)"
+                @interact-outside="guardClose($event, persistent)"
             >
                 <div class="flex flex-col gap-1.5 p-5 pr-14 pb-4">
-                    <DialogTitle class="text-lg leading-6 font-semibold">{{ title }}</DialogTitle>
+                    <DialogTitle class="text-lg leading-6 font-semibold break-words">{{ title }}</DialogTitle>
                     <DialogDescription v-if="description" class="text-sm text-muted-foreground">{{ description }}</DialogDescription>
                 </div>
-                <div v-if="$slots.default" class="min-h-0 overflow-y-auto px-5 pt-1 pb-5"><slot /></div>
+                <div v-if="$slots.default" class="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5"><slot /></div>
                 <div v-if="$slots.footer" class="flex flex-col-reverse gap-3 p-5 pt-0 sm:flex-row sm:justify-end"><slot name="footer" /></div>
                 <!-- Last, so opening the dialog focuses its first field or button instead. -->
                 <DialogClose v-if="!persistent" as-child>

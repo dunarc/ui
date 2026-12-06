@@ -11,6 +11,8 @@ const props = withDefaults(
         max?: number;
         tone?: 'primary' | 'success' | 'danger';
         size?: 'sm' | 'md';
+        /** A moving shine, while work is still running. */
+        active?: boolean;
         /** What is progressing, for screen readers. */
         label: string;
         class?: HTMLAttributes['class'];
@@ -30,8 +32,31 @@ const toneClass = { primary: 'bg-primary-ink', success: 'bg-success', danger: 'b
         :class="cn('x-progress w-full overflow-hidden rounded-full bg-muted', size === 'sm' ? 'h-1.5' : 'h-2', props.class)"
     >
         <ProgressIndicator
-            :class="cn('block h-full rounded-full transition-[width] motion-reduce:transition-none', toneClass[tone])"
+            :class="cn('relative block h-full overflow-hidden rounded-full transition-[width] motion-reduce:transition-none', toneClass[tone], active && 'x-progress--active')"
             :style="{ width: `${(clamped / max) * 100}%` }"
         />
     </ProgressRoot>
 </template>
+
+<style scoped>
+.x-progress--active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--card) 45%, transparent), transparent);
+    translate: -100%;
+    animation: x-progress-shine 1.4s ease-in-out infinite;
+}
+
+@keyframes x-progress-shine {
+    to {
+        translate: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .x-progress--active::after {
+        animation: none;
+    }
+}
+</style>
