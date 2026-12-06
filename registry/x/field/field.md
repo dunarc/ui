@@ -1,0 +1,21 @@
+# XField
+
+Label, hint and error around a form control. `XInput` already includes it, so use it directly only when building a new control.
+
+```vue
+<XField label="Notes" hint="Optional" :error="errors.notes" v-slot="{ control }">
+    <MyControl v-bind="control" v-model="notes" />
+</XField>
+```
+
+| Prop | Purpose |
+| --- | --- |
+| `label`, `hint`, `error` | Text. `error` replaces `hint` |
+| `required` | Shows the asterisk and sets `aria-required` |
+| `id` | Control id. Generated when left out |
+
+Slots: default (`{ control }`) and `label-aside` for something opposite the label.
+
+- Always bind `control`. It carries the id and ARIA attributes.
+- `required` does not validate. Validate with your form library and pass the message to `error`.
+- `XFormLabel`, `XFieldHint` and `XErrorTip` are exported for custom layouts.

@@ -1,0 +1,136 @@
+/*
+ * Library styles. Updates replace this file, so put your own values in theme.css.
+ * The doubled selectors make these win over starter-kit colours in your app stylesheet.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root:root {
+    color-scheme: light;
+
+    --background: hsl(0 0% 100%);
+    --foreground: hsl(0 0% 5%);
+    --card: hsl(0 0% 100%);
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --muted: hsl(0 0% 96%);
+    --muted-foreground: hsl(0 0% 40%);
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
+    --accent: var(--muted);
+    --accent-foreground: var(--foreground);
+    --border: hsl(0 0% 84%);
+    --border-strong: hsl(0 0% 68%);
+    --input: var(--border);
+
+    /* Status colours. The *-ink pair is the readable version for text and outlines. */
+    --success: hsl(142 72% 29%);
+    --success-foreground: hsl(0 0% 100%);
+    --warning: hsl(38 92% 50%);
+    --warning-foreground: hsl(0 0% 5%);
+    --info: hsl(217 70% 45%);
+    --info-foreground: hsl(0 0% 100%);
+    --destructive: hsl(0 72% 45%);
+    --destructive-foreground: hsl(0 0% 100%);
+    --destructive-hover: hsl(0 72% 37%);
+    --destructive-ink: hsl(0 72% 42%);
+
+    /* The only drop shadow in the system, for menus. Everything else stays flat. */
+    --elevation-menu: 0 1px 2px hsl(0 0% 5% / 0.06), 0 12px 32px -4px hsl(0 0% 5% / 0.14);
+
+    /* Control sizes follow --control-height and --density, which theme.css sets. */
+    --control-height-xs: max(1.5rem, calc(var(--control-height) - 1rem));
+    --control-height-sm: max(1.75rem, calc(var(--control-height) - 0.5rem));
+    --control-height-lg: calc(var(--control-height) + 0.5rem);
+    --control-x: calc(1rem * var(--density));
+    /* Icons inside a control shrink with it, from 20px down to 14px. */
+    --control-icon: clamp(0.875rem, calc(var(--control-height) * 0.42), 1.25rem);
+    /* Where text starts beside an icon: edge padding, the icon, then a gap. */
+    --control-inset: calc(var(--control-x) + var(--control-icon) + 0.625rem * var(--density));
+    --field-gap: calc(0.5rem * var(--density));
+}
+
+:root.dark {
+    color-scheme: dark;
+
+    --background: hsl(0 0% 6%);
+    --foreground: hsl(0 0% 98%);
+    --card: hsl(0 0% 9%);
+    --muted: hsl(0 0% 14%);
+    --muted-foreground: hsl(0 0% 66%);
+    --border: hsl(0 0% 24%);
+    --border-strong: hsl(0 0% 38%);
+    --destructive-ink: hsl(0 85% 70%);
+    --elevation-menu: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -4px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+    --font-sans: var(--font-family);
+
+    --radius-sm: calc(var(--radius) * 0.5);
+    --radius-md: calc(var(--radius) * 0.75);
+    --radius-lg: var(--radius);
+    --radius-card: calc(var(--radius) * 1.5);
+    --radius-pill: 9999px;
+
+    --spacing-control: var(--control-height);
+    --spacing-control-xs: var(--control-height-xs);
+    --spacing-control-sm: var(--control-height-sm);
+    --spacing-control-lg: var(--control-height-lg);
+    --spacing-control-x: var(--control-x);
+    --spacing-control-icon: var(--control-icon);
+    --spacing-control-inset: var(--control-inset);
+
+    --shadow-menu: var(--elevation-menu);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-ink: var(--primary-ink);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-hover: var(--destructive-hover);
+    --color-destructive-ink: var(--destructive-ink);
+}
+
+@layer base {
+    *,
+    ::before,
+    ::after {
+        border-color: var(--border);
+    }
+
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-family);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+}

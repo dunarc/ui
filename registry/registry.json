@@ -1,0 +1,44 @@
+{
+    "items": [
+        {
+            "name": "core",
+            "description": "Class merging, shared control styles and project defaults. Added by init.",
+            "category": "Core",
+            "files": ["lib/utils.ts", "lib/control.ts"],
+            "dependencies": { "clsx": "^2.1.1", "tailwind-merge": "^3.2.0" },
+            "requires": []
+        },
+        {
+            "name": "button",
+            "description": "Button with severities, schemes, sizes, icons and loading states.",
+            "category": "Form fields",
+            "files": ["button/XButton.vue", "button/variants.ts", "button/index.ts", "button/button.md"],
+            "dependencies": { "class-variance-authority": "^0.7.1", "reka-ui": "^2.9.8" },
+            "requires": ["loaders"]
+        },
+        {
+            "name": "field",
+            "description": "Label, hint and error layout shared by every form control.",
+            "category": "Form fields",
+            "files": ["field/XField.vue", "field/XFormLabel.vue", "field/XFieldHint.vue", "field/XErrorTip.vue", "field/index.ts", "field/field.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "input",
+            "description": "Text input with label, hint, error, icons and password reveal.",
+            "category": "Form fields",
+            "files": ["input/XInput.vue", "input/index.ts", "input/input.md"],
+            "dependencies": { "@lucide/vue": "^1.17.0" },
+            "requires": ["button", "field"]
+        },
+        {
+            "name": "loaders",
+            "description": "Six loading animations: dots, ring, spokes, bars, pulse and bounce.",
+            "category": "Feedback and status",
+            "files": ["loaders/XLoader.vue", "loaders/variants.ts", "loaders/index.ts", "loaders/loaders.md"],
+            "dependencies": {},
+            "requires": []
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "name": "dunarc",
+    "version": "0.1.0",
+    "description": "Flat, themeable Vue components you add to your project and own.",
+    "license": "MIT",
+    "type": "module",
+    "bin": { "dunarc": "dist/index.js" },
+    "files": ["dist"],
+    "engines": { "node": ">=20.19" },
+    "scripts": {
+        "build": "tsup src/index.ts --format esm --target node20 --clean && node scripts/copy-registry.mjs",
+        "prepack": "npm run build"
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.0.0",
+        "commander": "^15.0.0"
+    },
+    "devDependencies": {
+        "tsup": "^9.0.0"
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "name": "dunarc-workspace",
+    "private": true,
+    "type": "module",
+    "workspaces": ["packages/*", "apps/*"],
+    "engines": { "node": ">=20.19" },
+    "scripts": {
+        "dev": "npm run dev -w preview",
+        "build": "npm run build -w dunarc && npm run build -w preview",
+        "test": "vitest run",
+        "types": "vue-tsc --noEmit",
+        "check": "npm run types && npm run test && npm run build"
+    },
+    "devDependencies": {
+        "@lucide/vue": "^1.17.0",
+        "@types/node": "^22.13.5",
+        "@vitejs/plugin-vue": "^6.0.0",
+        "@vue/test-utils": "^2.6.0",
+        "axe-core": "^4.10.0",
+        "class-variance-authority": "^0.7.1",
+        "clsx": "^2.1.1",
+        "jsdom": "^31.0.1",
+        "reka-ui": "^2.9.8",
+        "tailwind-merge": "^3.2.0",
+        "typescript": "^5.9.3",
+        "vite": "^8.0.0",
+        "vitest": "^5.0.5",
+        "vue": "^3.5.13",
+        "vue-tsc": "^3.3.13"
+    }
+}
