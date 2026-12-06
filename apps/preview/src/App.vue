@@ -5,6 +5,7 @@ import { XButton, type XButtonScheme, type XButtonSeverity, type XButtonSize } f
 import { XInput } from '@/components/x/input';
 import { XLoader, xLoaderVariants, type XLoaderVariant } from '@/components/x/loaders';
 import { defaultTheme, densities, isHex, presets, themeRules, type Density, type ThemeOptions } from '../../../packages/cli/src/theme';
+import FormsDemo from './FormsDemo.vue';
 
 const theme = reactive<ThemeOptions>({ ...defaultTheme });
 const primary = ref('');
@@ -109,6 +110,8 @@ function save(): void {
                     <XButton type="submit" block :loading="saving" :loader="loader">Save changes</XButton>
                 </form>
             </section>
+
+            <FormsDemo />
         </main>
     </div>
 </template>

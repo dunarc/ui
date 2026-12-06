@@ -24,7 +24,7 @@ import { XButton } from '@/components/x/button';
 - **Tokens only.** Use `bg-background`, `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary` and the status colours. Never write a hex value or a Tailwind palette colour such as `bg-blue-500`.
 - **Coloured text** uses the readable version: `text-primary-ink`, `text-destructive-ink`. `bg-primary` always pairs with `text-primary-foreground`.
 - **Sizes follow the theme.** Use `h-control`, `h-control-sm`, `px-control-x`, `size-control-icon` for an icon inside a control, `rounded-lg` and `rounded-card`. Never hard-code a control height such as `h-12`.
-- **Brand changes** go in `{{theme}}`, never in a component. Default loader and other settings are in `{{components}}/config.ts`.
+- **Brand changes** go in `{{theme}}`, never in a component. The default loader, country and currency are in `{{components}}/config.ts`.
 - **Mobile first.** Every screen works at 360px wide, then grows with `sm:`, `md:` and `lg:`.
 - **Dark mode** comes from the tokens. If you need a `dark:` class, you are probably missing a token.
 - **Icons** are from `@lucide/vue` with `:stroke-width="1.5"`.

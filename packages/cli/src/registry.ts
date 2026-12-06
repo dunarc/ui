@@ -9,6 +9,8 @@ export type RegistryItem = {
     files: string[];
     dependencies: Record<string, string>;
     requires: string[];
+    /** Added only to Laravel projects. Files are relative to the project root. */
+    laravel?: { files: string[]; composer: Record<string, string> };
 };
 
 const bundled = fileURLToPath(new URL('./registry', import.meta.url));

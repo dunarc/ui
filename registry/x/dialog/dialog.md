@@ -1,0 +1,34 @@
+# XDialog
+
+A modal for a short task or question.
+
+```vue
+<script setup lang="ts">
+import { XButton } from '@/components/x/button';
+import { XDialog } from '@/components/x/dialog';
+import { XInput } from '@/components/x/input';
+</script>
+
+<template>
+    <XDialog v-model:open="open" title="Invite a teammate" description="They will get an email.">
+        <XInput v-model="email" label="Email" type="email" />
+        <template #footer>
+            <XButton severity="neutral" scheme="outline" @click="open = false">Cancel</XButton>
+            <XButton :loading="saving" @click="invite">Send invite</XButton>
+        </template>
+    </XDialog>
+</template>
+```
+
+| Prop | Purpose |
+| --- | --- |
+| `v-model:open` | Boolean |
+| `title` | Required |
+| `description` | One sentence under the title |
+| `size` | `sm`, `md` or `lg` |
+| `persistent` | Only your own buttons can close it. Use while saving |
+
+Slots: default, `footer`, and `trigger` for one button that opens it.
+
+- It has a border, never a shadow.
+- Put the main action last in the footer.

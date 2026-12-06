@@ -1,5 +1,6 @@
 import { NAME, SKILL } from './brand';
 import {
+    composerCommand,
     detectProject,
     gitIgnored,
     hash,
@@ -59,9 +60,18 @@ async function copyItem(
     const written: string[] = [];
     const kept: string[] = [];
 
-    for (const file of item.files) {
-        const path = `${config.components}/${file}`;
-        const content = localise(readRegistryFile('x', file), config);
+    // Keys in dunarc.json, with where each file comes from and goes to.
+    const files = [
+        ...item.files.map((file) => ({ key: file, source: `x/${file}`, path: `${config.components}/${file}` })),
+        ...(config.laravel ? (item.laravel?.files ?? []) : []).map((file) => ({
+            key: `laravel/${file}`,
+            source: `laravel/${file}`,
+            path: file,
+        })),
+    ];
+
+    for (const { key, source, path } of files) {
+        const content = localise(readRegistryFile(source), config);
         const current = read(cwd, path);
 
         if (current !== undefined && current !== content && !(await replace(path))) {
@@ -74,7 +84,7 @@ async function copyItem(
             written.push(path);
         }
 
-        hashes[file] = hash(content);
+        hashes[key] = hash(content);
     }
 
     config.installed[item.name] = hashes;
@@ -156,9 +166,11 @@ export async function add(cwd: string, names: string[], options: AddOptions): Pr
 
     const result: AddResult = { added: [], written: [], kept: [] };
     const dependencies: Record<string, string> = {};
+    const composer: Record<string, string> = {};
 
     for (const item of resolveItems(['core', ...names])) {
         Object.assign(dependencies, item.dependencies);
+        Object.assign(composer, config.laravel ? item.laravel?.composer : {});
 
         // Something another component needs is left exactly as the project has it.
         if (config.installed[item.name] && !names.includes(item.name)) {
@@ -175,6 +187,12 @@ export async function add(cwd: string, names: string[], options: AddOptions): Pr
     config.version = options.version;
     writeConfig(cwd, config);
     install(cwd, dependencies, options.install);
+
+    const composerInstall = options.install ? composerCommand(cwd, composer) : undefined;
+
+    if (composerInstall) {
+        runInstall(cwd, composerInstall);
+    }
 
     return result;
 }

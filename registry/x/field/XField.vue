@@ -13,16 +13,20 @@ const props = defineProps<{
     /** Replaces the hint while it is set. */
     error?: string;
     required?: boolean;
+    /** The control is a set of options, so the label names the set instead of one input. */
+    group?: boolean;
     class?: HTMLAttributes['class'];
 }>();
 
 const fallbackId = useId();
 const controlId = computed(() => props.id ?? fallbackId);
+const labelId = computed(() => `${controlId.value}-label`);
 const messageId = computed(() => `${controlId.value}-message`);
 
-/** Bind these to the control so screen readers read its message and state. */
+/** Bind these to the control so screen readers read its label, message and state. */
 const control = computed(() => ({
     id: controlId.value,
+    ...(props.group && props.label ? { 'aria-labelledby': labelId.value } : {}),
     'aria-describedby': props.error || props.hint ? messageId.value : undefined,
     'aria-invalid': props.error ? (true as const) : undefined,
     'aria-required': props.required ? (true as const) : undefined,
@@ -30,9 +34,11 @@ const control = computed(() => ({
 </script>
 
 <template>
-    <div :class="cn('x-field flex w-full flex-col gap-(--field-gap)', props.class)">
+    <div :class="cn('x-field flex w-full min-w-0 flex-col gap-(--field-gap)', props.class)">
         <div v-if="label || $slots['label-aside']" class="flex items-center justify-between gap-3">
-            <XFormLabel v-if="label" :for="controlId" :required="required">{{ label }}</XFormLabel>
+            <XFormLabel v-if="label" :id="labelId" :for="group ? undefined : controlId" :required="required">
+                {{ label }}
+            </XFormLabel>
             <slot name="label-aside" />
         </div>
         <slot :control="control" />

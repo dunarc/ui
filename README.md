@@ -19,6 +19,7 @@ npm run check    # types, tests and build
 | Folder | Contents |
 | --- | --- |
 | `registry/x` | Component source, with an AI guide beside each one |
+| `registry/laravel` | PHP files that some components add to Laravel projects |
 | `registry/registry.json` | What each component contains and needs |
 | `registry/css/base.css` | Tokens |
 | `registry/ai` | AI guidelines that `init` installs |

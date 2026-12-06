@@ -83,6 +83,24 @@
 
     --shadow-menu: var(--elevation-menu);
 
+    --animate-pop-in: x-pop 120ms ease-out;
+    --animate-pop-out: x-pop 90ms ease-in reverse forwards;
+    --animate-fade-in: x-fade 150ms ease-out;
+    --animate-fade-out: x-fade 120ms ease-in reverse forwards;
+
+    @keyframes x-pop {
+        from {
+            opacity: 0;
+            scale: 0.97;
+        }
+    }
+
+    @keyframes x-fade {
+        from {
+            opacity: 0;
+        }
+    }
+
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);

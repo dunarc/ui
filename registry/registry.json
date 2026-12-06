@@ -4,17 +4,81 @@
             "name": "core",
             "description": "Class merging, shared control styles and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/control.ts"],
-            "dependencies": { "clsx": "^2.1.1", "tailwind-merge": "^3.2.0" },
+            "files": ["lib/utils.ts", "lib/control.ts", "lib/format-input.ts"],
+            "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0"},
             "requires": []
+        },
+        {
+            "name": "avatar",
+            "description": "Photo with initials as a fallback.",
+            "category": "Data display",
+            "files": ["avatar/XAvatar.vue", "avatar/index.ts", "avatar/avatar.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "avatar-field",
+            "description": "Photo upload with cropping and removal.",
+            "category": "Form fields",
+            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarField.vue", "avatar-field/index.ts", "avatar-field/avatar-field.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "vue-advanced-cropper": "^2.8.9"},
+            "requires": ["avatar", "button", "dialog", "field"]
         },
         {
             "name": "button",
             "description": "Button with severities, schemes, sizes, icons and loading states.",
             "category": "Form fields",
             "files": ["button/XButton.vue", "button/variants.ts", "button/index.ts", "button/button.md"],
-            "dependencies": { "class-variance-authority": "^0.7.1", "reka-ui": "^2.9.8" },
+            "dependencies": {"class-variance-authority": "^0.7.1", "reka-ui": "^2.12.0"},
             "requires": ["loaders"]
+        },
+        {
+            "name": "checkbox",
+            "description": "Checkbox with label, hint, error and a partly-checked state.",
+            "category": "Form fields",
+            "files": ["checkbox/XCheckbox.vue", "checkbox/index.ts", "checkbox/checkbox.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["field"]
+        },
+        {
+            "name": "combobox",
+            "description": "Searchable option list behind a trigger you design. Powers the selects.",
+            "category": "Form fields",
+            "files": ["combobox/XCombobox.vue", "combobox/index.ts", "combobox/search.ts", "combobox/types.ts", "combobox/combobox.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "countries",
+            "description": "Country names and flags. Flags load only when shown.",
+            "category": "Form fields",
+            "files": ["countries/XFlag.vue", "countries/countries.ts", "countries/flags.ts", "countries/index.ts", "countries/countries.md"],
+            "dependencies": {"country-flag-icons": "^1.6.20"},
+            "requires": ["combobox"]
+        },
+        {
+            "name": "country-select",
+            "description": "Searchable country select with flags.",
+            "category": "Form fields",
+            "files": ["country-select/XCountrySelect.vue", "country-select/index.ts", "country-select/country-select.md"],
+            "dependencies": {},
+            "requires": ["countries", "select"]
+        },
+        {
+            "name": "date-picker",
+            "description": "Date, date and time, time, or date range.",
+            "category": "Form fields",
+            "files": ["date-picker/XDateCalendar.vue", "date-picker/XDateJumper.vue", "date-picker/XDatePicker.vue", "date-picker/dates.ts", "date-picker/index.ts", "date-picker/date-picker.md"],
+            "dependencies": {"@internationalized/date": "^3.12.4", "@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button", "field"]
+        },
+        {
+            "name": "dialog",
+            "description": "Modal dialog with title, scrolling body and footer.",
+            "category": "Overlays",
+            "files": ["dialog/XDialog.vue", "dialog/index.ts", "dialog/dialog.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button"]
         },
         {
             "name": "field",
@@ -25,11 +89,19 @@
             "requires": []
         },
         {
+            "name": "file-picker",
+            "description": "Drop zone with type and size checks, a file list and upload progress.",
+            "category": "Form fields",
+            "files": ["file-picker/XFilePicker.vue", "file-picker/files.ts", "file-picker/index.ts", "file-picker/file-picker.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "field", "progress"]
+        },
+        {
             "name": "input",
             "description": "Text input with label, hint, error, icons and password reveal.",
             "category": "Form fields",
             "files": ["input/XInput.vue", "input/index.ts", "input/input.md"],
-            "dependencies": { "@lucide/vue": "^1.17.0" },
+            "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["button", "field"]
         },
         {
@@ -39,6 +111,119 @@
             "files": ["loaders/XLoader.vue", "loaders/variants.ts", "loaders/index.ts", "loaders/loaders.md"],
             "dependencies": {},
             "requires": []
+        },
+        {
+            "name": "media-picker",
+            "description": "Image gallery, featured image or logo, filled from your media library.",
+            "category": "Form fields",
+            "files": ["media-picker/XMediaPicker.vue", "media-picker/XMediaTile.vue", "media-picker/index.ts", "media-picker/types.ts", "media-picker/media-picker.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "field"]
+        },
+        {
+            "name": "money-input",
+            "description": "Amount input that stores whole minor units, such as cents.",
+            "category": "Form fields",
+            "files": ["money-input/XMoneyInput.vue", "money-input/index.ts", "money-input/money.ts", "money-input/money-input.md"],
+            "dependencies": {},
+            "requires": ["field"]
+        },
+        {
+            "name": "number-field",
+            "description": "Number input with minus and plus buttons.",
+            "category": "Form fields",
+            "files": ["number-field/XNumberField.vue", "number-field/index.ts", "number-field/number-field.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["field"]
+        },
+        {
+            "name": "otp-input",
+            "description": "One-time code boxes with paste and autofill.",
+            "category": "Form fields",
+            "files": ["otp-input/XOtpInput.vue", "otp-input/index.ts", "otp-input/otp-input.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["field"]
+        },
+        {
+            "name": "phone-input",
+            "description": "International phone input with a country picker. Adds Laravel validation.",
+            "category": "Form fields",
+            "files": ["phone-input/XPhoneInput.vue", "phone-input/index.ts", "phone-input/phone.ts", "phone-input/phone-input.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "libphonenumber-js": "^1.13.18", "reka-ui": "^2.12.0"},
+            "requires": ["combobox", "countries", "field"],
+            "laravel": {"files": ["app/Actions/Phone/NormalizePhoneNumber.php", "app/Rules/PhoneNumber.php"], "composer": {"giggsey/libphonenumber-for-php": "^9.0"}}
+        },
+        {
+            "name": "progress",
+            "description": "Progress bar.",
+            "category": "Feedback and status",
+            "files": ["progress/XProgress.vue", "progress/index.ts", "progress/progress.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "radio-cards",
+            "description": "Radio options as cards with descriptions and icons.",
+            "category": "Form fields",
+            "files": ["radio-cards/XRadioCards.vue", "radio-cards/index.ts", "radio-cards/radio-cards.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["field", "radio-group"]
+        },
+        {
+            "name": "radio-group",
+            "description": "Radio options in a list or row.",
+            "category": "Form fields",
+            "files": ["radio-group/XRadioGroup.vue", "radio-group/index.ts", "radio-group/types.ts", "radio-group/radio-group.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["field"]
+        },
+        {
+            "name": "select",
+            "description": "Single or multiple select with search, groups, chips and clear.",
+            "category": "Form fields",
+            "files": ["select/XSelect.vue", "select/index.ts", "select/select.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["combobox", "field"]
+        },
+        {
+            "name": "select-button",
+            "description": "Segmented buttons for a few short choices.",
+            "category": "Form fields",
+            "files": ["select-button/XSelectButton.vue", "select-button/index.ts", "select-button/types.ts", "select-button/select-button.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["field"]
+        },
+        {
+            "name": "switch",
+            "description": "On and off switch.",
+            "category": "Form fields",
+            "files": ["switch/XSwitch.vue", "switch/index.ts", "switch/switch.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["field"]
+        },
+        {
+            "name": "textarea",
+            "description": "Multi-line text input that can grow with its text.",
+            "category": "Form fields",
+            "files": ["textarea/XTextarea.vue", "textarea/index.ts", "textarea/textarea.md"],
+            "dependencies": {},
+            "requires": ["field"]
+        },
+        {
+            "name": "user-select",
+            "description": "Searchable people select with avatars.",
+            "category": "Form fields",
+            "files": ["user-select/XUserSelect.vue", "user-select/index.ts", "user-select/user-select.md"],
+            "dependencies": {},
+            "requires": ["avatar", "select"]
+        },
+        {
+            "name": "value-stepper",
+            "description": "Previous and next buttons around a value, such as a month.",
+            "category": "Form fields",
+            "files": ["value-stepper/XValueStepper.vue", "value-stepper/index.ts", "value-stepper/value-stepper.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button"]
         }
     ]
 }

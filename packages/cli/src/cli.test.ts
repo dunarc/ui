@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { xLoaderVariants } from '../../../registry/x/loaders/variants';
 import { add, init } from './commands';
-import { installCommand, readConfig } from './project';
+import { composerCommand, installCommand, readConfig } from './project';
 import { items, registryDir } from './registry';
 import { brandVars, contrast, defaultTheme, loaders, themeFile } from './theme';
 
@@ -43,7 +43,7 @@ describe('registry', () => {
     it('declares everything each component imports', () => {
         for (const item of items) {
             const source = item.files.filter((file) => !file.endsWith('.md')).map((file) => text(registryDir, `x/${file}`)).join('\n');
-            const imports = [...source.matchAll(/from '([^'.][^']*)'/g)].map((match) => match[1]!).filter((name) => name !== 'vue');
+            const imports = [...source.matchAll(/(?:from |import\(|import )'([^'.][^']*)'/g)].map((match) => match[1]!).filter((name) => name !== 'vue');
 
             for (const name of imports) {
                 const local = name.match(/^@\/components\/x\/([^/]+)/)?.[1];
@@ -51,7 +51,7 @@ describe('registry', () => {
                 if (local) {
                     expect(['lib', 'config', item.name, ...item.requires], `${item.name} imports ${name}`).toContain(local);
                 } else {
-                    expect(Object.keys(item.dependencies), `${item.name} imports ${name}`).toContain(name);
+                    expect(Object.keys(item.dependencies), `${item.name} imports ${name}`).toContain(name.match(/^(?:@[^/]+\/)?[^/]+/)![0]);
                 }
             }
         }
@@ -174,6 +174,41 @@ describe('add', () => {
 
         await expect(add(cwd, ['button', 'nope'], addOptions)).rejects.toThrow('"nope"');
         expect(existsSync(join(cwd, 'resources/js/components/x/button'))).toBe(false);
+    });
+});
+
+describe('Laravel files', () => {
+    const rule = 'app/Rules/PhoneNumber.php';
+
+    it('come with the component, and edits to them are kept', async () => {
+        const cwd = project();
+        await init(cwd, initOptions);
+        await add(cwd, ['phone-input'], addOptions);
+
+        expect(text(cwd, rule)).toContain('namespace App\\Rules;');
+        expect(readConfig(cwd)!.installed['phone-input']).toHaveProperty([`laravel/${rule}`]);
+
+        writeFileSync(join(cwd, rule), 'edited');
+        expect((await add(cwd, ['phone-input'], addOptions)).kept).toEqual([rule]);
+    });
+
+    it('stay out of plain Vue projects', async () => {
+        const cwd = mkdtempSync(join(tmpdir(), 'dunarc-'));
+        mkdirSync(join(cwd, 'src'));
+        writeFileSync(join(cwd, 'package.json'), JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0' } }));
+        writeFileSync(join(cwd, 'src/style.css'), "@import 'tailwindcss';\n");
+        await init(cwd, initOptions);
+        await add(cwd, ['phone-input'], addOptions);
+
+        expect(existsSync(join(cwd, 'src/components/x/phone-input/XPhoneInput.vue'))).toBe(true);
+        expect(existsSync(join(cwd, 'app'))).toBe(false);
+    });
+
+    it('need only the Composer packages that are missing', () => {
+        const cwd = project({ 'composer.json': JSON.stringify({ require: { 'a/b': '^1.0' } }) });
+
+        expect(composerCommand(cwd, { 'a/b': '^1.0', 'c/d': '^2.0' })).toEqual(['composer', 'require', 'c/d:^2.0']);
+        expect(composerCommand(cwd, { 'a/b': '^1.0' })).toBeUndefined();
     });
 });
 

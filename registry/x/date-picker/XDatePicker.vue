@@ -1,0 +1,238 @@
+<script setup lang="ts">
+import { getLocalTimeZone, today, type DateValue } from '@internationalized/date';
+import { CalendarDays, Clock, X } from '@lucide/vue';
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger, type DateRange } from 'reka-ui';
+import { computed, ref, shallowRef, watch } from 'vue';
+import type { HTMLAttributes } from 'vue';
+import { XButton } from '@/components/x/button';
+import { XField } from '@/components/x/field';
+import { focusClass, groupClass, menuClass } from '@/components/x/lib/control';
+import { cn } from '@/components/x/lib/utils';
+import { currentTime, formatValue, isoDay, isoTime, toDay, toTime, type XDateMode, type XDateValue, type XHourCycle } from './dates';
+import XDateCalendar from './XDateCalendar.vue';
+import XDateJumper from './XDateJumper.vue';
+
+defineOptions({ inheritAttrs: false });
+
+/** 2026-12-06, 2026-12-06T09:30, 09:30, or { start, end } for a range. Empty is null. */
+const model = defineModel<XDateValue>({ default: null });
+
+const props = withDefaults(
+    defineProps<{
+        mode?: XDateMode;
+        /** First day that can be picked, such as 2026-12-06. */
+        min?: string;
+        /** Last day that can be picked. */
+        max?: string;
+        hourCycle?: XHourCycle;
+        minuteStep?: number;
+        clearable?: boolean;
+        placeholder?: string;
+        id?: string;
+        label?: string;
+        hint?: string;
+        error?: string;
+        required?: boolean;
+        disabled?: boolean;
+        /** Adds hidden inputs for native form submission. A range adds name[start] and name[end]. */
+        name?: string;
+        class?: HTMLAttributes['class'];
+    }>(),
+    { mode: 'date', hourCycle: '24', minuteStep: 1 },
+);
+
+const placeholders = { date: 'Pick a date', datetime: 'Pick a date and time', time: 'Pick a time', range: 'Pick a date range' };
+
+const open = ref(false);
+const month = shallowRef<DateValue>(today(getLocalTimeZone()));
+/** A range being picked. It reaches the model once both ends are chosen. */
+const draft = shallowRef<DateRange | null>(null);
+
+const text = computed(() => (typeof model.value === 'string' ? model.value : ''));
+const display = computed(() => formatValue(model.value, props.mode, props.hourCycle));
+const minDay = computed(() => toDay(props.min));
+const maxDay = computed(() => toDay(props.max));
+const time = computed(() => toTime(text.value));
+
+const todayBlocked = computed(() => {
+    const day = today(getLocalTimeZone());
+
+    return props.mode !== 'time' && (allowed(day).compare(day) !== 0);
+});
+
+const hiddenInputs = computed((): [string, string][] => {
+    if (!props.name) {
+        return [];
+    }
+
+    return model.value && typeof model.value === 'object'
+        ? [
+              [`${props.name}[start]`, model.value.start],
+              [`${props.name}[end]`, model.value.end],
+          ]
+        : [[props.name, text.value]];
+});
+
+function allowed(day: DateValue): DateValue {
+    if (minDay.value && day.compare(minDay.value) < 0) {
+        return minDay.value;
+    }
+
+    return maxDay.value && day.compare(maxDay.value) > 0 ? maxDay.value : day;
+}
+
+watch(open, (isOpen) => {
+    if (!isOpen) {
+        return;
+    }
+
+    const range = model.value && typeof model.value === 'object' ? model.value : undefined;
+    const start = toDay(range?.start);
+
+    draft.value = start ? { start, end: toDay(range?.end) } : null;
+    month.value = start ?? toDay(text.value) ?? allowed(today(getLocalTimeZone()));
+});
+
+function pick(value: DateValue | DateRange): void {
+    if ('start' in value) {
+        draft.value = value;
+
+        if (value.start && value.end) {
+            model.value = { start: isoDay(value.start), end: isoDay(value.end) };
+            open.value = false;
+        }
+    } else if (props.mode === 'datetime') {
+        model.value = `${isoDay(value)}T${time.value || currentTime(props.minuteStep)}`;
+    } else {
+        model.value = isoDay(value);
+        open.value = false;
+    }
+}
+
+function writeTime(next: string): void {
+    model.value = props.mode === 'time' ? next : `${isoDay(toDay(text.value) ?? allowed(today(getLocalTimeZone())))}T${next}`;
+}
+
+function pickNow(): void {
+    const day = isoDay(today(getLocalTimeZone()));
+
+    if (props.mode === 'range') {
+        model.value = { start: day, end: day };
+    } else if (props.mode === 'date') {
+        model.value = day;
+    } else {
+        model.value = props.mode === 'time' ? currentTime(props.minuteStep) : `${day}T${currentTime(props.minuteStep)}`;
+    }
+
+    open.value = false;
+}
+
+const hour24 = computed(() => Number(time.value.slice(0, 2)));
+const minuteNumber = computed(() => Number(time.value.slice(3)));
+
+const hour = computed({
+    get: () => (time.value === '' ? '' : props.hourCycle === '24' ? hour24.value : hour24.value % 12 || 12),
+    set: (value) => {
+        const next = Number(value);
+
+        writeTime(isoTime(props.hourCycle === '24' ? next : (next % 12) + (hour24.value >= 12 ? 12 : 0), minuteNumber.value));
+    },
+});
+
+const minute = computed({
+    get: () => (time.value === '' ? '' : minuteNumber.value),
+    set: (value) => writeTime(isoTime(hour24.value, Number(value))),
+});
+
+const period = computed({
+    get: () => (hour24.value < 12 ? 'AM' : 'PM'),
+    set: (value) => writeTime(isoTime((hour24.value % 12) + (value === 'PM' ? 12 : 0), minuteNumber.value)),
+});
+
+const hourOptions = computed(() =>
+    props.hourCycle === '24'
+        ? Array.from({ length: 24 }, (_, value) => ({ value, label: String(value).padStart(2, '0') }))
+        : Array.from({ length: 12 }, (_, index) => ({ value: index || 12, label: String(index || 12) })),
+);
+
+// A stored minute that is off the step still has to show.
+const minuteOptions = computed(() =>
+    Array.from({ length: 60 }, (_, value) => ({ value, label: String(value).padStart(2, '0') })).filter(
+        ({ value }) => value % props.minuteStep === 0 || value === minute.value,
+    ),
+);
+</script>
+
+<template>
+    <XField v-slot="{ control }" :id="id" :label="label" :hint="hint" :error="error" :required="required">
+        <PopoverRoot v-model:open="open">
+            <PopoverAnchor as-child>
+                <div :class="cn('x-date-picker', groupClass, props.class)">
+                    <PopoverTrigger as-child>
+                        <button
+                            v-bind="$attrs"
+                            :id="control.id"
+                            type="button"
+                            data-control
+                            :disabled="disabled"
+                            :aria-label="[label ?? $attrs['aria-label'], display || placeholder || placeholders[mode], required && 'required'].filter(Boolean).join(', ')"
+                            :aria-describedby="control['aria-describedby']"
+                            :aria-invalid="control['aria-invalid']"
+                            class="flex min-w-0 flex-1 items-center gap-2.5 rounded-[inherit] px-control-x text-start outline-none disabled:cursor-not-allowed"
+                        >
+                            <component :is="mode === 'time' ? Clock : CalendarDays" class="size-control-icon shrink-0 text-muted-foreground" :stroke-width="1.5" />
+                            <span :class="cn('truncate tabular-nums', !display && 'text-muted-foreground')">{{ display || placeholder || placeholders[mode] }}</span>
+                        </button>
+                    </PopoverTrigger>
+                    <button
+                        v-if="clearable && display && !disabled"
+                        type="button"
+                        :class="cn('mr-control-x inline-flex size-6 shrink-0 items-center justify-center self-center rounded-sm text-muted-foreground hover:text-foreground', focusClass)"
+                        :aria-label="label ? `Clear ${label}` : 'Clear'"
+                        @click="model = null"
+                    >
+                        <X class="size-4" :stroke-width="1.5" />
+                    </button>
+                </div>
+            </PopoverAnchor>
+            <PopoverPortal>
+                <PopoverContent
+                    align="start"
+                    :side-offset="4"
+                    prioritize-position
+                    :collision-padding="8"
+                    :aria-label="label ?? placeholders[mode]"
+                    :class="cn(menuClass, 'max-h-[calc(100dvh-1rem)] overflow-y-auto p-3')"
+                >
+                    <XDateCalendar
+                        v-if="mode !== 'time'"
+                        v-model:month="month"
+                        :value="mode === 'range' ? draft : (toDay(text) ?? null)"
+                        :range="mode === 'range'"
+                        :min="minDay"
+                        :max="maxDay"
+                        @pick="pick"
+                    />
+                    <div
+                        v-if="mode === 'time' || mode === 'datetime'"
+                        :class="cn('flex items-center justify-center gap-1.5', mode === 'datetime' && 'mt-2 border-t border-border pt-3')"
+                    >
+                        <XDateJumper v-model="hour" label="Hour" :options="hourOptions" />
+                        <span class="text-muted-foreground" aria-hidden="true">:</span>
+                        <XDateJumper v-model="minute" label="Minute" :options="minuteOptions" />
+                        <XDateJumper
+                            v-if="hourCycle === '12'"
+                            v-model="period"
+                            label="AM or PM"
+                            :options="[{ value: 'AM', label: 'AM' }, { value: 'PM', label: 'PM' }]"
+                        />
+                    </div>
+                    <XButton block size="sm" severity="neutral" scheme="ghost" class="mt-2" :disabled="todayBlocked" @click="pickNow">
+                        {{ mode === 'time' || mode === 'datetime' ? 'Now' : 'Today' }}
+                    </XButton>
+                </PopoverContent>
+            </PopoverPortal>
+        </PopoverRoot>
+        <input v-for="[key, value] in hiddenInputs" :key="key" type="hidden" :name="key" :value="value" />
+    </XField>
+</template>

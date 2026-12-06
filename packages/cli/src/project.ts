@@ -166,6 +166,13 @@ export function installCommand(cwd: string, dependencies: Record<string, string>
     return [manager, manager === 'npm' ? 'install' : 'add', ...missing.map(([name, range]) => `${name}@${range}`)];
 }
 
+export function composerCommand(cwd: string, dependencies: Record<string, string>): string[] | undefined {
+    const { require = {} } = JSON.parse(read(cwd, 'composer.json') ?? '{}') as { require?: Record<string, string> };
+    const missing = Object.entries(dependencies).filter(([name]) => !require[name]);
+
+    return missing.length > 0 ? ['composer', 'require', ...missing.map(([name, range]) => `${name}:${range}`)] : undefined;
+}
+
 export function runInstall(cwd: string, [command, ...args]: string[]): void {
     const windows = process.platform === 'win32';
     const result = spawnSync(command!, windows ? args.map((arg) => `"${arg}"`) : args, { cwd, stdio: 'inherit', shell: windows });

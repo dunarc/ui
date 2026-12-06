@@ -1,0 +1,408 @@
+// @vitest-environment jsdom
+import { flushPromises, mount } from '@vue/test-utils';
+import axe from 'axe-core';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, ref } from 'vue';
+import type { Component } from 'vue';
+import { XAvatar } from './avatar';
+import { XAvatarField } from './avatar-field';
+import { XCheckbox } from './checkbox';
+import { searchOptions } from './combobox';
+import { countryOptions } from './countries';
+import { XCountrySelect } from './country-select';
+import { XDatePicker } from './date-picker';
+import { formatValue } from './date-picker/dates';
+import { XDialog } from './dialog';
+import { XFilePicker, matchesAccept } from './file-picker';
+import { XMediaPicker } from './media-picker';
+import { XMoneyInput } from './money-input';
+import { currencyDigits, formatTyped, fromMinor, toMinor } from './money-input/money';
+import { XNumberField } from './number-field';
+import { XOtpInput } from './otp-input';
+import { XPhoneInput, isPhoneValid } from './phone-input';
+import { XProgress } from './progress';
+import { XRadioCards } from './radio-cards';
+import { XRadioGroup } from './radio-group';
+import { XSelect } from './select';
+import { XSelectButton } from './select-button';
+import { XSwitch } from './switch';
+import { XTextarea } from './textarea';
+import { XUserSelect } from './user-select';
+import { XValueStepper } from './value-stepper';
+
+const options = [
+    { value: 'a', label: 'Abuja' },
+    { value: 'l', label: 'Lagos', keywords: 'Eko' },
+    { value: 'k', label: 'Kano', disabled: true },
+];
+
+beforeAll(() => {
+    // Layout features that jsdom does not have.
+    globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+    Element.prototype.scrollIntoView = () => {};
+    Element.prototype.hasPointerCapture = () => false;
+});
+
+afterEach(() => document.body.replaceChildren());
+
+/** Mounts with a working v-model, and returns the live value. */
+function field<T>(component: Component, initial: T, props: Record<string, unknown> = {}) {
+    const value = ref(initial) as { value: T };
+    const wrapper = mount(
+        defineComponent(() => () => h(component, { ...props, modelValue: value.value, 'onUpdate:modelValue': (next: T) => (value.value = next) })),
+        { attachTo: document.body },
+    );
+
+    return { value, wrapper };
+}
+
+async function violations(): Promise<string[]> {
+    const result = await axe.run(document.body, {
+        rules: { 'color-contrast': { enabled: false }, region: { enabled: false }, 'aria-hidden-focus': { enabled: false } },
+    });
+
+    return result.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(' ')}`);
+}
+
+const listOptions = () => [...document.querySelectorAll<HTMLElement>('[role=option]')];
+
+async function choose(label: string): Promise<void> {
+    listOptions().find((option) => option.textContent!.includes(label))!.click();
+    await flushPromises();
+}
+
+describe('accessibility', () => {
+    const common = { label: 'City', error: 'Choose one.', required: true };
+
+    it.each<[string, Component, Record<string, unknown>]>([
+        ['XTextarea', XTextarea, common],
+        ['XCheckbox', XCheckbox, common],
+        ['XSwitch', XSwitch, { label: 'Emails', hint: 'Daily' }],
+        ['XRadioGroup', XRadioGroup, { ...common, options }],
+        ['XRadioCards', XRadioCards, { ...common, options }],
+        ['XSelectButton', XSelectButton, { ...common, options }],
+        ['XNumberField', XNumberField, common],
+        ['XOtpInput', XOtpInput, common],
+        ['XSelect', XSelect, { ...common, options, clearable: true, modelValue: 'a' }],
+        ['XSelect chips', XSelect, { ...common, options, multiple: true, display: 'chips', modelValue: ['a', 'l'] }],
+        ['XCountrySelect', XCountrySelect, { ...common, modelValue: 'NG' }],
+        ['XUserSelect', XUserSelect, { ...common, options, modelValue: 'a' }],
+        ['XPhoneInput', XPhoneInput, common],
+        ['XMoneyInput', XMoneyInput, common],
+        ['XDatePicker', XDatePicker, { ...common, clearable: true, modelValue: '2026-12-06' }],
+        ['XFilePicker', XFilePicker, { ...common, modelValue: [new File(['a'], 'a.pdf')], existing: [{ id: 1, name: 'b.pdf' }] }],
+        ['XMediaPicker', XMediaPicker, { ...common, items: [{ id: 1, name: 'Front', url: null }] }],
+        ['XMediaPicker logo', XMediaPicker, { ...common, variant: 'logo' }],
+        ['XAvatarField', XAvatarField, { name: 'Ada Lovelace', src: '/ada.jpg', error: 'Too large.' }],
+        ['XAvatar', XAvatar, { name: 'Ada Lovelace' }],
+        ['XProgress', XProgress, { value: 40, label: 'Uploading' }],
+        ['XValueStepper', XValueStepper, { value: 'December' }],
+    ])('%s has no violations', async (_name, component, props) => {
+        const wrapper = mount(component, { props, attachTo: document.body });
+
+        expect(await violations()).toEqual([]);
+        wrapper.unmount();
+    });
+});
+
+describe('XSelect', () => {
+    it('picks one option, closes, and clears to null', async () => {
+        const { value, wrapper } = field<string | null>(XSelect, null, { label: 'City', options, clearable: true });
+
+        await wrapper.get('[role=combobox]').trigger('click');
+        await flushPromises();
+        expect(await violations()).toEqual([]);
+        await choose('Lagos');
+
+        expect(value.value).toBe('l');
+        expect(wrapper.get('[role=combobox]').attributes('aria-expanded')).toBe('false');
+        await wrapper.get('[aria-label="Clear City"]').trigger('click');
+        expect(value.value).toBeNull();
+        wrapper.unmount();
+    });
+
+    it('keeps the choice when it is picked again', async () => {
+        const { value, wrapper } = field<string | null>(XSelect, 'l', { label: 'City', options });
+
+        await wrapper.get('[role=combobox]').trigger('click');
+        await flushPromises();
+        await choose('Lagos');
+
+        expect(value.value).toBe('l');
+        expect(wrapper.get('[role=combobox]').attributes('aria-expanded')).toBe('false');
+        wrapper.unmount();
+    });
+
+    it('toggles several, stays open, and removes a chip', async () => {
+        const { value, wrapper } = field<string[]>(XSelect, [], { label: 'City', options, multiple: true, display: 'chips' });
+
+        await wrapper.get('[role=combobox]').trigger('click');
+        await flushPromises();
+        await choose('Abuja');
+        await choose('Lagos');
+
+        expect(value.value).toEqual(['a', 'l']);
+        expect(wrapper.get('[role=combobox]').attributes('aria-expanded')).toBe('true');
+        await wrapper.get('[aria-label="Remove Abuja"]').trigger('click');
+        expect(value.value).toEqual(['l']);
+        wrapper.unmount();
+    });
+
+    it('filters by label and keyword', async () => {
+        const { wrapper } = field<string | null>(XSelect, null, { label: 'City', options, filter: true });
+
+        await wrapper.get('[role=combobox]').trigger('click');
+        await flushPromises();
+
+        const search = document.querySelector<HTMLInputElement>('[role=searchbox]')!;
+        search.value = 'eko';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await flushPromises();
+
+        expect(listOptions().map((option) => option.textContent!.trim())).toEqual(['Lagos']);
+        expect(await violations()).toEqual([]);
+        wrapper.unmount();
+    });
+
+    it('ignores accents and puts the best match first', () => {
+        const list = [
+            { value: 'x', label: 'North Côte' },
+            { value: 'CI', label: 'Côte d’Ivoire' },
+        ];
+
+        expect(searchOptions(list, 'cote').map((option) => option.value)).toEqual(['CI', 'x']);
+    });
+});
+
+describe('XSelectButton', () => {
+    it('handles booleans and does not switch off by default', async () => {
+        const { value, wrapper } = field<boolean | null>(XSelectButton, false, {
+            'aria-label': 'Active',
+            options: [{ value: true, label: 'Yes' }, { value: false, label: 'No' }],
+        });
+        const [yes, no] = wrapper.findAll('button');
+
+        await no!.trigger('click');
+        expect(value.value).toBe(false);
+        await yes!.trigger('click');
+        expect(value.value).toBe(true);
+    });
+});
+
+describe('countries', () => {
+    it('lists the project country first, and no organisations', () => {
+        const codes = countryOptions.map((option) => option.value);
+
+        expect(codes[0]).toBe('US');
+        expect(codes).toContain('NG');
+        expect(codes).not.toContain('EU');
+        expect(codes.length).toBeGreaterThan(240);
+    });
+});
+
+describe('XPhoneInput', () => {
+    it('gives E.164 as you type', async () => {
+        const { value, wrapper } = field<string>(XPhoneInput, '', { label: 'Phone' });
+
+        await wrapper.get('input[type=tel]').setValue('2025550123');
+
+        expect(value.value).toBe('+12025550123');
+        expect(wrapper.get<HTMLInputElement>('input[type=tel]').element.value).toBe('(202) 555-0123');
+    });
+
+    it.each(['+2348012345678', '2348012345678'])('reads a stored %s without changing it', (stored) => {
+        const { value, wrapper } = field<string>(XPhoneInput, stored, { label: 'Phone' });
+
+        expect(wrapper.get('[role=combobox]').text()).toContain('+234');
+        expect(wrapper.get<HTMLInputElement>('input[type=tel]').element.value.replace(/\s/g, '')).toContain('8012345678');
+        expect(value.value).toBe(stored);
+    });
+
+    it('switches country for a pasted international number, and empties cleanly', async () => {
+        const { value, wrapper } = field<string>(XPhoneInput, '', { label: 'Phone' });
+        const input = wrapper.get('input[type=tel]');
+
+        await input.setValue('+234 801 234 5678');
+        expect(value.value).toBe('+2348012345678');
+        expect(wrapper.get('[role=combobox]').text()).toContain('+234');
+        await input.setValue('');
+        expect(value.value).toBe('');
+        expect(wrapper.get('[role=combobox]').text()).toContain('+234');
+    });
+
+    it('checks numbers properly', () => {
+        expect(isPhoneValid('')).toBe(true);
+        expect(isPhoneValid('+2348012345678')).toBe(true);
+        expect(isPhoneValid('+2348012345678095')).toBe(false);
+    });
+});
+
+describe('XMoneyInput', () => {
+    it('stores minor units and tidies on blur', async () => {
+        const { value, wrapper } = field<number | null>(XMoneyInput, null, { label: 'Price' });
+        const input = wrapper.get('input');
+
+        await input.setValue('1234.5');
+        expect(value.value).toBe(123450);
+        expect(input.element.value).toBe('1,234.5');
+        await input.trigger('blur');
+        expect(input.element.value).toBe('1,234.50');
+        await input.setValue('');
+        expect(value.value).toBeNull();
+    });
+
+    it('handles currencies without decimals, and awkward amounts', () => {
+        expect(currencyDigits('XAF')).toBe(0);
+        expect(toMinor('5,000', 0)).toBe(5000);
+        expect(toMinor('1.10', 2)).toBe(110);
+        expect(fromMinor(5, 2)).toBe('0.05');
+        expect(fromMinor(0, 2)).toBe('0.00');
+        expect(formatTyped('00.5x', 2)).toBe('0.5');
+    });
+});
+
+describe('XNumberField', () => {
+    it('steps, and gives null when emptied', async () => {
+        const { value, wrapper } = field<number | null>(XNumberField, 2, { label: 'Quantity' });
+
+        await wrapper.get('input').trigger('keydown', { key: 'ArrowUp' });
+        expect(value.value).toBe(3);
+        await wrapper.get('input').setValue('');
+        await wrapper.get('input').trigger('blur');
+        expect(value.value).toBeNull();
+    });
+});
+
+describe('XOtpInput', () => {
+    it('fills from a paste and reports completion', async () => {
+        const onComplete = vi.fn();
+        const { value, wrapper } = field<string>(XOtpInput, '', { label: 'Code', length: 4, onComplete });
+
+        await flushPromises();
+        wrapper.get('input').element.dispatchEvent(Object.assign(new Event('paste', { bubbles: true }), { clipboardData: { getData: () => '0123' } }));
+        await flushPromises();
+
+        expect(value.value).toBe('0123');
+        expect(onComplete).toHaveBeenCalledWith('0123');
+    });
+});
+
+describe('XDatePicker', () => {
+    const open = async (props: Record<string, unknown>, initial: unknown = null) => {
+        const result = field<unknown>(XDatePicker, initial, { label: 'Due', ...props });
+
+        await result.wrapper.get('button').trigger('click');
+        await flushPromises();
+
+        return result;
+    };
+    const day = async (iso: string) => {
+        document.querySelector<HTMLElement>(`[data-value="${iso}"]:not([data-outside-view])`)!.click();
+        await flushPromises();
+    };
+
+    it('picks a day within the limits', async () => {
+        const { value, wrapper } = await open({ min: '2026-12-05' }, '2026-12-06');
+
+        expect(await violations()).toEqual([]);
+        await day('2026-12-04');
+        expect(value.value).toBe('2026-12-06');
+        await day('2026-12-09');
+        expect(value.value).toBe('2026-12-09');
+        expect(wrapper.get('button').text()).toBe('9 Dec, 2026');
+        expect(wrapper.get('button').attributes('aria-expanded')).toBe('false');
+        wrapper.unmount();
+    });
+
+    it('gives a range only when both ends are chosen, in order', async () => {
+        const start = { start: '2026-12-01', end: '2026-12-02' };
+        const { value, wrapper } = await open({ mode: 'range' }, start);
+
+        await day('2026-12-20');
+        expect(value.value).toEqual(start);
+        await day('2026-12-10');
+        expect(value.value).toEqual({ start: '2026-12-10', end: '2026-12-20' });
+        wrapper.unmount();
+    });
+
+    it('keeps the time when the day changes, and edits it in 12-hour form', async () => {
+        const { value, wrapper } = await open({ mode: 'datetime', hourCycle: '12' }, '2026-12-06T21:30');
+
+        await day('2026-12-07');
+        expect(value.value).toBe('2026-12-07T21:30');
+
+        const period = document.querySelector<HTMLSelectElement>('[aria-label="AM or PM"]')!;
+        period.value = 'AM';
+        period.dispatchEvent(new Event('change'));
+        await flushPromises();
+        expect(value.value).toBe('2026-12-07T09:30');
+        wrapper.unmount();
+    });
+
+    it('formats every mode, and ignores bad values', () => {
+        expect(formatValue('2026-12-06T00:05', 'datetime', '12')).toBe('6 Dec, 2026 · 12:05 AM');
+        expect(formatValue('13:05', 'time', '24')).toBe('13:05');
+        expect(formatValue({ start: '2026-12-06', end: '2026-12-06' }, 'range', '24')).toBe('6 Dec, 2026');
+        expect(formatValue({ start: '2026-12-06', end: '2026-12-12' }, 'range', '24')).toBe('6 Dec – 12 Dec, 2026');
+        expect(formatValue({ start: '2026-12-30', end: '2027-01-02' }, 'range', '24')).toBe('30 Dec, 2026 – 2 Jan, 2027');
+        expect(formatValue('nonsense', 'date', '24')).toBe('');
+    });
+});
+
+describe('XFilePicker', () => {
+    it('refuses dropped files of the wrong type or size', async () => {
+        const onReject = vi.fn();
+        const { value, wrapper } = field<File[]>(XFilePicker, [], { label: 'Files', accept: '.pdf', maxSize: 1, onReject });
+        const good = new File(['a'], 'good.PDF');
+        const large = new File([new Uint8Array(1024 * 1024 + 1)], 'large.pdf');
+
+        await wrapper.get('label.x-file-picker').trigger('drop', { dataTransfer: { files: [good, large, new File(['a'], 'bad.exe')] } });
+
+        expect(value.value.map((file) => file.name)).toEqual(['good.PDF']);
+        expect(wrapper.text()).toContain('large.pdf is larger than 1 MB.');
+        expect(wrapper.text()).toContain('bad.exe is not an accepted file type.');
+        expect(onReject).toHaveBeenCalledOnce();
+        await wrapper.get('[aria-label="Remove good.PDF"]').trigger('click');
+        expect(value.value).toEqual([]);
+    });
+
+    it('understands wildcards', () => {
+        expect(matchesAccept(new File([], 'a.png', { type: 'image/png' }), '.pdf, image/*')).toBe(true);
+        expect(matchesAccept(new File([], 'a.mp4', { type: 'video/mp4' }), '.pdf, image/*')).toBe(false);
+    });
+});
+
+describe('XDialog', () => {
+    it('closes on Escape unless persistent', async () => {
+        const isOpen = ref(true);
+        const persistent = ref(true);
+        const wrapper = mount(
+            defineComponent(() => () => h(XDialog, { title: 'Invite', open: isOpen.value, persistent: persistent.value, 'onUpdate:open': (next: boolean) => (isOpen.value = next) })),
+            { attachTo: document.body },
+        );
+        const escape = async () => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            await flushPromises();
+        };
+
+        await flushPromises();
+        expect(await violations()).toEqual([]);
+        await escape();
+        expect(isOpen.value).toBe(true);
+        persistent.value = false;
+        await flushPromises();
+        await escape();
+        expect(isOpen.value).toBe(false);
+        wrapper.unmount();
+    });
+});
+
+describe('XAvatar', () => {
+    it.each([['Ada Lovelace', 'AL'], ['Ada', 'AD'], ['  ', '?'], ['Ada King Lovelace', 'AL']])('shows initials for "%s"', (name, initials) => {
+        expect(mount(XAvatar, { props: { name } }).text()).toBe(initials);
+    });
+});

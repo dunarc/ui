@@ -4,3 +4,18 @@ export const controlClass =
 
 /** Single-line control. 16px text on phones stops iOS zooming in on focus. */
 export const inputClass = `h-control w-full min-w-0 rounded-lg px-control-x text-base placeholder:text-muted-foreground md:text-sm ${controlClass}`;
+
+/** Looks like one control around several parts. Mark the main part with data-control. */
+export const groupClass =
+    'relative flex min-h-control w-full min-w-0 rounded-lg border border-input bg-card text-base text-foreground transition-colors hover:border-border-strong has-[[data-control]:focus-visible]:border-ring has-[[data-control]:disabled]:opacity-50 has-[[aria-invalid=true]]:border-destructive md:text-sm';
+
+/** Borderless input inside a group. */
+export const bareInputClass =
+    'min-w-0 flex-1 rounded-[inherit] bg-transparent px-control-x outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed';
+
+/** Keyboard focus for small parts that have no border to change. */
+export const focusClass = 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+/** Floating panel. The only surface with a shadow. */
+export const menuClass =
+    'z-50 rounded-lg border border-border bg-popover text-popover-foreground shadow-menu outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in motion-reduce:animate-none';
