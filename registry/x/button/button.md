@@ -33,4 +33,5 @@ Slots: default, `leading`, `trailing`.
 - One primary solid button per view or dialog.
 - Set `type="submit"` in forms. The default is `button`.
 - Do not swap the label for "Loading…". `loading` keeps the width steady.
+- For a row with text on the left and an icon on the right, set `block` and give the text `min-w-0 flex-1 truncate text-left`.
 - With `as-child`, pass exactly one element. The loader and the `leading` and `trailing` slots are not shown.

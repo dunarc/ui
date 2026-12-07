@@ -245,6 +245,40 @@ describe('XTable', () => {
         expect(state.loading).toBe(false);
     });
 
+    it('loads an old "last 7 days" link again with the dates of today', () => {
+        const onQuery = vi.fn();
+        table({ onQuery, query: { joined_preset: 'last-7-days', joined_from: '2020-01-01', joined_to: '2020-01-07', page: '2' } });
+
+        expect(onQuery).toHaveBeenCalledOnce();
+        expect(onQuery.mock.lastCall![0]).toEqual({ joined_preset: 'last-7-days', joined_from: presetRange('last-7-days').start, joined_to: presetRange('last-7-days').end });
+    });
+
+    it('leaves a server page that no longer exists', () => {
+        const onQuery = vi.fn();
+        table({ onQuery, query: { page: '4' } }, { rows: [], meta: { current_page: 4, last_page: 3, per_page: 10, total: 30 } });
+
+        expect(onQuery.mock.lastCall![0]).toEqual({ page: 3 });
+    });
+
+    it('keeps showing the loaded page when the next one fails', async () => {
+        const { wrapper } = table({ onQuery: vi.fn() }, { meta: { current_page: 1, last_page: 4, per_page: 10, total: 34 } });
+        button('Next page').click();
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Showing 1–10 of 34');
+    });
+
+    it('switches between two directions on the column it starts with', () => {
+        const { state } = table({ sort: { key: 'joined', direction: 'desc' } });
+        state.toggleSort('joined');
+        expect(state.sort).toEqual({ key: 'joined', direction: 'asc' });
+        state.toggleSort('joined');
+        expect(state.sort).toEqual({ key: 'joined', direction: 'desc' });
+
+        ['name', 'name', 'name'].forEach(state.toggleSort);
+        expect(state.sort).toEqual({ key: 'joined', direction: 'desc' });
+    });
+
     it('selects the whole page, and remembers hidden columns', async () => {
         const { state, wrapper } = table({ selectable: true, pagination: { perPage: 2 } });
         await wrapper.get('[aria-label="Select all on this page"]').trigger('click');
@@ -329,6 +363,8 @@ describe('charts', () => {
         expect(niceTicks([3100, 7300])).toEqual([0, 2000, 4000, 6000, 8000]);
         expect(niceTicks([-40, 90])).toEqual([-50, 0, 50, 100]);
         expect(niceTicks([0.1, 0.3])).toEqual([0, 0.1, 0.2, 0.3]);
+        expect(niceTicks([9, 4])).toEqual([0, 5, 10]);
+        expect(niceTicks([2])).toEqual([0, 1, 2]);
         expect(niceTicks([]).length).toBeGreaterThan(1);
     });
 

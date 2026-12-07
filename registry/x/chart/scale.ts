@@ -1,11 +1,12 @@
 import type { XChartItem, XChartSeries } from './types';
 
-/** Round numbers that cover the data and always include zero, so heights stay honest. */
+/** Round numbers that cover the data and always include zero, so heights stay honest. Whole data gets whole steps: there are no 2.5 customers. */
 export function niceTicks(values: number[], count = 4): number[] {
     const [low, high] = [Math.min(0, ...values), Math.max(0, ...values)];
     const rough = (high - low || 1) / count;
-    const power = 10 ** Math.floor(Math.log10(rough));
-    const step = power * ([1, 2, 2.5, 5, 10].find((size) => size * power >= rough * 0.999) ?? 10);
+    const whole = values.every(Number.isInteger);
+    const power = Math.max(whole ? 1 : 0, 10 ** Math.floor(Math.log10(rough)));
+    const step = power * ([1, 2, 2.5, 5, 10].find((size) => size * power >= rough * 0.999 && (!whole || Number.isInteger(size * power))) ?? 10);
     const first = Math.floor(low / step);
     const last = Math.max(first + 1, Math.ceil(high / step - 1e-9));
 

@@ -18,5 +18,5 @@ Label, hint and error around a form control. Every form component already includ
 Slots: default (`{ control }`) and `label-aside` for something opposite the label.
 
 - Always bind `control`. It carries the id and ARIA attributes.
-- `required` does not validate. Validate with your form library and pass the message to `error`.
+- `required` does not validate. Validate with `useXForm` from `form`, and pass `form.errors.name` to `error`.
 - `XFormLabel`, `XFieldHint` and `XErrorTip` are exported for custom layouts.

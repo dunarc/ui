@@ -4,13 +4,13 @@ import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, Li
 import { computed, ref, useId, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { searchOptions } from '@/components/x/combobox';
+import { XKbd } from '@/components/x/kbd';
 import { backdropClass } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
 import { XLoader } from '@/components/x/loaders';
 import { useShortcut } from './keys';
 import type { XCommandItem } from './types';
-import XKbd from './XKbd.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 const query = defineModel<string>('query', { default: '' });

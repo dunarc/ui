@@ -16,13 +16,17 @@ import { XCommandPalette, XSearchTrigger } from '@/components/x/command';
 import { useXConfirm, XConfirmHost } from '@/components/x/confirm';
 import { XDateTime } from '@/components/x/date-time';
 import { XDialog } from '@/components/x/dialog';
+import { XBottomSheet } from '@/components/x/bottom-sheet';
 import { XDrawer } from '@/components/x/drawer';
+import { XGridContainer } from '@/components/x/grid-container';
+import { XMaxWidthContainer } from '@/components/x/max-width-container';
+import { XMediaQuery } from '@/components/x/media-query';
 import { XDropdownMenu, XDropdownMenuCheckbox, XDropdownMenuItem, XDropdownMenuLabel, XDropdownMenuSeparator, XDropdownMenuSub } from '@/components/x/dropdown-menu';
 import { XEmptyState } from '@/components/x/empty-state';
 import { XGauge } from '@/components/x/gauge';
 import { XHoverCard } from '@/components/x/hover-card';
 import { XInput } from '@/components/x/input';
-import { XSpacer } from '@/components/x/layout';
+import { XKbd, XKbdGroup } from '@/components/x/kbd';
 import type { XTone } from '@/components/x/lib/tone';
 import { XLink } from '@/components/x/link';
 import { XMoney } from '@/components/x/money';
@@ -33,7 +37,7 @@ import { XPopover } from '@/components/x/popover';
 import { XProgress } from '@/components/x/progress';
 import { XScrollArea } from '@/components/x/scroll-area';
 import { XSeparator } from '@/components/x/separator';
-import { XSheet } from '@/components/x/sheet';
+import { XSpacer } from '@/components/x/spacer';
 import { XSheetNav } from '@/components/x/sheet-nav';
 import { XSimpleTable } from '@/components/x/simple-table';
 import { XSkeleton } from '@/components/x/skeleton';
@@ -55,7 +59,7 @@ const tab = ref('details');
 const page = ref(6);
 const columnsOn = ref(true);
 const searching = ref(false);
-const drawer = ref(false);
+const bottomSheet = ref(false);
 const wizard = reactive({ step: 'company', name: '', error: '' });
 const ada = { name: 'Ada Lovelace', role: 'Engineer', department: 'Product', email: 'ada@example.com', phone: '+234 801 234 5678', presence: 'online' as const };
 
@@ -132,10 +136,10 @@ async function removeCustomer(): Promise<void> {
                 <XDropdownMenuItem :icon="Trash2" danger>Delete</XDropdownMenuItem>
             </XDropdownMenu>
             <XPopover label="Rename"><template #trigger><XButton severity="secondary">Popover</XButton></template><template #default="{ close }"><div class="flex flex-col gap-3"><XInput label="Name" model-value="Acme Ltd" /><XButton size="sm" @click="close">Save</XButton></div></template></XPopover>
-            <XSheet title="Edit customer" description="Changes are saved for everyone."><template #trigger><XButton severity="secondary">Sheet</XButton></template><XInput label="Name" model-value="Acme Ltd" /><template #footer><XButton severity="secondary">Cancel</XButton><XButton>Save</XButton></template></XSheet>
-            <XDrawer v-model:open="drawer" title="Share" description="Choose who can see this."><template #trigger><XButton severity="secondary">Drawer</XButton></template><XButton block @click="drawer = false">Copy link</XButton></XDrawer>
+            <XDrawer title="Edit customer" description="Changes are saved for everyone."><template #trigger><XButton severity="secondary">Drawer</XButton></template><XInput label="Name" model-value="Acme Ltd" /><template #footer><XButton severity="secondary">Cancel</XButton><XButton>Save</XButton></template></XDrawer>
+            <XBottomSheet v-model:open="bottomSheet" title="Share" description="Choose who can see this."><template #trigger><XButton severity="secondary">Bottom sheet</XButton></template><XButton block @click="bottomSheet = false">Copy link</XButton></XBottomSheet>
             <XDialog title="Large dialog" size="xl"><template #trigger><XButton severity="secondary">XL dialog</XButton></template>Room for a wide table.</XDialog>
-            <XTooltip text="Copy link"><XButton icon severity="secondary" aria-label="Copy link"><Copy class="size-4" :stroke-width="1.5" /></XButton></XTooltip>
+            <XTooltip text="Copy link"><template #trailing><XKbd>C</XKbd></template><XButton icon severity="secondary" aria-label="Copy link"><Copy class="size-4" :stroke-width="1.5" /></XButton></XTooltip>
             <XHoverCard><template #trigger><XLink underline href="#files">Acme Ltd</XLink></template>Customer since 2024. 12 open invoices.</XHoverCard>
         </div>
         <XSearchTrigger @click="searching = true" />
@@ -158,10 +162,21 @@ async function removeCustomer(): Promise<void> {
         </XCard>
     </section>
 
+    <section class="flex flex-col gap-5">
+        <h2 class="text-2xl font-semibold">Layout</h2>
+        <XCard title="XGridContainer"><XGridContainer :columns="3"><div v-for="n in 6" :key="n" class="rounded-md bg-muted p-3 text-sm">{{ n }}</div></XGridContainer></XCard>
+        <XCard title="XMaxWidthContainer">
+            <div class="flex flex-col gap-2"><XMaxWidthContainer v-for="side in ['left', 'center', 'right'] as const" :key="side" max-width="220px" :alignment="side"><div class="rounded-md bg-muted p-3 text-sm">220px, {{ side }}</div></XMaxWidthContainer></div>
+        </XCard>
+        <XCard title="XSpacer"><div class="rounded-md bg-muted p-3 text-sm">Above</div><XSpacer height="50px" mobile-portrait="20px" /><div class="rounded-md bg-muted p-3 text-sm">50px lower, or 20px on a phone held upright</div></XCard>
+        <XCard title="XMediaQuery"><XMediaQuery min="768px"><XText>This screen is 768px or wider.</XText></XMediaQuery><XMediaQuery max="767px"><XText>This screen is narrower than 768px.</XText></XMediaQuery></XCard>
+    </section>
+
     <section id="files" class="flex flex-col gap-5">
         <h2 class="text-2xl font-semibold">Data display</h2>
         <p class="text-sm text-muted-foreground">Charts, number tiles and the sidebar are on the <XLink underline external href="/?dashboard">sample dashboard</XLink>.</p>
         <div><XHeading size="h1" as="h3">Heading 1</XHeading><XSubHeading as="h4">Subheading</XSubHeading><XText tone="muted">Muted body text.</XText><XSpacer height="1rem" /><XSeparator label="or" /></div>
+        <div class="flex flex-wrap items-center gap-6 text-sm"><span>Search <XKbdGroup><XKbd>⌘</XKbd><XKbd>K</XKbd></XKbdGroup></span><XKbdGroup><XKbd>Ctrl</XKbd> + <XKbd>B</XKbd></XKbdGroup><XButton size="sm">Send <XKbd>⏎</XKbd></XButton><XButton size="sm" severity="secondary">Cancel <XKbd>Esc</XKbd></XButton></div>
         <div class="flex flex-wrap items-center gap-6"><XMoney :value="125000" /><XMoney compact :value="125000000" currency="NGN" /><XDateTime value="2026-12-06T09:30" /><XDateTime scheme="stack" value="2026-12-06T09:30" /><XPersonPreview :person="ada" href="#files" /><XAvatarGroup :people="[ada, { name: 'Grace Hopper' }, { name: 'Alan Turing' }, { name: 'Katherine Johnson' }, { name: 'Tim Cook' }, { name: 'Emmy Noether' }]" /></div>
         <div class="grid gap-5 sm:grid-cols-2">
             <XAddressCard title="Billing address" :address="{ line1: '12 Marina Road', city: 'Lagos', state: 'Lagos', postal_code: '101001', country: 'NG' }" />

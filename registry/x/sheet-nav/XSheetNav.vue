@@ -2,7 +2,7 @@
 import { Check, ChevronsUpDown, LayoutList } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
-import { XDrawer } from '@/components/x/drawer';
+import { XBottomSheet } from '@/components/x/bottom-sheet';
 import { controlClass, focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
@@ -13,7 +13,7 @@ const model = defineModel<string>();
 const props = withDefaults(
     defineProps<{
         items: XSheetNavItem[];
-        /** Title of the drawer, such as "Settings". */
+        /** Title of the sheet, such as "Settings". */
         title: string;
         /** Small line under the current choice. */
         hint?: string;
@@ -32,7 +32,7 @@ function choose(item: XSheetNavItem): void {
 </script>
 
 <template>
-    <XDrawer v-model:open="open" :title="title">
+    <XBottomSheet v-model:open="open" :title="title">
         <template #trigger>
             <button type="button" :class="cn('x-sheet-nav flex min-h-control w-full items-center gap-3 rounded-lg px-control-x py-2 text-left', controlClass, props.class)">
                 <component :is="current?.icon ?? LayoutList" class="size-5 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
@@ -59,5 +59,5 @@ function choose(item: XSheetNavItem): void {
                 <Check v-if="item.value === model" class="size-4 shrink-0" :stroke-width="1.5" aria-hidden="true" />
             </XLink>
         </nav>
-    </XDrawer>
+    </XBottomSheet>
 </template>

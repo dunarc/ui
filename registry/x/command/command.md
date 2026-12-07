@@ -1,4 +1,4 @@
-# XCommandPalette, XSearchTrigger, XKbd
+# XCommandPalette, XSearchTrigger
 
 Search and jump to anything, with ⌘K or Ctrl K.
 
@@ -26,4 +26,4 @@ const items: XCommandItem[] = [
 | `shortcut` | The letter used with ⌘ or Ctrl (`k`), or `false` |
 | `placeholder`, `empty-text` | Text |
 
-An item with `href` opens that page. For the rest, handle `@select`. Add one palette per app, in the layout. XKbd shows a key: `<XKbd>Esc</XKbd>`.
+An item with `href` opens that page. For the rest, handle `@select`. Add one palette per app, in the layout.

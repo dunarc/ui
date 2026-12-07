@@ -15,11 +15,12 @@ const mounted = ref(false);
 onMounted(() => (mounted.value = true));
 
 const icons = { success: CircleCheck, error: CircleAlert, info: Info, warning: TriangleAlert };
+/** Always at the top on phones, where the bottom has a panel's buttons. */
 const positionClass = {
     'top-center': 'top-0 items-center',
     'top-right': 'top-0 items-center sm:items-end',
-    'bottom-center': 'bottom-0 items-center',
-    'bottom-right': 'bottom-0 items-center sm:items-end',
+    'bottom-center': 'top-0 items-center sm:top-auto sm:bottom-0',
+    'bottom-right': 'top-0 items-center sm:top-auto sm:bottom-0 sm:items-end',
 };
 
 function runAction(toast: XToast): void {
@@ -36,7 +37,7 @@ function runAction(toast: XToast): void {
             role="region"
             aria-label="Notifications"
             aria-live="polite"
-            :class="cn('x-toaster pointer-events-none fixed inset-x-0 z-60 flex flex-col gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]', positionClass[position])"
+            :class="cn('x-toaster pointer-events-none fixed inset-x-0 z-60 flex flex-col gap-2 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]', positionClass[position])"
         >
             <!-- Light on dark in light mode, and the reverse. Flat, so the contrast does the work of a shadow. -->
             <div v-for="toast in toasts" :key="toast.id" :role="toast.type === 'error' ? 'alert' : undefined" class="x-toast pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-lg bg-foreground p-4 text-sm text-background">

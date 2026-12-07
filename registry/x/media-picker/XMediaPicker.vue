@@ -63,6 +63,7 @@ const addClass = computed(() =>
             role="group"
             :aria-labelledby="control['aria-labelledby']"
             :aria-describedby="control['aria-describedby']"
+            :data-invalid="error ? '' : undefined"
             :class="
                 cn(
                     'x-media-picker',

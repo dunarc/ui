@@ -93,6 +93,7 @@ function confirmRemove(): void {
             role="group"
             :aria-labelledby="control['aria-labelledby']"
             :aria-describedby="control['aria-describedby']"
+            :data-invalid="message ? '' : undefined"
             :class="cn('x-avatar-field flex items-center gap-4', props.class)"
         >
             <XAvatar size="xl" :name="name" :src="src" />

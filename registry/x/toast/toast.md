@@ -23,7 +23,7 @@ toast.complete(id, 'Contract uploaded');
 | `flash(payload)` | Shows `{ type, message, title? }` from the backend |
 | `update`, `dismiss`, `clear` | Change or close |
 
-XToaster takes `position`: `bottom-center`, `bottom-right`, `top-center` or `top-right`. Three show at once. Hovering pauses the timer. For a mistake in a form, use the field's `error`.
+XToaster takes `position`: `bottom-center`, `bottom-right`, `top-center` or `top-right`. On phones it is always at the top, clear of the buttons at the bottom of a panel. Three show at once. Hovering pauses the timer. For a mistake in a form, use the field's `error`.
 
 ## Laravel with Inertia
 
@@ -31,8 +31,16 @@ In a controller: `Inertia::flash('toast', ['type' => 'success', 'message' => 'In
 
 ```ts
 import { router } from '@inertiajs/vue3';
+import { useXToast } from '@/components/x/toast';
 
 router.on('flash', (event) => useXToast().flash(event.detail.flash.toast));
+
+// Every visit that cannot reach the server. Returning false stops Inertia from also throwing an error.
+router.on('networkError', () => {
+    useXToast().error('Could not connect', { description: 'Check your connection and try again.' });
+
+    return false;
+});
 ```
 
-If the starter kit already has a `useFlashToast` file, replace it with this line, so messages do not show twice.
+Starter kits have their own version in `lib/flashToast.ts` or `useFlashToast.ts`. Put this code there instead, and replace the kit's `<Toaster />` in the layout with `<XToaster />`, so messages do not show twice.

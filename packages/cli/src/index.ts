@@ -3,7 +3,8 @@ import * as prompts from '@clack/prompts';
 import { Command, InvalidArgumentError, Option } from 'commander';
 import { version } from '../package.json';
 import { NAME, TITLE } from './brand';
-import { add, init } from './commands';
+import { add, diff, init, markMerged, update, type AddResult, type Original } from './commands';
+import { publishedFile } from './merge';
 import { readConfig } from './project';
 import { items } from './registry';
 import { bundledFonts, defaultTheme, densities, isHex, loaders, presets, type Density, type Preset, type ThemeOptions } from './theme';
@@ -106,6 +107,30 @@ async function askTheme(flags: InitFlags): Promise<InitFlags> {
     return answers;
 }
 
+/** Edited files are merged against the version they came from. */
+const original: Original = (source, from) => publishedFile(`${NAME}@${from}`, source);
+
+function reportProtection(paths: string[]): void {
+    if (paths.length > 0) {
+        prompts.log.info(`Your formatter and linter now skip the components, so updates keep working. Changed: ${paths.join(', ')}`);
+    }
+}
+
+function report(result: AddResult): void {
+    const lists: [string, string[]][] = [
+        ['Merged with your edits', result.merged],
+        ['Removed, because the library no longer uses them', result.removed],
+    ];
+
+    lists.filter(([, paths]) => paths.length > 0).forEach(([title, paths]) => prompts.log.info(`${title}:\n${paths.join('\n')}`));
+
+    if (result.settings.length > 0) {
+        prompts.log.info(`Added to config.ts: ${result.settings.join(', ')}`);
+    }
+
+    result.warnings.forEach((warning) => prompts.log.warn(warning));
+}
+
 const program = new Command(NAME).description(`${TITLE}: components you add to your project and own.`).version(version);
 
 program
@@ -124,13 +149,14 @@ program
     .action(async (flags: InitFlags) => {
         const asking = interactive && !flags.yes && (flags.force || !readConfig(process.cwd()));
         const answers = asking ? await askTheme(flags) : flags;
-        const { config, warnings } = await init(process.cwd(), {
+        const { config, protectedIn, warnings } = await init(process.cwd(), {
             ...defaultTheme,
             ...answers,
             loader: answers.loader ?? 'dots',
             version,
         });
 
+        reportProtection(protectedIn);
         warnings.forEach((warning) => prompts.log.warn(warning));
         prompts.log.success(`${TITLE} is ready. Components go in ${config.components}.`);
         prompts.log.info(`Next: npx ${NAME} add button input`);
@@ -163,16 +189,69 @@ program
         const result = await add(process.cwd(), selected, {
             install: flags.install,
             version,
+            original,
             replace: (path) =>
                 flags.overwrite ||
                 (interactive &&
                     ask(prompts.confirm({ message: `${path} differs from the library. Replace it?`, initialValue: false }))),
         });
 
-        prompts.log.success(`Ready: ${result.added.join(', ')} (${result.written.length} files written)`);
+        report(result);
+        prompts.log.success(`Ready: ${selected.join(', ')} (${result.written.length} files written)`);
 
         if (result.kept.length > 0) {
-            prompts.log.warn(`Kept your version of:\n${result.kept.join('\n')}\nUse --overwrite to replace them.`);
+            prompts.log.warn(`Kept your version of:\n${result.kept.join('\n')}\nUse --overwrite to replace the components you named.`);
+        }
+    });
+
+program
+    .command('update')
+    .description('Get the latest version of your components and keep your edits')
+    .argument('[names...]', 'component names, or none for everything')
+    .option('--overwrite', 'replace edited files that the library also changed')
+    .option('--merged', 'record that you merged the changes into these components yourself')
+    .option('--no-install', 'skip installing packages')
+    .action(async (names: string[], flags: { overwrite?: boolean; merged?: boolean; install: boolean }) => {
+        if (flags.merged) {
+            if (names.length === 0) {
+                throw new Error(`Name the components you merged, such as: npx ${NAME} update button --merged`);
+            }
+
+            markMerged(process.cwd(), names, version);
+            prompts.log.success(`Recorded: ${names.join(', ')}`);
+
+            return;
+        }
+
+        const result = await update(process.cwd(), names, { install: flags.install, version, original, replace: () => flags.overwrite === true });
+
+        report(result);
+        reportProtection(result.protectedIn);
+
+        if (result.forgotten.length > 0) {
+            prompts.log.info(`No longer tracked, because you deleted them: ${result.forgotten.join(', ')}`);
+        }
+
+        prompts.log.success(result.written.length + result.merged.length > 0 ? `Updated ${result.written.length + result.merged.length} files. Review them with git diff.` : 'Nothing to update.');
+
+        if (result.kept.length > 0) {
+            prompts.log.warn(`You edited these, so the latest changes need merging by hand:\n${result.kept.join('\n')}\nSee the changes with: npx ${NAME} diff\nOr replace your version with: npx ${NAME} update --overwrite`);
+        }
+    });
+
+program
+    .command('diff')
+    .description('Show library changes that your edited files do not have yet')
+    .argument('[names...]', 'component names, or none for everything')
+    .action((names: string[]) => {
+        const differences = diff(process.cwd(), names, original);
+
+        for (const { path, libraryOnly, text } of differences) {
+            console.log(`\n${path}\n${libraryOnly ? 'What the library changed:' : 'From your file to the library. Lines with - may be your own edits:'}\n${text}`);
+        }
+
+        if (differences.length === 0) {
+            prompts.log.success('Nothing is missing.');
         }
     });
 

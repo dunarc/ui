@@ -57,6 +57,7 @@ function update(next: unknown): void {
             :id="control.id"
             :aria-labelledby="control['aria-labelledby']"
             :aria-describedby="control['aria-describedby']"
+            :data-invalid="error ? '' : undefined"
             v-bind="$attrs"
             :type="multiple ? 'multiple' : 'single'"
             :model-value="multiple ? positions : (positions[0] ?? '')"

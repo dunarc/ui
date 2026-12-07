@@ -81,15 +81,18 @@ function createTable<T extends object>(options: XTableOptions<T>) {
         restart();
     }
 
-    /** Ascending, descending, then back to the original order. */
-    function toggleSort(key: string): void {
-        if (sort.value?.key !== key) {
-            sort.value = { key, direction: 'asc' };
-        } else {
-            sort.value = sort.value.direction === 'asc' ? { key, direction: 'desc' } : null;
-        }
-
+    /** Null goes back to the starting order. */
+    function setSort(value: XTableSort | null): void {
+        sort.value = value ?? options.sort ?? null;
         restart();
+    }
+
+    /** Ascending, descending, then back to the starting order. */
+    function toggleSort(key: string): void {
+        const direction = sort.value?.key === key ? sort.value.direction : null;
+
+        // When the table starts with this column, its two directions are all there is.
+        setSort(direction === 'asc' ? { key, direction: 'desc' } : direction === 'desc' && options.sort?.key !== key ? null : { key, direction: 'asc' });
     }
 
     function clear(): void {
@@ -109,6 +112,13 @@ function createTable<T extends object>(options: XTableOptions<T>) {
             hidden.value = columns.filter((column) => column.hideable !== false && Array.isArray(saved) && saved.includes(column.key)).map((column) => column.key);
         } catch {
             // Damaged storage means every column shows.
+        }
+
+        // An old link to "Last 7 days" carries the dates it had then, so the rows are loaded again for today.
+        const current = filterQuery(filters, filterValues.value);
+
+        if (onQuery && Object.keys(current).some((key) => /_(from|to)$/.test(key) && key in initial && current[key] !== initial[key])) {
+            restart();
         }
     });
 
@@ -135,6 +145,7 @@ function createTable<T extends object>(options: XTableOptions<T>) {
         setFilters,
         setPage,
         setPerPage,
+        setSort,
         toggleSort,
         toggleColumn,
         clear,

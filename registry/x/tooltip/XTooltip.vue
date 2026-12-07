@@ -16,7 +16,12 @@ const props = withDefaults(
     { side: 'top', delay: 300 },
 );
 
-defineSlots<{ /** One button or link. */ default: () => unknown }>();
+defineSlots<{
+    /** One button or link. */
+    default: () => unknown;
+    /** Shown after the text, such as XKbd. */
+    trailing?: () => unknown;
+}>();
 </script>
 
 <template>
@@ -30,7 +35,7 @@ defineSlots<{ /** One button or link. */ default: () => unknown }>();
                     :collision-padding="8"
                     :class="cn('x-tooltip z-50 max-w-64 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-balance text-background data-[state=closed]:animate-pop-out data-[state=delayed-open]:animate-pop-in motion-reduce:animate-none', props.class)"
                 >
-                    {{ text }}
+                    {{ text }}<span v-if="$slots.trailing" class="ml-2"><slot name="trailing" /></span>
                 </TooltipContent>
             </TooltipPortal>
         </TooltipRoot>

@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends object">
-import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, Inbox, ListFilter, Search, SearchX } from '@lucide/vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronsUpDown, Columns3, Inbox, ListFilter, Search, SearchX } from '@lucide/vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
@@ -83,6 +83,8 @@ const matched = computed(() => {
 const total = computed(() => (props.table.server ? (props.meta?.total ?? props.rows.length) : matched.value.length));
 const perPage = computed(() => Number(props.meta?.per_page) || props.table.perPage);
 const lastPage = computed(() => Math.max(1, Math.ceil(total.value / perPage.value)));
+/** The page on screen. In server mode a failed visit leaves the old rows, so this stays too. */
+const shownPage = computed(() => (props.table.server ? props.meta?.current_page : undefined) ?? props.table.page);
 const loadMore = computed(() => props.table.pagination?.style === 'load-more');
 
 const visible = computed(() => {
@@ -112,6 +114,21 @@ const selectAll = computed({
     },
 });
 
+/** Phones have no column headings to press, so they sort from a menu. */
+const sortable = computed(() => options.value.columns.filter((column) => column.sortable));
+const sortOptions = computed(() => [
+    ...(options.value.sort ? [] : [{ value: '', label: 'Original order' }]),
+    ...sortable.value.flatMap(({ key, label }) => [{ value: `asc ${key}`, label: `${label}, ascending` }, { value: `desc ${key}`, label: `${label}, descending` }]),
+]);
+const sortChoice = computed({
+    get: () => (props.table.sort ? `${props.table.sort.direction} ${props.table.sort.key}` : ''),
+    set: (choice) => {
+        const [direction, ...key] = choice.split(' ');
+
+        props.table.setSort(choice ? { key: key.join(' '), direction: direction as 'asc' | 'desc' } : null);
+    },
+});
+
 const ariaSort = (key: string) => (props.table.sort?.key !== key ? 'none' : props.table.sort.direction === 'asc' ? 'ascending' : 'descending');
 const perPageOptions = computed(() => (props.table.pagination?.perPageOptions ?? []).map((value) => ({ value: String(value), label: `${value} per page` })));
 
@@ -128,7 +145,13 @@ onBeforeUnmount(() => clearTimeout(timer));
 watch(() => props.table.search, (value) => (typed.value = value));
 
 // Deleting the last row of the last page steps back one page.
-watch(lastPage, (last) => !props.table.server && props.table.page > last && props.table.setPage(last));
+function leaveEmptyPage(): void {
+    if (props.table.pagination && props.table.page > lastPage.value && (!props.table.server || props.meta)) {
+        props.table.setPage(lastPage.value);
+    }
+}
+
+onMounted(leaveEmptyPage);
 watch(
     () => props.meta?.current_page,
     (page) => {
@@ -139,11 +162,12 @@ watch(
     },
     { immediate: true },
 );
+watch(lastPage, leaveEmptyPage);
 </script>
 
 <template>
     <section :aria-busy="loading || table.loading || undefined" :class="cn('x-table min-w-0 overflow-hidden rounded-card border border-border bg-card text-card-foreground', props.class)">
-        <div v-if="title || searchOptions || table.filters.length || hideable.length || $slots.toolbar" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
+        <div v-if="title || searchOptions || table.filters.length || hideable.length || sortable.length || $slots.toolbar" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
             <h2 v-if="title" class="shrink-0 text-base font-semibold">{{ title }}</h2>
             <div v-if="searchOptions" class="min-w-0 flex-1 lg:max-w-md">
                 <XInput :model-value="typed" type="search" class="h-control-sm min-h-10" :aria-label="searchOptions.placeholder ?? 'Search'" :placeholder="searchOptions.placeholder ?? 'Search'" @update:model-value="onSearch"><template #leading><Search :stroke-width="1.5" /></template></XInput>
@@ -156,6 +180,12 @@ watch(
                     <template #trigger><XButton icon size="sm" severity="secondary" class="hidden size-10 lg:inline-flex" aria-label="Show or hide columns"><Columns3 class="size-4" :stroke-width="1.5" /></XButton></template>
                     <XDropdownMenuLabel>Columns</XDropdownMenuLabel>
                     <XDropdownMenuCheckbox v-for="column in hideable" :key="column.key" :model-value="!table.hidden.includes(column.key)" :disabled="!table.hidden.includes(column.key) && table.visibleColumns.length === 1" @update:model-value="table.toggleColumn(column.key)">{{ column.label }}</XDropdownMenuCheckbox>
+                </XDropdownMenu>
+                <XDropdownMenu v-if="sortable.length" align="start">
+                    <template #trigger>
+                        <XButton size="sm" severity="secondary" class="min-h-10 lg:hidden"><template #leading><ArrowUpDown class="size-4" :stroke-width="1.5" /></template>Sort</XButton>
+                    </template>
+                    <XDropdownMenuRadio v-model="sortChoice" label="Sort" :options="sortOptions" />
                 </XDropdownMenu>
                 <slot name="toolbar" />
             </div>
@@ -223,14 +253,14 @@ watch(
         <div v-if="table.pagination && !loading && visible.length" class="flex flex-wrap items-center gap-3 border-t border-border px-5 py-4 text-sm">
             <template v-if="loadMore">
                 <span class="text-muted-foreground tabular-nums">Showing {{ visible.length }} of {{ total }}</span>
-                <XButton v-if="table.page < lastPage" size="sm" severity="secondary" class="ml-auto" :loading="table.loading" @click="table.setPage(table.page + 1)">Load more</XButton>
+                <XButton v-if="shownPage < lastPage" size="sm" severity="secondary" class="ml-auto" :loading="table.loading" @click="table.setPage(shownPage + 1)">Load more</XButton>
             </template>
             <template v-else>
                 <XDropdownMenu v-if="perPageOptions.length > 1 && total > Number(perPageOptions[0]!.value)" align="start">
                     <template #trigger><XButton size="sm" severity="secondary">{{ perPage }} per page</XButton></template>
                     <XDropdownMenuRadio :model-value="String(perPage)" label="Rows per page" :options="perPageOptions" @update:model-value="table.setPerPage(Number($event))" />
                 </XDropdownMenu>
-                <XPagination class="flex-1" :page="table.page" :total="total" :per-page="perPage" :simple="table.pagination.style === 'simple'" :disabled="table.loading" :label="`Pages of ${title ?? itemLabel}`" @update:page="table.setPage" />
+                <XPagination class="flex-1" :page="shownPage" :total="total" :per-page="perPage" :simple="table.pagination.style === 'simple'" :disabled="table.loading" :label="`Pages of ${title ?? itemLabel}`" @update:page="table.setPage" />
             </template>
         </div>
         <div v-if="$slots.footer" class="border-t border-border px-5 py-4"><slot name="footer" /></div>

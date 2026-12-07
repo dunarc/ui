@@ -1,16 +1,23 @@
 import { NAME, SKILL } from './brand';
+import { difference, merge } from './merge';
 import {
+    addSettings,
     composerCommand,
     detectProject,
     gitIgnored,
     hash,
     hasAlias,
+    hasSection,
     importStyles,
     insideProject,
     installCommand,
+    packageWarnings,
+    packages,
+    protectFiles,
     read,
     readConfig,
     relativeTo,
+    remove,
     runInstall,
     useRouter,
     useThemeFont,
@@ -19,19 +26,36 @@ import {
     writeSection,
     type Config,
 } from './project';
-import { readRegistryFile, resolveItems, type RegistryItem } from './registry';
+import { hasRegistryFile, items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
 import { fontPackage, themeFile, type ThemeOptions } from './theme';
 
 export type InitOptions = ThemeOptions & { loader: string; install: boolean; force?: boolean; version: string };
-export type InitResult = { config: Config; warnings: string[] };
+export type InitResult = { config: Config; /** Formatter and linter settings that now skip the components. */ protectedIn: string[]; warnings: string[] };
 
-export type AddOptions = {
-    install: boolean;
+/** Finds a library file as it was in an older version. */
+export type Original = (source: string, version: string) => string | undefined;
+
+type SyncOptions = {
     version: string;
-    /** Decides whether to replace a file that differs from the library's copy. */
+    /** Decides whether the library's copy replaces a file you edited. */
     replace: (path: string) => boolean | Promise<boolean>;
+    /** Also looks at files you edited when the library has nothing new for them. */
+    reset?: boolean;
+    original?: Original;
 };
-export type AddResult = { added: string[]; written: string[]; kept: string[] };
+
+export type Changes = {
+    written: string[];
+    /** Files with both your edits and the library's changes. */
+    merged: string[];
+    /** Files you edited that still miss changes from the library. */
+    kept: string[];
+    /** Files the library no longer has. */
+    removed: string[];
+};
+
+export type AddOptions = Omit<SyncOptions, 'reset'> & { install: boolean };
+export type AddResult = Changes & { added: string[]; settings: string[]; warnings: string[] };
 
 /** Points the library's own import path and folder at the project's. */
 function localise(content: string, config: Config): string {
@@ -43,54 +67,171 @@ function localise(content: string, config: Config): string {
         .replaceAll('{{skill}}', SKILL);
 }
 
-function install(cwd: string, dependencies: Record<string, string>, enabled: boolean): void {
-    const command = enabled ? installCommand(cwd, dependencies) : undefined;
+function install(cwd: string, config: Config, selected: RegistryItem[], extra: Record<string, string> = {}): void {
+    const dependencies = Object.assign({}, ...selected.map((item) => item.dependencies), extra) as Record<string, string>;
+    const composer = Object.assign({}, ...selected.map((item) => (config.laravel ? item.laravel?.composer : {}))) as Record<string, string>;
 
-    if (command) {
-        runInstall(cwd, command);
+    for (const command of [installCommand(cwd, dependencies), composerCommand(cwd, composer)]) {
+        if (command) {
+            runInstall(cwd, command);
+        }
     }
 }
 
-async function copyItem(
-    cwd: string,
-    config: Config,
-    item: RegistryItem,
-    replace: AddOptions['replace'],
-): Promise<Pick<AddResult, 'written' | 'kept'>> {
-    const hashes = { ...config.installed[item.name] };
-    const written: string[] = [];
-    const kept: string[] = [];
-
-    // Keys in dunarc.json, with where each file comes from and goes to.
-    const files = [
-        ...item.files.map((file) => ({ key: file, source: `x/${file}`, path: `${config.components}/${file}` })),
-        ...(config.laravel ? (item.laravel?.files ?? []) : []).map((file) => ({
-            key: `laravel/${file}`,
-            source: `laravel/${file}`,
-            path: file,
-        })),
+/** The names dunarc.json tracks files under. Core includes the tokens and the AI guidelines. */
+function fileKeys(config: Config, item: RegistryItem): string[] {
+    return [
+        ...item.files,
+        ...(config.laravel ? (item.laravel?.files ?? []) : []).map((file) => `laravel/${file}`),
+        ...(item.name === 'core' ? ['css/base.css', 'ai/claude', 'ai/cursor'] : []),
     ];
+}
 
-    for (const { key, source, path } of files) {
-        const content = localise(readRegistryFile(source), config);
-        const current = read(cwd, path);
+function sourceOf(cwd: string, key: string): string {
+    if (key.startsWith('ai/')) {
+        return 'ai/SKILL.md';
+    }
 
-        if (current !== undefined && current !== content && !(await replace(path))) {
-            kept.push(path);
+    if (/^(css|laravel)\//.test(key)) {
+        return key;
+    }
+
+    const forInertia = `x/${key.replace(/\.ts$/, '.inertia.ts')}`;
+
+    // A file such as useXForm.inertia.ts takes the place of useXForm.ts in Inertia projects.
+    return key.endsWith('.ts') && packages(cwd)['@inertiajs/vue3'] && hasRegistryFile(forInertia) ? forInertia : `x/${key}`;
+}
+
+/** Tells formatters and linters to leave the library's files alone. */
+function protect(cwd: string, config: Config): string[] {
+    return protectFiles(cwd, config, ['css/base.css', 'ai/claude', 'ai/cursor'].map((key) => pathOf(config, key)));
+}
+
+function pathOf(config: Config, key: string): string {
+    const [folder, ...rest] = key.split('/');
+
+    switch (folder) {
+        case 'ai':
+            return `.${rest[0]}/skills/${SKILL}/SKILL.md`;
+        case 'css':
+            return relativeTo(config.css, rest.join('/'));
+        case 'laravel':
+            return rest.join('/');
+        default:
+            return `${config.components}/${key}`;
+    }
+}
+
+async function syncItem(cwd: string, config: Config, item: RegistryItem, { version, replace, reset = false, original }: SyncOptions): Promise<Changes> {
+    const tracked = { ...config.installed[item.name] };
+    const changes: Changes = { written: [], merged: [], kept: [], removed: [] };
+    const keys = fileKeys(config, item);
+
+    for (const key of keys) {
+        const path = pathOf(config, key);
+        const library = localise(readRegistryFile(sourceOf(cwd, key)), config);
+        const mine = read(cwd, path);
+        const [known, since] = tracked[key]?.split('@') ?? [];
+        const hasNews = known !== hash(library);
+
+        // Guidelines for an AI tool you do not use stay deleted.
+        if (mine === undefined && known && key.startsWith('ai/') && !reset) {
             continue;
         }
 
-        if (current !== content) {
-            write(cwd, path, content);
-            written.push(path);
+        if (mine !== undefined && hash(mine) !== hash(library)) {
+            const edited = hash(mine) !== known;
+
+            if (edited && !hasNews && !reset) {
+                continue;
+            }
+
+            if (edited && !(await replace(path))) {
+                const source = !reset && since ? original?.(sourceOf(cwd, key), since) : undefined;
+                const before = source === undefined ? undefined : localise(source, config);
+                const merged = before !== undefined && hash(before) === known ? merge(mine, before, library) : undefined;
+
+                if (merged === undefined) {
+                    changes.kept.push(path);
+                    continue;
+                }
+
+                write(cwd, path, merged);
+                changes.merged.push(path);
+            } else {
+                write(cwd, path, library);
+                changes.written.push(path);
+            }
+        } else if (mine === undefined) {
+            write(cwd, path, library);
+            changes.written.push(path);
         }
 
-        hashes[key] = hash(content);
+        if (hasNews) {
+            tracked[key] = `${hash(library)}@${version}`;
+        }
     }
 
-    config.installed[item.name] = hashes;
+    for (const key of Object.keys(tracked).filter((name) => !keys.includes(name))) {
+        const path = pathOf(config, key);
+        const mine = read(cwd, path);
 
-    return { written, kept };
+        if (mine !== undefined && tracked[key]!.startsWith(hash(mine))) {
+            remove(cwd, path);
+            changes.removed.push(path);
+        }
+
+        delete tracked[key];
+    }
+
+    config.installed[item.name] = tracked;
+
+    return changes;
+}
+
+function openProject(cwd: string, names: string[] = []): Config {
+    const config = readConfig(cwd);
+
+    if (!config) {
+        throw new Error('This project is not set up yet. Run init first.');
+    }
+
+    if (!insideProject(cwd, config.components)) {
+        throw new Error('The components folder must be inside this project.');
+    }
+
+    const unknown = names.find((name) => !config.installed[name]);
+
+    if (unknown) {
+        throw new Error(`"${unknown}" is not in this project. Run: npx ${NAME} add ${unknown}`);
+    }
+
+    return config;
+}
+
+async function sync(cwd: string, config: Config, selected: RegistryItem[], options: AddOptions, optionsFor: (item: RegistryItem) => SyncOptions): Promise<AddResult> {
+    const dependencies = Object.assign({}, ...selected.map((item) => item.dependencies)) as Record<string, string>;
+    const result: AddResult = { added: [], written: [], merged: [], kept: [], removed: [], settings: [], warnings: packageWarnings(cwd, dependencies) };
+
+    for (const item of selected) {
+        if (!config.installed[item.name]) {
+            result.added.push(item.name);
+        }
+
+        const changes = await syncItem(cwd, config, item, optionsFor(item));
+
+        (Object.keys(changes) as (keyof Changes)[]).forEach((kind) => result[kind].push(...changes[kind]));
+    }
+
+    result.settings = addSettings(cwd, `${config.components}/config.ts`, useRouter(cwd, readRegistryFile('x/config.ts')));
+    config.version = options.version;
+    writeConfig(cwd, config);
+
+    if (options.install) {
+        install(cwd, config, selected);
+    }
+
+    return result;
 }
 
 export async function init(cwd: string, options: InitOptions): Promise<InitResult> {
@@ -116,18 +257,13 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
         warnings.push('Components import from "@/". Point "@" at ./src in your Vite and TypeScript config.');
     }
 
-    write(cwd, relativeTo(config.css, 'base.css'), readRegistryFile('css', 'base.css'));
     write(cwd, relativeTo(config.css, 'theme.css'), themeFile(options));
     write(cwd, `${config.components}/config.ts`, useRouter(cwd, readRegistryFile('x', 'config.ts').replace("loader: 'dots'", `loader: '${options.loader}'`)));
     importStyles(cwd, config.css);
     useThemeFont(cwd, config.css);
 
     const [core] = resolveItems(['core']);
-    await copyItem(cwd, config, core!, () => options.force === true);
-
-    const skill = localise(readRegistryFile('ai', 'SKILL.md'), config);
-    write(cwd, `.claude/skills/${SKILL}/SKILL.md`, skill);
-    write(cwd, `.cursor/skills/${SKILL}/SKILL.md`, skill);
+    await syncItem(cwd, config, core!, { version: options.version, reset: true, replace: () => options.force === true });
 
     const agents = localise(readRegistryFile('ai', 'AGENTS.md'), config);
     writeSection(cwd, 'AGENTS.md', agents);
@@ -136,6 +272,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
         writeSection(cwd, 'CLAUDE.md', agents);
     }
 
+    const protectedIn = protect(cwd, config);
     const ignored = gitIgnored(cwd, ['AGENTS.md', `.claude/skills/${SKILL}/SKILL.md`, `.cursor/skills/${SKILL}/SKILL.md`]);
 
     if (ignored.length > 0) {
@@ -144,52 +281,86 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
 
     writeConfig(cwd, config);
 
-    const font = fontPackage(options.font);
-    install(cwd, { ...core!.dependencies, ...(font ? { [font]: '^5.0.0' } : {}) }, options.install);
+    if (options.install) {
+        const font = fontPackage(options.font);
 
-    return { config, warnings };
+        install(cwd, config, [core!], font ? { [font]: '^5.0.0' } : {});
+    }
+
+    return { config, protectedIn, warnings };
 }
 
+/** Adds components. What they need is brought up to date too, without touching your edits to it. */
 export async function add(cwd: string, names: string[], options: AddOptions): Promise<AddResult> {
-    const config = readConfig(cwd);
+    const config = openProject(cwd);
 
-    if (!config) {
-        throw new Error('This project is not set up yet. Run init first.');
-    }
+    return sync(cwd, config, resolveItems(['core', ...names]), options, (item) =>
+        names.includes(item.name) ? { ...options, reset: true } : { ...options, replace: () => false },
+    );
+}
 
-    if (!insideProject(cwd, config.components)) {
-        throw new Error('The components folder must be inside this project.');
-    }
+/** Updates the named components and what they need, or everything. */
+export async function update(cwd: string, names: string[], options: AddOptions): Promise<AddResult & Pick<InitResult, 'protectedIn'> & { forgotten: string[] }> {
+    const config = openProject(cwd, names);
 
-    const result: AddResult = { added: [], written: [], kept: [] };
-    const dependencies: Record<string, string> = {};
-    const composer: Record<string, string> = {};
+    // A component whose files are all gone was deleted on purpose.
+    const forgotten = Object.keys(config.installed).filter((name) => Object.keys(config.installed[name]!).every((key) => read(cwd, pathOf(config, key)) === undefined));
 
-    for (const item of resolveItems(['core', ...names])) {
-        Object.assign(dependencies, item.dependencies);
-        Object.assign(composer, config.laravel ? item.laravel?.composer : {});
+    forgotten.forEach((name) => delete config.installed[name]);
 
-        // Something another component needs is left exactly as the project has it.
-        if (config.installed[item.name] && !names.includes(item.name)) {
-            continue;
+    const selected = (names.length > 0 ? names : Object.keys(config.installed)).filter((name) => config.installed[name] && items.some((item) => item.name === name));
+    const result = await sync(cwd, config, resolveItems(['core', ...selected]), options, () => options);
+    const agents = localise(readRegistryFile('ai/AGENTS.md'), config);
+
+    ['AGENTS.md', 'CLAUDE.md'].filter((path) => hasSection(cwd, path)).forEach((path) => writeSection(cwd, path, agents));
+
+    return { ...result, forgotten, protectedIn: protect(cwd, config) };
+}
+
+export type Difference = { path: string; /** True when `text` is only what the library changed, without your edits. */ libraryOnly: boolean; text: string };
+
+/** What the library has that your edited files do not. */
+export function diff(cwd: string, names: string[], original?: Original): Difference[] {
+    const config = openProject(cwd, names);
+    const found: Difference[] = [];
+
+    for (const item of items.filter(({ name }) => config.installed[name] && (names.length === 0 || names.includes(name)))) {
+        for (const key of fileKeys(config, item)) {
+            const path = pathOf(config, key);
+            const library = localise(readRegistryFile(sourceOf(cwd, key)), config);
+            const mine = read(cwd, path);
+            const [known, since] = config.installed[item.name]![key]?.split('@') ?? [];
+
+            if (mine === undefined || [known, hash(mine)].includes(hash(library)) || hash(mine) === known) {
+                continue;
+            }
+
+            const source = since ? original?.(sourceOf(cwd, key), since) : undefined;
+            const before = source === undefined ? undefined : localise(source, config);
+            const libraryOnly = before !== undefined && hash(before) === known;
+
+            found.push({ path, libraryOnly, text: difference(libraryOnly ? before : mine, library) });
         }
-
-        const { written, kept } = await copyItem(cwd, config, item, options.replace);
-
-        result.added.push(item.name);
-        result.written.push(...written);
-        result.kept.push(...kept);
     }
 
-    config.version = options.version;
+    return found;
+}
+
+/** Records that you put the library's changes into your edited files yourself. */
+export function markMerged(cwd: string, names: string[], version: string): void {
+    const config = openProject(cwd, names);
+
+    for (const item of items.filter(({ name }) => names.includes(name))) {
+        const tracked = config.installed[item.name]!;
+
+        for (const key of fileKeys(config, item)) {
+            const mine = read(cwd, pathOf(config, key));
+
+            if (mine !== undefined && hash(mine) !== tracked[key]?.split('@')[0]) {
+                tracked[key] = `${hash(localise(readRegistryFile(sourceOf(cwd, key)), config))}@${version}`;
+            }
+        }
+    }
+
     writeConfig(cwd, config);
-    install(cwd, dependencies, options.install);
-
-    const composerInstall = options.install ? composerCommand(cwd, composer) : undefined;
-
-    if (composerInstall) {
-        runInstall(cwd, composerInstall);
-    }
-
-    return result;
 }

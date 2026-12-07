@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { xLoaderVariants } from '../../../registry/x/loaders/variants';
-import { add, init } from './commands';
-import { composerCommand, installCommand, readConfig } from './project';
+import { add, diff, init, markMerged, update } from './commands';
+import { publishedFile } from './merge';
+import { composerCommand, hash, installCommand, packageWarnings, readConfig, writeConfig } from './project';
 import { items, registryDir } from './registry';
 import { brandVars, contrast, defaultTheme, loaders, themeFile } from './theme';
 
@@ -34,7 +35,7 @@ const text = (cwd: string, path: string) => readFileSync(join(cwd, path), 'utf8'
 describe('registry', () => {
     it('lists every component file exactly once', () => {
         const onDisk = readdirSync(join(registryDir, 'x'), { recursive: true, encoding: 'utf8' })
-            .filter((path) => /\.(vue|ts|md)$/.test(path) && !path.endsWith('.test.ts') && path !== 'config.ts')
+            .filter((path) => /\.(vue|ts|md)$/.test(path) && !/\.(test|inertia)\.ts$/.test(path) && path !== 'config.ts')
             .sort();
 
         expect(items.flatMap((item) => item.files).sort()).toEqual(onDisk);
@@ -54,6 +55,18 @@ describe('registry', () => {
                     expect(Object.keys(item.dependencies), `${item.name} imports ${name}`).toContain(name.match(/^(?:@[^/]+\/)?[^/]+/)![0]);
                 }
             }
+        }
+    });
+
+    it('gives Inertia projects the Inertia version of the form', async () => {
+        for (const inertia of [true, false]) {
+            const cwd = project({ 'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0', ...(inertia ? { '@inertiajs/vue3': '^3.0.0' } : {}) } }) });
+
+            const { config } = await init(cwd, initOptions);
+            await add(cwd, ['form'], addOptions);
+
+            expect(text(cwd, `${config.components}/form/useXForm.ts`).includes("from '@inertiajs/vue3'")).toBe(inertia);
+            expect((await update(cwd, [], addOptions)).written).toEqual([]);
         }
     });
 
@@ -164,6 +177,32 @@ describe('links', () => {
     });
 });
 
+describe('formatters and linters', () => {
+    it('skip the components, beside the starter kit rule', async () => {
+        const cwd = project({
+            'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0' }, devDependencies: { prettier: '^3.0.0' } }),
+            '.prettierignore': 'public/*',
+            'vite.config.ts': "a: [\n    'resources/js/components/ui/*',\n    'b',\n],\nc: [\n    'resources/js/components/ui/*'\n]\n",
+            'eslint.config.js': "ignores: ['vendor', 'resources/js/components/ui/*'],\n",
+        });
+
+        expect((await init(cwd, initOptions)).protectedIn).toEqual(['.prettierignore', 'vite.config.ts', 'eslint.config.js']);
+        expect(text(cwd, '.prettierignore')).toBe('public/*\nresources/js/components/x/\nresources/css/x/base.css\n.claude/skills/dunarc-ui/SKILL.md\n.cursor/skills/dunarc-ui/SKILL.md\n');
+        expect(text(cwd, 'vite.config.ts')).toBe(
+            "a: [\n    'resources/js/components/ui/*',\n    'resources/js/components/x/**',\n    'b',\n],\nc: [\n    'resources/js/components/ui/*',\n    'resources/js/components/x/**'\n]\n",
+        );
+        expect(text(cwd, 'eslint.config.js')).toBe("ignores: ['vendor', 'resources/js/components/ui/*', 'resources/js/components/x/**'],\n");
+        expect((await update(cwd, [], addOptions)).protectedIn).toEqual([]);
+    });
+
+    it('are left alone when the project has none', async () => {
+        const cwd = project();
+
+        expect((await init(cwd, initOptions)).protectedIn).toEqual([]);
+        expect(existsSync(join(cwd, '.prettierignore'))).toBe(false);
+    });
+});
+
 describe('add', () => {
     it('brings only what a component needs', async () => {
         const cwd = project();
@@ -196,6 +235,122 @@ describe('add', () => {
 
         await expect(add(cwd, ['button', 'nope'], addOptions)).rejects.toThrow('"nope"');
         expect(existsSync(join(cwd, 'resources/js/components/x/button'))).toBe(false);
+    });
+});
+
+describe('update', () => {
+    const folder = 'resources/js/components/x';
+    const button = `${folder}/button/XButton.vue`;
+
+    /** A project with the button as version 0.0.1 had it: its first and last lines were different. */
+    async function olderProject() {
+        const cwd = project();
+        await init(cwd, initOptions);
+        await add(cwd, ['button'], addOptions);
+
+        const latest = text(cwd, button);
+        const old = `<!-- old first line -->\n${latest}`;
+        const config = readConfig(cwd)!;
+        config.installed.button!['button/XButton.vue'] = `${hash(old)}@0.0.1`;
+        writeConfig(cwd, config);
+        writeFileSync(join(cwd, button), old);
+
+        return { cwd, old, latest, options: { ...addOptions, original: (source: string, version: string) => (source === 'x/button/XButton.vue' && version === '0.0.1' ? old : undefined) } };
+    }
+
+    it('brings untouched files up to date, then has nothing left to do', async () => {
+        const { cwd, latest, options } = await olderProject();
+
+        expect((await update(cwd, [], options)).written).toEqual([button]);
+        expect(text(cwd, button)).toBe(latest);
+        expect(await update(cwd, [], options)).toMatchObject({ written: [], merged: [], kept: [], removed: [], settings: [], forgotten: [] });
+    });
+
+    it('merges its changes into an edited file, now and next time', async () => {
+        const { cwd, old, latest, options } = await olderProject();
+        writeFileSync(join(cwd, button), `${old}<!-- mine -->\n`);
+
+        expect((await update(cwd, [], options)).merged).toEqual([button]);
+        expect(text(cwd, button)).toBe(`${latest}<!-- mine -->\n`);
+        expect(await update(cwd, [], { ...options, replace: () => true })).toMatchObject({ written: [], merged: [], kept: [] });
+        expect(readConfig(cwd)!.installed.button!['button/XButton.vue']).toBe(`${hash(latest)}@0.0.0`);
+    });
+
+    it('keeps an edit to the same lines, shows what is missing, and can be told it was merged', async () => {
+        const { cwd, old, options } = await olderProject();
+        const mine = old.replace('old first line', 'my first line');
+        writeFileSync(join(cwd, button), mine);
+
+        expect((await update(cwd, [], options)).kept).toEqual([button]);
+        expect(text(cwd, button)).toBe(mine);
+        expect(diff(cwd, ['button'], options.original)).toEqual([{ path: button, libraryOnly: true, text: expect.stringContaining('-<!-- old first line -->') }]);
+        expect(diff(cwd, [])).toEqual([{ path: button, libraryOnly: false, text: expect.stringContaining('-<!-- my first line -->') }]);
+
+        markMerged(cwd, ['button'], '0.0.0');
+        expect(diff(cwd, [])).toEqual([]);
+        expect((await update(cwd, [], options)).kept).toEqual([]);
+        expect(text(cwd, button)).toBe(mine);
+    });
+
+    it('replaces edited files only when asked, and only where the library has news', async () => {
+        const { cwd, latest, options } = await olderProject();
+        writeFileSync(join(cwd, button), 'mine');
+        writeFileSync(join(cwd, `${folder}/button/button.md`), 'my notes');
+        await update(cwd, [], { ...options, replace: () => true });
+
+        expect(text(cwd, button)).toBe(latest);
+        expect(text(cwd, `${folder}/button/button.md`)).toBe('my notes');
+    });
+
+    it('happens to what a new component needs', async () => {
+        const { cwd, latest, options } = await olderProject();
+        rmSync(join(cwd, `${folder}/lib/tone.ts`));
+        await add(cwd, ['confirm'], options);
+
+        expect(text(cwd, button)).toBe(latest);
+        expect(existsSync(join(cwd, `${folder}/lib/tone.ts`))).toBe(true);
+    });
+
+    it('adds new settings and leaves yours alone', async () => {
+        const cwd = project({ 'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0', '@inertiajs/vue3': '^3.0.0' } }) });
+        const settings = `${folder}/config.ts`;
+        await init(cwd, initOptions);
+        writeFileSync(join(cwd, settings), "/** Mine. */\nexport const xConfig = {\n    loader: 'bars',\n    country: 'NG',\n    currency: 'NGN',\n} as const;\n");
+
+        expect((await update(cwd, [], addOptions)).settings).toEqual(['link', 'name', 'logo']);
+        expect(text(cwd, settings)).toMatch(/^import \{ Link \} from '@inertiajs\/vue3';\nimport type \{ Component \} from 'vue';\n\n\/\*\* Mine/);
+        expect(text(cwd, settings)).toMatch(/currency: 'NGN',\n {4}\/\*\* What links[^\n]+\n {4}link: Link as string \| Component,[\s\S]+\n\} as const;\n$/);
+        expect((await update(cwd, [], addOptions)).settings).toEqual([]);
+    });
+
+    it('respects what you deleted, and cleans up after itself', async () => {
+        const cwd = project();
+        await init(cwd, initOptions);
+        await add(cwd, ['input', 'badge'], addOptions);
+
+        const config = readConfig(cwd)!;
+        config.installed.input!['input/old.ts'] = `${hash('old')}@0.0.1`;
+        config.installed.input!['input/edited.ts'] = `${hash('old')}@0.0.1`;
+        writeConfig(cwd, config);
+        writeFileSync(join(cwd, `${folder}/input/old.ts`), 'old');
+        writeFileSync(join(cwd, `${folder}/input/edited.ts`), 'mine');
+        rmSync(join(cwd, `${folder}/badge`), { recursive: true });
+        rmSync(join(cwd, '.cursor'), { recursive: true });
+
+        expect(await update(cwd, [], addOptions)).toMatchObject({ forgotten: ['badge'], removed: [`${folder}/input/old.ts`], written: [] });
+        expect([`${folder}/badge`, '.cursor', `${folder}/input/old.ts`].some((path) => existsSync(join(cwd, path)))).toBe(false);
+        expect(text(cwd, `${folder}/input/edited.ts`)).toBe('mine');
+    });
+
+    it('rejects components that are not in the project', async () => {
+        const cwd = project();
+        await init(cwd, initOptions);
+
+        await expect(update(cwd, ['table'], addOptions)).rejects.toThrow('"table" is not in this project');
+    });
+
+    it('carries on when the old version cannot be downloaded', () => {
+        expect(publishedFile(join(tmpdir(), 'no-such-package.tgz'), 'x/config.ts')).toBeUndefined();
     });
 });
 
@@ -240,5 +395,16 @@ describe('installCommand', () => {
 
         expect(installCommand(cwd, { vue: '^3.0.0', clsx: '^2.0.0' })).toEqual(['pnpm', 'add', 'clsx@^2.0.0']);
         expect(installCommand(cwd, { vue: '^3.0.0' })).toBeUndefined();
+    });
+
+    it('raises a package that is too old, but never to another major version', () => {
+        const cwd = project({ 'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', 'reka-ui': '^2.6.1', clsx: '^1.0.0', cva: 'latest' } }) });
+        const wanted = { 'reka-ui': '^2.12.0', clsx: '^2.0.0', cva: '^1.0.0' };
+
+        expect(installCommand(cwd, wanted)).toEqual(['npm', 'install', 'reka-ui@^2.12.0']);
+        expect(packageWarnings(cwd, wanted)).toEqual([
+            'The components need reka-ui ^2.12.0. This project had ^2.6.1.',
+            'The components are made for clsx ^2.0.0, and this project has ^1.0.0.',
+        ]);
     });
 });

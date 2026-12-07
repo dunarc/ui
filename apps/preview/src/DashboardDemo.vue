@@ -11,7 +11,7 @@ import { XConfirmHost } from '@/components/x/confirm';
 import { XEmptyOverlay } from '@/components/x/empty-overlay';
 import { XKpiPeriodTile } from '@/components/x/kpi-period-tile';
 import { XKpiTile } from '@/components/x/kpi-tile';
-import { XGridContainer } from '@/components/x/layout';
+import { XGridContainer } from '@/components/x/grid-container';
 import { formatMoney } from '@/components/x/money';
 import { XSidebar, type XNavGroup } from '@/components/x/sidebar';
 import { XSkeleton } from '@/components/x/skeleton';
@@ -48,7 +48,7 @@ const compact = (value: number) => formatMoney(value, 'USD', true);
 
         <div class="mx-auto flex max-w-7xl flex-col gap-6">
             <XHeading size="h1">Dashboard</XHeading>
-            <XGridContainer :columns="4">
+            <XGridContainer :columns="4" column-gap="16px" row-gap="16px">
                 <XKpiPeriodTile v-model:period="period" variant="hero" href="/sales" :icon="Wallet" :value="formatMoney(amounts[period]!, 'USD')" :periods="[{ value: 'today', label: 'Sales today' }, { value: 'month', label: 'Sales this month' }]" />
                 <XKpiTile label="Customers" :value="128" :icon="Users" :trend="{ direction: 'up', label: '12% from last month' }" />
                 <XKpiTile label="Refunds" :value="3" :trend="{ direction: 'up', label: '2 more', good: false }" hint="this week" />

@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T extends object">
 import { computed, ref, watch } from 'vue';
 import { XButton } from '@/components/x/button';
-import { XSheet } from '@/components/x/sheet';
+import { XDrawer } from '@/components/x/drawer';
 import { activeFilters } from './filters';
 import type { XTableFilterValues } from './types';
 import type { XTableState } from './useXTable';
@@ -57,7 +57,7 @@ watch([draft, open], countRemote, { deep: true });
 </script>
 
 <template>
-    <XSheet v-model:open="open" title="Filters">
+    <XDrawer v-model:open="open" title="Filters">
         <form class="flex flex-col gap-6" @submit.prevent="apply">
             <XTableFilterField v-for="filter in table.filters" :key="filter.key" v-model="draft[filter.key]" :filter="filter" />
         </form>
@@ -65,5 +65,5 @@ watch([draft, open], countRemote, { deep: true });
             <XButton severity="secondary" :disabled="activeFilters(table.filters, draft).length === 0" @click="draft = {}">Reset</XButton>
             <XButton class="px-3" @click="apply">Show {{ matches === undefined ? 'results' : `${matches.toLocaleString('en')} ${itemLabel}` }}</XButton>
         </template>
-    </XSheet>
+    </XDrawer>
 </template>

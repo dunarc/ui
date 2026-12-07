@@ -22,4 +22,4 @@ import { XTooltip } from '@/components/x/tooltip';
 | `side`, `delay` | Where and when it opens |
 | `disabled` | Turns it off |
 
-The slot takes one button or link. Phones do not show tooltips, so an icon button still needs its `aria-label`, and nothing important can live only here.
+The slot takes one button or link. The `trailing` slot adds a shortcut after the text: `<template #trailing><XKbd>S</XKbd></template>`. Phones do not show tooltips, so an icon button still needs its `aria-label`, and nothing important can live only here.

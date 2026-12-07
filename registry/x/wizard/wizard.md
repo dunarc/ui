@@ -4,18 +4,21 @@ A long form split into steps, with progress and Back and Continue buttons.
 
 ```vue
 <script setup lang="ts">
+import { useXForm } from '@/components/x/form';
 import { XWizard, type XWizardStep } from '@/components/x/wizard';
 
 const steps = [{ value: 'company', title: 'Your company' }, { value: 'team', title: 'Invite your team', description: 'You can skip this.' }];
 
+const form = useXForm(schema, { name: '', emails: [] as string[] });
+
 function check(step: XWizardStep) {
-    return step.value !== 'company' || form.name !== '';
+    return step.value === 'company' ? form.check('name') : form.check('emails');
 }
 </script>
 
 <template>
     <XWizard v-model="step" :steps="steps" :before-next="check" :loading="form.processing" submit-label="Create account" @submit="form.post('/register')">
-        <template #company><XInput v-model="form.name" label="Company name" :error="errors.name" /></template>
+        <template #company><XInput v-model="form.name" label="Company name" :error="form.errors.name" /></template>
         <template #team><InviteFields v-model="form.emails" /></template>
     </XWizard>
 </template>

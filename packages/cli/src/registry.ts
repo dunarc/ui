@@ -24,6 +24,10 @@ export function readRegistryFile(...path: string[]): string {
     return readFileSync(join(registryDir, ...path), 'utf8');
 }
 
+export function hasRegistryFile(path: string): boolean {
+    return existsSync(join(registryDir, path));
+}
+
 export const items: RegistryItem[] = (JSON.parse(readRegistryFile('registry.json')) as { items: RegistryItem[] }).items;
 
 /** The requested items plus everything they need, dependencies first. */

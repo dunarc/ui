@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Building2, LayoutGrid, List, User } from '@lucide/vue';
 import { reactive, ref } from 'vue';
+import { z } from 'zod';
 import { XAvatar } from '@/components/x/avatar';
 import { XAvatarField } from '@/components/x/avatar-field';
 import { XButton } from '@/components/x/button';
@@ -9,12 +10,13 @@ import { XCountrySelect } from '@/components/x/country-select';
 import { XDatePicker, type XDateValue } from '@/components/x/date-picker';
 import { XDialog } from '@/components/x/dialog';
 import { XFilePicker } from '@/components/x/file-picker';
+import { useXForm } from '@/components/x/form';
 import { XInput } from '@/components/x/input';
 import { XMediaPicker, type XMediaItem } from '@/components/x/media-picker';
 import { XMoneyInput } from '@/components/x/money-input';
 import { XNumberField } from '@/components/x/number-field';
 import { XOtpInput } from '@/components/x/otp-input';
-import { XPhoneInput } from '@/components/x/phone-input';
+import { isPhoneValid, XPhoneInput } from '@/components/x/phone-input';
 import { XProgress } from '@/components/x/progress';
 import { XRadioCards } from '@/components/x/radio-cards';
 import { XRadioGroup } from '@/components/x/radio-group';
@@ -24,6 +26,33 @@ import { XSwitch } from '@/components/x/switch';
 import { XTextarea } from '@/components/x/textarea';
 import { XUserSelect } from '@/components/x/user-select';
 import { XValueStepper } from '@/components/x/value-stepper';
+
+const signup = useXForm(
+    z.object({
+        name: z.string().trim().min(1, 'Enter your name.'),
+        email: z.email('Enter a valid email address.'),
+        phone: z.string().min(1, 'Enter a phone number.').refine(isPhoneValid, 'Enter a valid phone number.'),
+        plan: z.string('Choose a plan.'),
+        starts: z.string('Pick a start date.'),
+        billing: z.string('Choose how to pay.'),
+        terms: z.literal(true, 'Accept the terms to continue.'),
+    }),
+    { name: '', email: '', phone: '', plan: null as string | null, starts: null as XDateValue, billing: null as string | null, terms: false as boolean },
+);
+const signedUp = ref('');
+
+function signUp(): void {
+    void signup.submit(async (values) => {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
+        if (values.email === 'taken@example.com') {
+            signup.setError({ email: ['This email already has an account.'] });
+        } else {
+            signedUp.value = values.name;
+            signup.reset();
+        }
+    });
+}
 
 const form = reactive({
     status: 'open',
@@ -99,6 +128,21 @@ const sectionClass = 'grid items-start gap-5 rounded-card border border-border b
 </script>
 
 <template>
+    <section class="flex flex-col gap-5">
+        <h2 class="text-2xl font-semibold">Form with validation</h2>
+        <p class="text-sm text-muted-foreground">Send it empty to see the messages. The email taken@example.com is refused by a pretend server.</p>
+        <form id="signup" :class="sectionClass" novalidate @submit.prevent="signUp">
+            <XInput v-model="signup.name" label="Name" :error="signup.errors.name" required />
+            <XInput v-model="signup.email" label="Email" type="email" :error="signup.errors.email" required />
+            <XPhoneInput v-model="signup.phone" label="Phone" :error="signup.errors.phone" required />
+            <XSelect v-model="signup.plan" label="Plan" :options="[{ value: 'basic', label: 'Basic' }, { value: 'pro', label: 'Pro' }]" :error="signup.errors.plan" required />
+            <XDatePicker v-model="signup.starts" label="Start date" :error="signup.errors.starts" required />
+            <XRadioGroup v-model="signup.billing" label="Payment" :options="[{ value: 'card', label: 'Card' }, { value: 'transfer', label: 'Bank transfer' }]" :error="signup.errors.billing" required />
+            <XCheckbox v-model="signup.terms" label="I accept the terms" :error="signup.errors.terms" required />
+            <div class="flex items-center gap-4 sm:col-span-2"><XButton type="submit" :loading="signup.processing">Create account</XButton><span v-if="signedUp" role="status" class="text-sm text-success-ink">Account created for {{ signedUp }}</span></div>
+        </form>
+    </section>
+
     <section class="flex flex-col gap-5">
         <h2 class="text-2xl font-semibold">Selects</h2>
         <div :class="sectionClass">

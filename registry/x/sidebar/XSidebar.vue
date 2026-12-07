@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { provide, ref, useId, watch } from 'vue';
 import { cn } from '@/components/x/lib/utils';
-import { XSheet } from '@/components/x/sheet';
+import { XDrawer } from '@/components/x/drawer';
 import { sidebarKey } from './context';
 import type { XNavGroup } from './types';
 import XSidebarNav from './XSidebarNav.vue';
@@ -54,12 +54,12 @@ watch(() => props.current, () => (mobileOpen.value = false));
             <div v-if="$slots.footer" class="shrink-0 border-t border-border p-3"><slot name="footer" :collapsed="!open" /></div>
         </aside>
 
-        <XSheet v-model:open="mobileOpen" title="Menu" side="left" size="sm">
+        <XDrawer v-model:open="mobileOpen" title="Menu" side="left" size="sm">
             <div class="-mx-2 flex min-h-full flex-col gap-6">
                 <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" @navigate="mobileOpen = false" />
                 <div v-if="$slots.footer" class="border-t border-border pt-4"><slot name="footer" :collapsed="false" /></div>
             </div>
-        </XSheet>
+        </XDrawer>
 
         <div class="flex min-w-0 flex-1 flex-col">
             <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6"><XSidebarTrigger /><slot name="header" /></header>

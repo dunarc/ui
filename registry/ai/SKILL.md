@@ -9,10 +9,11 @@ Components live in `{{components}}`, one folder each. The project owns this code
 
 ## Before writing UI
 
-1. Look in `{{components}}` for what is installed.
-2. Read the guide beside each component you will use: `{{components}}/<name>/<name>.md`.
-3. If you need something that is not there, run `{{cli}} list`. If it is listed, run `{{cli}} add <name>`. This also installs the packages it needs.
-4. If the library does not have it, build it in the project. See "Building a new component".
+1. In a new project, set the app name, country and currency in `{{components}}/config.ts`. Otherwise it shows "Your app" and dollars.
+2. Look in `{{components}}` for what is installed.
+3. Read the guide beside each component you will use: `{{components}}/<name>/<name>.md`.
+4. If you need something that is not there, run `{{cli}} list`. If it is listed, run `{{cli}} add <name>`. This also installs the packages it needs.
+5. If the library does not have it, build it in the project. See "Building a new component".
 
 ```ts
 import { XButton } from '@/components/x/button';
@@ -33,8 +34,10 @@ import { XButton } from '@/components/x/button';
 
 - Use an `X*` component wherever one exists. No raw `<button>`, `<input>` or `<select>` in pages.
 - Never use `window.alert`, `window.confirm` or `window.prompt`. Use `useXConfirm` before anything that cannot be undone, and `useXToast` for the result of an action.
+- Every form uses `useXForm` from `form`, with a Zod schema, and has matching rules on the server.
 - Links are `XLink`. It uses the project's router, and plain links for other sites.
 - Pages with data handle four states: loading, empty, error and filled.
+- Change one instance with props first, then `class`. For a project-wide change, edit the component or wrap it.
 
 | Need | Use |
 | --- | --- |
@@ -43,11 +46,13 @@ import { XButton } from '@/components/x/button';
 | A short, fixed list | `simple-table` |
 | Headline numbers | `kpi-tile`, `kpi-period-tile` |
 | Change over time, comparison, share of a total | `chart` |
+| Form state, validation and sending | `form` |
 | A short form or question | `dialog` |
-| A longer form, or details beside a list | `sheet` |
+| A longer form, or details beside a list | `drawer`, which opens from the side |
+| Choices or a short form on phones | `bottom-sheet` |
+| Space, columns and page width | `spacer`, `grid-container`, `max-width-container` |
 | Several steps in order | `wizard` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |
-- Change one instance with props first, then `class`. For a project-wide change, edit the component or wrap it.
 
 ## Building a new component
 
@@ -61,3 +66,13 @@ Build it in the project, outside `{{components}}`. Do not add it to the shared l
 - Reuse prop names: `severity`, `scheme`, `size`, `loading`, `disabled`, `label`, `hint`, `error`.
 
 It is done when it works by keyboard, in light and dark, at 360px wide, and has an accessible name.
+
+## Updating
+
+`{{cli}} update` brings every component up to date and keeps the project's edits. When it reports files it could not merge:
+
+1. Run `{{cli}} diff <name>` to see what the library changed.
+2. Put those changes into the project's file by hand, and keep the project's own edits.
+3. Run `{{cli}} update <name> --merged` so it is not reported again.
+
+Never use `--overwrite` without asking the user. It discards their edits.

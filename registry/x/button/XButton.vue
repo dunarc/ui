@@ -58,7 +58,7 @@ const stateAttrs = computed(() =>
         <slot v-if="asChild" />
         <template v-else>
             <!-- Opacity, not visibility, so the button keeps its accessible name while loading. -->
-            <span :class="cn('inline-flex items-center justify-center gap-[inherit]', loading && 'opacity-0')">
+            <span :class="cn('inline-flex min-w-0 items-center justify-center gap-[inherit]', block && 'w-full', loading && 'opacity-0')">
                 <slot name="leading" />
                 <slot />
                 <slot name="trailing" />

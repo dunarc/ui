@@ -26,4 +26,10 @@ async function remove() {
 | `checkboxLabel`, `checkboxDefault` | One extra choice, such as "Email the customer" |
 | `onConfirm({ reason, checkbox })` | Runs while the button shows a spinner. Return a promise. If it throws, the dialog stays open |
 
+Inertia visits do not return a promise, so wrap one to show the spinner until it is done:
+
+```ts
+onConfirm: () => new Promise<void>((resolve) => router.delete(`/invoices/${invoice.id}`, { preserveScroll: true, onFinish: () => resolve() })),
+```
+
 To place the dialog yourself use `<XConfirmDialog v-model:open @confirm>` with the same options as props.

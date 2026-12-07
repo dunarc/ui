@@ -17,6 +17,7 @@
         "check": "npm run types && npm run test && npm run build"
     },
     "devDependencies": {
+        "@inertiajs/vue3": "^3.11.0",
         "@internationalized/date": "^3.12.4",
         "@lucide/vue": "^1.17.0",
         "@types/node": "^22.13.5",
@@ -39,6 +40,7 @@
         "vitest": "^5.0.5",
         "vue": "^3.5.13",
         "vue-advanced-cropper": "^2.8.9",
-        "vue-tsc": "^3.3.13"
+        "vue-tsc": "^3.3.13",
+        "zod": "^4.6.7"
     }
 }

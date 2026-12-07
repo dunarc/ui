@@ -38,6 +38,7 @@ const messageId = computed(() => `${controlId.value}-message`);
             v-model="model"
             :disabled="disabled"
             :aria-describedby="error || hint ? messageId : undefined"
+            :data-invalid="error ? '' : undefined"
             :class="
                 cn(
                     'inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-muted-foreground/70 p-0.5 transition-colors disabled:cursor-not-allowed data-[state=checked]:bg-primary',

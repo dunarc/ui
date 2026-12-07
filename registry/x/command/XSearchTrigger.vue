@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue';
 import type { HTMLAttributes } from 'vue';
+import { XKbd } from '@/components/x/kbd';
 import { controlClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { useModifierKey } from './keys';
-import XKbd from './XKbd.vue';
 
 const props = withDefaults(defineProps<{ label?: string; class?: HTMLAttributes['class'] }>(), { label: 'Search' });
 

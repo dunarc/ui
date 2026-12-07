@@ -6,7 +6,11 @@ Flat, themeable Vue components you add to your project and own. Built on Reka UI
 npx dunarc init                 # theme, project defaults and AI guidelines
 npx dunarc add button input     # only these, plus what they need
 npx dunarc list
+npx dunarc update               # latest version of your components, keeping your edits
+npx dunarc diff                 # library changes your edited files do not have yet
 ```
+
+`update` replaces files you have not touched and merges its changes into the ones you edited. If both changed the same lines, your file stays as it is and is listed. `theme.css` is never changed, and `config.ts` only gains new settings.
 
 ## Working on the library
 

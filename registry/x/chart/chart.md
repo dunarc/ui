@@ -27,4 +27,4 @@ const months = [{ month: 'Oct', paid: 420000, due: 90000 }, { month: 'Nov', paid
 | `height` | Pixels. Default 240 |
 | `items`, `max`, `size` | XDonutChart only. `{ label, value, color? }`. Beyond `max` (6) the rest become "Other" |
 
-Use a line for change over time, bars to compare amounts, and a donut for parts of a whole, six at most. Never use two scales on one chart: make two charts. One series uses the brand colour. Several use `--chart-1` to `--chart-8`, which you can change in `theme.css`. When there is no data, use XEmptyOverlay. While loading, use XSkeleton.
+Use a line for a trend, such as revenue or a balance. Use bars for counts per month and to compare amounts, and a donut for parts of a whole, six at most. Never use two scales on one chart: make two charts. One series uses the brand colour. Several use `--chart-1` to `--chart-8`, which you can change in `theme.css`. When there is no data, use XEmptyOverlay. While loading, use XSkeleton.

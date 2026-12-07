@@ -1,6 +1,6 @@
 # XSheetNav
 
-Section navigation for phones: a button with the current section, which opens the rest in a drawer.
+Section navigation for phones: a button with the current section, which opens the rest in a bottom sheet.
 
 ```vue
 <script setup lang="ts">
@@ -18,4 +18,4 @@ import { XTabs } from '@/components/x/tabs';
 | --- | --- |
 | `items` | `{ value, label, icon?, href? }`. With `href`, choosing opens that page |
 | `v-model` | The current value |
-| `title`, `hint` | Title of the drawer, and the small line on the button |
+| `title`, `hint` | Title of the sheet, and the small line on the button |

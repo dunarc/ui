@@ -6,11 +6,13 @@ const props = defineProps<{
     min?: string;
     /** Largest width that shows the content, such as 767px. */
     max?: string;
+    /** One exact width. Replaces `min` and `max`. */
+    exact?: string;
     orientation?: 'landscape' | 'portrait';
 }>();
 
 const matches = useMediaQuery(() =>
-    ['all', props.min && `(min-width: ${props.min})`, props.max && `(max-width: ${props.max})`, props.orientation && `(orientation: ${props.orientation})`]
+    ['all', ...(props.exact ? [`(width: ${props.exact})`] : [props.min && `(min-width: ${props.min})`, props.max && `(max-width: ${props.max})`]), props.orientation && `(orientation: ${props.orientation})`]
         .filter(Boolean)
         .join(' and '),
 );

@@ -19,7 +19,7 @@ import { XPhoneInput } from '@/components/x/phone-input';
 | `name` | Adds a hidden input with the full number |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-`isPhoneValid(value)` checks a number in the browser. Blank counts as valid.
+`isPhoneValid(value)` checks a number in the browser, such as in a Zod `refine`. Blank counts as valid.
 
 ## Laravel
 
@@ -42,4 +42,4 @@ protected function prepareForValidation(): void
 ```
 
 - Store phones as E.164 in a string column.
-- For numbers typed elsewhere without a country code, pass the country: `handle($phone, 'NG')` and `new PhoneNumber('NG')`.
+- XPhoneInput always sends the country code, so this needs no default country. For numbers typed elsewhere without one, pass the country: `handle($phone, 'NG')` and `new PhoneNumber('NG')`.

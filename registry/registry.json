@@ -73,6 +73,14 @@
             "requires": []
         },
         {
+            "name": "bottom-sheet",
+            "description": "Full-width panel from the bottom that can be dragged closed.",
+            "category": "Overlays",
+            "files": ["bottom-sheet/XBottomSheet.vue", "bottom-sheet/index.ts", "bottom-sheet/bottom-sheet.md"],
+            "dependencies": {"vaul-vue": "^0.4.1"},
+            "requires": []
+        },
+        {
             "name": "breadcrumb",
             "description": "Links back up from the current page.",
             "category": "Navigation",
@@ -130,11 +138,11 @@
         },
         {
             "name": "command",
-            "description": "Search palette with a keyboard shortcut, search button and key labels.",
+            "description": "Search palette with a keyboard shortcut and search button.",
             "category": "Overlays",
-            "files": ["command/XCommandPalette.vue", "command/XKbd.vue", "command/XSearchTrigger.vue", "command/index.ts", "command/keys.ts", "command/types.ts", "command/command.md"],
+            "files": ["command/XCommandPalette.vue", "command/XSearchTrigger.vue", "command/index.ts", "command/keys.ts", "command/types.ts", "command/command.md"],
             "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
-            "requires": ["combobox", "link", "loaders"]
+            "requires": ["combobox", "kbd", "link", "loaders"]
         },
         {
             "name": "confirm",
@@ -187,11 +195,11 @@
         },
         {
             "name": "drawer",
-            "description": "Panel from the bottom that can be dragged closed.",
+            "description": "Panel that slides in from the side.",
             "category": "Overlays",
             "files": ["drawer/XDrawer.vue", "drawer/index.ts", "drawer/drawer.md"],
-            "dependencies": {"vaul-vue": "^0.4.1"},
-            "requires": []
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button"]
         },
         {
             "name": "dropdown-menu",
@@ -234,10 +242,26 @@
             "requires": ["button", "field", "progress"]
         },
         {
+            "name": "form",
+            "description": "Forms with Zod validation, for Inertia and plain Vue.",
+            "category": "Form fields",
+            "files": ["form/index.ts", "form/useXForm.ts", "form/validation.ts", "form/form.md"],
+            "dependencies": {"zod": "^4.0.0"},
+            "requires": []
+        },
+        {
             "name": "gauge",
             "description": "Half-circle dial for a score.",
             "category": "Feedback and status",
             "files": ["gauge/XGauge.vue", "gauge/index.ts", "gauge/types.ts", "gauge/gauge.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "grid-container",
+            "description": "Equal columns that stack on phones.",
+            "category": "Layout and type",
+            "files": ["grid-container/XGridContainer.vue", "grid-container/index.ts", "grid-container/grid-container.md"],
             "dependencies": {},
             "requires": []
         },
@@ -258,6 +282,14 @@
             "requires": ["button", "field"]
         },
         {
+            "name": "kbd",
+            "description": "Keyboard keys.",
+            "category": "Data display",
+            "files": ["kbd/XKbd.vue", "kbd/XKbdGroup.vue", "kbd/index.ts", "kbd/kbd.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "kpi-period-tile",
             "description": "Headline number with its own period menu.",
             "category": "Data display",
@@ -272,14 +304,6 @@
             "files": ["kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["skeleton"]
-        },
-        {
-            "name": "layout",
-            "description": "Grid, page width, spacing and screen-size helpers.",
-            "category": "Layout and type",
-            "files": ["layout/XGridContainer.vue", "layout/XMaxWidthContainer.vue", "layout/XMediaQuery.vue", "layout/XSpacer.vue", "layout/index.ts", "layout/layout.md"],
-            "dependencies": {},
-            "requires": []
         },
         {
             "name": "link",
@@ -298,12 +322,28 @@
             "requires": []
         },
         {
+            "name": "max-width-container",
+            "description": "Keeps content from getting too wide.",
+            "category": "Layout and type",
+            "files": ["max-width-container/XMaxWidthContainer.vue", "max-width-container/index.ts", "max-width-container/max-width-container.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "media-picker",
             "description": "Image gallery, featured image or logo, filled from your media library.",
             "category": "Form fields",
             "files": ["media-picker/XMediaPicker.vue", "media-picker/XMediaTile.vue", "media-picker/index.ts", "media-picker/types.ts", "media-picker/media-picker.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["button", "field"]
+        },
+        {
+            "name": "media-query",
+            "description": "Shows content only on some screen sizes.",
+            "category": "Layout and type",
+            "files": ["media-query/XMediaQuery.vue", "media-query/index.ts", "media-query/media-query.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "money",
@@ -436,20 +476,12 @@
             "requires": []
         },
         {
-            "name": "sheet",
-            "description": "Panel that slides in from the side.",
-            "category": "Overlays",
-            "files": ["sheet/XSheet.vue", "sheet/index.ts", "sheet/sheet.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
-            "requires": ["button"]
-        },
-        {
             "name": "sheet-nav",
             "description": "Section navigation for phones.",
             "category": "Navigation",
             "files": ["sheet-nav/XSheetNav.vue", "sheet-nav/index.ts", "sheet-nav/types.ts", "sheet-nav/sheet-nav.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
-            "requires": ["drawer", "link"]
+            "requires": ["bottom-sheet", "link"]
         },
         {
             "name": "sidebar",
@@ -457,7 +489,7 @@
             "category": "Navigation",
             "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/active.ts", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
             "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
-            "requires": ["badge", "button", "dropdown-menu", "link", "sheet", "tooltip"]
+            "requires": ["badge", "button", "drawer", "dropdown-menu", "link", "tooltip"]
         },
         {
             "name": "simple-table",
@@ -472,6 +504,14 @@
             "description": "Placeholder for content that is loading.",
             "category": "Feedback and status",
             "files": ["skeleton/XSkeleton.vue", "skeleton/index.ts", "skeleton/skeleton.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "spacer",
+            "description": "Vertical space that can change by screen size.",
+            "category": "Layout and type",
+            "files": ["spacer/XSpacer.vue", "spacer/index.ts", "spacer/spacer.md"],
             "dependencies": {},
             "requires": []
         },
@@ -498,7 +538,7 @@
             "category": "Data display",
             "files": ["table/XTable.vue", "table/XTableFilterField.vue", "table/XTableFilters.vue", "table/XTableRow.vue", "table/XTableRowMenu.vue", "table/dates.ts", "table/filters.ts", "table/index.ts", "table/rows.ts", "table/types.ts", "table/useXTable.ts", "table/table.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
-            "requires": ["badge", "button", "checkbox", "chip", "date-picker", "dropdown-menu", "empty-state", "field", "input", "link", "pagination", "select", "sheet", "skeleton"]
+            "requires": ["badge", "button", "checkbox", "chip", "date-picker", "drawer", "dropdown-menu", "empty-state", "field", "input", "link", "pagination", "select", "skeleton"]
         },
         {
             "name": "tabs",
