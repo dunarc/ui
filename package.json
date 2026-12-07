@@ -41,6 +41,7 @@
         "vitest": "^5.0.5",
         "vue": "^3.5.13",
         "vue-advanced-cropper": "^2.8.9",
+        "vue-sonner": "^2.0.9",
         "vue-tsc": "^3.3.13",
         "zod": "^4.6.7"
     }

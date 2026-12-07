@@ -22,4 +22,4 @@ import { XLink } from '@/components/x/link';
 | `external` | Opens a new tab |
 | `as` | The element to render when there is no `href`. Default `span` |
 
-Other attributes go to the router's own link, such as Inertia's `method`, `prefetch` and `preserve-scroll`. The router is the `link` setting in `config.ts`. For a file download, use a plain `<a download>`.
+Other attributes go to the router's own link, such as Inertia's `method`, `prefetch` and `preserve-scroll`. The router is `app.linkComponent` in `config.ts`. For a file download, use a plain `<a download>`.

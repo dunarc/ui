@@ -16,7 +16,7 @@ import { XMoneyInput } from '@/components/x/money-input';
 | Prop | Purpose |
 | --- | --- |
 | `v-model` | Integer or `null`. $12.50 is `1250`. Currencies without decimals, such as XAF, use the amount itself |
-| `currency` | Defaults to `currency` in `config.ts` |
+| `currency` | Defaults to `region.currency` in `config.ts` |
 | `symbol` | Replaces the currency's own symbol |
 | `name` | Adds a hidden input with the minor units |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |

@@ -15,7 +15,7 @@ import { XPhoneInput } from '@/components/x/phone-input';
 | Prop | Purpose |
 | --- | --- |
 | `v-model` | E.164, such as `+2348012345678`. Stored numbers without the `+` are read too. Empty is `''` |
-| `defaultCountry` | Defaults to `country` in `config.ts` |
+| `defaultCountry` | Defaults to `region.country` in `config.ts` |
 | `name` | Adds a hidden input with the full number |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 

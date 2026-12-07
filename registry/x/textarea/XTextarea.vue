@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { XField } from '@/components/x/field';
 import { controlClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
@@ -21,7 +22,7 @@ const props = withDefaults(
         autosize?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { rows: 4 },
+    { rows: 4, ...xConfig.components.textarea },
 );
 </script>
 

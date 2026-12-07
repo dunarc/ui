@@ -43,14 +43,70 @@ function save() {
 </template>
 ```
 
-| Prop | Purpose |
-| --- | --- |
-| `title`, `description` | `title` is required |
-| `side` | `right` or `left` |
-| `trigger` slot | One button that opens it, when `v-model:open` is not needed |
-| `size` | `sm`, `md` or `lg` |
-| `persistent` | Only your buttons can close it |
+| Prop | Purpose | Default |
+| --- | --- | --- |
+| `title`, `description` | `title` is required | |
+| `side` | `right` or `left` | `right` |
+| `size` | `sm`, `md` or `lg` | `md` |
+| `floating` | A gap around the drawer, with round corners | `true` |
+| `persistent` | Only your buttons can close it | `false` |
+| `v-model:open` | Open or close it yourself | |
 
-The footer is outside the form, so the submit button needs `type="submit"` and the form's id in `form`.
+Slots: default, `footer`, and `trigger` for one button that opens it.
+
+The footer is outside the form, so the submit button needs `type="submit"` and the form's id in `form`. Its buttons sit side by side and share the width, and one button fills it. Put the main one last.
+
+## Edge to edge
+
+Drawers float, with a gap around them. Use `:floating="false"` for one that fills the edge of the screen.
+
+```html
+<XDrawer :floating="false" title="Filters" description="Choose which invoices to show.">
+    <template #trigger><XButton severity="secondary">Open edge to edge</XButton></template>
+    <XCheckbox v-model="late" label="Only late invoices" />
+    <template #footer>
+        <XButton severity="secondary" @click="late = false">Clear</XButton>
+    </template>
+</XDrawer>
+```
+
+For every drawer, change it in `components/x/config.ts`:
+
+```ts
+components: {
+    drawer: { floating: false },
+},
+```
+
+## Nested drawers
+
+Put a drawer inside another, or open one from another. The ones behind shrink and show their edge. Escape, or a click outside, closes only the front one, so people go back one level at a time.
+
+```html
+<XDrawer title="Order 1042">
+    <template #trigger><XButton severity="secondary">Open order</XButton></template>
+    <p>3 items for Acme Ltd.</p>
+    <XDrawer title="Acme Ltd">
+        <template #trigger><XButton class="mt-5" severity="secondary">Open customer</XButton></template>
+        <p>Customer since 2024.</p>
+        <XDrawer title="Invoice 88">
+            <template #trigger><XButton class="mt-5" severity="secondary">Open invoice</XButton></template>
+            <p>Due on 30 June.</p>
+            <XDrawer title="Payment">
+                <template #trigger><XButton class="mt-5" severity="secondary">Open payment</XButton></template>
+                <p>Paid by bank transfer.</p>
+            </XDrawer>
+        </XDrawer>
+    </XDrawer>
+</XDrawer>
+```
+
+Two levels are easy to follow. With more, a page of its own is often better.
+
+## Blur
+
+The page behind every dialog, drawer, bottom sheet and other panel is blurred. To only darken it, set `backdrop: { blur: false }` in `components/x/config.ts`.
+
+## Something else
 
 For a short question use XDialog. For a panel from the bottom use XBottomSheet.

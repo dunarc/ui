@@ -4,6 +4,7 @@ import { PopoverAnchor, PopoverTrigger } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XCombobox, type XOption, type XOptionValue } from '@/components/x/combobox';
+import { xConfig } from '@/components/x/config';
 import { XField } from '@/components/x/field';
 import { focusClass, groupClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
@@ -34,7 +35,7 @@ const props = withDefaults(
         name?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { display: 'text', placeholder: 'Select…' },
+    { display: 'text', placeholder: 'Select…', ...xConfig.components.select },
 );
 
 defineSlots<{

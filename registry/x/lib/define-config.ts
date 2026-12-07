@@ -1,0 +1,69 @@
+import type { Component } from 'vue';
+
+type Side = 'top' | 'right' | 'bottom' | 'left';
+type Align = 'start' | 'center' | 'end';
+
+/** Default props for every use of a component. A prop on the component itself still wins. */
+export type XComponentDefaults = {
+    accordion?: { variant?: 'lines' | 'boxes' };
+    avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' };
+    badge?: { variant?: 'soft' | 'solid' | 'outline' };
+    bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
+    button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
+    code?: { lineNumbers?: boolean; /** Lines to show before a "Show all" button. */ collapse?: number };
+    colorPicker?: { swatches?: string[]; placeholder?: string };
+    confirm?: { confirmLabel?: string; cancelLabel?: string };
+    datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number };
+    dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' };
+    drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
+    dropdownMenu?: { side?: Side; align?: Align };
+    hoverCard?: { side?: Side; align?: Align; /** Milliseconds. */ delay?: number };
+    /** Also the spinner inside buttons. */
+    loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
+    money?: { /** Shown when there is no amount. */ empty?: string };
+    popover?: { side?: Side; align?: Align };
+    progress?: { size?: 'sm' | 'md' };
+    select?: { placeholder?: string };
+    statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
+    tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
+    textarea?: { rows?: number };
+    toast?: {
+        position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+        /** Always a list, without hovering. */
+        expand?: boolean;
+        visibleToasts?: number;
+        /** Milliseconds. */
+        duration?: number;
+        closeButton?: boolean;
+    };
+    tooltip?: { side?: Side; /** Milliseconds. */ delay?: number };
+};
+
+export type XConfig = {
+    app?: {
+        name?: string;
+        /** Files for XAppLogo. Without them it writes the name. */
+        logo?: { lightMode?: string; darkMode?: string };
+        /** What links inside the app use: 'a', Inertia's Link or RouterLink. */
+        linkComponent?: string | Component;
+    };
+    region?: {
+        /** Two letters, such as NG. Phone inputs start here, and country lists show it first. */
+        country?: string;
+        /** Three letters, such as NGN. */
+        currency?: string;
+    };
+    /** The layer behind dialogs, drawers and other panels. */
+    backdrop?: { blur?: boolean };
+    components?: XComponentDefaults;
+};
+
+/** Checks your settings, and fills in the ones you leave out. */
+export function defineXConfig({ app, region, backdrop, components }: XConfig) {
+    return {
+        app: { name: 'Your app', linkComponent: 'a' as string | Component, ...app, logo: { lightMode: '', darkMode: '', ...app?.logo } },
+        region: { country: 'US', currency: 'USD', ...region },
+        backdrop: { blur: true, ...backdrop },
+        components: { ...components },
+    };
+}

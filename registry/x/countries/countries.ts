@@ -12,7 +12,7 @@ export function countryName(code: string): string {
 export function sortCountries(codes: string[]): string[] {
     return [...codes].sort(
         (left, right) =>
-            Number(right === xConfig.country) - Number(left === xConfig.country) ||
+            Number(right === xConfig.region.country) - Number(left === xConfig.region.country) ||
             countryName(left).localeCompare(countryName(right), 'en'),
     );
 }

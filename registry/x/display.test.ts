@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, reactive, withDirectives } from 'vue';
 import type { Component } from 'vue';
 import { foldItems, labelTicks, niceTicks, seriesColors } from './chart/scale';
 import { xConfig } from './config';
 import { useXConfirm, XConfirmHost } from './confirm';
 import { formatDateTime } from './date-time';
+import { XDialog } from './dialog';
+import { XDrawer } from './drawer';
+import { defineXConfig } from './lib/define-config';
 import { XLink } from './link';
 import { formatMoney } from './money';
 import { pageList } from './pagination';
@@ -15,6 +18,7 @@ import { useXTable, XTable, type XTableOptions, type XTableState } from './table
 import { presetRange } from './table/dates';
 import { XThemeToggle } from './theme-toggle';
 import { useXToast, XToaster } from './toast';
+import { vTooltip, type XTooltipValue } from './tooltip';
 import { XWizard } from './wizard';
 
 const button = (label: string) => [...document.querySelectorAll('button')].find((element) => (element.getAttribute('aria-label') ?? element.textContent)!.trim() === label)!;
@@ -39,17 +43,18 @@ beforeAll(() => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
 });
 
-afterEach(() => {
+afterEach(async () => {
     mounted.forEach((wrapper) => wrapper.unmount());
     mounted = [];
+    await flushPromises();
     document.body.replaceChildren();
 });
 
 describe('XLink', () => {
     const Router = defineComponent({ props: { to: String }, setup: (props) => () => h('a', { href: props.to, 'data-router': '' }) });
 
-    beforeEach(() => void Object.assign(xConfig, { link: Router }));
-    afterEach(() => void Object.assign(xConfig, { link: 'a' }));
+    beforeEach(() => void Object.assign(xConfig.app, { linkComponent: Router }));
+    afterEach(() => void Object.assign(xConfig.app, { linkComponent: 'a' }));
 
     const usesRouter = (href: string, external = false) => mount(XLink, { props: { href, external } }).attributes('data-router') !== undefined;
 
@@ -93,7 +98,31 @@ describe('toasts', () => {
         toast.complete(id, 'Uploaded');
         await flushPromises();
         expect(shown()).toContain('Uploaded');
-        expect(shown()).not.toContain('%');
+        // The closed one fades out first.
+        await vi.waitFor(() => expect(shown()).not.toContain('%'));
+    });
+
+    it('stacks the cards, with the newest in front, and opens them on hover', async () => {
+        show(XToaster);
+        ['One', 'Two', 'Three'].forEach((title) => toast.info(title));
+        await flushPromises();
+        const cards = () => [...document.querySelectorAll<HTMLElement>('[data-sonner-toast]')].map((item) => [item.textContent, item.dataset.front, item.dataset.expanded]);
+
+        expect(cards()).toEqual([['Three', 'true', 'false'], ['Two', 'false', 'false'], ['One', 'false', 'false']]);
+        document.querySelector('.x-toaster')!.dispatchEvent(new MouseEvent('mouseenter'));
+        await flushPromises();
+        expect(cards().map(([, , expanded]) => expanded)).toEqual(['true', 'true', 'true']);
+    });
+
+    it('keeps its toasts when the layout changes', async () => {
+        const first = show(XToaster);
+        toast.success('Signed in');
+        await flushPromises();
+        first.unmount();
+        show(XToaster);
+        await flushPromises();
+
+        expect(shown()).toBe('Signed in');
     });
 
     it('shows backend messages and ignores anything else', async () => {
@@ -377,5 +406,130 @@ describe('charts', () => {
         expect(seriesColors([{}])).toEqual(['var(--primary-ink)']);
         expect(seriesColors(Array.from({ length: 9 }, () => ({}))).at(-1)).toBe('var(--muted-foreground)');
         expect(foldItems([5, 4, 3, 2].map((value) => ({ label: String(value), value })), 3).at(-1)).toMatchObject({ label: 'Other', value: 5 });
+    });
+});
+
+describe('v-tooltip', () => {
+    const bubble = () => document.querySelector('.x-tooltip[data-state$=open] [role=tooltip]')?.textContent?.trim();
+    const point = (element: Element, type: string, pointerType = 'mouse') => element.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { pointerType, clientX: 0, clientY: 0 }));
+    const Page = defineComponent({
+        props: { value: { type: null as unknown as () => XTooltipValue }, gone: Boolean },
+        setup: (props) => () => [
+            props.gone ? null : withDirectives(h('button', { id: 'one', 'aria-describedby': 'note' }), [[vTooltip, props.value]]),
+            withDirectives(h('button', { id: 'two' }), [[vTooltip, 'Print', '', { bottom: true }]]),
+            h('p', { id: 'note' }, 'A note'),
+        ],
+    });
+
+    it('moves one bubble between elements, and keeps the description they already had', async () => {
+        show(Page, { props: { value: 'Copy link' } });
+        const [one, two] = [document.querySelector('#one')!, document.querySelector('#two')!];
+
+        point(one, 'pointermove');
+        await vi.waitFor(() => expect(bubble()).toContain('Copy link'));
+        expect(one.getAttribute('aria-describedby')).toMatch(/^note \S+$/);
+        expect(document.getElementById(one.getAttribute('aria-describedby')!.split(' ')[1]!)?.getAttribute('role')).toBe('tooltip');
+
+        point(one, 'pointerleave');
+        point(two, 'pointermove');
+        await vi.waitFor(() => expect(bubble()).toContain('Print'));
+        expect(document.querySelectorAll('.x-tooltip')).toHaveLength(1);
+        expect(one.getAttribute('aria-describedby')).toBe('note');
+
+        point(two, 'click');
+        await vi.waitFor(() => expect(bubble()).toBeUndefined());
+        expect(two.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('follows its value, and goes away with the element', async () => {
+        const page = show(Page, { props: { value: { text: 'Save' } } });
+        const one = document.querySelector('#one')!;
+
+        point(one, 'pointermove');
+        await vi.waitFor(() => expect(bubble()).toContain('Save'));
+        await page.setProps({ value: 'Saved' });
+        await vi.waitFor(() => expect(bubble()).toContain('Saved'));
+        await page.setProps({ value: null });
+        await vi.waitFor(() => expect(bubble()).toBeUndefined());
+
+        await page.setProps({ value: 'Save again' });
+        point(one, 'pointerleave');
+        point(one, 'pointermove');
+        await vi.waitFor(() => expect(bubble()).toContain('Save again'));
+        await page.setProps({ gone: true });
+        await vi.waitFor(() => expect(document.querySelector('.x-tooltip')).toBeNull());
+    });
+
+    it('opens in front of a dialog, and Escape closes only the tooltip', async () => {
+        const dialog = () => document.querySelector('[role=dialog]');
+        show(XDialog, { props: { open: true, title: 'Edit' }, slots: { default: () => withDirectives(h('button', { id: 'in-dialog' }), [[vTooltip, 'Print']]) } });
+        await vi.waitFor(() => expect(dialog()).not.toBeNull());
+
+        point(document.querySelector('#in-dialog')!, 'pointermove');
+        await vi.waitFor(() => expect(bubble()).toContain('Print'));
+        expect(dialog()!.compareDocumentPosition(document.querySelector('.x-tooltip')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await vi.waitFor(() => expect(bubble()).toBeUndefined());
+        expect(dialog()?.getAttribute('data-state')).toBe('open');
+    });
+
+    it('stays closed on touch', async () => {
+        show(Page, { props: { value: 'Copy link' } });
+        point(document.querySelector('#one')!, 'pointermove', 'touch');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(document.querySelector('.x-tooltip')).toBeNull();
+    });
+});
+
+describe('XDrawer', () => {
+    const panel = (title: string) => [...document.querySelectorAll<HTMLElement>('.x-drawer')].find((element) => element.textContent!.includes(title));
+    const backdrops = () => [...document.querySelectorAll('.fixed.inset-0')].map((element) => element.classList.contains('bg-transparent'));
+
+    it('stacks drawers on the same side, and unfolds them one at a time', async () => {
+        const open = reactive({ First: true, Second: false, Third: false });
+        const drawer = (title: keyof typeof open, side: 'left' | 'right' = 'right') => h(XDrawer, { title, side, open: open[title], 'onUpdate:open': (value: boolean) => (open[title] = value) });
+        show(defineComponent(() => () => [drawer('First'), drawer('Second'), drawer('Third', 'left')]));
+        await vi.waitFor(() => expect(panel('First')).toBeDefined());
+        expect(panel('First')!.style.scale).toBe('');
+
+        open.Second = true;
+        await vi.waitFor(() => expect(panel('First')!.style.scale).toBe('0.95'));
+        expect(backdrops()).toEqual([false, true]);
+
+        open.Third = true;
+        await vi.waitFor(() => expect(backdrops()).toEqual([false, true, false]));
+        expect(panel('First')!.style.scale).toBe('0.95');
+
+        for (const [closed, left] of [['Third', 2], ['Second', 1], ['First', 0]] as const) {
+            document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            await vi.waitFor(() => expect(document.querySelectorAll('.x-drawer')).toHaveLength(left));
+            expect(open[closed]).toBe(false);
+        }
+    });
+});
+
+describe('config', () => {
+    afterEach(() => {
+        vi.doUnmock('@/components/x/config');
+        vi.resetModules();
+    });
+
+    it('fills in what is left out', () => {
+        expect(defineXConfig({ app: { logo: { lightMode: '/logo.svg' } }, region: { country: 'NG' } })).toEqual({
+            app: { name: 'Your app', linkComponent: 'a', logo: { lightMode: '/logo.svg', darkMode: '' } },
+            region: { country: 'NG', currency: 'USD' },
+            backdrop: { blur: true },
+            components: {},
+        });
+    });
+
+    it('sets the default props of a component, and a prop still wins', async () => {
+        vi.resetModules();
+        vi.doMock('@/components/x/config', () => ({ xConfig: defineXConfig({ components: { button: { shape: 'pill', size: 'lg' } } }) }));
+        const { XButton } = await import('./button');
+
+        expect(mount(XButton).classes()).toEqual(expect.arrayContaining(['rounded-pill', 'h-control-lg']));
+        expect(mount(XButton, { props: { size: 'sm' } }).classes()).toEqual(expect.arrayContaining(['rounded-pill', 'h-control-sm']));
     });
 });

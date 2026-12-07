@@ -49,7 +49,7 @@ const ordered = computed(() => {
 
 const addClass = computed(() =>
     cn(
-        'flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border-strong bg-card p-3 text-center text-sm transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50',
+        '@container flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border-strong bg-card p-2 text-center transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50',
         focusClass,
         props.error && 'border-destructive',
     ),
@@ -105,16 +105,17 @@ const addClass = computed(() =>
                     @primary="emit('primary', item.id)"
                     @remove="emit('remove', item.id)"
                 />
+                <!-- Always the size of an image, so its text adapts to the space. -->
                 <button
                     v-if="remaining > 0"
                     type="button"
                     :disabled="disabled"
-                    :class="cn(addClass, variant === 'featured' && !items.length ? 'col-span-full min-h-40' : 'aspect-square')"
+                    :class="cn(addClass, variant === 'featured' && !items.length ? 'col-span-full min-h-40' : 'aspect-square min-h-0 overflow-hidden')"
                     @click="emit('pick')"
                 >
-                    <Images class="mb-1 size-5 text-muted-foreground" :stroke-width="1.5" />
-                    <span class="font-medium">{{ pickLabel }}</span>
-                    <span class="text-xs text-muted-foreground">{{ remaining }} remaining</span>
+                    <Images class="size-5 shrink-0 text-muted-foreground @min-[7rem]:mb-1" :stroke-width="1.5" />
+                    <span class="line-clamp-2 text-xs font-medium @min-[7rem]:text-sm">{{ pickLabel }}</span>
+                    <span class="text-xs text-muted-foreground @max-[4.5rem]:sr-only">{{ remaining }} remaining</span>
                 </button>
             </template>
         </div>

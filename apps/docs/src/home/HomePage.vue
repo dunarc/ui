@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useHead } from '@unhead/vue';
 import { ArrowRight, Search } from '@lucide/vue';
 import { XButton } from '@/components/x/button';
 import { focusClass } from '@/components/x/lib/control';
 import { components } from '../site/catalog';
 import CommandLine from '../site/CommandLine.vue';
+import { usePageHead } from '../site/head';
 import { lazyPart } from '../site/lazy';
 import { GITHUB, SITE } from '../site/links';
 import { searching } from '../site/search';
@@ -34,28 +34,14 @@ const questions = [
 const title = 'Dunarc UI: Vue components you own';
 const description = `${components.length} free Vue and Laravel components. Add only what a project needs, set the brand in one file, and let your AI tool build the pages.`;
 
-useHead({
+usePageHead({
     title,
-    link: [{ rel: 'canonical', href: `${SITE}/` }],
-    meta: [
-        { name: 'description', content: description },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-        { property: 'og:type', content: 'website' },
-        { property: 'og:url', content: `${SITE}/` },
-    ],
-    script: [
-        {
-            type: 'application/ld+json',
-            innerHTML: JSON.stringify({
-                '@context': 'https://schema.org',
-                '@graph': [
-                    { '@type': 'WebSite', name: 'Dunarc UI', url: SITE, publisher: { '@type': 'Organization', name: 'Dunarc Global Limited' } },
-                    { '@type': 'SoftwareSourceCode', name: 'Dunarc UI', description, codeRepository: GITHUB, programmingLanguage: ['Vue', 'TypeScript', 'PHP'], license: 'https://opensource.org/license/mit' },
-                    { '@type': 'FAQPage', mainEntity: questions.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
-                ],
-            }),
-        },
+    description,
+    path: '/',
+    schema: [
+        { '@type': 'WebSite', name: 'Dunarc UI', url: SITE, publisher: { '@type': 'Organization', name: 'Dunarc Global Limited' } },
+        { '@type': 'SoftwareSourceCode', name: 'Dunarc UI', description, codeRepository: GITHUB, programmingLanguage: ['Vue', 'TypeScript', 'PHP'], license: 'https://opensource.org/license/mit' },
+        { '@type': 'FAQPage', mainEntity: questions.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
     ],
 });
 </script>

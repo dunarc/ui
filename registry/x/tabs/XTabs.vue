@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XTabsItem } from './types';
@@ -19,7 +20,7 @@ const props = withDefaults(
         listClass?: HTMLAttributes['class'];
         class?: HTMLAttributes['class'];
     }>(),
-    { variant: 'pill' },
+    { variant: 'pill', ...xConfig.components.tabs },
 );
 
 /** One slot per item, named after its value. */

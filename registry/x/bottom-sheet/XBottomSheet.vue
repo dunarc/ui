@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { DrawerContent, DrawerDescription, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTitle, DrawerTrigger } from 'vaul-vue';
 import type { HTMLAttributes } from 'vue';
-import { guardClose } from '@/components/x/lib/overlay';
+import { xConfig } from '@/components/x/config';
+import { backdropLook, guardClose } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
 
 const open = defineModel<boolean>('open', { default: false });
@@ -14,7 +15,7 @@ const props = withDefaults(
         size?: 'sm' | 'md' | 'lg' | 'full';
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 'sm' },
+    { size: 'sm', ...xConfig.components.bottomSheet },
 );
 
 const sizeClass = { sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-5xl', full: '' };
@@ -31,7 +32,7 @@ function focusPanel(event: Event): void {
     <DrawerRoot v-model:open="open" :should-scale-background="false">
         <DrawerTrigger v-if="$slots.trigger" as-child><slot name="trigger" /></DrawerTrigger>
         <DrawerPortal>
-            <DrawerOverlay class="fixed inset-0 z-50 bg-black/60" />
+            <DrawerOverlay :class="cn('fixed inset-0 z-50', backdropLook)" />
             <DrawerContent
                 v-bind="description ? {} : { 'aria-describedby': undefined }"
                 :class="cn('x-bottom-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] w-full flex-col rounded-t-card border-t border-border bg-card text-card-foreground outline-none', props.class)"

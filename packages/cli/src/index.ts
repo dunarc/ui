@@ -124,10 +124,6 @@ function report(result: AddResult): void {
 
     lists.filter(([, paths]) => paths.length > 0).forEach(([title, paths]) => prompts.log.info(`${title}:\n${paths.join('\n')}`));
 
-    if (result.settings.length > 0) {
-        prompts.log.info(`Added to config.ts: ${result.settings.join(', ')}`);
-    }
-
     result.warnings.forEach((warning) => prompts.log.warn(warning));
 }
 

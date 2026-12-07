@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Ban, CircleCheck, CircleDashed, Info, TriangleAlert } from '@lucide/vue';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { fillClass, solidClass, tintClass } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 import type { XStatus } from './types';
@@ -14,7 +15,7 @@ const props = withDefaults(
         hideIcon?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { scheme: 'light', size: 'md' },
+    { scheme: 'light', size: 'md', ...xConfig.components.statusBadge },
 );
 
 const icons = { success: CircleCheck, warning: TriangleAlert, danger: Ban, info: Info, neutral: CircleDashed };

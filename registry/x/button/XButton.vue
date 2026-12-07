@@ -2,6 +2,7 @@
 import { Primitive } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { cn } from '@/components/x/lib/utils';
 import { XLoader, type XLoaderVariant } from '@/components/x/loaders';
 import {
@@ -31,7 +32,7 @@ const props = withDefaults(
         asChild?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { severity: 'primary', scheme: 'solid', size: 'md', shape: 'default', type: 'button' },
+    { severity: 'primary', scheme: 'solid', size: 'md', shape: 'default', type: 'button', ...xConfig.components.button },
 );
 
 const inactive = computed(() => props.disabled || props.loading);

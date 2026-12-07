@@ -1,12 +1,7 @@
 import { ViteSSG } from 'vite-ssg';
 import App from './App.vue';
 import './app.css';
-import HomePage from './home/HomePage.vue';
-
-const routes = [
-    { path: '/', component: HomePage },
-    { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
-];
+import { routes } from './routes';
 
 export const createApp = ViteSSG(
     App,

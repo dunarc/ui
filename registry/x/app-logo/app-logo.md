@@ -3,8 +3,10 @@
 The project's logo, in its light or dark version. Set the files once in `config.ts`:
 
 ```ts
-name: 'Acme',
-logo: { light: '/images/logo.svg', dark: '/images/logo-white.svg' },
+app: {
+    name: 'Acme',
+    logo: { lightMode: '/images/logo.svg', darkMode: '/images/logo-white.svg' },
+},
 ```
 
 ```vue

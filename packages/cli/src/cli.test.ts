@@ -105,7 +105,7 @@ describe('init', () => {
         expect(text(cwd, 'resources/css/app.css')).toBe(
             "@import 'tailwindcss';\n@import './x/base.css';\n@import './x/theme.css';\n\n.mine { color: red; }\n",
         );
-        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("loader: 'ring'");
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("loader: { variant: 'ring' }");
         expect(text(cwd, 'AGENTS.md')).toContain('# Mine');
         expect(text(cwd, 'CLAUDE.md')).toContain('# Also mine');
 
@@ -166,14 +166,14 @@ describe('links', () => {
         await init(cwd, initOptions);
 
         expect(text(cwd, 'resources/js/components/x/config.ts')).toContain(`import { ${component} } from '${name}';`);
-        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain(`link: ${component} as`);
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain(`linkComponent: ${component},`);
     });
 
     it('stay ordinary without a router', async () => {
         const cwd = withPackage();
         await init(cwd, initOptions);
 
-        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("link: 'a' as");
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("linkComponent: 'a'");
     });
 });
 
@@ -263,7 +263,7 @@ describe('update', () => {
 
         expect((await update(cwd, [], options)).written).toEqual([button]);
         expect(text(cwd, button)).toBe(latest);
-        expect(await update(cwd, [], options)).toMatchObject({ written: [], merged: [], kept: [], removed: [], settings: [], forgotten: [] });
+        expect(await update(cwd, [], options)).toMatchObject({ written: [], merged: [], kept: [], removed: [], forgotten: [] });
     });
 
     it('merges its changes into an edited file, now and next time', async () => {
@@ -311,16 +311,13 @@ describe('update', () => {
         expect(existsSync(join(cwd, `${folder}/lib/tone.ts`))).toBe(true);
     });
 
-    it('adds new settings and leaves yours alone', async () => {
-        const cwd = project({ 'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0', '@inertiajs/vue3': '^3.0.0' } }) });
-        const settings = `${folder}/config.ts`;
+    it('never touches your settings', async () => {
+        const cwd = project();
         await init(cwd, initOptions);
-        writeFileSync(join(cwd, settings), "/** Mine. */\nexport const xConfig = {\n    loader: 'bars',\n    country: 'NG',\n    currency: 'NGN',\n} as const;\n");
+        writeFileSync(join(cwd, `${folder}/config.ts`), 'mine');
+        await update(cwd, [], addOptions);
 
-        expect((await update(cwd, [], addOptions)).settings).toEqual(['link', 'name', 'logo']);
-        expect(text(cwd, settings)).toMatch(/^import \{ Link \} from '@inertiajs\/vue3';\nimport type \{ Component \} from 'vue';\n\n\/\*\* Mine/);
-        expect(text(cwd, settings)).toMatch(/currency: 'NGN',\n {4}\/\*\* What links[^\n]+\n {4}link: Link as string \| Component,[\s\S]+\n\} as const;\n$/);
-        expect((await update(cwd, [], addOptions)).settings).toEqual([]);
+        expect(text(cwd, `${folder}/config.ts`)).toBe('mine');
     });
 
     it('respects what you deleted, and cleans up after itself', async () => {

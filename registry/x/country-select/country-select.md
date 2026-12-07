@@ -18,4 +18,4 @@ import { XCountrySelect } from '@/components/x/country-select';
 | `only` | Limit the list to these codes |
 | Everything else | Same as XSelect |
 
-Change `country` in `config.ts` to choose which country is listed first.
+Change `region.country` in `config.ts` to choose which country is listed first.

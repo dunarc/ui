@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 
@@ -14,7 +15,7 @@ const props = withDefaults(
         align?: 'start' | 'center' | 'end';
         class?: HTMLAttributes['class'];
     }>(),
-    { side: 'bottom', align: 'start' },
+    { side: 'bottom', align: 'start', ...xConfig.components.popover },
 );
 
 defineSlots<{ trigger: () => unknown; default: (props: { close: () => void }) => unknown }>();

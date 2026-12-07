@@ -3,6 +3,7 @@ import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
+import { xConfig } from '@/components/x/config';
 import { backdropClass, guardClose } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
 
@@ -17,7 +18,7 @@ const props = withDefaults(
         persistent?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 'md' },
+    { size: 'md', ...xConfig.components.dialog },
 );
 
 defineSlots<{

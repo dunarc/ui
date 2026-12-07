@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { flushPromises, mount } from '@vue/test-utils';
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
 import axe from 'axe-core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
@@ -7,6 +7,8 @@ import type { Component } from 'vue';
 import { XAvatar } from './avatar';
 import { XAvatarField } from './avatar-field';
 import { XCheckbox } from './checkbox';
+import { XColorPicker } from './color-picker';
+import { readColor, writeColor } from './color-picker/colors';
 import { searchOptions } from './combobox';
 import { countryOptions } from './countries';
 import { XCountrySelect } from './country-select';
@@ -238,6 +240,83 @@ describe('XPhoneInput', () => {
         expect(isPhoneValid('')).toBe(true);
         expect(isPhoneValid('+2348012345678')).toBe(true);
         expect(isPhoneValid('+2348012345678095')).toBe(false);
+    });
+});
+
+describe('XColorPicker', () => {
+    const inPanel = (selector: string) => document.querySelector<HTMLElement>(`[role=dialog] ${selector}`)!;
+    const button = (text: string) => [...document.querySelectorAll<HTMLElement>('[role=dialog] button')].find((item) => item.textContent?.includes(text) || item.ariaLabel === text || item.getAttribute('aria-label') === text)!;
+
+    /** The field itself is the button. */
+    const openPicker = async (wrapper: ReturnType<typeof field>['wrapper']) => {
+        await wrapper.get('[aria-label^=Brand]').trigger('click');
+        await flushPromises();
+    };
+
+    it('reads every way of writing a colour', () => {
+        const read = (text: string, alpha = true) => {
+            const color = readColor(text, alpha);
+
+            return color && writeColor(color);
+        };
+
+        expect(['0F766E', '#0f766e', 'rgb(15, 118, 110)', 'rgb(15 118 110)'].map((text) => read(text))).toEqual(Array(4).fill('#0f766e'));
+        expect(read('#fff')).toBe('#ffffff');
+        expect(read('hsl(0 100% 50% / 50%)')).toBe('#ff000080');
+        expect(read('#ff000080', false)).toBe('#ff0000');
+        expect(['', 'teal', '#12', 'rgb(1, 2)'].map((text) => read(text))).toEqual(Array(4).fill(undefined));
+    });
+
+    it('takes typed text, and goes back when it is not a colour', async () => {
+        const { value, wrapper } = field<string>(XColorPicker, '#0f766e', { label: 'Brand' });
+
+        await openPicker(wrapper);
+        const input = new DOMWrapper(inPanel('input') as HTMLInputElement);
+
+        await input.setValue('#f0');
+        expect(value.value).toBe('#0f766e');
+        await input.trigger('blur');
+        expect(input.element.value).toBe('#0f766e');
+        await input.setValue('2563EB');
+        expect(value.value).toBe('#2563eb');
+        await input.trigger('blur');
+        await input.setValue('');
+        await input.trigger('blur');
+        expect(value.value).toBe('');
+        wrapper.unmount();
+    });
+
+    it('previews live, and Cancel puts the old colour back', async () => {
+        const { value, wrapper } = field<string>(XColorPicker, '#0f766e', { label: 'Brand' });
+
+        await openPicker(wrapper);
+        button('Blue').click();
+        expect(value.value).toBe('#2563eb');
+        await flushPromises();
+        button('Cancel').click();
+        expect(value.value).toBe('#0f766e');
+        wrapper.unmount();
+    });
+
+    it('keeps the hue while the colour is grey, and has no accessibility errors', async () => {
+        const { value, wrapper } = field<string>(XColorPicker, '#808080', { label: 'Brand', alpha: true });
+
+        await openPicker(wrapper);
+
+        for (let press = 0; press < 12; press++) {
+            inPanel('[aria-label=Hue]').dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }));
+            await flushPromises();
+        }
+
+        expect(value.value).toBe('#808080');
+        expect(inPanel('[aria-label=Hue]').getAttribute('aria-valuenow')).toBe('120');
+        inPanel('[role=application]').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', shiftKey: true, bubbles: true }));
+        await flushPromises();
+        expect(value.value).toBe('#008000');
+
+        const { violations } = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
+        expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.html).join(' ')}`)).toEqual([]);
+        wrapper.unmount();
     });
 });
 

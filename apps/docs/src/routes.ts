@@ -1,0 +1,59 @@
+import { defineComponent, h, type Component } from 'vue';
+import type { RouteRecordRaw } from 'vue-router';
+import DocsLayout from './docs/DocsLayout.vue';
+import type { Guide } from './guide/types';
+import HomePage from './home/HomePage.vue';
+import { components } from './site/catalog';
+
+const guides = import.meta.glob<Guide>('../../../registry/x/*/*.md', { query: '?guide', import: 'default' });
+const pages = import.meta.glob<Guide>('./docs/pages/*.md', { query: '?guide', import: 'default' });
+const demos = import.meta.glob<Component>('./components/demos/*.vue', { import: 'default' });
+const sources = import.meta.glob<string>('./components/demos/*.vue', { query: '?raw', import: 'default' });
+
+const examples = import.meta.glob<Component>('./components/examples/*/*.vue', { import: 'default' });
+
+/** A component's live examples. Each file is named after a heading in the guide. */
+async function examplesOf(name: string): Promise<Record<string, Component>> {
+    const folder = `./components/examples/${name}/`;
+    const files = Object.entries(examples).filter(([file]) => file.startsWith(folder));
+
+    return Object.fromEntries(await Promise.all(files.map(async ([file, load]) => [file.slice(folder.length, -'.vue'.length), await load()] as const)));
+}
+
+/** Each page downloads only its own guide, demo and examples, and has them before it is drawn. */
+const componentRoutes = components.map(({ name, href }) => ({
+    path: href,
+    component: async () => {
+        const demo = `./components/demos/${name}.vue`;
+        const [{ default: page }, guide, content, source, live] = await Promise.all([
+            import('./components/ComponentPage.vue'),
+            guides[`../../../registry/x/${name}/${name}.md`]!(),
+            demos[demo]!(),
+            sources[demo]!(),
+            examplesOf(name),
+        ]);
+
+        return defineComponent(() => () => h(page, { name, guide, demo: content, source, examples: live }));
+    },
+}));
+
+const guideRoutes = Object.entries(pages).map(([file, load]) => {
+    const path = file.replace(/^\.\/docs\/pages\/(.+)\.md$/, '/docs/$1');
+
+    return {
+        path,
+        component: async () => {
+            const [{ default: page }, guide] = await Promise.all([import('./docs/GuidePage.vue'), load()]);
+
+            return defineComponent(() => () => h(page, { guide, path }));
+        },
+    };
+});
+
+export const routes: RouteRecordRaw[] = [
+    { path: '/', component: HomePage },
+    { path: '/components', component: () => import('./components/ComponentsPage.vue') },
+    { path: '/themes', component: () => import('./themes/ThemesPage.vue') },
+    { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...guideRoutes, ...componentRoutes] },
+    { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
+];

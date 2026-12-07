@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, Moon, Search, Sun } from '@lucide/vue';
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuRoot, NavigationMenuTrigger } from 'reka-ui';
+import { useRoute } from 'vue-router';
 import { XButton } from '@/components/x/button';
 import { useModifierKey } from '@/components/x/command';
 import { XKbd } from '@/components/x/kbd';
@@ -13,8 +14,12 @@ import SitePhoneMenu from './SitePhoneMenu.vue';
 
 const { setPreference } = useTheme();
 const modifier = useModifierKey();
+const route = useRoute();
 
-const itemClass = ['inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors hover:bg-foreground/8 data-[state=open]:bg-foreground/8', focusClass];
+const itemClass = ['inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors hover:bg-foreground/8 data-[state=open]:bg-foreground/8 data-current:bg-foreground/8', focusClass];
+
+/** Marks the part of the site this page is in. */
+const current = (path: string) => (route.path === path || route.path.startsWith(`${path}/`) ? '' : undefined);
 
 const toggleTheme = () => setPreference(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
 </script>
@@ -27,13 +32,13 @@ const toggleTheme = () => setPreference(document.documentElement.classList.conta
             <NavigationMenuRoot class="hidden md:block" aria-label="Main" :delay-duration="80">
                 <NavigationMenuList class="flex gap-1">
                     <NavigationMenuItem>
-                        <NavigationMenuTrigger :class="['group', itemClass]">Components<ChevronDown class="size-3.5 transition-transform group-data-[state=open]:rotate-180" :stroke-width="1.5" aria-hidden="true" /></NavigationMenuTrigger>
+                        <NavigationMenuTrigger :data-current="current('/components')" :class="['group', itemClass]">Components<ChevronDown class="size-3.5 transition-transform group-data-[state=open]:rotate-180" :stroke-width="1.5" aria-hidden="true" /></NavigationMenuTrigger>
                         <NavigationMenuContent class="absolute top-full -left-36 w-[min(63.25rem,calc(100vw-3rem))] pt-6.5 data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in xl:-left-6">
                             <SiteMenu />
                         </NavigationMenuContent>
                     </NavigationMenuItem>
-                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/docs" :class="itemClass">Docs</RouterLink></NavigationMenuLink></NavigationMenuItem>
-                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/themes" :class="itemClass">Themes</RouterLink></NavigationMenuLink></NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/docs" :data-current="current('/docs')" :class="itemClass">Docs</RouterLink></NavigationMenuLink></NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/themes" :data-current="current('/themes')" :class="itemClass">Themes</RouterLink></NavigationMenuLink></NavigationMenuItem>
                 </NavigationMenuList>
             </NavigationMenuRoot>
 

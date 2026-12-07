@@ -2,6 +2,7 @@
 import { AvatarFallback, AvatarImage, AvatarRoot } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -16,7 +17,7 @@ const props = withDefaults(
         decorative?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 'md' },
+    { size: 'md', ...xConfig.components.avatar },
 );
 
 const sizeClass = {

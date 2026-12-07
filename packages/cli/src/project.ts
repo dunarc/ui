@@ -127,25 +127,7 @@ export function useRouter(cwd: string, config: string): string {
     const installed = packages(cwd);
     const [from, name] = installed['@inertiajs/vue3'] ? ['@inertiajs/vue3', 'Link'] : installed['vue-router'] ? ['vue-router', 'RouterLink'] : [];
 
-    return name ? `import { ${name} } from '${from}';\n${config.replace("link: 'a' as", `link: ${name} as`)}` : config;
-}
-
-/** Adds settings that newer components need to config.ts. Yours stay as they are. Returns the new names. */
-export function addSettings(cwd: string, path: string, library: string): string[] {
-    const content = read(cwd, path) ?? '';
-    const end = content.lastIndexOf('\n}');
-    const missing = [...library.matchAll(/(?: {4}\/\*\*.*\n)* {4}(\w+):.*\n/g)].filter(([, name]) => !new RegExp(`^\\s*${name}\\s*:`, 'm').test(content));
-
-    if (end === -1 || missing.length === 0) {
-        return [];
-    }
-
-    const added = missing.map(([text]) => text).join('');
-    const imports = (library.match(/^import .*;$/gm) ?? []).filter((line) => !content.includes(line) && new RegExp(`\\b${line.match(/\{ (\w+) \}/)?.[1]}\\b`).test(added));
-
-    write(cwd, path, `${[...imports, ...(imports.length > 0 && !content.startsWith('import') ? [''] : []), ''].join('\n')}${content.slice(0, end + 1)}${added}${content.slice(end + 1)}`);
-
-    return missing.map(([, name]) => name!);
+    return name ? `import { ${name} } from '${from}';\n${config.replace("linkComponent: 'a'", `linkComponent: ${name}`)}` : config;
 }
 
 /** Starter kits hard-code their own font in @theme, and the last @theme wins. */

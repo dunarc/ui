@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { HoverCardContent, HoverCardPortal, HoverCardRoot, HoverCardTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 
@@ -12,7 +13,7 @@ const props = withDefaults(
         delay?: number;
         class?: HTMLAttributes['class'];
     }>(),
-    { side: 'bottom', align: 'start', delay: 300 },
+    { side: 'bottom', align: 'start', delay: 300, ...xConfig.components.hoverCard },
 );
 
 defineSlots<{ /** A link or button. */ trigger: () => unknown; default: () => unknown }>();

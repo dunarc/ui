@@ -1,101 +1,110 @@
 <script setup lang="ts">
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@lucide/vue';
-import { onMounted, ref } from 'vue';
-import { XLoader } from '@/components/x/loaders';
-import { cn } from '@/components/x/lib/utils';
-import { toasts, useXToast, type XToast } from './state';
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue';
+import { toast as sonner, Toaster } from 'vue-sonner';
+import 'vue-sonner/style.css';
+import { xConfig } from '@/components/x/config';
+import { settings, toasts, useXToast, type XToast, type XToastPosition } from './state';
+import XToastCard from './XToastCard.vue';
 
-withDefaults(defineProps<{ position?: 'top-center' | 'top-right' | 'bottom-center' | 'bottom-right' }>(), { position: 'bottom-center' });
+const props = withDefaults(
+    defineProps<{
+        position?: XToastPosition;
+        /** Always shows the toasts as a list, without hovering. */
+        expand?: boolean;
+        /** Most toasts at once. A new one replaces the oldest. */
+        visibleToasts?: number;
+        /** Milliseconds. Errors, and toasts with a button, stay twice as long. */
+        duration?: number;
+        /** Adds a close button to every toast. Ones without a timer always have it. */
+        closeButton?: boolean;
+    }>(),
+    { position: 'bottom-center', visibleToasts: 3, duration: 4000, ...xConfig.components.toast },
+);
 
 const { dismiss } = useXToast();
+const card = markRaw(XToastCard);
+const prefix = useId();
+
+/** Toasts given to Sonner, and their names there. */
+const shown = new Map<number, string>();
+let count = 0;
 
 // The page the toasts are moved into only exists in the browser.
 const mounted = ref(false);
+const isPhone = ref(false);
+let phone: MediaQueryList | undefined;
 
-onMounted(() => (mounted.value = true));
-
-const icons = { success: CircleCheck, error: CircleAlert, info: Info, warning: TriangleAlert };
 /** Always at the top on phones, where the bottom has a panel's buttons. */
-const positionClass = {
-    'top-center': 'top-0 items-center',
-    'top-right': 'top-0 items-center sm:items-end',
-    'bottom-center': 'top-0 items-center sm:top-auto sm:bottom-0',
-    'bottom-right': 'top-0 items-center sm:top-auto sm:bottom-0 sm:items-end',
-};
+const place = (position: XToastPosition) => (isPhone.value ? (position.replace('bottom', 'top') as XToastPosition) : position);
+const placed = computed(() => place(props.position));
 
-function runAction(toast: XToast): void {
-    toast.action?.onClick();
-    dismiss(toast.id);
+watchEffect(() => Object.assign(settings, { visibleToasts: props.visibleToasts, duration: props.duration }));
+
+function show(item: XToast): void {
+    const name = `${prefix}-${++count}`;
+
+    shown.set(item.id, name);
+    sonner.custom(card, {
+        id: name,
+        // The card has its own timer, which is the fill you see.
+        duration: Infinity,
+        position: item.position && place(item.position),
+        componentProps: { id: item.id, closeButton: props.closeButton, onResize: (height: number) => resize(item, height) },
+        // Swiped away.
+        onDismiss: () => {
+            if (shown.get(item.id) === name) {
+                shown.delete(item.id);
+                dismiss(item.id);
+            }
+        },
+    });
 }
+
+function hide(id: number): void {
+    const name = shown.get(id)!;
+
+    shown.delete(id);
+    sonner.dismiss(name);
+}
+
+/** Sonner measures a toast once, and places older ones by it. So a changed toast with older ones behind it comes in again, at the front. */
+function resize(item: XToast, height: number): void {
+    const name = shown.get(item.id);
+    const oldest = toasts.value.find((toast) => toast.position === item.position);
+
+    if (name && oldest?.id === item.id) {
+        sonner.custom(card, { id: name, style: { '--initial-height': `${height}px` } });
+    } else if (name) {
+        hide(item.id);
+        show(item);
+    }
+}
+
+function sync(): void {
+    if (mounted.value) {
+        [...shown.keys()].filter((id) => !toasts.value.some((toast) => toast.id === id)).forEach(hide);
+        toasts.value.filter((toast) => !shown.has(toast.id)).forEach(show);
+    }
+}
+
+const updatePhone = () => (isPhone.value = phone?.matches ?? false);
+
+onMounted(async () => {
+    phone = window.matchMedia?.('(max-width: 600px)');
+    phone?.addEventListener('change', updatePhone);
+    updatePhone();
+    mounted.value = true;
+    await nextTick();
+    sync();
+});
+
+watch(toasts, sync, { flush: 'post' });
+
+onBeforeUnmount(() => phone?.removeEventListener('change', updatePhone));
 </script>
 
 <template>
     <Teleport v-if="mounted" to="body">
-        <TransitionGroup
-            tag="div"
-            name="x-toast"
-            role="region"
-            aria-label="Notifications"
-            aria-live="polite"
-            :class="cn('x-toaster pointer-events-none fixed inset-x-0 z-60 flex flex-col gap-2 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]', positionClass[position])"
-        >
-            <!-- Light on dark in light mode, and the reverse. Flat, so the contrast does the work of a shadow. -->
-            <div v-for="toast in toasts" :key="toast.id" :role="toast.type === 'error' ? 'alert' : undefined" class="x-toast pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-lg bg-foreground p-4 text-sm text-background">
-                <!-- This fill is also the timer, so pausing it on hover pauses the toast. -->
-                <span v-if="toast.duration > 0" :key="`${toast.type}-${toast.title}`" class="x-toast__timer absolute inset-0 origin-left bg-background/10" :style="{ animationDuration: `${toast.duration}ms` }" aria-hidden="true" @animationend="dismiss(toast.id)" />
-                <span v-else-if="toast.progress !== undefined" class="absolute inset-0 origin-left bg-background/15 transition-transform motion-reduce:transition-none" :style="{ transform: `scaleX(${toast.progress / 100})` }" aria-hidden="true" />
-
-                <XLoader v-if="toast.type === 'wait'" variant="ring" size="sm" class="relative mt-0.5" aria-hidden="true" />
-                <component :is="icons[toast.type]" v-else class="relative mt-0.5 size-4 shrink-0" :stroke-width="1.5" aria-hidden="true" />
-                <div class="relative min-w-0 flex-1 break-words">
-                    <p class="font-medium">{{ toast.title }}</p>
-                    <p v-if="toast.description" class="mt-0.5 opacity-80">{{ toast.description }}</p>
-                </div>
-                <span v-if="toast.progress !== undefined" class="relative tabular-nums" aria-hidden="true">{{ Math.round(toast.progress) }}%</span>
-                <button v-if="toast.action" type="button" class="relative rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background" @click="runAction(toast)">{{ toast.action.label }}</button>
-                <button type="button" aria-label="Dismiss" class="relative -m-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-background" @click="dismiss(toast.id)"><X class="size-4" :stroke-width="1.5" /></button>
-            </div>
-        </TransitionGroup>
+        <Toaster class="x-toaster" :position="placed" :expand="expand" :visible-toasts="visibleToasts" :gap="12" :style="{ '--width': '24.375rem', fontFamily: 'inherit' }" :toast-options="{ unstyled: true, class: 'pointer-events-auto w-full rounded-lg' }" />
     </Teleport>
 </template>
-
-<style scoped>
-.x-toast__timer {
-    animation: x-toast-timer linear both;
-}
-
-.x-toast:hover .x-toast__timer,
-.x-toast:focus-within .x-toast__timer {
-    animation-play-state: paused;
-}
-
-@keyframes x-toast-timer {
-    from {
-        transform: scaleX(0);
-    }
-}
-
-.x-toast-enter-active,
-.x-toast-leave-active {
-    transition:
-        opacity 180ms ease,
-        translate 180ms ease;
-}
-
-.x-toast-enter-from,
-.x-toast-leave-to {
-    opacity: 0;
-    translate: 0 0.5rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .x-toast__timer {
-        opacity: 0;
-    }
-
-    .x-toast-enter-active,
-    .x-toast-leave-active {
-        transition: none;
-    }
-}
-</style>

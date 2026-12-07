@@ -19,7 +19,7 @@ const model = defineModel<string | null>({ default: '' });
 
 const props = withDefaults(
     defineProps<{
-        /** Two-letter code. Defaults to `country` in the project's config.ts. */
+        /** Two-letter code. Defaults to `region.country` in the project's config.ts. */
         defaultCountry?: string;
         id?: string;
         label?: string;
@@ -31,7 +31,7 @@ const props = withDefaults(
         name?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { defaultCountry: xConfig.country },
+    { defaultCountry: xConfig.region.country },
 );
 
 const country = ref(props.defaultCountry);

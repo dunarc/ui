@@ -1,6 +1,6 @@
 # XToaster, useXToast
 
-A short message about something that just happened. Put `<XToaster />` once in the layout, then:
+A short message about something that just happened. Several stack like cards, and open into a list on hover. Built on Sonner. Put `<XToaster />` once in the layout, then:
 
 ```ts
 import { useXToast } from '@/components/x/toast';
@@ -16,14 +16,32 @@ toast.setProgress(id, 40);
 toast.complete(id, 'Contract uploaded');
 ```
 
+| Prop | Purpose | Default |
+| --- | --- | --- |
+| `position` | `top` or `bottom`, then `left`, `center` or `right`, such as `top-right` | `bottom-center` |
+| `expand` | Always a list, without hovering | `false` |
+| `visible-toasts` | Most at once. A new one replaces the oldest | `3` |
+| `duration` | Milliseconds. Errors, and toasts with a button, stay twice as long | `4000` |
+| `close-button` | A close button on every toast. Ones without a timer always have it | `false` |
+
 | Method | Purpose |
 | --- | --- |
-| `success`, `error`, `info`, `warning` | `(title, { description?, duration?, action? })`. Returns an id |
+| `success`, `error`, `info`, `warning` | `(title, options?)`. Returns an id |
 | `wait`, `progress` | Stays until `complete(id, title)`, `fail(id, title)` or `dismiss(id)` |
 | `flash(payload)` | Shows `{ type, message, title? }` from the backend |
-| `update`, `dismiss`, `clear` | Change or close |
+| `update(id, changes)`, `dismiss(id)`, `clear()` | Change one, close one, close all |
 
-XToaster takes `position`: `bottom-center`, `bottom-right`, `top-center` or `top-right`. On phones it is always at the top, clear of the buttons at the bottom of a panel. Three show at once. Hovering pauses the timer. For a mistake in a form, use the field's `error`.
+| Option | Purpose |
+| --- | --- |
+| `description` | A second line |
+| `action` | `{ label, onClick }`. One button, such as Undo |
+| `duration` | Milliseconds, for this toast. `0` keeps it until it is closed |
+| `position` | For this toast |
+
+- Hovering opens the stack and pauses every timer. Swipe or drag a toast to close it.
+- On phones toasts are always at the top, clear of the buttons at the bottom of a panel.
+- Toasts stay when the layout changes, such as after signing in.
+- For a mistake in a form, use the field's `error`.
 
 ## Laravel with Inertia
 

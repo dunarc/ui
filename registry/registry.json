@@ -4,7 +4,7 @@
             "name": "core",
             "description": "Class merging, shared control styles and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/control.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts"],
+            "files": ["lib/utils.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts"],
             "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0"},
             "requires": []
         },
@@ -137,6 +137,14 @@
             "requires": []
         },
         {
+            "name": "color-picker",
+            "description": "Color field with a picker, sliders, eyedropper and quick colors.",
+            "category": "Form fields",
+            "files": ["color-picker/XColorPicker.vue", "color-picker/XColorSlider.vue", "color-picker/XColorText.vue", "color-picker/colors.ts", "color-picker/index.ts", "color-picker/color-picker.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button", "field"]
+        },
+        {
             "name": "combobox",
             "description": "Searchable option list behind a trigger you design. Powers the selects.",
             "category": "Form fields",
@@ -205,7 +213,7 @@
             "name": "drawer",
             "description": "Panel that slides in from the side.",
             "category": "Overlays",
-            "files": ["drawer/XDrawer.vue", "drawer/index.ts", "drawer/drawer.md"],
+            "files": ["drawer/XDrawer.vue", "drawer/index.ts", "drawer/stack.ts", "drawer/drawer.md"],
             "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
             "requires": ["button"]
         },
@@ -576,15 +584,15 @@
             "name": "toast",
             "description": "Short message about something that just happened.",
             "category": "Feedback and status",
-            "files": ["toast/XToaster.vue", "toast/index.ts", "toast/state.ts", "toast/toast.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "files": ["toast/XToastCard.vue", "toast/XToaster.vue", "toast/index.ts", "toast/state.ts", "toast/toast.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "vue-sonner": "^2.0.9"},
             "requires": ["loaders"]
         },
         {
             "name": "tooltip",
             "description": "Short explanation on hover or focus.",
             "category": "Overlays",
-            "files": ["tooltip/XTooltip.vue", "tooltip/index.ts", "tooltip/tooltip.md"],
+            "files": ["tooltip/XTooltip.vue", "tooltip/XTooltipAnchor.vue", "tooltip/XTooltipBubble.vue", "tooltip/XTooltipHost.vue", "tooltip/directive.ts", "tooltip/index.ts", "tooltip/types.ts", "tooltip/tooltip.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": []
         },

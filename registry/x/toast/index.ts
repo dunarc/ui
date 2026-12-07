@@ -1,2 +1,2 @@
-export { useXToast, type XToastOptions, type XToastType } from './state';
+export { useXToast, type XToastOptions, type XToastPosition, type XToastType } from './state';
 export { default as XToaster } from './XToaster.vue';

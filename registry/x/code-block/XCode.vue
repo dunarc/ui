@@ -3,6 +3,7 @@ import { Check, ChevronDown, Copy, SquareTerminal } from '@lucide/vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { copyToClipboard } from './clipboard';
@@ -31,7 +32,7 @@ const props = withDefaults(
         collapse?: number;
         class?: HTMLAttributes['class'];
     }>(),
-    { code: '', lineNumbers: true },
+    { code: '', lineNumbers: true, ...xConfig.components.code },
 );
 
 const dots: Record<string, string> = { vue: 'bg-success-ink', ts: 'bg-info-ink', js: 'bg-warning-ink', php: 'bg-chart-7', css: 'bg-chart-5' };
@@ -128,8 +129,9 @@ async function copy(event: MouseEvent): Promise<void> {
 }
 </script>
 
+<!-- "overflow-clip", because a column layout can squeeze a box with "overflow-hidden" and cut off its last lines. -->
 <template>
-    <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-hidden rounded-card border border-border bg-card text-start text-card-foreground', props.class)">
+    <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-clip rounded-card border border-border bg-card text-start text-card-foreground', props.class)">
         <div class="flex min-h-12 items-center gap-2 border-b border-border bg-muted/50 ps-4 pe-2">
             <span v-if="files" class="me-1 hidden shrink-0 gap-1.5 @md:flex" aria-hidden="true"><span v-for="dot in 3" :key="dot" class="size-2.5 rounded-pill bg-border" /></span>
             <SquareTerminal v-else-if="terminal" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />

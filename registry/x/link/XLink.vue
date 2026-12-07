@@ -21,7 +21,7 @@ const internal = computed(() => !props.external && props.href !== undefined && i
 
 /** RouterLink takes `to`, everything else takes `href`. */
 const address = computed(() => {
-    const link = xConfig.link;
+    const link = xConfig.app.linkComponent;
     const usesTo = internal.value && typeof link === 'object' && 'props' in link && 'to' in (link.props ?? {});
 
     return usesTo ? { to: props.href } : { href: props.href };
@@ -30,7 +30,7 @@ const address = computed(() => {
 
 <template>
     <component
-        :is="internal ? xConfig.link : href === undefined ? (as ?? 'span') : 'a'"
+        :is="internal ? xConfig.app.linkComponent : href === undefined ? (as ?? 'span') : 'a'"
         v-bind="{ ...address, ...(external && { target: '_blank', rel: 'noopener noreferrer' }) }"
         :class="
             cn(

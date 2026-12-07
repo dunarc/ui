@@ -16,7 +16,7 @@ import { XMoney } from '@/components/x/money';
 | Prop | Purpose |
 | --- | --- |
 | `value` | `{ minor, currency, formatted }` from the backend, or a number of minor units: `125000` is $1,250.00 |
-| `currency` | For a plain number. Default is in `config.ts` |
+| `currency` | For a plain number. Default is `region.currency` in `config.ts` |
 | `compact` | `$1.3K`, with the full amount on hover |
 | `empty` | Shown for `null`. Default `—` |
 

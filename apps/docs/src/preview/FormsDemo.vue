@@ -6,6 +6,7 @@ import { XAvatar } from '@/components/x/avatar';
 import { XAvatarField } from '@/components/x/avatar-field';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
+import { XColorPicker } from '@/components/x/color-picker';
 import { XCountrySelect } from '@/components/x/country-select';
 import { XDatePicker, type XDateValue } from '@/components/x/date-picker';
 import { XDialog } from '@/components/x/dialog';
@@ -64,6 +65,7 @@ const form = reactive({
     naira: null as number | null,
     quantity: 2,
     discount: 0.15,
+    color: '#0f766e',
     date: '2026-12-06' as XDateValue,
     starts: '2026-12-06T09:30' as XDateValue,
     time: null as XDateValue,
@@ -174,6 +176,7 @@ const sectionClass = 'grid items-start gap-5 rounded-card border border-border b
             <XDatePicker v-model="form.period" label="Period" mode="range" clearable />
             <XDatePicker v-model="form.starts" label="Starts" mode="datetime" hour-cycle="12" :minute-step="15" />
             <XDatePicker v-model="form.time" label="Opens at" mode="time" />
+            <XColorPicker v-model="form.color" label="Brand color" alpha clearable />
             <XValueStepper :value="monthLabel(month)" previous-label="Previous month" next-label="Next month" @previous="month--" @next="month++" />
         </div>
     </section>

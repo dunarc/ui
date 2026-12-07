@@ -15,7 +15,7 @@ const model = defineModel<number | null>({ default: null });
 
 const props = withDefaults(
     defineProps<{
-        /** Three-letter code. Defaults to `currency` in the project's config.ts. */
+        /** Three-letter code. Defaults to `region.currency` in the project's config.ts. */
         currency?: string;
         /** Replaces the currency's own symbol. */
         symbol?: string;
@@ -29,7 +29,7 @@ const props = withDefaults(
         name?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { currency: xConfig.currency },
+    { currency: xConfig.region.currency },
 );
 
 const digits = computed(() => currencyDigits(props.currency));

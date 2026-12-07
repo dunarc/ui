@@ -61,7 +61,7 @@ const rowClass = cn(
                         </CollapsibleContent>
                     </CollapsibleRoot>
 
-                    <XTooltip v-else :text="item.label" side="right" :delay="0" :disabled="!collapsed">
+                    <XTooltip v-else :text="item.label" side="right" :disabled="!collapsed">
                         <XLink
                             :href="item.href"
                             :external="item.external"

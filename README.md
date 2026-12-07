@@ -10,7 +10,7 @@ npx dunarc update               # latest version of your components, keeping you
 npx dunarc diff                 # library changes your edited files do not have yet
 ```
 
-`update` replaces files you have not touched and merges its changes into the ones you edited. If both changed the same lines, your file stays as it is and is listed. `theme.css` is never changed, and `config.ts` only gains new settings.
+`update` replaces files you have not touched and merges its changes into the ones you edited. If both changed the same lines, your file stays as it is and is listed. `theme.css` and `config.ts` are never changed.
 
 ## Working on the library
 

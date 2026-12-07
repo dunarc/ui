@@ -1,16 +1,24 @@
-import type { Component } from 'vue';
+import { defineXConfig } from '@/components/x/lib/define-config';
 
-/** Project-wide component defaults. This file is yours: edit it freely. */
-export const xConfig = {
-    /** dots, ring, spokes, bars, pulse or bounce */
-    loader: 'dots',
-    /** Two-letter code. Phone inputs start here, and country lists show it first. */
-    country: 'US',
-    /** Three-letter code used by money inputs and amounts. */
-    currency: 'USD',
-    /** What links inside the app render: 'a', Inertia's Link or RouterLink. */
-    link: 'a' as string | Component,
-    /** Shown by XAppLogo. Without files it writes the name. `dark` is the version for dark mode. */
-    name: 'Your app',
-    logo: { light: '', dark: '' },
-} as const;
+export const xConfig = defineXConfig({
+    app: {
+        name: 'Your app',
+        logo: { lightMode: '', darkMode: '' },
+        linkComponent: 'a',
+    },
+    region: {
+        country: 'US',
+        currency: 'USD',
+    },
+    backdrop: {
+        blur: true,
+    },
+    components: {
+        button: { size: 'md', shape: 'default' },
+        dialog: { size: 'md' },
+        drawer: { side: 'right', size: 'md', floating: true },
+        loader: { variant: 'dots' },
+        toast: { position: 'bottom-center', duration: 4000 },
+        tooltip: { side: 'top', delay: 0 },
+    },
+});

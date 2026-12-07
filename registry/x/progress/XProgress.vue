@@ -2,6 +2,7 @@
 import { ProgressIndicator, ProgressRoot } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -17,7 +18,7 @@ const props = withDefaults(
         label: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { max: 100, tone: 'primary', size: 'md' },
+    { max: 100, tone: 'primary', size: 'md', ...xConfig.components.progress },
 );
 
 const clamped = computed(() => Math.min(props.max, Math.max(0, props.value)));

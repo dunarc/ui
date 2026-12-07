@@ -13,7 +13,7 @@ import { XCombobox } from '@/components/x/combobox';
     <XCombobox v-model="team" :options="teams" filter list-label="Teams">
         <template #trigger="{ trigger, selected }">
             <PopoverTrigger as-child>
-                <XButton v-bind="trigger" severity="secondary">{{ selected[0]?.label ?? 'All teams' }}</XButton>
+                <XButton v-bind="trigger" severity="secondary" aria-label="Team">{{ selected[0]?.label ?? 'All teams' }}</XButton>
             </PopoverTrigger>
         </template>
     </XCombobox>
@@ -29,4 +29,4 @@ import { XCombobox } from '@/components/x/combobox';
 | `listLabel` | Accessible name of the list |
 | `class` | Applied to the floating panel |
 
-Always bind `trigger` to the button. The `option` slot (`{ option, selected }`) replaces the inside of a row.
+Always bind `trigger` to the button, and give the button an `aria-label`. The `option` slot (`{ option, selected }`) replaces the inside of a row.

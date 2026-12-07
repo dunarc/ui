@@ -9,7 +9,7 @@ A small loading animation. For a whole page or card, prefer a skeleton.
 
 | Prop | Values | Default |
 | --- | --- | --- |
-| `variant` | `dots`, `ring`, `spokes`, `bars`, `pulse`, `bounce` | `loader` in `config.ts` |
+| `variant` | `dots`, `ring`, `spokes`, `bars`, `pulse`, `bounce` | `components.loader.variant` in `config.ts` |
 | `size` | `sm` 16px, `md` 20px, `lg` 32px | `md` |
 | `label` | Read by screen readers | none |
 

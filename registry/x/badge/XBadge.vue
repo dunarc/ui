@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { solidClass, tintClass, type XTone } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
     defineProps<{ tone?: XTone; variant?: 'soft' | 'solid' | 'outline'; class?: HTMLAttributes['class'] }>(),
-    { tone: 'neutral', variant: 'soft' },
+    { tone: 'neutral', variant: 'soft', ...xConfig.components.badge },
 );
 </script>
 

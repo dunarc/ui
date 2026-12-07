@@ -1,6 +1,8 @@
-import { ref } from 'vue';
+import { reactive, ref } from 'vue';
 
 export type XToastType = 'success' | 'error' | 'info' | 'warning' | 'wait';
+
+export type XToastPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export type XToastOptions = {
     description?: string;
@@ -8,23 +10,29 @@ export type XToastOptions = {
     duration?: number;
     /** One button, such as Undo. */
     action?: { label: string; onClick: () => void };
+    /** For this toast only. */
+    position?: XToastPosition;
 };
 
 export type XToast = XToastOptions & { id: number; type: XToastType; title: string; duration: number; /** 0 to 100. */ progress?: number };
 
-const MAX = 3;
-const DURATION = 4000;
+/** Set by XToaster's props. */
+export const settings = reactive({ visibleToasts: 3, duration: 4000 });
+
+/** Oldest first. It lives outside the toaster, so a toast survives a change of layout, such as after signing in. */
+export const toasts = ref<XToast[]>([]);
+
 let lastId = 0;
 
-export const toasts = ref<XToast[]>([]);
+/** Something to click or read twice gets longer. */
+const timeFor = (type: XToastType, options: XToastOptions) => (type === 'wait' ? 0 : settings.duration * (options.action || type === 'error' ? 2 : 1));
 
 function push(type: XToastType, title: string, options: XToastOptions = {}, progress?: number): number {
     const id = ++lastId;
+    const together = toasts.value.filter((toast) => toast.position === options.position);
+    const dropped = together.slice(0, Math.max(0, together.length + 1 - settings.visibleToasts));
 
-    // Something to click or read twice gets longer.
-    const duration = type === 'wait' ? 0 : options.action || type === 'error' ? DURATION * 2 : DURATION;
-
-    toasts.value = [...toasts.value, { duration, ...options, id, type, title, progress }].slice(-MAX);
+    toasts.value = [...toasts.value.filter((toast) => !dropped.includes(toast)), { duration: timeFor(type, options), ...options, id, type, title, progress }];
 
     return id;
 }
@@ -40,7 +48,7 @@ function dismiss(id: number): void {
 /** Ends a wait or progress toast. It becomes a normal one, or a new one if it was already closed. */
 function finish(type: XToastType, id: number, title: string, options: XToastOptions = {}): void {
     if (toasts.value.some((toast) => toast.id === id)) {
-        update(id, { description: undefined, duration: type === 'error' ? DURATION * 2 : DURATION, ...options, type, title, progress: undefined });
+        update(id, { description: undefined, action: undefined, duration: timeFor(type, options), ...options, type, title, progress: undefined });
     } else {
         push(type, title, options);
     }

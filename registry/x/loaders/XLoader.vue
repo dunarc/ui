@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
 import { cn } from '@/components/x/lib/utils';
@@ -7,30 +6,28 @@ import type { XLoaderSize, XLoaderVariant } from './variants';
 
 const props = withDefaults(
     defineProps<{
-        /** Defaults to `loader` in the project's config.ts. */
         variant?: XLoaderVariant;
         size?: XLoaderSize;
         /** Announced to screen readers. Leave it out when nearby text already says what is loading. */
         label?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 'md' },
+    { variant: 'dots', size: 'md', ...xConfig.components.loader },
 );
 
 const parts: Record<XLoaderVariant, number> = { dots: 3, ring: 1, spokes: 8, bars: 4, pulse: 1, bounce: 3 };
 const sizes: Record<XLoaderSize, string> = { sm: 'text-[1rem]', md: 'text-[1.25rem]', lg: 'text-[2rem]' };
 
-const resolved = computed<XLoaderVariant>(() => props.variant ?? xConfig.loader);
 </script>
 
 <template>
     <span
-        :class="cn('x-loader', `x-loader--${resolved}`, sizes[size], props.class)"
+        :class="cn('x-loader', `x-loader--${variant}`, sizes[size], props.class)"
         :role="label ? 'status' : undefined"
         :aria-hidden="label ? undefined : true"
     >
         <span v-if="label" class="sr-only">{{ label }}</span>
-        <i v-for="part in parts[resolved]" :key="part" :style="{ '--i': part - 1 }" aria-hidden="true" />
+        <i v-for="part in parts[variant]" :key="part" :style="{ '--i': part - 1 }" aria-hidden="true" />
     </span>
 </template>
 

@@ -1,7 +1,6 @@
 import { NAME, SKILL } from './brand';
 import { difference, merge } from './merge';
 import {
-    addSettings,
     composerCommand,
     detectProject,
     gitIgnored,
@@ -55,7 +54,7 @@ export type Changes = {
 };
 
 export type AddOptions = Omit<SyncOptions, 'reset'> & { install: boolean };
-export type AddResult = Changes & { added: string[]; settings: string[]; warnings: string[] };
+export type AddResult = Changes & { added: string[]; warnings: string[] };
 
 /** Points the library's own import path and folder at the project's. */
 function localise(content: string, config: Config): string {
@@ -211,7 +210,7 @@ function openProject(cwd: string, names: string[] = []): Config {
 
 async function sync(cwd: string, config: Config, selected: RegistryItem[], options: AddOptions, optionsFor: (item: RegistryItem) => SyncOptions): Promise<AddResult> {
     const dependencies = Object.assign({}, ...selected.map((item) => item.dependencies)) as Record<string, string>;
-    const result: AddResult = { added: [], written: [], merged: [], kept: [], removed: [], settings: [], warnings: packageWarnings(cwd, dependencies) };
+    const result: AddResult = { added: [], written: [], merged: [], kept: [], removed: [], warnings: packageWarnings(cwd, dependencies) };
 
     for (const item of selected) {
         if (!config.installed[item.name]) {
@@ -223,7 +222,6 @@ async function sync(cwd: string, config: Config, selected: RegistryItem[], optio
         (Object.keys(changes) as (keyof Changes)[]).forEach((kind) => result[kind].push(...changes[kind]));
     }
 
-    result.settings = addSettings(cwd, `${config.components}/config.ts`, useRouter(cwd, readRegistryFile('x/config.ts')));
     config.version = options.version;
     writeConfig(cwd, config);
 
@@ -258,7 +256,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     }
 
     write(cwd, relativeTo(config.css, 'theme.css'), themeFile(options));
-    write(cwd, `${config.components}/config.ts`, useRouter(cwd, readRegistryFile('x', 'config.ts').replace("loader: 'dots'", `loader: '${options.loader}'`)));
+    write(cwd, `${config.components}/config.ts`, useRouter(cwd, localise(readRegistryFile('x', 'config.ts'), config).replace("variant: 'dots'", `variant: '${options.loader}'`)));
     importStyles(cwd, config.css);
     useThemeFont(cwd, config.css);
 

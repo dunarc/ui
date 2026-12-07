@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { cn } from '@/components/x/lib/utils';
 import { formatMoney, type XMoneyValue } from './format';
 
@@ -16,7 +17,7 @@ const props = withDefaults(
         empty?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { empty: '—' },
+    { empty: '—', ...xConfig.components.money },
 );
 
 const money = computed(() => {

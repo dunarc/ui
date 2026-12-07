@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
+import { xConfig } from '@/components/x/config';
 import { XDialog } from '@/components/x/dialog';
 import { XInput } from '@/components/x/input';
 import { XTextarea } from '@/components/x/textarea';
@@ -14,6 +15,7 @@ const props = withDefaults(defineProps<XConfirmOptions & { loading?: boolean }>(
     cancelLabel: 'Cancel',
     severity: 'danger',
     reasonLabel: 'Reason',
+    ...xConfig.components.confirm,
 });
 
 const emit = defineEmits<{ confirm: [answer: XConfirmAnswer] }>();
@@ -32,10 +34,13 @@ function submit(): void {
 
 watch(
     open,
-    () => {
-        phrase.value = '';
-        reason.value = '';
-        checkbox.value = props.checkboxDefault ?? false;
+    (isOpen) => {
+        // Not on closing, so nothing changes while it fades out.
+        if (isOpen) {
+            phrase.value = '';
+            reason.value = '';
+            checkbox.value = props.checkboxDefault ?? false;
+        }
     },
     { immediate: true },
 );

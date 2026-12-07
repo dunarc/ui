@@ -2,6 +2,7 @@
 import { ChevronDown } from '@lucide/vue';
 import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XAccordionItem } from './types';
@@ -19,7 +20,7 @@ const props = withDefaults(
         titleAs?: 'h2' | 'h3' | 'h4';
         class?: HTMLAttributes['class'];
     }>(),
-    { variant: 'lines', titleAs: 'h3' },
+    { variant: 'lines', titleAs: 'h3', ...xConfig.components.accordion },
 );
 
 defineSlots<{

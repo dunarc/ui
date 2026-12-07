@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger } from 'reka-ui';
+import { TooltipProvider, TooltipRoot, TooltipTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
-import { cn } from '@/components/x/lib/utils';
+import { xConfig } from '@/components/x/config';
+import type { XTooltipSide } from './types';
+import XTooltipBubble from './XTooltipBubble.vue';
 
 const props = withDefaults(
     defineProps<{
         text: string;
-        side?: 'top' | 'right' | 'bottom' | 'left';
-        /** Milliseconds before it opens. */
+        side?: XTooltipSide;
+        /** Milliseconds before it opens on hover. */
         delay?: number;
         /** Leaves only the slot. */
         disabled?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { side: 'top', delay: 300 },
+    { side: 'top', delay: 0, ...xConfig.components.tooltip },
 );
 
 defineSlots<{
@@ -25,19 +27,12 @@ defineSlots<{
 </script>
 
 <template>
-    <TooltipProvider :delay-duration="delay">
+    <TooltipProvider :delay-duration="delay" ignore-non-keyboard-focus>
         <TooltipRoot :disabled="disabled">
             <TooltipTrigger as-child><slot /></TooltipTrigger>
-            <TooltipPortal>
-                <TooltipContent
-                    :side="side"
-                    :side-offset="6"
-                    :collision-padding="8"
-                    :class="cn('x-tooltip z-50 max-w-64 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-balance text-background data-[state=closed]:animate-pop-out data-[state=delayed-open]:animate-pop-in motion-reduce:animate-none', props.class)"
-                >
-                    {{ text }}<span v-if="$slots.trailing" class="ml-2"><slot name="trailing" /></span>
-                </TooltipContent>
-            </TooltipPortal>
+            <XTooltipBubble :text="text" :side="side" :class="props.class">
+                <template v-if="$slots.trailing" #trailing><slot name="trailing" /></template>
+            </XTooltipBubble>
         </TooltipRoot>
     </TooltipProvider>
 </template>

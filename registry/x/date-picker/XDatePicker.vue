@@ -5,6 +5,7 @@ import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigg
 import { computed, ref, shallowRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
+import { xConfig } from '@/components/x/config';
 import { XField } from '@/components/x/field';
 import { focusClass, groupClass, menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
@@ -38,7 +39,7 @@ const props = withDefaults(
         name?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { mode: 'date', hourCycle: '24', minuteStep: 1 },
+    { mode: 'date', hourCycle: '24', minuteStep: 1, ...xConfig.components.datePicker },
 );
 
 const placeholders = { date: 'Pick a date', datetime: 'Pick a date and time', time: 'Pick a time', range: 'Pick a date range' };

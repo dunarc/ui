@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { ChevronDown, FileText, Image } from '@lucide/vue';
+import { XAvatar, XAvatarGroup } from '@/components/x/avatar';
+import { XBadge } from '@/components/x/badge';
+import { XFlag } from '@/components/x/countries';
+import { XKbd, XKbdGroup } from '@/components/x/kbd';
+import MiniBars from '../../home/MiniBars.vue';
+
+defineProps<{ name: string }>();
+
+const people = [{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }, { name: 'Alan Turing' }];
+const rows = [['Acme Ltd', 'Paid', 'success'], ['Northwind', 'Sent', 'info'], ['Blue Harbour', 'Overdue', 'danger']] as const;
+</script>
+
+<template>
+    <span v-if="name === 'accordion'" class="w-3/4 text-start text-[0.8125rem]"><span class="flex items-center justify-between border-b border-border py-2.5 font-medium">Can I get a refund?<ChevronDown class="size-4 rotate-180" :stroke-width="1.5" /></span><span class="block py-2.5 text-muted-foreground">Yes, within 14 days.</span></span>
+    <span v-else-if="name === 'address-card'" class="flex items-start gap-3 text-start"><XFlag code="NG" class="mt-1" /><span>12 Marina Road<br /><span class="text-muted-foreground">Lagos, Nigeria</span></span></span>
+    <span v-else-if="name === 'asset-gallery'" class="flex gap-2.5 *:flex *:size-16 *:items-center *:justify-center *:rounded-lg *:border *:border-border *:bg-card"><span><Image class="size-5" :stroke-width="1.5" /></span><span><FileText class="size-5" :stroke-width="1.5" /></span></span>
+    <XAvatarGroup v-else-if="name === 'avatar'" :people="people" />
+    <span v-else-if="name === 'card'" class="flex w-3/5 flex-col gap-2.5 rounded-card border border-border bg-card p-4"><span class="text-start font-semibold">Team</span><span class="h-2 rounded-pill bg-border" /><span class="h-2 w-2/3 rounded-pill bg-border" /></span>
+    <span v-else-if="name === 'chart'" class="block w-3/5"><MiniBars /></span>
+    <span v-else-if="name === 'date-time'">6 Dec, 2026 at 9:30 AM</span>
+    <XKbdGroup v-else-if="name === 'kbd'"><XKbd>Ctrl</XKbd> + <XKbd>B</XKbd></XKbdGroup>
+    <span v-else-if="name === 'kpi-period-tile'" class="text-start"><span class="flex items-center gap-1 text-muted-foreground">Sales today<ChevronDown class="size-3.5" :stroke-width="1.5" /></span><span class="text-[2rem] font-semibold tracking-tight">$420</span></span>
+    <span v-else-if="name === 'kpi-tile'" class="rounded-card bg-primary px-5 py-4 text-start text-primary-foreground"><span class="block text-[0.8125rem]">Revenue</span><span class="text-2xl font-semibold tracking-tight">$12,480</span></span>
+    <span v-else-if="name === 'money'" class="text-[1.75rem] font-semibold tracking-tight">$1,250.00</span>
+    <span v-else-if="name === 'person-preview'" class="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 text-start"><XAvatar decorative colorful size="sm" name="Grace Hopper" /><span>Grace Hopper<span class="block text-xs text-muted-foreground">Operations</span></span></span>
+    <span v-else-if="name === 'simple-table'" class="w-3/4 text-[0.8125rem]"><span v-for="[item, total] in [['Design', '$2,400'], ['Hosting', '$180'], ['Support', '$320']]" :key="item" class="flex justify-between border-b border-border py-2"><span>{{ item }}</span>{{ total }}</span></span>
+    <span v-else-if="name === 'table'" class="w-4/5 text-[0.8125rem]"><span v-for="[customer, status, tone] in rows" :key="customer" class="flex items-center justify-between border-b border-border py-2"><span>{{ customer }}</span><XBadge :tone="tone">{{ status }}</XBadge></span></span>
+</template>

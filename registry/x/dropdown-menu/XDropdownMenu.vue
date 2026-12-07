@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
+import { xConfig } from '@/components/x/config';
 import { menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 
@@ -8,7 +9,7 @@ const open = defineModel<boolean>('open', { default: false });
 
 const props = withDefaults(
     defineProps<{ side?: 'top' | 'right' | 'bottom' | 'left'; align?: 'start' | 'center' | 'end'; class?: HTMLAttributes['class'] }>(),
-    { side: 'bottom', align: 'end' },
+    { side: 'bottom', align: 'end', ...xConfig.components.dropdownMenu },
 );
 
 defineSlots<{ trigger: () => unknown; default: () => unknown }>();

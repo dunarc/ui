@@ -9,7 +9,7 @@ Components live in `{{components}}`, one folder each. The project owns this code
 
 ## Before writing UI
 
-1. In a new project, set the app name, country and currency in `{{components}}/config.ts`. Otherwise it shows "Your app" and dollars.
+1. In a new project, set `app` and `region` in `{{components}}/config.ts`. Otherwise it shows "Your app" and dollars.
 2. Look in `{{components}}` for what is installed.
 3. Read the guide beside each component you will use: `{{components}}/<name>/<name>.md`.
 4. If you need something that is not there, run `{{cli}} list`. If it is listed, run `{{cli}} add <name>`. This also installs the packages it needs.
@@ -25,7 +25,7 @@ import { XButton } from '@/components/x/button';
 - **Tokens only.** Use `bg-background`, `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary` and the status colours. Never write a hex value or a Tailwind palette colour such as `bg-blue-500`.
 - **Coloured text** uses the readable version: `text-primary-ink`, `text-success-ink`, `text-warning-ink`, `text-destructive-ink` or `text-info-ink`. `bg-primary` always pairs with `text-primary-foreground`.
 - **Sizes follow the theme.** Use `h-control`, `h-control-sm`, `px-control-x`, `size-control-icon` for an icon inside a control, `rounded-lg` and `rounded-card`. Never hard-code a control height such as `h-12`.
-- **Brand changes** go in `{{theme}}`, never in a component. The app name, logo, link component, default loader, country and currency are in `{{components}}/config.ts`.
+- **Brand changes** go in `{{theme}}`, never in a component. The app name, logo, country, currency and backdrop blur are in `{{components}}/config.ts`. So are default props for a whole project, such as `components: { drawer: { floating: false } }`. `{{components}}/lib/define-config.ts` lists them all.
 - **Mobile first.** Every screen works at 360px wide, then grows with `sm:`, `md:` and `lg:`.
 - **Dark mode** comes from the tokens. If you need a `dark:` class, you are probably missing a token.
 - **Icons** are from `@lucide/vue` with `:stroke-width="1.5"`.
@@ -52,6 +52,7 @@ import { XButton } from '@/components/x/button';
 | Choices or a short form on phones | `bottom-sheet` |
 | Space, columns and page width | `spacer`, `grid-container`, `max-width-container` |
 | Several steps in order | `wizard` |
+| A few words on hover | `v-tooltip` from `tooltip`, never `title` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |
 
 ## Building a new component
