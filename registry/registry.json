@@ -129,6 +129,14 @@
             "requires": []
         },
         {
+            "name": "code-block",
+            "description": "Code, terminal commands and file changes, with colours and a copy button.",
+            "category": "Layout and type",
+            "files": ["code-block/XCode.vue", "code-block/XInlineCode.vue", "code-block/clipboard.ts", "code-block/highlight.ts", "code-block/index.ts", "code-block/lines.ts", "code-block/package-manager.ts", "code-block/types.ts", "code-block/code-block.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0", "shiki": "^4.6.1"},
+            "requires": []
+        },
+        {
             "name": "combobox",
             "description": "Searchable option list behind a trigger you design. Powers the selects.",
             "category": "Form fields",

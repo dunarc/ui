@@ -10,8 +10,8 @@
         "node": ">=20.19"
     },
     "scripts": {
-        "dev": "npm run dev -w preview",
-        "build": "npm run build -w dunarc && npm run build -w preview",
+        "dev": "npm run dev -w docs",
+        "build": "npm run build -w dunarc && npm run build -w docs",
         "test": "vitest run",
         "types": "vue-tsc --noEmit",
         "check": "npm run types && npm run test && npm run build"
@@ -33,6 +33,7 @@
         "libphonenumber-js": "^1.13.18",
         "pdfjs-dist": "^6.5.438",
         "reka-ui": "^2.12.0",
+        "shiki": "^4.6.1",
         "tailwind-merge": "^3.2.0",
         "typescript": "^5.9.3",
         "vaul-vue": "^0.4.1",

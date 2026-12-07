@@ -48,6 +48,7 @@ import { useXToast, XToaster } from '@/components/x/toast';
 import { XTooltip } from '@/components/x/tooltip';
 import { XHeading, XSubHeading, XText } from '@/components/x/typography';
 import { XWizard, type XWizardStep } from '@/components/x/wizard';
+import CodeDemo from './CodeDemo.vue';
 import { invoices, statuses } from './data';
 import InvoiceTable from './InvoiceTable.vue';
 
@@ -145,6 +146,8 @@ async function removeCustomer(): Promise<void> {
         <XSearchTrigger @click="searching = true" />
         <XCommandPalette v-model:open="searching" :items="tabs.map((item) => ({ ...item, group: 'Pages' }))" @select="toast.info(`Chose ${$event.label}`)" />
     </section>
+
+    <CodeDemo />
 
     <section class="flex flex-col gap-5">
         <h2 class="text-2xl font-semibold">Navigation</h2>
