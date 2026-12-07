@@ -16,7 +16,7 @@ npx dunarc diff                 # library changes your edited files do not have 
 
 ```bash
 npm install
-npm run dev      # preview site
+npm run dev      # ui.dunarc.com, with every component on /preview.html
 npm run check    # types, tests and build
 ```
 
@@ -28,7 +28,7 @@ npm run check    # types, tests and build
 | `registry/css/base.css` | Tokens |
 | `registry/ai` | AI guidelines that `init` installs |
 | `packages/cli` | The `dunarc` command |
-| `apps/preview` | Preview site |
+| `apps/docs` | The website |
 
 To add a component, create `registry/x/<name>` with its files, an `index.ts` and a `<name>.md` guide, then list it in `registry.json`. The tests check that its files and imports are declared.
 

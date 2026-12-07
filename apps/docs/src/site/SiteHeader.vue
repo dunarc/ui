@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import { ChevronDown, Moon, Search, Sun } from '@lucide/vue';
+import { NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuRoot, NavigationMenuTrigger } from 'reka-ui';
+import { XButton } from '@/components/x/button';
+import { useModifierKey } from '@/components/x/command';
+import { XKbd } from '@/components/x/kbd';
+import { focusClass } from '@/components/x/lib/control';
+import { useTheme } from '@/components/x/theme-toggle';
+import { searching } from './search';
+import SiteLogo from './SiteLogo.vue';
+import SiteMenu from './SiteMenu.vue';
+import SitePhoneMenu from './SitePhoneMenu.vue';
+
+const { setPreference } = useTheme();
+const modifier = useModifierKey();
+
+const itemClass = ['inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors hover:bg-foreground/8 data-[state=open]:bg-foreground/8', focusClass];
+
+const toggleTheme = () => setPreference(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+</script>
+
+<!-- See-through and not sticky, so a page's own background shows behind it. -->
+<template>
+    <header class="relative z-30">
+        <div class="container-page flex h-18 items-center gap-7">
+            <SiteLogo />
+            <NavigationMenuRoot class="hidden md:block" aria-label="Main" :delay-duration="80">
+                <NavigationMenuList class="flex gap-1">
+                    <NavigationMenuItem>
+                        <NavigationMenuTrigger :class="['group', itemClass]">Components<ChevronDown class="size-3.5 transition-transform group-data-[state=open]:rotate-180" :stroke-width="1.5" aria-hidden="true" /></NavigationMenuTrigger>
+                        <NavigationMenuContent class="absolute top-full -left-36 w-[min(63.25rem,calc(100vw-3rem))] pt-6.5 data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in xl:-left-6">
+                            <SiteMenu />
+                        </NavigationMenuContent>
+                    </NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/docs" :class="itemClass">Docs</RouterLink></NavigationMenuLink></NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/themes" :class="itemClass">Themes</RouterLink></NavigationMenuLink></NavigationMenuItem>
+                </NavigationMenuList>
+            </NavigationMenuRoot>
+
+            <div class="ms-auto flex items-center gap-2">
+                <button type="button" :class="['hidden h-11 w-57.5 items-center gap-2.5 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-border-strong lg:flex', focusClass]" @click="searching = true">
+                    <Search class="size-4" :stroke-width="1.5" aria-hidden="true" /><span class="flex-1 text-start">Search</span>
+                    <span class="flex gap-1" aria-hidden="true"><XKbd>{{ modifier }}</XKbd><XKbd>K</XKbd></span>
+                </button>
+                <button type="button" aria-label="Switch between light and dark" :class="['flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-foreground/8', focusClass]" @click="toggleTheme">
+                    <Sun class="hidden size-5 dark:block" :stroke-width="1.5" /><Moon class="size-5 dark:hidden" :stroke-width="1.5" />
+                </button>
+                <XButton as-child class="hidden h-11 md:inline-flex"><RouterLink to="/docs">Get started</RouterLink></XButton>
+                <SitePhoneMenu />
+            </div>
+        </div>
+    </header>
+</template>

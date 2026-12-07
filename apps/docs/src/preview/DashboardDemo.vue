@@ -18,7 +18,7 @@ import { XSkeleton } from '@/components/x/skeleton';
 import { XThemeToggle } from '@/components/x/theme-toggle';
 import { XToaster } from '@/components/x/toast';
 import { XHeading } from '@/components/x/typography';
-import { defaultTheme, themeRules } from '../../../packages/cli/src/theme';
+import { defaultTheme, themeRules } from '../../../../packages/cli/src/theme';
 import { months } from './data';
 import InvoiceTable from './InvoiceTable.vue';
 

@@ -177,7 +177,7 @@ async function removeCustomer(): Promise<void> {
 
     <section id="files" class="flex flex-col gap-5">
         <h2 class="text-2xl font-semibold">Data display</h2>
-        <p class="text-sm text-muted-foreground">Charts, number tiles and the sidebar are on the <XLink underline external href="/?dashboard">sample dashboard</XLink>.</p>
+        <p class="text-sm text-muted-foreground">Charts, number tiles and the sidebar are on the <XLink underline external href="/preview.html?dashboard">sample dashboard</XLink>.</p>
         <div><XHeading size="h1" as="h3">Heading 1</XHeading><XSubHeading as="h4">Subheading</XSubHeading><XText tone="muted">Muted body text.</XText><XSpacer height="1rem" /><XSeparator label="or" /></div>
         <div class="flex flex-wrap items-center gap-6 text-sm"><span>Search <XKbdGroup><XKbd>⌘</XKbd><XKbd>K</XKbd></XKbdGroup></span><XKbdGroup><XKbd>Ctrl</XKbd> + <XKbd>B</XKbd></XKbdGroup><XButton size="sm">Send <XKbd>⏎</XKbd></XButton><XButton size="sm" severity="secondary">Cancel <XKbd>Esc</XKbd></XButton></div>
         <div class="flex flex-wrap items-center gap-6"><XMoney :value="125000" /><XMoney compact :value="125000000" currency="NGN" /><XDateTime value="2026-12-06T09:30" /><XDateTime scheme="stack" value="2026-12-06T09:30" /><XPersonPreview :person="ada" href="#files" /><XAvatarGroup :people="[ada, { name: 'Grace Hopper' }, { name: 'Alan Turing' }, { name: 'Katherine Johnson' }, { name: 'Tim Cook' }, { name: 'Emmy Noether' }]" /></div>

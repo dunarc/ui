@@ -1,3 +1,56 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import '../../../registry/css/base.css';
+@import './theme.css';
 @source '../../../registry/x';
+
+@theme {
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --animate-roll: roll 11s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+    --animate-slide: slide 110s linear infinite;
+    --animate-climb: climb 50s linear infinite;
+    --animate-drift: drift 17s ease-in-out infinite alternate;
+    --animate-bob: bob 6s ease-in-out infinite;
+    --animate-rise: rise 400ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+
+    /* Five words, each shown for a fifth of the time. */
+    @keyframes roll {
+        0%, 16% { translate: 0 0; }
+        20%, 36% { translate: 0 -20%; }
+        40%, 56% { translate: 0 -40%; }
+        60%, 76% { translate: 0 -60%; }
+        80%, 96% { translate: 0 -80%; }
+    }
+    /* The content is there twice, so half of it is one full loop. */
+    @keyframes slide { to { translate: -50% 0; } }
+    @keyframes climb { to { translate: 0 -50%; } }
+    @keyframes drift { from { translate: -9% 0; } to { translate: 13% 0; } }
+    @keyframes bob { 50% { translate: 0 -12px; } }
+    @keyframes rise { from { opacity: 0; translate: 0 12px; } }
+}
+
+@utility container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1.5rem;
+}
+
+@utility direction-reverse {
+    animation-direction: reverse;
+}
+
+@utility paused {
+    animation-play-state: paused;
+}
+
+@layer base {
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation: none !important;
+        }
+    }
+}
