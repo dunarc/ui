@@ -14,8 +14,9 @@ import HomeHeading from './HomeHeading.vue';
 import HomeStart from './HomeStart.vue';
 import HomeWall from './HomeWall.vue';
 
-// Far down the page and only to look at, so they wake up when the visitor gets there.
+// Far down the page, so they wake up when the visitor gets there.
 const HomeBoard = lazyPart('states', () => import('./HomeBoard.vue'));
+const HomeDevelopers = lazyPart('developers', () => import('./HomeDevelopers.vue'));
 const HomeJobs = lazyPart('jobs', () => import('./HomeJobs.vue'));
 
 const words = ['dashboard', 'client portal', 'online shop', 'booking app', 'admin panel'];
@@ -96,6 +97,11 @@ usePageHead({
         <section id="jobs" class="container-page pt-32">
             <HomeHeading title="Browse by what you are building" text="Start from the job, not the component name." />
             <HomeJobs />
+        </section>
+
+        <section id="developers" class="container-page pt-32">
+            <HomeHeading title="Fits the way you work" text="Your framework, your editor, and nothing extra on the page." />
+            <HomeDevelopers />
         </section>
 
         <section class="container-page pt-32">
