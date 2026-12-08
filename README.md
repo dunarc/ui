@@ -1,4 +1,4 @@
-# Dunarc UI
+# DunarcUI
 
 Flat, themeable Vue components you add to your project and own. Built on Reka UI and Tailwind 4.
 

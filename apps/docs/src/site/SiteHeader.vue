@@ -27,7 +27,7 @@ const toggleTheme = () => setPreference(document.documentElement.classList.conta
 <!-- See-through and not sticky, so a page's own background shows behind it. -->
 <template>
     <header class="relative z-30">
-        <div :class="['container-page flex h-18 items-center gap-7', route.meta.fullScreen && 'max-w-none max-md:h-16 md:pe-4']">
+        <div :class="['container-page flex h-18 items-center gap-7 max-md:gap-3', route.meta.fullScreen && 'max-w-none max-md:h-16 md:pe-4']">
             <SiteLogo />
             <NavigationMenuRoot class="hidden md:block" aria-label="Main" :delay-duration="80">
                 <NavigationMenuList class="flex gap-1">

@@ -14,7 +14,7 @@ type Page = { title: string; href: string };
 const props = defineProps<{ /** Address of this page, such as /components/drawer. */ path: string; previous?: Page; next?: Page }>();
 
 const file = `${props.path}.md`;
-const question = encodeURIComponent(`Read ${SITE}${file} from the Dunarc UI docs. I want to ask questions about it and use it in my Vue project.`);
+const question = encodeURIComponent(`Read ${SITE}${file} from the DunarcUI docs. I want to ask questions about it and use it in my Vue project.`);
 
 const result = ref<'copied' | 'failed'>();
 const label = computed(() => ({ copied: 'Copied', failed: 'Could not copy' })[result.value!] ?? 'Copy page');

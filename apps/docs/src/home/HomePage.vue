@@ -32,7 +32,7 @@ const questions = [
     { question: 'Which AI tools does it work with?', answer: 'All the common ones, such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI. They all use the same skill, which is added to your project when you set it up.' },
 ];
 
-const title = 'Dunarc UI: Vue components you own';
+const title = 'DunarcUI: Vue components you own';
 const description = `${components.length} free Vue and Laravel components. Add only what a project needs, set the brand in one file, and let your AI tool build the pages.`;
 
 usePageHead({
@@ -40,8 +40,8 @@ usePageHead({
     description,
     path: '/',
     schema: [
-        { '@type': 'WebSite', name: 'Dunarc UI', url: SITE, publisher: { '@type': 'Organization', name: 'Dunarc Global Limited' } },
-        { '@type': 'SoftwareSourceCode', name: 'Dunarc UI', description, codeRepository: GITHUB, programmingLanguage: ['Vue', 'TypeScript', 'PHP'], license: 'https://opensource.org/license/mit' },
+        { '@type': 'WebSite', name: 'DunarcUI', alternateName: 'Dunarc UI', url: SITE, publisher: { '@type': 'Organization', name: 'Dunarc Global Limited' } },
+        { '@type': 'SoftwareSourceCode', name: 'DunarcUI', description, codeRepository: GITHUB, programmingLanguage: ['Vue', 'TypeScript', 'PHP'], license: 'https://opensource.org/license/mit' },
         { '@type': 'FAQPage', mainEntity: questions.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
     ],
 });

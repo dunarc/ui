@@ -5,6 +5,6 @@ import { xConfig as library } from '../../../registry/x/config';
 /** The library's own settings, so a change there shows here too. Only these differ on the site. */
 export const xConfig = defineXConfig({
     ...library,
-    app: { ...library.app, name: 'Dunarc UI', linkComponent: RouterLink },
+    app: { ...library.app, name: 'DunarcUI', linkComponent: RouterLink },
     region: { ...library.region, country: 'NG' },
 });

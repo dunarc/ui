@@ -2,7 +2,7 @@
 import { useHead } from '@unhead/vue';
 import { XButton } from '@/components/x/button';
 
-useHead({ title: 'Page not found · Dunarc UI', meta: [{ name: 'robots', content: 'noindex' }] });
+useHead({ title: 'Page not found · DunarcUI', meta: [{ name: 'robots', content: 'noindex' }] });
 </script>
 
 <template>

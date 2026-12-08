@@ -123,5 +123,5 @@ export function projectCommands(design: Design, { isNew, template, all }: Projec
 export function projectPrompt(design: Design, project: Project): string {
     const commands = projectCommands(design, project).map((command) => `\`${command}\``).join(', then ');
 
-    return `Set up Dunarc UI. Run ${commands}. Then read .agents/skills/dunarc-ui/SKILL.md${project.isNew ? ' in the new project' : ''} and use those components for every page you build.`;
+    return `Set up DunarcUI. Run ${commands}. Then read .agents/skills/dunarc-ui/SKILL.md${project.isNew ? ' in the new project' : ''} and use those components for every page you build.`;
 }

@@ -48,7 +48,7 @@ function save(): void {
     <div class="mx-auto grid max-w-7xl gap-8 p-4 md:grid-cols-[17rem_minmax(0,1fr)] md:p-8">
         <aside class="flex flex-col gap-6 self-start rounded-card bg-muted p-5 md:sticky md:top-8">
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-semibold">Dunarc UI</h1>
+                <h1 class="text-xl font-semibold">DunarcUI</h1>
                 <XButton icon size="sm" severity="neutral" scheme="ghost" :aria-label="dark ? 'Use light mode' : 'Use dark mode'" @click="dark = !dark">
                     <Sun v-if="dark" class="size-5" :stroke-width="1.5" /><Moon v-else class="size-5" :stroke-width="1.5" />
                 </XButton>

@@ -1,9 +1,9 @@
 ---
 name: {{skill}}
-description: Build or change any UI in this project with the Dunarc UI components (XButton, XInput and the rest) and its flat design rules. Use for every Vue page, component, form, layout or styling task.
+description: Build or change any UI in this project with the DunarcUI components (XButton, XInput and the rest) and its flat design rules. Use for every Vue page, component, form, layout or styling task.
 ---
 
-# Dunarc UI
+# DunarcUI
 
 Components live in `{{components}}`, one folder each. The project owns this code.
 

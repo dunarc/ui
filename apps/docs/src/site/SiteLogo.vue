@@ -1,6 +1,11 @@
+<script setup lang="ts">
+import { focusClass } from '@/components/x/lib/control';
+import { suffix, symbol, word } from './logo';
+</script>
+
 <template>
-    <RouterLink to="/" class="flex items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight">
-        <span class="flex size-6.5 items-center justify-center rounded-[0.5rem] bg-primary text-[0.9375rem] font-bold text-primary-foreground" aria-hidden="true">D</span>
-        Dunarc UI
+    <RouterLink to="/" aria-label="DunarcUI" :class="['flex shrink-0 items-center gap-2.5 rounded-sm', focusClass, 'focus-visible:outline-offset-4']">
+        <svg viewBox="9 8 47 48" class="h-8.5 max-[22.25rem]:h-7.5" fill="currentColor" aria-hidden="true"><path :d="symbol" /></svg>
+        <svg viewBox="0 2 339 58" class="h-5.5 max-[22.25rem]:h-5" fill="none" stroke="currentColor" stroke-width="10" aria-hidden="true"><path :d="word" /><path :d="suffix" opacity=".6" /></svg>
     </RouterLink>
 </template>

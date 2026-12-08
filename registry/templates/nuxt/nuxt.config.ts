@@ -9,7 +9,7 @@ const darkMode = `
 export default defineNuxtConfig({
     compatibilityDate: '2026-12-01',
     css: ['~/assets/css/main.css'],
-    // Dunarc UI first, under its own names. Then your components, as usual.
+    // DunarcUI first, under its own names. Then your components, as usual.
     components: [{ path: '~/components/x', pathPrefix: false, extensions: ['.vue'] }, '~/components'],
     app: { head: { title: '{{name}}', htmlAttrs: { lang: 'en' }, script: [{ innerHTML: darkMode }] } },
     vite: { plugins: [tailwindcss()] },

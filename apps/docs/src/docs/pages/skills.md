@@ -1,17 +1,17 @@
 # AI skills
 
-Dunarc UI adds a skill to your project that teaches your AI tool how to use the components. Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI all use the same one.
+DunarcUI adds a skill to your project that teaches your AI tool how to use the components. Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI all use the same one.
 
 Once it's there, describe what you want in plain words. You don't have to name any components:
 
 - "Add a customers page with search, filters and an edit drawer."
 - "Create a settings page where people can change their name, photo and password."
 - "Build a dashboard with a sidebar, sales numbers and a chart for this month."
-- "Replace the old modal on the invoices page with a Dunarc UI drawer."
+- "Replace the old modal on the invoices page with a DunarcUI drawer."
 
 ## Install
 
-There's nothing extra to install. The skill is added when you set up Dunarc UI:
+There's nothing extra to install. The skill is added when you set up DunarcUI:
 
 ```bash
 npx dunarc init
@@ -51,7 +51,7 @@ Some tools look for a file of their own first. If your project already has a `CL
 
 ## Add your own rules
 
-Write rules for your project in `AGENTS.md`, above or below the Dunarc UI note. Updates only touch the note itself.
+Write rules for your project in `AGENTS.md`, above or below the DunarcUI note. Updates only touch the note itself.
 
 ```md
 # Our project
@@ -69,7 +69,7 @@ Write rules for your project in `AGENTS.md`, above or below the Dunarc UI note. 
 Ask your AI tool a question that only the skill can answer:
 
 ```md
-Which Dunarc UI component should I use to edit a customer, and why?
+Which DunarcUI component should I use to edit a customer, and why?
 ```
 
 It should suggest XDrawer. If it doesn't know, ask it to read the skill directly:
@@ -78,7 +78,7 @@ It should suggest XDrawer. If it doesn't know, ask it to read the skill directly
 Read .agents/skills/dunarc-ui/SKILL.md and follow it for all UI work.
 ```
 
-In Claude Code, this usually means you have an older version, or a `CLAUDE.md` that was added after Dunarc UI. One line in `CLAUDE.md` fixes both:
+In Claude Code, this usually means you have an older version, or a `CLAUDE.md` that was added after DunarcUI. One line in `CLAUDE.md` fixes both:
 
 ```md
 @AGENTS.md

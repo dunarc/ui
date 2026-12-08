@@ -34,7 +34,7 @@ const sectionTitle = 'mt-6 scroll-mt-6 text-2xl font-semibold tracking-tight';
 
 usePageHead({
     title,
-    description: name ? `Add Dunarc UI’s Vue components to a new or existing ${isManual ? 'Vue' : installs[name]} project. ${about}` : `${intro} Set up Dunarc UI in Laravel, Vite, Nuxt or Astro.`,
+    description: name ? `Add DunarcUI’s Vue components to a new or existing ${isManual ? 'Vue' : installs[name]} project. ${about}` : `${intro} Set up DunarcUI in Laravel, Vite, Nuxt or Astro.`,
     path: name ? installPath(name) : '/docs',
     trail: name ? [{ title: 'Docs', href: '/docs' }] : [],
 });

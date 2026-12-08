@@ -26,10 +26,10 @@ watch(() => route.fullPath, () => (group.value = ''), { flush: 'sync' });
 
 usePageHead({
     title: 'Vue components',
-    description: `All ${components.length} Dunarc UI components: form fields, tables, charts, overlays, navigation and more. Free, and the code is yours.`,
+    description: `All ${components.length} DunarcUI components: form fields, tables, charts, overlays, navigation and more. Free, and the code is yours.`,
     path: '/components',
     trail: [],
-    schema: [{ '@type': 'ItemList', name: 'Dunarc UI components', itemListElement: components.map((component, index) => ({ '@type': 'ListItem', position: index + 1, name: component.title, url: `${SITE}${component.href}` })) }],
+    schema: [{ '@type': 'ItemList', name: 'DunarcUI components', itemListElement: components.map((component, index) => ({ '@type': 'ListItem', position: index + 1, name: component.title, url: `${SITE}${component.href}` })) }],
 });
 </script>
 

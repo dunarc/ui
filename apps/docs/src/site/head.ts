@@ -1,5 +1,5 @@
 import { useHead } from '@unhead/vue';
-import { SITE } from './links';
+import { SITE, sharePath } from './links';
 
 type Page = {
     title: string;
@@ -18,7 +18,7 @@ export function usePageHead({ title, description, path, trail, schema = [] }: Pa
         '@type': 'BreadcrumbList',
         itemListElement: [...trail, { title, href: path }].map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.title, item: `${SITE}${item.href}` })),
     };
-    const fullTitle = title.includes('Dunarc UI') ? title : `${title} · Dunarc UI`;
+    const fullTitle = title.includes('DunarcUI') ? title : `${title} · DunarcUI`;
     const graph = [...(crumbs ? [crumbs] : []), ...schema];
 
     useHead({
@@ -30,6 +30,12 @@ export function usePageHead({ title, description, path, trail, schema = [] }: Pa
             { property: 'og:description', content: description },
             { property: 'og:type', content: 'website' },
             { property: 'og:url', content: url },
+            { property: 'og:site_name', content: 'DunarcUI' },
+            { property: 'og:image', content: `${SITE}${sharePath(path)}` },
+            { property: 'og:image:width', content: '1200' },
+            { property: 'og:image:height', content: '630' },
+            { property: 'og:image:alt', content: fullTitle },
+            { name: 'twitter:card', content: 'summary_large_image' },
         ],
         script: graph.length > 0 ? [{ type: 'application/ld+json', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) }] : [],
     });
