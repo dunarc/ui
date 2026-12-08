@@ -30,7 +30,7 @@ const props = withDefaults(
 );
 
 const title = computed(() => props.periods.find((option) => option.value === period.value)?.label ?? 'Choose a period');
-const focusRing = 'rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
+const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 </script>
 
 <template>

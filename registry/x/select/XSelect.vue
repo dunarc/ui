@@ -94,13 +94,13 @@ const iconButtonClass = cn(
                                     <span
                                         v-for="option in selected"
                                         :key="option.value"
-                                        class="inline-flex h-6 max-w-full items-center gap-1 rounded-full bg-muted pr-1.5 pl-2.5 text-xs"
+                                        :class="['inline-flex h-6 max-w-full items-center rounded-full bg-muted pl-2.5 text-xs', disabled && 'pr-2.5']"
                                     >
                                         <span class="truncate" aria-hidden="true">{{ option.label }}</span>
                                         <button
                                             v-if="!disabled"
                                             type="button"
-                                            :class="iconButtonClass"
+                                            :class="cn(iconButtonClass, 'size-6 rounded-full focus-visible:-outline-offset-2')"
                                             :aria-label="`Remove ${option.label}`"
                                             @click="remove(option.value)"
                                         >

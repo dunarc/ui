@@ -19,8 +19,8 @@ trait DisplaysStatus
     public function toDisplay(): array
     {
         return [
-            'value'  => $this->value,
-            'label'  => $this->label(),
+            'value' => $this->value,
+            'label' => $this->label(),
             'colour' => $this->colour()->value,
         ];
     }

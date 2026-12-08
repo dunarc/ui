@@ -55,8 +55,8 @@ function runAction(): void {
                 <p v-if="toast.description" class="mt-0.5 text-xs opacity-75">{{ toast.description }}</p>
             </div>
             <span v-if="toast.progress !== undefined" class="text-xs tabular-nums opacity-75" aria-hidden="true">{{ Math.round(toast.progress) }}%</span>
-            <button v-if="toast.action" type="button" class="h-8 shrink-0 rounded-md bg-background px-3 text-xs font-medium text-foreground outline-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:bg-foreground dark:text-background" @click="runAction">{{ toast.action.label }}</button>
-            <button v-if="closeButton || toast.duration === 0" type="button" aria-label="Dismiss" class="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-70 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" @click="dismiss(id)"><X class="size-4" :stroke-width="1.5" /></button>
+            <button v-if="toast.action" type="button" class="h-8 shrink-0 rounded-md bg-background px-3 text-xs font-medium text-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:bg-foreground dark:text-background" @click="runAction">{{ toast.action.label }}</button>
+            <button v-if="closeButton || toast.duration === 0" type="button" aria-label="Dismiss" class="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" @click="dismiss(id)"><X class="size-4" :stroke-width="1.5" /></button>
         </div>
     </div>
 </template>

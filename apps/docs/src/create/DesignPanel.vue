@@ -81,6 +81,7 @@ onBeforeUnmount(() => clearTimeout(timer));
     <aside aria-label="Design settings" class="relative isolate flex shrink-0 flex-col gap-2 overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-card/50 p-2 md:w-63">
         <SiteGlow class="inset-0 opacity-60 dark:opacity-100" :blur="38" :bands="[{ left: -30, width: 90, opacity: 0.22 }, { left: 45, width: 80, opacity: 0.18 }]" />
 
+        <h1 class="sr-only md:hidden">Your design</h1>
         <div class="hidden h-10 shrink-0 items-center ps-3 pe-1 md:flex">
             <h1 class="flex-1 text-sm font-semibold">Your design</h1>
             <button type="button" aria-label="Undo" :disabled="!canUndo" :class="iconClass" @click="$emit('undo')"><Undo2 class="size-4" :stroke-width="1.5" /></button>
@@ -118,8 +119,8 @@ onBeforeUnmount(() => clearTimeout(timer));
         </div>
 
         <div class="flex shrink-0 gap-1.5 md:flex-col">
-            <button type="button" :aria-label="copied ? 'Copied' : 'Copy preset'" :class="[actionClass, 'justify-between px-3 font-mono text-[0.8125rem] font-normal md:ps-3.5']" @click="copyCode">
-                <span class="truncate"><span class="max-md:hidden">--preset </span>{{ code }}</span><component :is="copied ? Check : Copy" class="size-3.75 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+            <button type="button" :class="[actionClass, 'justify-between px-3 font-mono text-[0.8125rem] font-normal md:ps-3.5']" @click="copyCode">
+                <span class="truncate"><span class="sr-only">Copy </span><span class="max-md:hidden">--preset </span>{{ code }}</span><component :is="copied ? Check : Copy" class="size-3.75 shrink-0" :stroke-width="1.5" aria-hidden="true" />
             </button>
             <div class="flex gap-1.5 md:*:flex-1">
                 <button type="button" aria-label="Open a preset" :class="[actionClass, 'justify-center max-md:w-11']" @click="startOpening"><FolderOpen class="size-4" :stroke-width="1.5" aria-hidden="true" /><span class="max-md:hidden">Open</span></button>

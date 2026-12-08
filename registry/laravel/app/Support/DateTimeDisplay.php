@@ -20,10 +20,10 @@ final class DateTimeDisplay
         $local = $moment->toImmutable()->setTimezone($timezone ?? $moment->getTimezone());
 
         return [
-            'date'      => $local->format('j M, Y'),
-            'time'      => $local->format('g:i A'),
+            'date' => $local->format('j M, Y'),
+            'time' => $local->format('g:i A'),
             'formatted' => $local->format('j M, Y \a\t g:i A'),
-            'iso'       => $local->toIso8601String(),
+            'iso' => $local->toIso8601String(),
         ];
     }
 }

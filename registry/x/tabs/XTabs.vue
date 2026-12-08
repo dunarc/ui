@@ -32,7 +32,7 @@ const listClasses = {
     ghost: 'gap-1',
 };
 const tabClasses = {
-    pill: 'rounded-[calc(var(--radius)-0.25rem)] px-control-x data-[state=active]:bg-foreground data-[state=active]:text-background',
+    pill: 'rounded-[calc(var(--radius)-0.25rem)] px-control-x data-[state=active]:bg-foreground data-[state=active]:text-background focus-visible:data-[state=active]:-outline-offset-4 focus-visible:data-[state=active]:outline-background',
     underline: '-mb-px h-control border-b-2 border-transparent px-1 data-[state=active]:border-primary-ink data-[state=active]:text-foreground',
     ghost: 'h-control-sm rounded-lg px-control-x data-[state=active]:bg-muted data-[state=active]:text-foreground',
 };

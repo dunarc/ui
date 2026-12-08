@@ -14,7 +14,7 @@ export const bareInputClass =
     'min-w-0 flex-1 rounded-[inherit] bg-transparent px-control-x outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed';
 
 /** Keyboard focus for small parts that have no border to change. */
-export const focusClass = 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+export const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** Floating panel. The only surface with a shadow. */
 export const menuClass =

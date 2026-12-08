@@ -86,7 +86,7 @@ usePageHead({ title: 'Create', description: 'Design your own Vue component libra
                 <component :is="previews[preview]" :loader="design.loader" />
             </div>
             <div role="group" aria-label="Choose a preview" class="absolute end-3 bottom-3 flex gap-0.5 rounded-lg border border-border bg-card p-1 shadow-menu md:end-5 md:bottom-5">
-                <button v-for="(_, index) in previews" :key="index" type="button" :aria-label="`Preview ${index + 1}`" :aria-pressed="preview === index" :class="['h-9 min-w-11 rounded-md px-3 text-[0.8125rem] font-medium text-muted-foreground tabular-nums transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground', focusClass]" @click="preview = index">0{{ index + 1 }}</button>
+                <button v-for="(_, index) in previews" :key="index" type="button" :aria-label="`Preview 0${index + 1}`" :aria-pressed="preview === index" :class="['h-9 min-w-11 rounded-md px-3 text-[0.8125rem] font-medium text-muted-foreground tabular-nums transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground', focusClass]" @click="preview = index">0{{ index + 1 }}</button>
             </div>
         </section>
 
