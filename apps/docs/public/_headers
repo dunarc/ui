@@ -1,0 +1,21 @@
+# Rules for Cloudflare Pages.
+
+# The names of these files change with their content, so browsers can keep them.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Without a charset, browsers show some characters wrong.
+/*.md
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+
+/*.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+
+# Only ui.dunarc.com belongs in search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
