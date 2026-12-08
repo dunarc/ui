@@ -2,6 +2,7 @@ import type { Component } from 'vue';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
 type Align = 'start' | 'center' | 'end';
+type Position = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 /** Default props for every use of a component. A prop on the component itself still wins. */
 export type XComponentDefaults = {
@@ -12,18 +13,28 @@ export type XComponentDefaults = {
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
     code?: { lineNumbers?: boolean; /** Lines to show before a "Show all" button. */ collapse?: number };
     colorPicker?: { swatches?: string[]; placeholder?: string };
-    confirm?: { confirmLabel?: string; cancelLabel?: string };
+    confirm?: { confirmLabel?: string; cancelLabel?: string; position?: Position };
+    confirmPopup?: { confirmLabel?: string; cancelLabel?: string; side?: Side; align?: Align };
     datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number };
     dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
+    emptyState?: {
+        /** The box around the icon. */
+        iconVariant?: 'box' | 'frame' | 'soft' | 'gradient' | 'solid' | 'ring';
+        pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
+    };
+    filePicker?: { title?: string; /** Largest file, in megabytes. */ maxSize?: number };
     hoverCard?: { side?: Side; align?: Align; /** Milliseconds. */ delay?: number };
     /** Also the spinner inside buttons. */
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
+    maskInput?: { /** Stands for each character still to type. */ slotChar?: string; /** Empties a half-filled field. */ clearIncomplete?: boolean };
     money?: { /** Shown when there is no amount. */ empty?: string };
     popover?: { side?: Side; align?: Align };
     progress?: { size?: 'sm' | 'md' };
     select?: { placeholder?: string };
+    separator?: { variant?: 'solid' | 'dashed' | 'dotted' };
+    slider?: { /** Writes the value opposite the label. */ showValue?: boolean };
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
     textarea?: { rows?: number };

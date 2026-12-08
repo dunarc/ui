@@ -41,5 +41,10 @@ protected function prepareForValidation(): void
 }
 ```
 
-- Store phones as E.164 in a string column.
-- XPhoneInput always sends the country code, so this needs no default country. For numbers typed elsewhere without one, pass the country: `handle($phone, 'NG')` and `new PhoneNumber('NG')`.
+Store the number in a string column. XPhoneInput always includes the country code, but numbers from elsewhere, such as an import, might not. In that case, pass the country:
+
+```php
+(new NormalizePhoneNumber)->handle('08012345678', 'NG'); // +2348012345678
+
+new PhoneNumber('NG');
+```

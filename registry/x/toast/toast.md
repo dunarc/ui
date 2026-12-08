@@ -38,10 +38,23 @@ toast.complete(id, 'Contract uploaded');
 | `duration` | Milliseconds, for this toast. `0` keeps it until it is closed |
 | `position` | For this toast |
 
-- Hovering opens the stack and pauses every timer. Swipe or drag a toast to close it.
-- On phones toasts are always at the top, clear of the buttons at the bottom of a panel.
-- Toasts stay when the layout changes, such as after signing in.
-- For a mistake in a form, use the field's `error`.
+## Stacking
+
+New toasts stack on top of older ones. Hover over the stack to see them all, which also pauses their timers. To close one, swipe or drag it away. If you'd rather always show the full list, use `expand`:
+
+```html
+<XToaster expand :visible-toasts="5" />
+```
+
+On phones, toasts always appear at the top so they don't cover the buttons at the bottom of the screen.
+
+## Form errors
+
+A toast disappears after a few seconds, which makes it a poor place for a form error. Show those under the field:
+
+```html
+<XInput v-model="form.email" label="Email" :error="form.errors.email" />
+```
 
 ## Laravel with Inertia
 

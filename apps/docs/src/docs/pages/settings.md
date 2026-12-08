@@ -53,17 +53,23 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `button` | `size`, `shape` |
 | `code` | `lineNumbers`, `collapse` |
 | `colorPicker` | `swatches`, `placeholder` |
-| `confirm` | `confirmLabel`, `cancelLabel` |
+| `confirm` | `confirmLabel`, `cancelLabel`, `position` |
+| `confirmPopup` | `confirmLabel`, `cancelLabel`, `side`, `align` |
 | `datePicker` | `hourCycle`, `minuteStep` |
 | `dialog` | `size` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
+| `emptyState` | `iconVariant`, `pattern` |
+| `filePicker` | `title`, `maxSize` |
 | `hoverCard` | `side`, `align`, `delay` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
+| `maskInput` | `slotChar`, `clearIncomplete` |
 | `money` | `empty` |
 | `popover` | `side`, `align` |
 | `progress` | `size` |
 | `select` | `placeholder` |
+| `separator` | `variant` |
+| `slider` | `showValue` |
 | `statusBadge` | `scheme`, `size` |
 | `tabs` | `variant` |
 | `textarea` | `rows` |

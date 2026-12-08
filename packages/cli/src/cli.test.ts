@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { xLoaderVariants } from '../../../registry/x/loaders/variants';
 import { add, diff, init, markMerged, update } from './commands';
 import { publishedFile } from './merge';
-import { composerCommand, hash, installCommand, packageWarnings, readConfig, writeConfig } from './project';
+import { composerCommand, hash, installCommand, packageWarnings, readConfig, remove, write, writeConfig } from './project';
 import { items, registryDir } from './registry';
 import { brandVars, contrast, defaultTheme, loaders, themeFile } from './theme';
 
@@ -99,7 +99,7 @@ describe('theme', () => {
 
 describe('init', () => {
     it('sets up a Laravel project without losing existing content', async () => {
-        const cwd = project({ 'AGENTS.md': '# Mine\n', 'CLAUDE.md': '# Also mine\n' });
+        const cwd = project({ 'AGENTS.md': '# Mine\n', 'CLAUDE.md': '# Also mine\n', 'GEMINI.md': '@AGENTS.md\n' });
         await init(cwd, initOptions);
 
         expect(text(cwd, 'resources/css/app.css')).toBe(
@@ -109,10 +109,31 @@ describe('init', () => {
         expect(text(cwd, 'AGENTS.md')).toContain('# Mine');
         expect(text(cwd, 'CLAUDE.md')).toContain('# Also mine');
 
-        for (const path of ['AGENTS.md', '.claude/skills/dunarc-ui/SKILL.md', '.cursor/skills/dunarc-ui/SKILL.md']) {
+        for (const path of ['AGENTS.md', 'CLAUDE.md', '.agents/skills/dunarc-ui/SKILL.md']) {
             expect(text(cwd, path)).toContain('resources/js/components/x');
             expect(text(cwd, path)).not.toContain('{{');
         }
+
+        expect(text(cwd, 'CLAUDE.md')).toContain('.agents/skills/dunarc-ui/SKILL.md');
+        expect(text(cwd, 'GEMINI.md')).toBe('@AGENTS.md\n');
+        expect(existsSync(join(cwd, '.claude')) || existsSync(join(cwd, '.cursor')) || existsSync(join(cwd, '.github'))).toBe(false);
+    });
+
+    it('replaces the separate Claude and Cursor skills of older versions', async () => {
+        const cwd = project();
+        const old = '.claude/skills/dunarc-ui/SKILL.md';
+        await init(cwd, initOptions);
+
+        const config = readConfig(cwd)!;
+        const { 'ai/agents': skill, ...core } = config.installed.core!;
+        write(cwd, old, text(cwd, '.agents/skills/dunarc-ui/SKILL.md'));
+        remove(cwd, '.agents/skills/dunarc-ui/SKILL.md');
+        writeConfig(cwd, { ...config, installed: { ...config.installed, core: { ...core, 'ai/claude': skill! } } });
+
+        const { removed, written } = await update(cwd, [], addOptions);
+
+        expect(removed).toEqual([old]);
+        expect(written).toEqual(['.agents/skills/dunarc-ui/SKILL.md']);
     });
 
     it('refuses to run twice, and --force does not duplicate anything', async () => {
@@ -187,7 +208,7 @@ describe('formatters and linters', () => {
         });
 
         expect((await init(cwd, initOptions)).protectedIn).toEqual(['.prettierignore', 'vite.config.ts', 'eslint.config.js']);
-        expect(text(cwd, '.prettierignore')).toBe('public/*\nresources/js/components/x/\nresources/css/x/base.css\n.claude/skills/dunarc-ui/SKILL.md\n.cursor/skills/dunarc-ui/SKILL.md\n');
+        expect(text(cwd, '.prettierignore')).toBe('public/*\nresources/js/components/x/\nresources/css/x/base.css\n.agents/skills/dunarc-ui/SKILL.md\n');
         expect(text(cwd, 'vite.config.ts')).toBe(
             "a: [\n    'resources/js/components/ui/*',\n    'resources/js/components/x/**',\n    'b',\n],\nc: [\n    'resources/js/components/ui/*',\n    'resources/js/components/x/**'\n]\n",
         );
@@ -332,10 +353,10 @@ describe('update', () => {
         writeFileSync(join(cwd, `${folder}/input/old.ts`), 'old');
         writeFileSync(join(cwd, `${folder}/input/edited.ts`), 'mine');
         rmSync(join(cwd, `${folder}/badge`), { recursive: true });
-        rmSync(join(cwd, '.cursor'), { recursive: true });
+        rmSync(join(cwd, '.agents'), { recursive: true });
 
         expect(await update(cwd, [], addOptions)).toMatchObject({ forgotten: ['badge'], removed: [`${folder}/input/old.ts`], written: [] });
-        expect([`${folder}/badge`, '.cursor', `${folder}/input/old.ts`].some((path) => existsSync(join(cwd, path)))).toBe(false);
+        expect([`${folder}/badge`, '.agents', `${folder}/input/old.ts`].some((path) => existsSync(join(cwd, path)))).toBe(false);
         expect(text(cwd, `${folder}/input/edited.ts`)).toBe('mine');
     });
 

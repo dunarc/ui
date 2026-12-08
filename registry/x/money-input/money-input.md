@@ -21,5 +21,25 @@ import { XMoneyInput } from '@/components/x/money-input';
 | `name` | Adds a hidden input with the minor units |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-- Store it in an integer column and validate with `['required', 'integer', 'min:0']`.
-- Negative amounts are not supported. Use a separate type, such as credit or debit.
+## Storing amounts
+
+`v-model` is a whole number of cents, so it fits an integer column without rounding errors:
+
+```php
+$table->unsignedBigInteger('price');
+```
+
+Validate it the same way:
+
+```php
+'price' => ['required', 'integer', 'min:0'],
+```
+
+## Negative amounts
+
+The input only accepts positive amounts. For refunds or credits, store the direction separately:
+
+```html
+<XSelectButton v-model="form.type" label="Type" :options="[{ value: 'credit', label: 'Credit' }, { value: 'debit', label: 'Debit' }]" />
+<XMoneyInput v-model="form.amount" label="Amount" />
+```

@@ -17,6 +17,24 @@ Label, hint and error around a form control. Every form component already includ
 
 Slots: default (`{ control }`) and `label-aside` for something opposite the label.
 
-- Always bind `control`. It carries the id and ARIA attributes.
-- `required` does not validate. Validate with `useXForm` from `form`, and pass `form.errors.name` to `error`.
-- `XFormLabel`, `XFieldHint` and `XErrorTip` are exported for custom layouts.
+Make sure you bind `control` to your input. It contains the `id` and the ARIA attributes that connect the input to its label, hint and error.
+
+## Validation
+
+`required` adds the asterisk, but doesn't check anything. Validate with useXForm and pass the message to `error`:
+
+```html
+<XField v-slot="{ control }" label="Notes" :error="form.errors.notes" required>
+    <MyControl v-bind="control" v-model="form.notes" />
+</XField>
+```
+
+## Custom layout
+
+If you need a different layout, the label, hint and error are also available as separate components:
+
+```html
+<XFormLabel for="notes" required>Notes</XFormLabel>
+<MyControl id="notes" v-model="notes" aria-describedby="notes-hint" />
+<XFieldHint id="notes-hint">Only your team can see this</XFieldHint>
+```

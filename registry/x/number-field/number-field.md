@@ -20,5 +20,12 @@ import { XNumberField } from '@/components/x/number-field';
 | `format` | `Intl.NumberFormat` options. Percent stores 0.15 for 15% |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-- Money goes in XMoneyInput.
-- Codes, years and account numbers are text: use XInput with `inputmode="numeric"`.
+## Codes and account numbers
+
+Years, codes and account numbers look like numbers, but nobody adds one to them, and a leading zero would get lost. Use XInput and ask for the number keyboard:
+
+```html
+<XInput v-model="account" label="Account number" inputmode="numeric" />
+```
+
+For prices, use XMoneyInput.

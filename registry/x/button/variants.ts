@@ -39,6 +39,8 @@ export const xButtonVariants = cva(
             { severity: 'neutral', scheme: 'outline', class: 'border-border text-muted-foreground hover:bg-muted hover:text-foreground' },
             { severity: 'neutral', scheme: 'ghost', class: 'text-muted-foreground hover:bg-muted hover:text-foreground' },
             { severity: 'neutral', scheme: 'link', class: 'text-muted-foreground hover:text-foreground' },
+            // The full radius would turn such a low button into a pill.
+            { shape: 'default', size: 'xs', class: 'rounded-md' },
             { icon: true, size: 'xs', class: 'w-control-xs' },
             { icon: true, size: 'sm', class: 'w-control-sm' },
             { icon: true, size: 'md', class: 'w-control' },

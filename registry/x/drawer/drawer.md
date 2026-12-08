@@ -101,12 +101,12 @@ Put a drawer inside another, or open one from another. The ones behind shrink an
 </XDrawer>
 ```
 
-Two levels are easy to follow. With more, a page of its own is often better.
+Two levels are easy to follow. If you need more, consider giving that content its own page.
 
 ## Blur
 
 The page behind every dialog, drawer, bottom sheet and other panel is blurred. To only darken it, set `backdrop: { blur: false }` in `components/x/config.ts`.
 
-## Something else
+## Drawer, dialog or bottom sheet?
 
-For a short question use XDialog. For a panel from the bottom use XBottomSheet.
+A drawer suits longer content that people want next to the page. For a short question use XDialog. On phones, XBottomSheet is easier to reach with a thumb.

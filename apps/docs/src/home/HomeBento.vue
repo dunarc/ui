@@ -72,7 +72,7 @@ const checked = ref(true);
                 </div>
             </BentoTile>
 
-            <BentoTile title="Your AI tool already knows it" text="Every component comes with a guide that Claude and Cursor read first.">
+            <BentoTile title="Your AI tool already knows it" text="One skill in your project teaches any AI tool how to use every component.">
                 <div class="flex flex-col gap-2.5 text-sm">
                     <p class="self-end rounded-lg bg-primary px-3.5 py-3 leading-snug text-primary-foreground">Add a customers page with search and filters</p>
                     <p v-for="step in steps" :key="step" class="flex items-center gap-2 text-foreground/80"><Check class="size-4 text-success-ink" :stroke-width="1.5" aria-hidden="true" />{{ step }}</p>

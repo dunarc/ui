@@ -9,6 +9,8 @@ const props = defineProps<{
     icon?: Component;
     /** Makes the item a link. */
     href?: string;
+    /** Opens the link in a new tab. */
+    external?: boolean;
     /** Red, for deleting. */
     danger?: boolean;
     disabled?: boolean;
@@ -22,7 +24,7 @@ defineEmits<{ select: [event: Event] }>();
 
 <template>
     <DropdownMenuItem as-child :disabled="disabled" @select="$emit('select', $event)">
-        <XLink as="div" :href="href" :class="cn(menuItemClass, danger && 'text-destructive-ink data-highlighted:bg-destructive-ink/10', props.class)">
+        <XLink as="div" :href="href" :external="external" :class="cn(menuItemClass, danger && 'text-destructive-ink data-highlighted:bg-destructive-ink/10', props.class)">
             <component :is="icon" v-if="icon" :class="!danger && 'text-muted-foreground'" :stroke-width="1.5" aria-hidden="true" />
             <span class="min-w-0 flex-1"><slot /></span>
             <span v-if="shortcut" class="text-xs text-muted-foreground">{{ shortcut }}</span>

@@ -26,5 +26,11 @@ import { XInput } from '@/components/x/input';
 
 Slots: `leading` and `trailing` for one icon each, sized for you, and `label-aside`. Other attributes and listeners go to the `<input>`. Call `focus()` through a template ref.
 
-- Always give it a `label`, or an `aria-label` when there is no room for one.
-- A placeholder is an example, not a label.
+## Labels
+
+Every input needs a `label`. Where there's no room for one, such as in a search box, use an `aria-label`. A placeholder isn't enough, because it disappears as soon as someone starts typing.
+
+```html
+<XInput v-model="email" label="Email" placeholder="ada@example.com" />
+<XInput v-model="search" aria-label="Search customers" placeholder="Search" />
+```

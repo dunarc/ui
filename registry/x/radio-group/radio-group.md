@@ -24,5 +24,6 @@ const plans = [
 | `inline` | Lay out in a row |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-- More than about six options: use XSelect.
-- Options that need explaining: use XRadioCards.
+## Radio group, cards or select?
+
+Radio buttons work well for up to about six options. For a longer list, use XSelect. If each option needs some explanation, XRadioCards gives you more room.

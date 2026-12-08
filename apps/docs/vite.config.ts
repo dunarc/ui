@@ -4,7 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, type Plugin } from 'vite';
 import type { ViteSSGOptions } from 'vite-ssg';
+import { startMarkdown } from './src/docs/start';
+import { toMarkdown } from './src/guide/markdown';
 import { parseGuide } from './src/guide/parse';
+import { titleOf } from './src/site/title';
 
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const library = path('../../registry/x');
@@ -31,6 +34,49 @@ const guides: Plugin = {
     },
 };
 
+/** Every docs and component page as Markdown, by its address. */
+const markdown: Record<string, () => string> = {
+    '/docs.md': () => `${startMarkdown}\n`,
+    ...Object.fromEntries(
+        docs.map((page) => [
+            `${page}.md`,
+            () => {
+                const guide = parseGuide(readFileSync(path(`./src${page.replace('/docs/', '/docs/pages/')}.md`), 'utf8'), { links });
+
+                return toMarkdown({ title: guide.title, guide });
+            },
+        ]),
+    ),
+    ...Object.fromEntries(folders.map((name) => [`/components/${name}.md`, () => toMarkdown({ title: titleOf(name), name, guide: parseGuide(readFileSync(`${library}/${name}/${name}.md`, 'utf8'), { component: true, links }) })])),
+};
+
+let server = false;
+
+/** Adds the Markdown pages: made on request while developing, and written as files by the build. */
+const markdownPages: Plugin = {
+    name: 'markdown-pages',
+    configResolved(config) {
+        server = Boolean(config.build.ssr);
+    },
+    configureServer({ middlewares }) {
+        middlewares.use((request, response, next) => {
+            const write = markdown[request.url?.split('?')[0] ?? ''];
+
+            if (!write) {
+                return next();
+            }
+
+            response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+            response.end(write());
+        });
+    },
+    generateBundle() {
+        if (!server) {
+            Object.entries(markdown).forEach(([file, write]) => this.emitFile({ type: 'asset', fileName: file.slice(1), source: write() }));
+        }
+    },
+};
+
 /** One flat file per page, so the host serves /components and not /components.html. */
 const ssgOptions: ViteSSGOptions = {
     dirStyle: 'flat',
@@ -40,7 +86,7 @@ const ssgOptions: ViteSSGOptions = {
 };
 
 export default defineConfig({
-    plugins: [guides, vue(), tailwindcss()],
+    plugins: [guides, markdownPages, vue(), tailwindcss()],
     resolve: {
         alias: [
             // The site is a project that uses the library, so it has its own settings file.

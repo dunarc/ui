@@ -45,9 +45,9 @@ It opens on top. Add `.right`, `.bottom` or `.left` for another side. When there
 </XTooltip>
 ```
 
-## Text that changes
+## Dynamic text
 
-Use a variable, and the tooltip follows it. An empty text or `null` means no tooltip.
+The text can come from a variable, and the tooltip updates with it. Pass an empty string or `null` to hide the tooltip.
 
 ```html
 <XButton
@@ -62,7 +62,7 @@ Use a variable, and the tooltip follows it. An empty text or `null` means no too
 
 ## Delay
 
-There is no delay. Give an object to add one, such as for a row of buttons that people move across often. Keyboard focus never waits.
+Tooltips open right away. In a busy toolbar that can get distracting, so you can pass an object with a `delay` in milliseconds. It only applies to hover, not to keyboard focus.
 
 ```html
 <XButton v-tooltip="{ text: 'Opened after half a second', delay: 500 }" severity="secondary">
@@ -70,9 +70,9 @@ There is no delay. Give an object to add one, such as for a row of buttons that 
 </XButton>
 ```
 
-## Longer text
+## Long text
 
-Text wraps after 16rem. Use `class` for another width. If it needs more than two short sentences, use XPopover.
+Text wraps at 16rem, and you can change that with `class`. If you need a paragraph, a link or a button in there, use XPopover instead. To preview what a link leads to, use XHoverCard.
 
 ```html
 <XButton
@@ -88,7 +88,7 @@ Text wraps after 16rem. Use `class` for another width. If it needs more than two
 
 ## Disabled button
 
-A disabled button does not notice the pointer, so put the tooltip on a `span` around it. `tabindex="0"` lets keyboard users reach it too.
+Browsers ignore hover on disabled buttons. Wrap the button in a `span` and put the tooltip there. The `tabindex="0"` lets keyboard users reach it too.
 
 ```html
 <span v-tooltip="'Add a customer first'" tabindex="0" class="inline-flex rounded-lg outline-ring">
@@ -96,9 +96,9 @@ A disabled button does not notice the pointer, so put the tooltip on a `span` ar
 </span>
 ```
 
-## Without the import
+## Global registration
 
-To use `v-tooltip` on every page without importing it, add it once in `app.ts` or `main.ts`:
+If you use tooltips on most pages, register the directive once in `app.ts` or `main.ts` and skip the import:
 
 ```ts
 import { vTooltip } from '@/components/x/tooltip';
@@ -143,10 +143,18 @@ Give only the text when that is all you need.
 | `Esc` | Closes it. A dialog behind it stays open |
 | `Enter`, `Space` | Press the button, which also closes it |
 
-## Good to know
+## Accessibility
 
-- An icon button still needs its `aria-label`. The tooltip is extra help, not its name.
-- Phones cannot hover, so never put anything there that people must read.
-- The pointer can move onto the bubble without closing it, for people who zoom in.
-- A tooltip holds no links or buttons. For those use XPopover, and for a preview of a link use XHoverCard.
-- For help with a form field, use the `hint` of XField, which is always visible.
+A tooltip describes a button, but it doesn't name it. Icon buttons still need an `aria-label`:
+
+```html
+<XButton v-tooltip="'Copy link'" icon aria-label="Copy link">
+    <Copy class="size-4" :stroke-width="1.5" />
+</XButton>
+```
+
+Phones have no hover, so don't put anything essential in a tooltip. For help with a form field, use `hint`, which is always visible:
+
+```html
+<XInput v-model="slug" label="Shop address" hint="Letters and dashes only" />
+```

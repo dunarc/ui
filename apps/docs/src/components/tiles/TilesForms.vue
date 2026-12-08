@@ -15,6 +15,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
 <template>
     <span v-if="name === 'avatar-field'" class="flex items-center gap-3.5"><XAvatar decorative colorful size="lg" name="Ada Lovelace" /><XButton size="xs" severity="secondary">Change</XButton></span>
     <XButton v-else-if="name === 'button'">Save changes</XButton>
+    <span v-else-if="name === 'button-group'" class="flex rounded-lg border border-border bg-card font-medium *:px-3.5 *:py-2.5"><span>Day</span><span class="border-x border-border">Week</span><span>Month</span></span>
     <span v-else-if="name === 'checkbox'" class="flex items-center gap-2.5"><XCheckbox :model-value="true" aria-label="Example" />I agree</span>
     <TileField v-else-if="name === 'color-picker'" label="Color" value="#0F766E"><span class="size-5 rounded-sm bg-[#0f766e]" /></TileField>
     <span v-else-if="name === 'combobox'" class="w-3/5 rounded-card border border-border bg-card p-1.5 text-start text-[0.8125rem]"><span class="block px-2.5 py-1.5 text-muted-foreground">Search</span><span class="block rounded-md bg-muted px-2.5 py-1.5">Sales</span><span class="block px-2.5 py-1.5">Support</span></span>
@@ -25,6 +26,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <span v-else-if="name === 'file-picker'" class="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-border-strong px-8 py-5"><Upload class="size-5" :stroke-width="1.5" />Drop files here</span>
     <span v-else-if="name === 'form'" class="flex w-3/5 flex-col gap-2.5"><span class="h-8 rounded-md border border-border bg-card" /><span class="h-8 rounded-md border border-border bg-card" /><XButton size="xs" block>Save</XButton></span>
     <TileField v-else-if="name === 'input'" label="Email" value="ada@example.com" />
+    <TileField v-else-if="name === 'mask-input'" label="Card number"><span class="tabular-nums">4242 42<span class="text-muted-foreground">__ ____</span></span></TileField>
     <span v-else-if="name === 'media-picker'" class="flex gap-2.5"><span v-for="tone in ['bg-chart-1', 'bg-chart-3', 'bg-chart-4']" :key="tone" :class="['flex size-14 items-center justify-center rounded-lg text-white', tone]"><Image class="size-5" :stroke-width="1.5" /></span></span>
     <TileField v-else-if="name === 'money-input'" label="Price" value="$1,250.00" />
     <span v-else-if="name === 'number-field'" class="flex h-11.5 items-center gap-6 rounded-lg border border-border bg-card px-3.5"><Minus class="size-4" :stroke-width="1.5" />2<Plus class="size-4" :stroke-width="1.5" /></span>
@@ -34,6 +36,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <span v-else-if="name === 'radio-group'" class="flex flex-col gap-3"><span class="flex items-center gap-2.5"><span :class="[radio, 'border-primary bg-primary']"><span class="size-2 rounded-pill bg-primary-foreground" /></span>Yearly</span><span class="flex items-center gap-2.5"><span :class="radio" />Monthly</span></span>
     <TileField v-else-if="name === 'select'" label="Status"><span class="flex-1">Open</span><ChevronDown class="size-4" :stroke-width="1.5" /></TileField>
     <span v-else-if="name === 'select-button'" class="flex rounded-lg bg-muted p-1 text-[0.8125rem] font-medium"><span class="rounded-md bg-card px-3.5 py-2">7 days</span><span class="px-3.5 py-2 text-muted-foreground">30 days</span></span>
+    <span v-else-if="name === 'slider'" class="relative h-1.5 w-3/5 rounded-pill bg-border"><span class="absolute inset-y-0 start-0 w-3/5 rounded-pill bg-primary-ink" /><span class="absolute start-3/5 top-1/2 size-5 -translate-1/2 rounded-pill border-2 border-primary-ink bg-background" /></span>
     <XSwitch v-else-if="name === 'switch'" :model-value="true" aria-label="Example" />
     <span v-else-if="name === 'textarea'" class="h-22 w-4/5 rounded-lg border border-border bg-card p-3.5 text-start text-muted-foreground">Write a note</span>
     <TileField v-else-if="name === 'user-select'" label="Manager" value="Ada Lovelace"><XAvatar decorative colorful size="xs" name="Ada Lovelace" /></TileField>

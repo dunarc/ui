@@ -33,7 +33,7 @@ import { XButton } from '@/components/x/button';
 ## Using components
 
 - Use an `X*` component wherever one exists. No raw `<button>`, `<input>` or `<select>` in pages.
-- Never use `window.alert`, `window.confirm` or `window.prompt`. Use `useXConfirm` before anything that cannot be undone, and `useXToast` for the result of an action.
+- Never use `window.alert`, `window.confirm` or `window.prompt`. Use `useXConfirm` before anything that cannot be undone, `useXConfirmPopup` for a small question beside a button, and `useXToast` for the result of an action.
 - Every form uses `useXForm` from `form`, with a Zod schema, and has matching rules on the server.
 - Links are `XLink`. It uses the project's router, and plain links for other sites.
 - Pages with data handle four states: loading, empty, error and filled.
@@ -51,6 +51,9 @@ import { XButton } from '@/components/x/button';
 | A longer form, or details beside a list | `drawer`, which opens from the side |
 | Choices or a short form on phones | `bottom-sheet` |
 | Space, columns and page width | `spacer`, `grid-container`, `max-width-container` |
+| Joined buttons, a split button, or a field with a button | `button-group` |
+| Actions on right click, with the items of `dropdown-menu` | `context-menu` |
+| Text in a fixed format, such as a card or plate number | `mask-input` |
 | Several steps in order | `wizard` |
 | A few words on hover | `v-tooltip` from `tooltip`, never `title` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |

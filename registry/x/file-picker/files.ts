@@ -1,4 +1,6 @@
-export type XExistingFile = { id: string | number; name: string };
+export type XExistingFile = { id: string | number; name: string; /** A small photo of it. */ thumbnail?: string | null; /** In bytes. */ size?: number };
+/** 0 to 100, or `processing` while the server works on it after the upload. */
+export type XFileProgress = number | 'processing';
 export type XFileRejection = { file: File; reason: 'type' | 'size' };
 
 /** Identifies a picked file. Use it as the key for upload progress. */
@@ -37,4 +39,11 @@ export function addFiles(current: File[], incoming: File[], multiple: boolean): 
     }
 
     return [...new Map([...current, ...incoming].map((file) => [filePickerKey(file), file])).values()];
+}
+
+/** The type and size, such as "PDF · 2.4 MB". */
+export function describeFile(name: string, bytes?: number): string {
+    const type = /\.(\w{1,5})$/.exec(name)?.[1]?.toUpperCase();
+
+    return [type, bytes !== undefined && formatFileSize(bytes)].filter(Boolean).join(' · ');
 }

@@ -6,13 +6,18 @@ import type { Component } from 'vue';
 import { foldItems, labelTicks, niceTicks, seriesColors } from './chart/scale';
 import { xConfig } from './config';
 import { useXConfirm, XConfirmHost } from './confirm';
+import { useXConfirmPopup, XConfirmPopupHost } from './confirm-popup';
+import { XContextMenu } from './context-menu';
 import { formatDateTime } from './date-time';
 import { XDialog } from './dialog';
 import { XDrawer } from './drawer';
+import { XDropdownMenuCheckbox, XDropdownMenuItem } from './dropdown-menu';
+import { XEmptyState } from './empty-state';
 import { defineXConfig } from './lib/define-config';
 import { XLink } from './link';
 import { formatMoney } from './money';
 import { pageList } from './pagination';
+import { XSeparator } from './separator';
 import { activeHref } from './sidebar/active';
 import { useXTable, XTable, type XTableOptions, type XTableState } from './table';
 import { presetRange } from './table/dates';
@@ -48,6 +53,32 @@ afterEach(async () => {
     mounted = [];
     await flushPromises();
     document.body.replaceChildren();
+});
+
+describe('XEmptyState', () => {
+    const avatars = Array.from({ length: 12 }, (_, index) => ({ name: `Person ${index}` }));
+
+    it.each([{}, { illustration: 'cloud' }, { file: 'pdf' }, { avatars }, { avatars, avatarLayout: 'row' }, { avatars, avatarLayout: 'grid' }, { pattern: 'grid-check' }] as const)('reads only the text with %o', (props) => {
+        const wrapper = mount(XEmptyState, { props: { title: 'No customers', ...props } });
+
+        wrapper.findAll('[aria-hidden="true"]').forEach((element) => element.element.remove());
+        expect(wrapper.text()).toBe('No customers');
+    });
+
+    it('takes a heading, a link and its own picture', () => {
+        const wrapper = mount(XEmptyState, { props: { title: 'No customers', titleAs: 'h2' }, slots: { description: '<a href="/help">Help</a>', media: '<img alt="A shop" />' } });
+
+        expect(wrapper.get('h2').text()).toBe('No customers');
+        expect(wrapper.find('p a').exists()).toBe(true);
+        expect(wrapper.get('img').element.closest('[aria-hidden]')).toBeNull();
+    });
+});
+
+describe('XSeparator', () => {
+    it('has text in the line, across or upright', () => {
+        expect(mount(XSeparator, { props: { label: 'or', orientation: 'vertical' } }).text()).toBe('or');
+        expect(mount(XSeparator, { props: { label: 'or' }, slots: { default: 'Today' } }).text()).toBe('Today');
+    });
 });
 
 describe('XLink', () => {
@@ -169,11 +200,109 @@ describe('confirm', () => {
         await flushPromises();
         button('Confirm').click();
         await flushPromises();
-        expect(document.querySelector('[role=dialog]')).not.toBeNull();
+        expect(document.querySelector('[role=alertdialog]')).not.toBeNull();
         expect(reportError).toHaveBeenCalled();
 
         button('Confirm').click();
         expect(await answer).toBe(true);
+    });
+
+    it('asks once when two layouts have a host', async () => {
+        show(XConfirmHost);
+        show(XConfirmHost);
+        const answer = ask({ title: 'Delete?' });
+        await flushPromises();
+        expect(document.querySelectorAll('[role=alertdialog]')).toHaveLength(1);
+
+        button('Cancel').click();
+        expect(await answer).toBe(false);
+    });
+
+    it.each([['cancel', 'Cancel'], ['confirm', 'Confirm']] as const)('starts on the %s button', async (defaultFocus, label) => {
+        show(XConfirmHost);
+        void ask({ title: 'Leave?', defaultFocus });
+        await vi.waitFor(() => expect(document.activeElement).toBe(button(label)));
+        button('Cancel').click();
+    });
+
+    it('closes only with its buttons when persistent', async () => {
+        show(XConfirmHost);
+        const answer = ask({ title: 'Accept?', persistent: true });
+        await flushPromises();
+        expect(button('Close')).toBeUndefined();
+
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await flushPromises();
+        button('Confirm').click();
+        expect(await answer).toBe(true);
+    });
+});
+
+describe('confirm popup', () => {
+    const ask = useXConfirmPopup().require;
+
+    /** Clicks a real button, so `currentTarget` is gone by the time the popup opens. */
+    function open(options: Partial<Parameters<typeof ask>[0]> = {}) {
+        show(XConfirmPopupHost);
+        let answer!: Promise<boolean>;
+        const page = show({ render: () => h('button', { onClick: (event: Event) => (answer = ask({ target: event, title: 'Remove?', ...options })) }, 'Remove') });
+        (page.element as HTMLElement).focus();
+        (page.element as HTMLElement).click();
+
+        return { answer, opener: page.element };
+    }
+
+    it('names itself, answers, and gives the focus back', async () => {
+        const { answer, opener } = open({ description: 'From this order.' });
+        await vi.waitFor(() => expect(document.activeElement).toBe(button('Cancel')));
+        const popup = document.querySelector('[role=alertdialog]')!;
+        expect(document.getElementById(popup.getAttribute('aria-labelledby')!)!.textContent).toBe('Remove?');
+        expect(document.getElementById(popup.getAttribute('aria-describedby')!)!.textContent).toBe('From this order.');
+
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        expect(await answer).toBe(false);
+        await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+    });
+
+    it('stays open while it works', async () => {
+        let finish!: () => void;
+        const { answer } = open({ onConfirm: () => new Promise<void>((resolve) => (finish = resolve)) });
+        await flushPromises();
+        button('Confirm').click();
+        await flushPromises();
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await flushPromises();
+        expect(button('Confirm').getAttribute('aria-busy')).toBe('true');
+
+        finish();
+        expect(await answer).toBe(true);
+    });
+});
+
+describe('XContextMenu', () => {
+    const rightClick = (element: Element) => {
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20 });
+        element.dispatchEvent(event);
+
+        return flushPromises().then(() => event.defaultPrevented);
+    };
+
+    it('opens on right click with the items of the dropdown menu', async () => {
+        const onSelect = vi.fn();
+        const page = show(XContextMenu, {
+            slots: { trigger: () => h('div', { id: 'area' }, 'Area'), default: () => [h(XDropdownMenuItem, { onSelect }, () => 'Edit'), h(XDropdownMenuCheckbox, { modelValue: true }, () => 'Pin')] },
+        });
+
+        expect(await rightClick(page.get('#area').element)).toBe(true);
+        expect(document.querySelector('[role=menuitemcheckbox]')!.getAttribute('aria-checked')).toBe('true');
+        document.querySelector<HTMLElement>('[role=menuitem]')!.click();
+        expect(onSelect).toHaveBeenCalledOnce();
+    });
+
+    it('leaves the menu of the browser when disabled', async () => {
+        const page = show(XContextMenu, { props: { disabled: true }, slots: { trigger: () => h('div', { id: 'area' }), default: () => h(XDropdownMenuItem) } });
+
+        expect(await rightClick(page.get('#area').element)).toBe(false);
     });
 });
 

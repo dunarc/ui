@@ -17,6 +17,6 @@ import { countryName, XFlag } from '@/components/x/countries';
 | `code` | Two-letter country code |
 | `class` | Default size is 24 by 16 pixels |
 
-`countryOptions` is ready for XSelect. `region.country` in `config.ts` comes first in the list.
+Screen readers skip the flag, so always write the country name next to it.
 
-- The flag is decorative, so always write the country name beside it.
+`countryOptions` is ready for XSelect. `region.country` in `config.ts` comes first in the list.

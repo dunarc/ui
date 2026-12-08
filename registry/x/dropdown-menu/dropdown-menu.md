@@ -22,7 +22,7 @@ import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/comp
 | Component | Use |
 | --- | --- |
 | `XDropdownMenu` | `side`, `align`, `v-model:open`, and a `trigger` slot |
-| `XDropdownMenuItem` | `icon`, `href`, `danger`, `disabled`, `shortcut`, `@select` |
+| `XDropdownMenuItem` | `icon`, `href`, `external` for a new tab, `danger`, `disabled`, `shortcut`, `@select` |
 | `XDropdownMenuCheckbox` | On or off with `v-model`. The menu stays open |
 | `XDropdownMenuRadio` | One of several `options`, with `v-model` |
 | `XDropdownMenuSub` | A nested menu, with `label` and `icon` |

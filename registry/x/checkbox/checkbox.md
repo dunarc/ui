@@ -19,7 +19,24 @@ import { XCheckbox } from '@/components/x/checkbox';
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput |
 | `name`, `value` | Passed through for native forms |
 
-Use the default slot instead of `label` when the text has a link.
+## Label with a link
 
-- Settings that apply at once are an XSwitch, not a checkbox.
-- Without a label, pass `aria-label`.
+Use the default slot instead of `label`:
+
+```html
+<XCheckbox v-model="agreed">
+    I agree to the <XLink underline href="/terms">terms</XLink>
+</XCheckbox>
+```
+
+## Without a label
+
+In a table there's often no room for text. Add an `aria-label` so screen readers know what the checkbox is for:
+
+```html
+<XCheckbox v-model="selected" aria-label="Select invoice 1042" />
+```
+
+## Checkbox or switch?
+
+A checkbox waits until the form is saved. If the setting should apply immediately, use XSwitch.

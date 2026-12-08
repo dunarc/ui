@@ -30,8 +30,42 @@ import { XButton } from '@/components/x/button';
 
 Slots: default, `leading`, `trailing`.
 
-- One primary solid button per view or dialog.
-- Set `type="submit"` in forms. The default is `button`.
-- Do not swap the label for "Loading…". `loading` keeps the width steady.
-- For a row with text on the left and an icon on the right, set `block` and give the text `min-w-0 flex-1 truncate text-left`.
-- With `as-child`, pass exactly one element. The loader and the `leading` and `trailing` slots are not shown.
+## Choosing a style
+
+Stick to one solid `primary` button per page or dialog, so the main action stands out. Everything else can be `secondary`, or `neutral` for something quiet like Cancel.
+
+```html
+<XButton severity="neutral" scheme="ghost">Cancel</XButton>
+<XButton>Save changes</XButton>
+```
+
+## In a form
+
+Buttons have `type="button"` by default, so they never submit a form by accident. Set `type="submit"` on the one that should:
+
+```html
+<XButton type="submit" :loading="form.processing">Save changes</XButton>
+```
+
+There's no need to change the text to "Loading…". The loader takes its place, and the button keeps its width.
+
+## As a link
+
+With `as-child`, the element inside takes on the look of the button. Pass exactly one element. The loader and the `leading` and `trailing` slots aren't available here.
+
+```html
+<XButton as-child>
+    <Link href="/reviews">View reviews</Link>
+</XButton>
+```
+
+## Text and icon at opposite ends
+
+Make the button full width and let the text take up the free space:
+
+```html
+<XButton block severity="secondary">
+    <span class="min-w-0 flex-1 truncate text-left">Choose a customer</span>
+    <template #trailing><ChevronDown class="size-4" :stroke-width="1.5" /></template>
+</XButton>
+```

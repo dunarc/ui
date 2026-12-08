@@ -16,14 +16,20 @@ const props = withDefaults(
         size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
         /** Only your own buttons can close it. Use while something is saving. */
         persistent?: boolean;
+        /** `alertdialog` for a question that needs an answer. */
+        role?: 'dialog' | 'alertdialog';
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 'md', ...xConfig.components.dialog },
+    { size: 'md', role: 'dialog', ...xConfig.components.dialog },
 );
+
+defineEmits<{ /** Call `preventDefault()` to focus something else than the first field or button. */ openAutoFocus: [event: Event] }>();
 
 defineSlots<{
     /** One button that opens the dialog. */
     trigger?: () => unknown;
+    /** Above the title. */
+    icon?: () => unknown;
     default?: () => unknown;
     footer?: () => unknown;
 }>();
@@ -38,6 +44,7 @@ const sizeClass = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-
             <DialogOverlay :class="backdropClass" />
             <DialogContent
                 v-bind="description ? {} : { 'aria-describedby': undefined }"
+                :role="role"
                 :class="
                     cn(
                         'x-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-1/2 flex-col rounded-card border border-border bg-card text-card-foreground outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in motion-reduce:animate-none',
@@ -45,10 +52,12 @@ const sizeClass = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-
                         props.class,
                     )
                 "
+                @open-auto-focus="$emit('openAutoFocus', $event)"
                 @escape-key-down="guardClose($event, persistent)"
                 @interact-outside="guardClose($event, persistent)"
             >
                 <div class="flex flex-col gap-1.5 p-5 pr-14 pb-4">
+                    <slot name="icon" />
                     <DialogTitle class="text-lg leading-6 font-semibold break-words">{{ title }}</DialogTitle>
                     <DialogDescription v-if="description" class="text-sm text-muted-foreground">{{ description }}</DialogDescription>
                 </div>

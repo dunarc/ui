@@ -39,8 +39,11 @@ function focusPanel(event: Event): void {
                 @open-auto-focus="focusPanel"
                 @interact-outside="guardClose"
             >
-                <span class="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-border-strong" aria-hidden="true" />
-                <div :class="cn('mx-auto flex w-full flex-col gap-1.5 p-5 pb-4', sizeClass[size])">
+                <!-- The whole strip shows that the sheet can be dragged, not only the thin line. -->
+                <div class="group flex h-9 shrink-0 cursor-grab justify-center pt-3 active:cursor-grabbing" aria-hidden="true">
+                    <span class="h-1 w-10 rounded-full bg-border-strong transition-[width,background-color] group-hover:w-14 group-hover:bg-muted-foreground group-active:w-14 group-active:bg-muted-foreground motion-reduce:transition-none" />
+                </div>
+                <div :class="cn('mx-auto flex w-full flex-col gap-1.5 px-5 pb-4', sizeClass[size])">
                     <DrawerTitle class="text-lg leading-6 font-semibold">{{ title }}</DrawerTitle>
                     <DrawerDescription v-if="description" class="text-sm text-muted-foreground">{{ description }}</DrawerDescription>
                 </div>

@@ -31,6 +31,18 @@ const statuses = [
 
 Slots: `value` (`{ option }`, single select only), `option` (`{ option, selected }`) and `label-aside`.
 
-- Two to five short choices: XSelectButton or XRadioGroup.
-- People: XUserSelect. Countries: XCountrySelect.
-- An option with the value `''` works for "All".
+## "All" option
+
+`null` means nothing is selected. To offer "All" as a real choice in a filter, give it an empty string:
+
+```ts
+const statuses = [
+    { value: '', label: 'All' },
+    { value: 'open', label: 'Open' },
+    { value: 'closed', label: 'Closed' },
+];
+```
+
+## Other ways to choose
+
+With only a few short options, XSelectButton or XRadioGroup shows them all without a click. There are also ready-made selects for people (XUserSelect) and countries (XCountrySelect).

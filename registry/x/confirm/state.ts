@@ -1,11 +1,22 @@
-import { ref } from 'vue';
+import type { Component } from 'vue';
+import { createConfirm } from '@/components/x/lib/confirm';
+
+export type XConfirmPosition = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 export type XConfirmOptions = {
     title: string;
     description?: string;
+    /** Shown above the title, in the colour of `severity`. */
+    icon?: Component;
     confirmLabel?: string;
     cancelLabel?: string;
     severity?: 'danger' | 'primary';
+    /** Where it opens on the screen. */
+    position?: XConfirmPosition;
+    /** The button that Enter presses at first. A field gets the focus before it. */
+    defaultFocus?: 'cancel' | 'confirm';
+    /** Only the two buttons close it, not Esc or a click outside. */
+    persistent?: boolean;
     /** Must be typed before confirming, such as the customer's name. */
     confirmPhrase?: string;
     reasonRequired?: boolean;
@@ -22,20 +33,11 @@ export type XConfirmRequest = XConfirmOptions & {
     onConfirm?: (answer: XConfirmAnswer) => unknown;
 };
 
-type Pending = XConfirmRequest & { resolve: (confirmed: boolean) => void };
+const { require, useHost } = createConfirm<XConfirmRequest, XConfirmAnswer>();
 
-/** The question on screen. XConfirmHost shows it. */
-export const pending = ref<Pending>();
+export { useHost };
 
-/** Resolves to true when confirmed, and to false when cancelled. */
-function require(request: XConfirmRequest): Promise<boolean> {
-    pending.value?.resolve(false);
-
-    return new Promise((resolve) => {
-        pending.value = { ...request, resolve };
-    });
-}
-
+/** `require` resolves to true when confirmed, and to false when cancelled. */
 export function useXConfirm(): { require: typeof require } {
     return { require };
 }

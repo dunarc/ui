@@ -15,7 +15,9 @@ import { XCountrySelect } from './country-select';
 import { XDatePicker } from './date-picker';
 import { formatValue } from './date-picker/dates';
 import { XDialog } from './dialog';
-import { XFilePicker, matchesAccept } from './file-picker';
+import { filePickerKey, XFilePicker, matchesAccept } from './file-picker';
+import { XMaskInput } from './mask-input';
+import { applyMask, parseMask } from './mask-input/mask';
 import { XMediaPicker } from './media-picker';
 import { XMoneyInput } from './money-input';
 import { currencyDigits, formatTyped, fromMinor, toMinor } from './money-input/money';
@@ -27,6 +29,7 @@ import { XRadioCards } from './radio-cards';
 import { XRadioGroup } from './radio-group';
 import { XSelect } from './select';
 import { XSelectButton } from './select-button';
+import { XSlider } from './slider';
 import { XSwitch } from './switch';
 import { XTextarea } from './textarea';
 import { XUserSelect } from './user-select';
@@ -95,6 +98,9 @@ describe('accessibility', () => {
         ['XUserSelect', XUserSelect, { ...common, options, modelValue: 'a' }],
         ['XPhoneInput', XPhoneInput, common],
         ['XMoneyInput', XMoneyInput, common],
+        ['XMaskInput', XMaskInput, { ...common, mask: '99/99', modelValue: '12/3' }],
+        ['XSlider', XSlider, { label: 'Volume', error: 'Too loud.', modelValue: 20 }],
+        ['XSlider range', XSlider, { label: 'Price', hint: 'In dollars', modelValue: [20, 60] }],
         ['XDatePicker', XDatePicker, { ...common, clearable: true, modelValue: '2026-12-06' }],
         ['XFilePicker', XFilePicker, { ...common, modelValue: [new File(['a'], 'a.pdf')], existing: [{ id: 1, name: 'b.pdf' }] }],
         ['XMediaPicker', XMediaPicker, { ...common, items: [{ id: 1, name: 'Front', url: null }] }],
@@ -253,6 +259,16 @@ describe('XColorPicker', () => {
         await flushPromises();
     };
 
+    it('can sit on the page, and changes the color at once', async () => {
+        const { value, wrapper } = field<string>(XColorPicker, '', { label: 'Brand', inline: true, clearable: true });
+
+        expect(document.querySelector('[role=dialog]')).toBeNull();
+        expect(wrapper.get<HTMLInputElement>('[aria-label="Color value"]').element.value).toBe('');
+        await wrapper.get('[aria-label="Teal"]').trigger('click');
+        expect(value.value).toBe('#0f766e');
+        expect(wrapper.text()).not.toContain('Cancel');
+    });
+
     it('reads every way of writing a colour', () => {
         const read = (text: string, alpha = true) => {
             const color = readColor(text, alpha);
@@ -341,6 +357,107 @@ describe('XMoneyInput', () => {
         expect(fromMinor(5, 2)).toBe('0.05');
         expect(fromMinor(0, 2)).toBe('0.00');
         expect(formatTyped('00.5x', 2)).toBe('0.5');
+    });
+});
+
+describe('XMaskInput', () => {
+    const write = (mask: string, typed: string) => applyMask(typed, parseMask(mask)).text;
+
+    it.each([
+        ['99/99/9999', '12', '12'],
+        ['99/99/9999', '123', '12/3'],
+        ['99/99/9999', '12/', '12/'],
+        ['99/99/9999', '12-03-2026x9', '12/03/2026'],
+        ['(999)', '123', '(123)'],
+        ['AAA-999aa', 'abc1 23De', 'ABC-123De'],
+        ['\\A-99', '12', 'A-12'],
+        ['+234 999 999 9999', '8012345678', '+234 801 234 5678'],
+        ['+234 999 999 9999', '+2348012345678', '+234 801 234 5678'],
+    ])('writes %s from %s', (mask, typed, text) => {
+        expect(write(mask, typed)).toBe(text);
+    });
+
+    it('knows when the required part is in', () => {
+        const mask = parseMask('99999?-9999');
+
+        expect(applyMask('1234', mask).complete).toBe(false);
+        expect(applyMask('12345', mask)).toMatchObject({ complete: true, text: '12345' });
+        expect(applyMask('123456', mask)).toMatchObject({ complete: true, text: '12345-6' });
+    });
+
+    it('keeps only what was typed with unmask, even when it starts like the fixed part', async () => {
+        const onComplete = vi.fn();
+        const { value, wrapper } = field<string>(XMaskInput, '2345', { label: 'Number', mask: '+234 9999 99', unmask: true, onComplete });
+        const input = wrapper.get('input');
+
+        expect(input.element.value).toBe('+234 2345');
+        await input.setValue('+234 234567');
+        expect(value.value).toBe('234567');
+        expect(input.element.value).toBe('+234 2345 67');
+        expect(onComplete).toHaveBeenCalledExactlyOnceWith('234567');
+    });
+
+    it('steps back over a fixed character at the end, so it can be deleted', async () => {
+        const { value, wrapper } = field<string>(XMaskInput, '(123)', { label: 'Code', mask: '(999)' });
+        const { element } = wrapper.get('input');
+        const backspace = async () => {
+            const caret = element.selectionStart!;
+            element.value = element.value.slice(0, caret - 1) + element.value.slice(caret);
+            element.setSelectionRange(caret - 1, caret - 1);
+            element.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentBackward' }));
+            await flushPromises();
+        };
+
+        element.setSelectionRange(5, 5);
+        await backspace();
+        expect([value.value, element.selectionStart]).toEqual(['(123)', 4]);
+        await backspace();
+        expect(value.value).toBe('(12');
+    });
+
+    it('drops a lone fixed part, and a half-filled value only when asked', async () => {
+        for (const [clearIncomplete, left] of [[false, '12/3'], [true, '']] as const) {
+            const { value, wrapper } = field<string>(XMaskInput, '', { label: 'Date', mask: '99/99', clearIncomplete });
+            await wrapper.get('input').setValue('123');
+            await wrapper.get('input').trigger('blur');
+            expect(value.value).toBe(left);
+        }
+
+        const { value, wrapper } = field<string>(XMaskInput, '', { label: 'Phone', mask: '+234 999' });
+        await wrapper.get('input').setValue('+234');
+        expect(value.value).toBe('');
+        await wrapper.get('input').trigger('blur');
+        expect(wrapper.get('input').element.value).toBe('');
+    });
+});
+
+describe('XSlider', () => {
+    it('gives a number for a number and an array for an array', async () => {
+        const onCommit = vi.fn();
+        const one = field<number>(XSlider, 20, { label: 'Volume', step: 5, name: 'volume', onCommit });
+        await flushPromises();
+        await one.wrapper.get('[role=slider]').trigger('focus');
+        await one.wrapper.get('[role=slider]').trigger('keydown', { key: 'ArrowRight' });
+        expect(one.value.value).toBe(25);
+        expect(onCommit).toHaveBeenCalledWith(25);
+        expect(one.wrapper.get<HTMLInputElement>('input[name=volume]').element.value).toBe('25');
+
+        const two = field<number[]>(XSlider, [20, 30], { label: 'Price', minGap: 10 });
+        await flushPromises();
+        const [first, second] = two.wrapper.findAll('[role=slider]');
+        await first!.trigger('focus');
+        await first!.trigger('keydown', { key: 'ArrowRight' });
+        expect(two.value.value).toEqual([20, 30]);
+        await second!.trigger('focus');
+        await second!.trigger('keydown', { key: 'End' });
+        expect(two.value.value).toEqual([20, 100]);
+    });
+
+    it('writes and reads the value the same way', () => {
+        const { wrapper } = field<number>(XSlider, 0.15, { label: 'Discount', max: 1, step: 0.05, format: { style: 'percent' } });
+
+        expect(wrapper.text()).toContain('15%');
+        expect(wrapper.get('[role=slider]').attributes('aria-valuetext')).toBe('15%');
     });
 });
 
@@ -447,6 +564,32 @@ describe('XFilePicker', () => {
         expect(onReject).toHaveBeenCalledOnce();
         await wrapper.get('[aria-label="Remove good.PDF"]').trigger('click');
         expect(value.value).toEqual([]);
+    });
+
+    it('shows how each upload is going', async () => {
+        const files = ['a', 'b', 'c', 'd', 'e'].map((name) => new File(['x'], `${name}.pdf`));
+        const keys = files.map(filePickerKey) as [string, string, string, string, string];
+        const [onRetry, onRemove] = [vi.fn(), vi.fn()];
+        const { value, wrapper } = field<File[]>(XFilePicker, files, {
+            label: 'Files', progress: { [keys[0]]: 42.4, [keys[1]]: 'processing', [keys[2]]: 100, [keys[3]]: 60 }, failed: { [keys[3]]: 'Too slow' }, onRetry, onRemove,
+        });
+
+        expect(wrapper.findAll('li').map((row) => row.text().replace(/^.*\.pdf/, ''))).toEqual(['Uploading · 42%', 'Processing', 'Uploaded · 1 B', 'Too slow', 'PDF · 1 B']);
+        expect(wrapper.get('[role="status"]').text()).toBe('Uploaded: c.pdf. Failed: d.pdf.');
+        await wrapper.get('[aria-label="Try d.pdf again"]').trigger('click');
+        expect(onRetry).toHaveBeenCalledWith(files[3]);
+        await wrapper.get('[aria-label="Cancel a.pdf"]').trigger('click');
+        expect(onRemove).toHaveBeenCalledWith(files[0]);
+        expect(value.value).toHaveLength(4);
+    });
+
+    it('takes one number for files sent together', () => {
+        const rows = (progress: number | null) => field<File[]>(XFilePicker, [new File(['x'], 'a.pdf'), new File(['x'], 'b.pdf')], { label: 'Files', progress }).wrapper;
+
+        expect(rows(30).text().match(/Uploading · 30%/g)).toHaveLength(2);
+        expect(rows(100).text()).toContain('Processing');
+        expect(rows(30).find('li button').exists()).toBe(false);
+        expect(rows(null).text()).not.toContain('Uploading');
     });
 
     it('understands wildcards', () => {

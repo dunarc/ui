@@ -34,6 +34,12 @@ export type InitResult = { config: Config; /** Formatter and linter settings tha
 /** Finds a library file as it was in an older version. */
 export type Original = (source: string, version: string) => string | undefined;
 
+/** The one skill every AI tool uses. */
+const skillFile = `.agents/skills/${SKILL}/SKILL.md`;
+
+/** Files that some AI tools read in place of AGENTS.md. Those a project already has get the same note. */
+const otherNotes = ['CLAUDE.md', '.claude/CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md'];
+
 type SyncOptions = {
     version: string;
     /** Decides whether the library's copy replaces a file you edited. */
@@ -82,7 +88,7 @@ function fileKeys(config: Config, item: RegistryItem): string[] {
     return [
         ...item.files,
         ...(config.laravel ? (item.laravel?.files ?? []) : []).map((file) => `laravel/${file}`),
-        ...(item.name === 'core' ? ['css/base.css', 'ai/claude', 'ai/cursor'] : []),
+        ...(item.name === 'core' ? ['css/base.css', 'ai/agents'] : []),
     ];
 }
 
@@ -103,7 +109,7 @@ function sourceOf(cwd: string, key: string): string {
 
 /** Tells formatters and linters to leave the library's files alone. */
 function protect(cwd: string, config: Config): string[] {
-    return protectFiles(cwd, config, ['css/base.css', 'ai/claude', 'ai/cursor'].map((key) => pathOf(config, key)));
+    return protectFiles(cwd, config, ['css/base.css', 'ai/agents'].map((key) => pathOf(config, key)));
 }
 
 function pathOf(config: Config, key: string): string {
@@ -111,6 +117,7 @@ function pathOf(config: Config, key: string): string {
 
     switch (folder) {
         case 'ai':
+            // Older versions also wrote ai/claude and ai/cursor, which an update removes.
             return `.${rest[0]}/skills/${SKILL}/SKILL.md`;
         case 'css':
             return relativeTo(config.css, rest.join('/'));
@@ -133,7 +140,7 @@ async function syncItem(cwd: string, config: Config, item: RegistryItem, { versi
         const [known, since] = tracked[key]?.split('@') ?? [];
         const hasNews = known !== hash(library);
 
-        // Guidelines for an AI tool you do not use stay deleted.
+        // A skill you deleted stays deleted.
         if (mine === undefined && known && key.startsWith('ai/') && !reset) {
             continue;
         }
@@ -266,12 +273,11 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     const agents = localise(readRegistryFile('ai', 'AGENTS.md'), config);
     writeSection(cwd, 'AGENTS.md', agents);
 
-    if (read(cwd, 'CLAUDE.md') !== undefined) {
-        writeSection(cwd, 'CLAUDE.md', agents);
-    }
+    // A file that imports AGENTS.md already has the note.
+    otherNotes.filter((path) => !(read(cwd, path) ?? '@AGENTS.md').includes('@AGENTS.md')).forEach((path) => writeSection(cwd, path, agents));
 
     const protectedIn = protect(cwd, config);
-    const ignored = gitIgnored(cwd, ['AGENTS.md', `.claude/skills/${SKILL}/SKILL.md`, `.cursor/skills/${SKILL}/SKILL.md`]);
+    const ignored = gitIgnored(cwd, ['AGENTS.md', skillFile]);
 
     if (ignored.length > 0) {
         warnings.push(`Git ignores these AI guidelines, so they stay on this computer: ${ignored.join(', ')}. Edit .gitignore to share them.`);
@@ -310,7 +316,7 @@ export async function update(cwd: string, names: string[], options: AddOptions):
     const result = await sync(cwd, config, resolveItems(['core', ...selected]), options, () => options);
     const agents = localise(readRegistryFile('ai/AGENTS.md'), config);
 
-    ['AGENTS.md', 'CLAUDE.md'].filter((path) => hasSection(cwd, path)).forEach((path) => writeSection(cwd, path, agents));
+    ['AGENTS.md', ...otherNotes].filter((path) => hasSection(cwd, path)).forEach((path) => writeSection(cwd, path, agents));
 
     return { ...result, forgotten, protectedIn: protect(cwd, config) };
 }

@@ -4,7 +4,7 @@
             "name": "core",
             "description": "Class merging, shared control styles and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts"],
+            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts"],
             "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0"},
             "requires": []
         },
@@ -97,6 +97,14 @@
             "requires": ["loaders"]
         },
         {
+            "name": "button-group",
+            "description": "Buttons and fields joined into one control.",
+            "category": "Form fields",
+            "files": ["button-group/XButtonGroup.vue", "button-group/XButtonGroupText.vue", "button-group/index.ts", "button-group/button-group.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "card",
             "description": "Flat panel with a title, actions and footer.",
             "category": "Data display",
@@ -138,9 +146,9 @@
         },
         {
             "name": "color-picker",
-            "description": "Color field with a picker, sliders, eyedropper and quick colors.",
+            "description": "Color field or inline picker, with sliders, eyedropper and quick colors.",
             "category": "Form fields",
-            "files": ["color-picker/XColorPicker.vue", "color-picker/XColorSlider.vue", "color-picker/XColorText.vue", "color-picker/colors.ts", "color-picker/index.ts", "color-picker/color-picker.md"],
+            "files": ["color-picker/XColorPanel.vue", "color-picker/XColorPicker.vue", "color-picker/XColorSlider.vue", "color-picker/XColorText.vue", "color-picker/colors.ts", "color-picker/index.ts", "color-picker/color-picker.md"],
             "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
             "requires": ["button", "field"]
         },
@@ -162,11 +170,27 @@
         },
         {
             "name": "confirm",
-            "description": "Asks before something important, with a reason or typed phrase.",
+            "description": "Asks before something important, with an icon, reason or typed phrase.",
             "category": "Feedback and status",
             "files": ["confirm/XConfirmDialog.vue", "confirm/XConfirmHost.vue", "confirm/index.ts", "confirm/state.ts", "confirm/confirm.md"],
             "dependencies": {},
             "requires": ["button", "checkbox", "dialog", "input", "textarea"]
+        },
+        {
+            "name": "confirm-popup",
+            "description": "Small question beside the button that was pressed.",
+            "category": "Feedback and status",
+            "files": ["confirm-popup/XConfirmPopupHost.vue", "confirm-popup/index.ts", "confirm-popup/state.ts", "confirm-popup/confirm-popup.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "context-menu",
+            "description": "Actions on right click, or a long press on phones.",
+            "category": "Overlays",
+            "files": ["context-menu/XContextMenu.vue", "context-menu/index.ts", "context-menu/context-menu.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["dropdown-menu"]
         },
         {
             "name": "countries",
@@ -235,11 +259,11 @@
         },
         {
             "name": "empty-state",
-            "description": "Message for an empty list or page.",
+            "description": "Message for an empty list or page, with an icon, illustration or avatars.",
             "category": "Feedback and status",
-            "files": ["empty-state/XEmptyState.vue", "empty-state/index.ts", "empty-state/empty-state.md"],
+            "files": ["empty-state/XEmptyState.vue", "empty-state/XEmptyStateAvatars.vue", "empty-state/XEmptyStateFile.vue", "empty-state/XEmptyStateIcon.vue", "empty-state/XEmptyStateIllustration.vue", "empty-state/XEmptyStatePattern.vue", "empty-state/index.ts", "empty-state/types.ts", "empty-state/empty-state.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
-            "requires": []
+            "requires": ["avatar"]
         },
         {
             "name": "field",
@@ -251,11 +275,11 @@
         },
         {
             "name": "file-picker",
-            "description": "Drop zone with type and size checks, a file list and upload progress.",
+            "description": "Drop zone with type and size checks, photo previews and upload states.",
             "category": "Form fields",
-            "files": ["file-picker/XFilePicker.vue", "file-picker/files.ts", "file-picker/index.ts", "file-picker/file-picker.md"],
+            "files": ["file-picker/XFilePicker.vue", "file-picker/XFileThumb.vue", "file-picker/files.ts", "file-picker/index.ts", "file-picker/file-picker.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
-            "requires": ["button", "field", "progress"]
+            "requires": ["button", "field", "loaders", "progress"]
         },
         {
             "name": "form",
@@ -336,6 +360,14 @@
             "files": ["loaders/XLoader.vue", "loaders/index.ts", "loaders/variants.ts", "loaders/loaders.md"],
             "dependencies": {},
             "requires": []
+        },
+        {
+            "name": "mask-input",
+            "description": "Text in a fixed format, such as a date or card number.",
+            "category": "Form fields",
+            "files": ["mask-input/XMaskInput.vue", "mask-input/index.ts", "mask-input/mask.ts", "mask-input/mask-input.md"],
+            "dependencies": {},
+            "requires": ["field"]
         },
         {
             "name": "max-width-container",
@@ -485,10 +517,10 @@
         },
         {
             "name": "separator",
-            "description": "Thin line, with optional text such as \"or\".",
+            "description": "Solid, dashed or dotted line, with optional text such as \"or\".",
             "category": "Layout and type",
             "files": ["separator/XSeparator.vue", "separator/index.ts", "separator/separator.md"],
-            "dependencies": {"reka-ui": "^2.12.0"},
+            "dependencies": {},
             "requires": []
         },
         {
@@ -522,6 +554,14 @@
             "files": ["skeleton/XSkeleton.vue", "skeleton/index.ts", "skeleton/skeleton.md"],
             "dependencies": {},
             "requires": []
+        },
+        {
+            "name": "slider",
+            "description": "Number or range picked by dragging.",
+            "category": "Form fields",
+            "files": ["slider/XSlider.vue", "slider/index.ts", "slider/slider.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["field"]
         },
         {
             "name": "spacer",

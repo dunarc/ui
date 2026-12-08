@@ -7,6 +7,7 @@ import { copyToClipboard } from '@/components/x/code-block/clipboard';
 import { XColorPicker } from '@/components/x/color-picker';
 import { focusClass } from '@/components/x/lib/control';
 import { XSelectButton } from '@/components/x/select-button';
+import { XSlider } from '@/components/x/slider';
 import { brandColours, brand } from '../site/brand';
 import CommandLine from '../site/CommandLine.vue';
 import { usePageHead } from '../site/head';
@@ -107,10 +108,7 @@ usePageHead({ title: 'Theme editor', description: 'Choose a colour, font, corner
                     </div>
                 </div>
 
-                <label v-for="slider in sliders" :key="slider.key" class="flex flex-col gap-2.75 text-sm font-medium">
-                    <span class="flex justify-between">{{ slider.label }}<span class="font-normal text-muted-foreground">{{ theme[slider.key] }}px</span></span>
-                    <input v-model.number="theme[slider.key]" type="range" :min="limits[slider.key][0]" :max="limits[slider.key][1]" class="slider" :style="{ '--filled': (theme[slider.key] - limits[slider.key][0]) / (limits[slider.key][1] - limits[slider.key][0]) }" />
-                </label>
+                <XSlider v-for="slider in sliders" :key="slider.key" v-model="theme[slider.key]" :label="slider.label" :min="limits[slider.key][0]" :max="limits[slider.key][1]" :format="(value) => `${value}px`" />
 
                 <XSelectButton v-model="theme.font" block label="Font" :options="choices(fonts)" />
                 <XSelectButton v-model="theme.density" block label="Spacing" :options="choices(['comfortable', 'compact'])" />
@@ -126,37 +124,3 @@ usePageHead({ title: 'Theme editor', description: 'Choose a colour, font, corner
         </div>
     </div>
 </template>
-
-<style scoped>
-/* Browsers pick their own track colour, which turns dark on a light page. */
-.slider {
-    --at: calc(0.5rem + (100% - 1rem) * var(--filled));
-    width: 100%;
-    height: 1.5rem;
-    appearance: none;
-    cursor: pointer;
-    border-radius: 999px;
-    background: linear-gradient(to right, var(--primary) var(--at), var(--border) var(--at)) center / 100% 0.375rem no-repeat;
-}
-
-.slider:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-}
-
-.slider::-webkit-slider-thumb {
-    width: 1rem;
-    height: 1rem;
-    appearance: none;
-    border-radius: 999px;
-    background: var(--primary);
-}
-
-.slider::-moz-range-thumb {
-    width: 1rem;
-    height: 1rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--primary);
-}
-</style>

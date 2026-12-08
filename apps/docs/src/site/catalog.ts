@@ -1,6 +1,7 @@
 import { Bell, Compass, LayoutGrid, PanelRight, Rows3, TextCursorInput } from '@lucide/vue';
 import type { Component } from 'vue';
 import registry from '../../../../registry/registry.json';
+import { titleOf } from './title';
 
 const icons: Record<string, Component> = {
     'Form fields': TextCursorInput,
@@ -9,12 +10,6 @@ const icons: Record<string, Component> = {
     Overlays: PanelRight,
     Navigation: Compass,
     'Layout and type': LayoutGrid,
-};
-
-const titleOf = (name: string) => {
-    const words = name.replaceAll('-', ' ').replace(/\b(otp|kpi)\b/g, (word) => word.toUpperCase());
-
-    return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
 export const components = registry.items
@@ -37,7 +32,7 @@ export const docsPages = [
     { title: 'Themes', href: '/docs/themes' },
     { title: 'Project settings', href: '/docs/settings' },
     { title: 'Forms and validation', href: '/docs/forms' },
-    { title: 'Using it with AI', href: '/docs/ai' },
+    { title: 'AI skills', href: '/docs/skills' },
     { title: 'Updating', href: '/docs/updating' },
 ];
 

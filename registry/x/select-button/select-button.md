@@ -29,5 +29,12 @@ const periods = [
 | `name` | Adds hidden inputs for native forms |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-- Give it a `label` or an `aria-label`.
-- It is not for moving between pages or panels.
+## Accessibility
+
+Use `label` for a visible name, or `aria-label` if there's no room for one:
+
+```html
+<XSelectButton v-model="period" aria-label="Period" :options="periods" />
+```
+
+It's meant for choosing a value. To switch between panels, use XTabs.

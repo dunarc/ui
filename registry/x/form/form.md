@@ -46,18 +46,60 @@ const save = () =>
     });
 ```
 
-## Rules
+## Common rules
 
-- Always validate on the server too, with the same rules. Anyone can skip the browser check. Leave "already taken" and similar checks to the server.
-- Write a message for every rule. Zod's own messages are technical. For an empty field that starts as `null`, the message goes in the type: `z.string('Choose a plan.')`.
-- Optional fields: `z.email('Enter a valid email address.').or(z.literal(''))`, or `.nullable()` when the empty value is `null`.
-- Phone: `z.string().min(1, 'Enter a phone number.').refine(isPhoneValid, 'Enter a valid phone number.')`.
-- Must be ticked: `z.literal(true, 'Accept the terms.')`, with the field as `false as boolean`.
-- Lists and nested fields use Laravel's names: `form.errors['items.0.name']`.
-- A rule that compares two fields needs a `path`, or its message goes to `form.errors.form`. It runs once the other rules pass:
+Write your own message for every rule, because Zod's built-in ones are quite technical. If a field starts as `null`, put the message in the type itself, as with `plan` here:
 
 ```ts
-schema.refine((data) => data.password === data.password_confirmation, { path: ['password_confirmation'], message: 'The passwords do not match.' });
+const schema = z.object({
+    plan: z.string('Choose a plan.'),
+    // Optional
+    email: z.email('Enter a valid email address.').or(z.literal('')),
+    manager_id: z.number().nullable(),
+    phone: z
+        .string()
+        .min(1, 'Enter a phone number.')
+        .refine(isPhoneValid, 'Enter a valid phone number.'),
+    // Must be ticked. Start it as `false as boolean`
+    terms: z.literal(true, 'Accept the terms.'),
+});
 ```
 
-`await form.check('name', 'email')` checks only those fields and returns `true` or `false`. Use it for the steps of XWizard.
+## Comparing two fields
+
+Use `refine`, and set `path` to the field that should show the message. Without a `path`, the message ends up in `form.errors.form`. This check runs after all the other rules have passed.
+
+```ts
+schema.refine((data) => data.password === data.password_confirmation, {
+    path: ['password_confirmation'],
+    message: 'The passwords do not match.',
+});
+```
+
+## Lists and nested fields
+
+Errors use the same names as in Laravel:
+
+```html
+<XInput
+    v-for="(item, index) in form.items"
+    :key="index"
+    v-model="item.name"
+    label="Item"
+    :error="form.errors[`items.${index}.name`]"
+/>
+```
+
+## Checking one step
+
+In a form with several steps, such as XWizard, check only the fields on the current step. `check` returns `true` when they're all valid:
+
+```ts
+if (await form.check('name', 'email')) {
+    step.value++;
+}
+```
+
+## Server validation
+
+Browser checks can be skipped, so always use the same rules on the server. Some checks only work there anyway, like whether an email address is already taken. Those errors show up under the right field too.

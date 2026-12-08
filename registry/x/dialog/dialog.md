@@ -30,5 +30,16 @@ import { XInput } from '@/components/x/input';
 
 Slots: default, `footer`, and `trigger` for one button that opens it.
 
-- It has a border, never a shadow.
-- Put the main action last in the footer.
+## Footer
+
+Put the main action last, and set `persistent` while it's saving so the dialog can't be closed halfway:
+
+```html
+<XDialog v-model:open="open" title="Invite a teammate" :persistent="saving">
+    <XInput v-model="email" label="Email" type="email" />
+    <template #footer>
+        <XButton severity="neutral" scheme="outline" :disabled="saving" @click="open = false">Cancel</XButton>
+        <XButton :loading="saving" @click="invite">Send invite</XButton>
+    </template>
+</XDialog>
+```

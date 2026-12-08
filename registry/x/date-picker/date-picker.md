@@ -25,5 +25,22 @@ import { XDatePicker } from '@/components/x/date-picker';
 | `name` | Adds hidden inputs for native forms |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-- Values are local, with no time zone. Convert on the server if you store UTC.
-- A range reaches `v-model` only when both ends are chosen.
+## Date range
+
+In range mode, `v-model` only changes once both dates are picked, so you never have to handle half a range:
+
+```html
+<XDatePicker v-model="period" label="Period" mode="range" />
+```
+
+```ts
+const period = ref({ start: '2026-12-01', end: '2026-12-31' });
+```
+
+## Time zones
+
+You get the date and time exactly as they were picked, without a time zone. If you store times in UTC, convert them on the server. In Laravel:
+
+```php
+$startsAt = Carbon::parse($request->starts_at, $user->timezone)->utc();
+```

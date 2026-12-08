@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { CircleCheck, File as FileIcon, FileText, Image, Upload, X } from '@lucide/vue';
-import { computed, ref } from 'vue';
-import type { Component, HTMLAttributes } from 'vue';
+import { RefreshCw, Upload, X } from '@lucide/vue';
+import { computed, ref, useTemplateRef } from 'vue';
+import type { HTMLAttributes } from 'vue';
 import { XButton, xButtonVariants } from '@/components/x/button';
+import { xConfig } from '@/components/x/config';
 import { XField } from '@/components/x/field';
 import { cn } from '@/components/x/lib/utils';
 import { XProgress } from '@/components/x/progress';
-import { addFiles, filePickerKey, formatFileSize, matchesAccept, type XExistingFile, type XFileRejection } from './files';
+import { addFiles, describeFile, filePickerKey, formatFileSize, matchesAccept, type XExistingFile, type XFileProgress, type XFileRejection } from './files';
+import XFileThumb from './XFileThumb.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -21,8 +23,10 @@ const props = withDefaults(
         multiple?: boolean;
         /** Files already saved, listed above the new ones. */
         existing?: XExistingFile[];
-        /** Upload progress from 0 to 100, keyed by filePickerKey(file). */
-        progress?: Record<string, number>;
+        /** Upload progress. One number when the files are sent together, or one for each, keyed by filePickerKey(file). */
+        progress?: number | Record<string, XFileProgress> | null;
+        /** Why an upload failed, keyed by filePickerKey(file). */
+        failed?: Record<string, string>;
         title?: string;
         /** What is allowed, such as "PDF or photo, up to 5 MB". */
         description?: string;
@@ -34,11 +38,18 @@ const props = withDefaults(
         disabled?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { multiple: true, title: 'Drop files here', existing: () => [] },
+    { multiple: true, title: 'Drop files here', existing: () => [], ...xConfig.components.filePicker },
 );
 
-const emit = defineEmits<{ reject: [rejections: XFileRejection[]] }>();
+const emit = defineEmits<{
+    reject: [rejections: XFileRejection[]];
+    /** Taken off the list. Stop its upload here, or delete it from the server. */
+    remove: [file: File];
+    /** Pressed "Try again" on a failed upload. */
+    retry: [file: File];
+}>();
 
+const input = useTemplateRef<HTMLInputElement>('input');
 const dragging = ref(false);
 const rejections = ref<XFileRejection[]>([]);
 
@@ -71,11 +82,11 @@ function add(incoming: File[]): void {
 }
 
 function onChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
+    const target = event.target as HTMLInputElement;
 
-    add([...(input.files ?? [])]);
+    add([...(target.files ?? [])]);
     // Lets the same file be picked again after it is removed.
-    input.value = '';
+    target.value = '';
 }
 
 function onDrop(event: DragEvent): void {
@@ -89,21 +100,57 @@ function onDrop(event: DragEvent): void {
 function remove(file: File): void {
     rejections.value = [];
     files.value = files.value.filter((current) => current !== file);
+    emit('remove', file);
+    keepPlace();
 }
 
-function progressOf(file: File): number | undefined {
-    return props.progress?.[filePickerKey(file)];
+function retry(file: File): void {
+    emit('retry', file);
+    keepPlace();
 }
 
-function iconFor(name: string): Component {
-    if (/\.(jpe?g|png|webp|gif|avif|heic|svg)$/i.test(name)) {
-        return Image;
-    }
-
-    return /\.(pdf|docx?|txt|md)$/i.test(name) ? FileText : FileIcon;
+/** The pressed button is gone, so the keyboard goes on from the drop zone. */
+function keepPlace(): void {
+    input.value?.focus({ preventScroll: true });
 }
 
-const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-sm';
+/** Files sent together cannot be stopped one by one. */
+const together = computed(() => typeof props.progress === 'number');
+
+const rows = computed(() =>
+    files.value.map((file) => {
+        const key = filePickerKey(file);
+        const failure = props.failed?.[key];
+        const progress = typeof props.progress === 'object' ? props.progress?.[key] : props.progress;
+        const size = formatFileSize(file.size);
+
+        if (failure !== undefined) {
+            return { key, file, state: 'failed' as const, text: failure };
+        }
+
+        if (progress === undefined) {
+            return { key, file, state: 'ready' as const, text: describeFile(file.name, file.size) };
+        }
+
+        // Files sent together are not saved yet at 100: the server still has to answer.
+        if (progress === 'processing' || (together.value && progress >= 100)) {
+            return { key, file, state: 'busy' as const, percent: 100, text: 'Processing' };
+        }
+
+        return progress >= 100
+            ? { key, file, state: 'done' as const, text: `Uploaded · ${size}` }
+            : { key, file, state: 'busy' as const, percent: progress, text: `Uploading · ${Math.round(progress)}%` };
+    }),
+);
+
+/** Read aloud when a file is done, and not at every percent. */
+const summary = computed(() => {
+    const names = (state: string) => rows.value.filter((row) => row.state === state).map((row) => row.file.name).join(', ');
+
+    return [names('done') && `Uploaded: ${names('done')}.`, names('failed') && `Failed: ${names('failed')}.`].filter(Boolean).join(' ');
+});
+
+const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-border bg-card p-2 text-sm';
 </script>
 
 <template>
@@ -125,6 +172,7 @@ const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-borde
         >
             <input
                 v-bind="{ ...control, ...$attrs }"
+                ref="input"
                 type="file"
                 class="sr-only"
                 :accept="accept"
@@ -139,32 +187,25 @@ const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-borde
         </label>
         <ul v-if="existing.length || files.length" class="flex flex-col gap-2" aria-label="Files">
             <li v-for="file in existing" :key="file.id" :class="rowClass">
-                <component :is="iconFor(file.name)" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" />
-                <span class="min-w-0 flex-1 truncate">{{ file.name }}</span>
-                <span class="shrink-0 text-xs text-muted-foreground">Saved</span>
-            </li>
-            <li v-for="file in files" :key="filePickerKey(file)" :class="rowClass">
-                <component :is="iconFor(file.name)" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" />
-                <span class="flex min-w-0 flex-1 flex-col gap-1">
-                    <span class="truncate">{{ file.name }}</span>
-                    <XProgress v-if="progressOf(file) !== undefined" size="sm" :value="progressOf(file)!" :label="`Uploading ${file.name}`" />
-                    <span v-else class="text-xs text-muted-foreground tabular-nums">{{ formatFileSize(file.size) }}</span>
+                <XFileThumb :name="file.name" :src="file.thumbnail" />
+                <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="truncate font-medium">{{ file.name }}</span>
+                    <span class="text-xs text-muted-foreground tabular-nums">{{ ['Saved', describeFile(file.name, file.size)].filter(Boolean).join(' · ') }}</span>
                 </span>
-                <XButton
-                    v-if="progressOf(file) === undefined"
-                    icon
-                    severity="neutral"
-                    scheme="ghost"
-                    class="size-8 shrink-0"
-                    :disabled="disabled"
-                    :aria-label="`Remove ${file.name}`"
-                    @click="remove(file)"
-                >
-                    <X class="size-4" :stroke-width="1.5" />
-                </XButton>
-                <CircleCheck v-else-if="progressOf(file)! >= 100" class="size-4 shrink-0 text-success" :stroke-width="1.5" role="img" aria-label="Uploaded" />
-                <span v-else class="shrink-0 text-xs text-muted-foreground tabular-nums">{{ Math.round(progressOf(file)!) }}%</span>
+            </li>
+            <li v-for="{ key, file, state, text, percent } in rows" :key="key" :class="cn(rowClass, state === 'failed' && 'border-destructive-ink/25')">
+                <XFileThumb :name="file.name" :file="file" :state="state" />
+                <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="truncate font-medium">{{ file.name }}</span>
+                    <span :class="cn('text-xs tabular-nums', state === 'failed' ? 'text-destructive-ink' : 'text-muted-foreground')">{{ text }}</span>
+                    <XProgress v-if="percent !== undefined" size="sm" class="mt-1.5 h-1" :active="percent === 100" :value="percent" :label="`Uploading ${file.name}`" />
+                </span>
+                <span v-if="!together" class="flex shrink-0">
+                    <XButton v-if="state === 'failed'" icon severity="neutral" scheme="ghost" class="size-9" :disabled="disabled" :aria-label="`Try ${file.name} again`" @click="retry(file)"><RefreshCw class="size-4" :stroke-width="1.5" /></XButton>
+                    <XButton icon severity="neutral" scheme="ghost" class="size-9" :disabled="disabled" :aria-label="state === 'busy' ? `Cancel ${file.name}` : `Remove ${file.name}`" @click="remove(file)"><X class="size-4" :stroke-width="1.5" /></XButton>
+                </span>
             </li>
         </ul>
+        <span role="status" class="sr-only">{{ summary }}</span>
     </XField>
 </template>
