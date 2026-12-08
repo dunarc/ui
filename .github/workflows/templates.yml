@@ -1,0 +1,43 @@
+name: Templates
+
+# Also runs every Monday, because new versions of Laravel, Nuxt and Astro can break a new project.
+on:
+  pull_request:
+    paths: [registry/**, packages/**, tests/template.sh, .github/workflows/templates.yml]
+  push:
+    branches: [main]
+    paths: [registry/**, packages/**, tests/template.sh, .github/workflows/templates.yml]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: templates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  create:
+    name: ${{ matrix.template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [laravel, vite, nuxt, astro]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Create a project and build it
+        run: npm run test:template ${{ matrix.template }}

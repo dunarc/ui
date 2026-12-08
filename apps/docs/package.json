@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite-ssg build"
+        "build": "vite-ssg build",
+        "preview": "vite preview"
     },
     "devDependencies": {
         "@fontsource-variable/dm-sans": "^5.3.1",

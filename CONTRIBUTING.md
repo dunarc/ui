@@ -59,7 +59,7 @@ npm run lint:fix
 
 Please don't format files with Prettier. It breaks up long lines, and everyone who runs `npx dunarc update` would see those changes in their project.
 
-PHP files follow [Laravel Pint](https://laravel.com/docs/pint), with the rules in `pint.json`.
+PHP files follow the standard rules of [Laravel Pint](https://laravel.com/docs/pint), because new Laravel projects check for them.
 
 No tool can check these, so we look for them in review:
 
@@ -91,7 +91,17 @@ Run all checks first. They cover code style, types, tests and the build:
 npm run check
 ```
 
-GitHub runs the same checks on your pull request. They start once a maintainer approves the run.
+GitHub runs the same checks on your pull request, with two more. They start once a maintainer approves the run. You can also run them yourself:
+
+```bash
+npx playwright install chromium webkit
+
+# Opens every page in a real browser, and tries the keyboard and a small phone
+npm run test:browser
+
+# Creates a new project with every component: laravel, vite, nuxt or astro
+npm run test:template nuxt
+```
 
 Keep each pull request to one change, and add a test when you fix a bug. Write commit messages that say what changed in plain words, such as "Fix the drawer closing while a menu is open". For visual changes, include screenshots in light and dark.
 

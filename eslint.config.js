@@ -6,7 +6,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-    { ignores: ['**/dist'] },
+    { ignores: ['**/dist', 'test-results', 'playwright-report'] },
     js.configs.recommended,
     ts.configs.recommended,
     vue.configs['flat/recommended'],
