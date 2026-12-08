@@ -14,6 +14,18 @@ test('focus is easy to see on buttons, links, tabs and questions', async ({ page
     }
 });
 
+test('the ring of scrolling code and tables follows the rounded card', async ({ page }) => {
+    for (const component of ['code-block', 'table']) {
+        await open(page, component);
+        await page.keyboard.press('Tab');
+
+        const part = page.locator('article [data-scroll]').first();
+
+        await part.focus();
+        await expect(part.locator('..')).toHaveCSS('outline-style', 'solid');
+    }
+});
+
 test('a dialog keeps focus inside, closes with Escape and gives focus back', async ({ page }) => {
     await open(page, 'dialog');
 

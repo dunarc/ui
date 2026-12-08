@@ -1,16 +1,37 @@
 {
     "name": "dunarc",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Flat, themeable Vue components you add to your project and own.",
-    "keywords": ["vue", "components", "ui", "tailwindcss", "reka-ui", "laravel", "inertia", "nuxt", "astro", "cli"],
+    "keywords": [
+        "vue",
+        "components",
+        "ui",
+        "tailwindcss",
+        "reka-ui",
+        "laravel",
+        "inertia",
+        "nuxt",
+        "astro",
+        "cli"
+    ],
     "homepage": "https://ui.dunarc.com",
-    "repository": { "type": "git", "url": "git+https://github.com/dunarc/ui.git", "directory": "packages/cli" },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dunarc/ui.git",
+        "directory": "packages/cli"
+    },
     "author": "Dunarc Global Limited",
     "license": "MIT",
     "type": "module",
-    "bin": { "dunarc": "dist/index.js" },
-    "files": ["dist"],
-    "engines": { "node": ">=20.19" },
+    "bin": {
+        "dunarc": "dist/index.js"
+    },
+    "files": [
+        "dist"
+    ],
+    "engines": {
+        "node": ">=20.19"
+    },
     "scripts": {
         "build": "tsup src/index.ts --format esm --target node20 --clean && node scripts/copy-registry.mjs",
         "prepack": "npm run build"
