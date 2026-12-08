@@ -47,29 +47,29 @@ const emit = defineEmits<{ pick: [value: DateValue | DateRange] }>();
 // Both calendars share one layout. `range` does not change while the calendar is open.
 const parts: Record<string, Component> = props.range
     ? {
-          Root: RangeCalendarRoot,
-          Prev: RangeCalendarPrev,
-          Next: RangeCalendarNext,
-          Grid: RangeCalendarGrid,
-          Head: RangeCalendarGridHead,
-          HeadCell: RangeCalendarHeadCell,
-          Body: RangeCalendarGridBody,
-          Row: RangeCalendarGridRow,
-          Cell: RangeCalendarCell,
-          Day: RangeCalendarCellTrigger,
-      }
+        Root: RangeCalendarRoot,
+        Prev: RangeCalendarPrev,
+        Next: RangeCalendarNext,
+        Grid: RangeCalendarGrid,
+        Head: RangeCalendarGridHead,
+        HeadCell: RangeCalendarHeadCell,
+        Body: RangeCalendarGridBody,
+        Row: RangeCalendarGridRow,
+        Cell: RangeCalendarCell,
+        Day: RangeCalendarCellTrigger,
+    }
     : {
-          Root: CalendarRoot,
-          Prev: CalendarPrev,
-          Next: CalendarNext,
-          Grid: CalendarGrid,
-          Head: CalendarGridHead,
-          HeadCell: CalendarHeadCell,
-          Body: CalendarGridBody,
-          Row: CalendarGridRow,
-          Cell: CalendarCell,
-          Day: CalendarCellTrigger,
-      };
+        Root: CalendarRoot,
+        Prev: CalendarPrev,
+        Next: CalendarNext,
+        Grid: CalendarGrid,
+        Head: CalendarGridHead,
+        HeadCell: CalendarHeadCell,
+        Body: CalendarGridBody,
+        Row: CalendarGridRow,
+        Cell: CalendarCell,
+        Day: CalendarCellTrigger,
+    };
 
 const monthOptions = monthNames.map((label, index) => ({ value: index + 1, label }));
 

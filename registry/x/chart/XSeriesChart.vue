@@ -3,7 +3,7 @@ import { VisArea, VisAxis, VisCrosshair, VisGroupedBar, VisLine, VisStackedBar, 
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { useMediaQuery } from '@/components/x/lib/media';
-import { formatAxis, formatNumber, labelTicks, niceTicks, seriesColors } from './scale';
+import { formatAxis as shortNumber, formatNumber, labelTicks, niceTicks, seriesColors } from './scale';
 import { tooltipCard } from './tooltip';
 import type { XChartSeries } from './types';
 import XChartFrame from './XChartFrame.vue';
@@ -72,7 +72,7 @@ function tooltip(row: T | undefined): string | HTMLElement {
             <VisStackedBar v-else-if="stacked || series.length === 1" :x="position" :y="values" :color="(_: T, index: number) => colors[index]!" :bar-max-width="24" :bar-padding="0.3" :rounded-corners="4" />
             <VisGroupedBar v-else :x="position" :y="values" :color="(_: T, index: number) => colors[index]!" :group-max-width="28 * series.length" :group-padding="0.25" :bar-padding="0.1" :rounded-corners="4" />
             <VisAxis type="x" :tick-values="labelTicks(data.length, width)" :tick-format="(tick: number | Date) => xLabel(Number(tick))" :grid-line="false" :tick-line="false" :domain-line="false" :tick-padding="10" />
-            <VisAxis type="y" :tick-values="ticks" :tick-format="(tick: number | Date) => (props.formatAxis ?? formatAxis)(Number(tick))" :tick-line="false" :domain-line="false" :tick-padding="8" />
+            <VisAxis type="y" :tick-values="ticks" :tick-format="(tick: number | Date) => (formatAxis ?? shortNumber)(Number(tick))" :tick-line="false" :domain-line="false" :tick-padding="8" />
             <VisTooltip :horizontal-shift="12" :vertical-shift="12" />
             <!-- VisCrosshair ignores hyphenated options, so these stay in camelCase. -->
             <VisCrosshair :template="tooltip" :x="position" :y="type === 'line' ? values : []" :color="(_: T, index: number) => colors[index]!" strokeColor="var(--card)" :strokeWidth="2" :circleRadius="5" :visibilityThreshold="0" :hideWhenFarFromPointer="false" />

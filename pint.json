@@ -1,0 +1,15 @@
+{
+    "preset": "laravel",
+    "rules": {
+        "ordered_imports": {
+            "sort_algorithm": "length",
+            "imports_order": ["class", "function", "const"]
+        },
+        "binary_operator_spaces": {
+            "operators": {
+                "=>": "align_single_space"
+            }
+        },
+        "ordered_class_elements": true
+    }
+}

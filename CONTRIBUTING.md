@@ -49,6 +49,29 @@ Please check that your change:
 
 The tests fail if a file or import is missing from `registry.json`, or if the example has accessibility errors.
 
+## Code style
+
+Code is indented with four spaces, and YAML with two. Most editors read this from `.editorconfig`. ESLint checks the rest, such as single quotes and semicolons, and fixes most of it for you:
+
+```bash
+npm run lint:fix
+```
+
+Please don't format files with Prettier. It breaks up long lines, and everyone who runs `npx dunarc update` would see those changes in their project.
+
+PHP files follow [Laravel Pint](https://laravel.com/docs/pint), with the rules in `pint.json`.
+
+No tool can check these, so we look for them in review:
+
+- **Names** say what something is, in full words. Components start with `X`, such as `XDatePicker`. Functions start with a verb or read like a question, such as `formatMoney` or `isOpen`.
+- **Comments** are short and explain why, not what. Most code needs none.
+- **Colors, borders and corners** come from the design tokens, such as `bg-card` and `border-border`.
+- **Classes** that people pass in go last in `cn()`, so they can change the look of any component.
+
+```vue
+<div :class="cn('rounded-card border border-border bg-card p-4', props.class)">
+```
+
 ## Try the command in a project
 
 Build it, then run it from any project:
@@ -62,11 +85,13 @@ node ../ui/packages/cli/dist/index.js add button
 
 ## Send a pull request
 
-Run all checks first. They cover types, tests and the build:
+Run all checks first. They cover code style, types, tests and the build:
 
 ```bash
 npm run check
 ```
+
+GitHub runs the same checks on your pull request. They start once a maintainer approves the run.
 
 Keep each pull request to one change, and add a test when you fix a bug. Write commit messages that say what changed in plain words, such as "Fix the drawer closing while a menu is open". For visual changes, include screenshots in light and dark.
 

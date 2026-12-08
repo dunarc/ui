@@ -2,9 +2,9 @@
 
 namespace App\Actions\Phone;
 
-use libphonenumber\NumberParseException;
-use libphonenumber\PhoneNumberFormat;
 use libphonenumber\PhoneNumberUtil;
+use libphonenumber\PhoneNumberFormat;
+use libphonenumber\NumberParseException;
 
 final class NormalizePhoneNumber
 {

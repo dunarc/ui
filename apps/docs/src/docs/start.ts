@@ -187,16 +187,16 @@ export function startMarkdown(name?: Install): string {
         ...(name === 'manual'
             ? manualMarkdown
             : [
-                  `## 1. ${setUp.title}`,
-                  '### New project',
-                  `${setUp.newText} ${newProject} To design it first, use the [Create page](${SITE}/create).`,
-                  fence('bash', createCommand(template)),
-                  '### Existing project',
-                  existing,
-                  ...(framework?.setting ? [`${framework.setting.filename}:`, fence(framework.setting.lang, framework.setting.code)] : []),
-                  fence('bash', setUp.initCommand),
-                  ...steps.flatMap((step, index) => [`## ${index + 2}. ${step.title}`, step.text, fence(step.prompt ? 'md' : 'bash', step.command)]),
-              ]),
+                `## 1. ${setUp.title}`,
+                '### New project',
+                `${setUp.newText} ${newProject} To design it first, use the [Create page](${SITE}/create).`,
+                fence('bash', createCommand(template)),
+                '### Existing project',
+                existing,
+                ...(framework?.setting ? [`${framework.setting.filename}:`, fence(framework.setting.lang, framework.setting.code)] : []),
+                fence('bash', setUp.initCommand),
+                ...steps.flatMap((step, index) => [`## ${index + 2}. ${step.title}`, step.text, fence(step.prompt ? 'md' : 'bash', step.command)]),
+            ]),
         ...(framework && template ? ['## Use a component', framework.use, `${framework.page.filename}:`, fence(framework.page.lang, framework.page.code), '## What you now have', fence('bash', projectFiles(template))] : []),
     ];
 

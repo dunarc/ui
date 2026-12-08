@@ -33,7 +33,7 @@ describe('package managers', () => {
 
 describe('lines', () => {
     it('reads changes written by hand and from git', () => {
-        for (const code of ["a({\n-  b: 1,\n+  b: 2,\n  c: 3,\n})", " a({\n-  b: 1,\n+  b: 2,\n   c: 3,\n })"]) {
+        for (const code of ['a({\n-  b: 1,\n+  b: 2,\n  c: 3,\n})', ' a({\n-  b: 1,\n+  b: 2,\n   c: 3,\n })']) {
             expect(copyText(diffLines(code))).toBe('a({\n  b: 2,\n  c: 3,\n})');
             expect(diffLines(code).map((line) => line.sign)).toEqual(['', '−', '+', '', '']);
         }

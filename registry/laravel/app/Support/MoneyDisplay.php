@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use MessageFormatter;
 use NumberFormatter;
+use MessageFormatter;
 
 final class MoneyDisplay
 {
@@ -24,8 +24,8 @@ final class MoneyDisplay
         $pattern = "{0, number, ::currency/{$currency} unit-width-narrow}";
 
         return [
-            'minor' => $minor,
-            'currency' => $currency,
+            'minor'     => $minor,
+            'currency'  => $currency,
             'formatted' => (string) MessageFormatter::formatMessage('en', $pattern, [$minor / 10 ** $digits]),
         ];
     }

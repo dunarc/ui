@@ -2,8 +2,8 @@
 
 namespace App\Rules;
 
-use App\Actions\Phone\NormalizePhoneNumber;
 use Closure;
+use App\Actions\Phone\NormalizePhoneNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 final class PhoneNumber implements ValidationRule

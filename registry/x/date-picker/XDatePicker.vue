@@ -68,9 +68,9 @@ const hiddenInputs = computed((): [string, string][] => {
 
     return model.value && typeof model.value === 'object'
         ? [
-              [`${props.name}[start]`, model.value.start],
-              [`${props.name}[end]`, model.value.end],
-          ]
+            [`${props.name}[start]`, model.value.start],
+            [`${props.name}[end]`, model.value.end],
+        ]
         : [[props.name, text.value]];
 });
 

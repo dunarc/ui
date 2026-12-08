@@ -148,10 +148,10 @@ export function useRouter(cwd: string, config: string): string {
     const [line, name] = installed.nuxt
         ? ["import NuxtLink from '#app/components/nuxt-link';", 'NuxtLink']
         : installed['@inertiajs/vue3']
-          ? ["import { Link } from '@inertiajs/vue3';", 'Link']
-          : installed['vue-router']
-            ? ["import { RouterLink } from 'vue-router';", 'RouterLink']
-            : [];
+            ? ["import { Link } from '@inertiajs/vue3';", 'Link']
+            : installed['vue-router']
+                ? ["import { RouterLink } from 'vue-router';", 'RouterLink']
+                : [];
 
     return name ? `${line}\n${config.replace("linkComponent: 'a'", `linkComponent: ${name}`)}` : config;
 }

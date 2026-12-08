@@ -2,17 +2,17 @@ name: Feature request
 description: Suggest a new component or an improvement.
 labels: [enhancement]
 body:
-    - type: textarea
-      id: need
-      attributes:
-          label: What do you need to build?
-          description: Describe the page or job, so we understand the idea behind the request.
-      validations:
-          required: true
-    - type: textarea
-      id: idea
-      attributes:
-          label: What would help?
-          description: How it could look or work. Links to examples are welcome.
-      validations:
-          required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to build?
+      description: Describe the page or job, so we understand the idea behind the request.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: How it could look or work. Links to examples are welcome.
+    validations:
+      required: true
