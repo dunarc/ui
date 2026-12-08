@@ -166,7 +166,7 @@ watch(lastPage, leaveEmptyPage);
 </script>
 
 <template>
-    <section :aria-busy="loading || table.loading || undefined" :class="cn('x-table min-w-0 overflow-hidden rounded-card border border-border bg-card text-card-foreground', props.class)">
+    <section :aria-busy="loading || table.loading || undefined" :class="cn('x-table min-w-0 overflow-hidden rounded-card border border-card-border bg-card text-card-foreground', props.class)">
         <div v-if="title || searchOptions || table.filters.length || hideable.length || sortable.length || $slots.toolbar" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
             <h2 v-if="title" class="shrink-0 text-base font-semibold">{{ title }}</h2>
             <div v-if="searchOptions" class="min-w-0 flex-1 lg:max-w-md">

@@ -81,7 +81,7 @@ export const tailwindImport = /^@import\s+(?:url\()?['"]tailwindcss['"][^;]*;/m;
 export function detectProject(cwd: string): Pick<Config, 'laravel' | 'css' | 'components' | 'importPath'> {
     const installed = packages(cwd);
 
-    if (!installed.vue) {
+    if (!installed.vue && !installed.nuxt) {
         throw new Error('This project does not use Vue. Install Vue 3 first.');
     }
 
@@ -90,27 +90,46 @@ export function detectProject(cwd: string): Pick<Config, 'laravel' | 'css' | 'co
     }
 
     const laravel = existsSync(join(cwd, 'artisan'));
-    const source = laravel ? 'resources/js' : 'src';
-    const css = findTailwindCss(cwd, laravel ? 'resources/css' : 'src');
+    // Where the code and the styles are. Nuxt 4 uses "app", and older Nuxt projects "src" or the main folder.
+    const places = laravel ? [['resources/js', 'resources/css']] : installed.nuxt ? [['app', 'app'], ['src', 'src'], ['.', 'assets']] : [['src', 'src']];
+    const place = places.map(([source, styles]) => ({ source: source!, css: findTailwindCss(cwd, styles!) })).find(({ css }) => css);
 
-    if (!css) {
-        throw new Error(
-            `No stylesheet in ${laravel ? 'resources/css' : 'src'} imports Tailwind. Set up Tailwind 4 and add @import 'tailwindcss'; first.`,
-        );
+    if (!place?.css) {
+        throw new Error(`No stylesheet in ${places[0]![1]} imports Tailwind. Set up Tailwind 4 and add @import 'tailwindcss'; first.`);
     }
+
+    const { source, css } = place;
 
     // Older Laravel apps use "Components". Matching its case avoids a second folder on Linux.
     const folders = existsSync(join(cwd, source)) ? readdirSync(join(cwd, source)) : [];
     const folder = folders.includes('Components') ? 'Components' : 'components';
 
-    return { laravel, css, components: `${source}/${folder}/x`, importPath: `@/${folder}/x` };
+    return { laravel, css, components: `${source}/${folder}/x`.replace('./', ''), importPath: `@/${folder}/x` };
 }
 
-/** Laravel's Vite plugin provides "@" itself. Other projects have to define it. */
-export function hasAlias(cwd: string): boolean {
-    return ['vite.config.ts', 'vite.config.js', 'vite.config.mts', 'vite.config.mjs'].some((file) =>
-        /['"]@['"]/.test(read(cwd, file) ?? ''),
-    );
+/** Settings the components need that only you can add. Laravel and Nuxt define "@" themselves. */
+export function missingSettings(cwd: string, { laravel, importPath }: Pick<Config, 'laravel' | 'importPath'>): string[] {
+    const installed = packages(cwd);
+    const has = (name: string, types: string[], text: RegExp): boolean => types.some((type) => text.test(read(cwd, `${name}.${type}`) ?? ''));
+    const scripts = ['ts', 'js', 'mts', 'mjs'];
+
+    if (laravel) {
+        return [];
+    }
+
+    if (installed.nuxt) {
+        const folder = importPath.replace('@', '~');
+
+        return has('nuxt.config', scripts, /components\/x\b/i)
+            ? []
+            : [`Nuxt would find some components twice. Add this to nuxt.config.ts:\ncomponents: [{ path: '${folder}', pathPrefix: false, extensions: ['.vue'] }, '${folder.replace(/\/x$/, '')}'],`];
+    }
+
+    if (installed.astro) {
+        return has('tsconfig', ['json'], /"@\/\*"/) ? [] : ['Components import from "@/". Add "paths": { "@/*": ["./src/*"] } to the compilerOptions in tsconfig.json.'];
+    }
+
+    return has('vite.config', scripts, /['"]@['"]/) ? [] : ['Components import from "@/". Point "@" at ./src in your Vite and TypeScript config.'];
 }
 
 export function importStyles(cwd: string, css: string): void {
@@ -125,9 +144,16 @@ export function importStyles(cwd: string, css: string): void {
 /** Makes XLink use the router the project already has. */
 export function useRouter(cwd: string, config: string): string {
     const installed = packages(cwd);
-    const [from, name] = installed['@inertiajs/vue3'] ? ['@inertiajs/vue3', 'Link'] : installed['vue-router'] ? ['vue-router', 'RouterLink'] : [];
+    // Not from "#components", which loads every component before these settings are ready.
+    const [line, name] = installed.nuxt
+        ? ["import NuxtLink from '#app/components/nuxt-link';", 'NuxtLink']
+        : installed['@inertiajs/vue3']
+          ? ["import { Link } from '@inertiajs/vue3';", 'Link']
+          : installed['vue-router']
+            ? ["import { RouterLink } from 'vue-router';", 'RouterLink']
+            : [];
 
-    return name ? `import { ${name} } from '${from}';\n${config.replace("linkComponent: 'a'", `linkComponent: ${name}`)}` : config;
+    return name ? `${line}\n${config.replace("linkComponent: 'a'", `linkComponent: ${name}`)}` : config;
 }
 
 /** Starter kits hard-code their own font in @theme, and the last @theme wins. */
@@ -269,13 +295,17 @@ export function composerCommand(cwd: string, dependencies: Record<string, string
     return missing.length > 0 ? ['composer', 'require', ...missing.map(([name, range]) => `${name}:${range}`)] : undefined;
 }
 
-export function runInstall(cwd: string, [command, ...args]: string[]): void {
+export function run(cwd: string, [command, ...args]: string[], problem: string): void {
     const windows = process.platform === 'win32';
     const result = spawnSync(command!, windows ? args.map((arg) => `"${arg}"`) : args, { cwd, stdio: 'inherit', shell: windows });
 
     if (result.status !== 0) {
-        throw new Error(`Package install failed. Run it yourself: ${[command, ...args].join(' ')}`);
+        throw new Error(`${problem} This command failed: ${[command, ...args].join(' ')}`);
     }
+}
+
+export function runInstall(cwd: string, command: string[]): void {
+    run(cwd, command, 'The packages could not be installed. Run it yourself.');
 }
 
 export function relativeTo(css: string, name: string): string {

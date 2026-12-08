@@ -15,5 +15,5 @@
         "types": ["node", "vite/client"],
         "paths": { "@/components/x/*": ["./registry/x/*"] }
     },
-    "include": ["registry", "packages/*/src", "apps/*/src"]
+    "include": ["registry/x", "packages/*/src", "apps/*/src"]
 }

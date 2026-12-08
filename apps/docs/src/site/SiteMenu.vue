@@ -34,10 +34,10 @@ import { categories, components } from './catalog';
                 <div class="flex items-center gap-2.5"><XSwitch :model-value="true" aria-label="Example" /><XCheckbox :model-value="true" aria-label="Example" /><XBadge tone="success">Paid</XBadge></div>
             </div>
             <div>
-                <p class="text-lg font-semibold">Theme editor</p>
-                <p class="mt-1 text-[0.8125rem] text-muted-foreground">Set your colour, font and corners, then copy one command.</p>
+                <p class="text-lg font-semibold">Create your own</p>
+                <p class="mt-1 text-[0.8125rem] text-muted-foreground">Choose a style, colors and fonts, then start a project with one command.</p>
             </div>
-            <NavigationMenuLink as-child><XButton as-child severity="secondary" size="sm" class="h-11"><RouterLink to="/themes">Open the editor</RouterLink></XButton></NavigationMenuLink>
+            <NavigationMenuLink as-child><XButton as-child severity="secondary" size="sm" class="h-11"><RouterLink to="/create">Start designing</RouterLink></XButton></NavigationMenuLink>
         </div>
     </div>
 </template>

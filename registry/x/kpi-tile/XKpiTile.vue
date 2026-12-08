@@ -33,7 +33,7 @@ defineSlots<{ label?: () => unknown; value?: () => unknown; footer?: () => unkno
         :class="
             cn(
                 'x-kpi-tile relative flex min-w-0 flex-col gap-3 rounded-card border p-5',
-                variant === 'hero' ? 'border-transparent bg-primary text-primary-foreground' : 'border-border bg-card text-card-foreground',
+                variant === 'hero' ? 'border-transparent bg-primary text-primary-foreground' : 'border-card-border bg-card text-card-foreground',
                 props.class,
             )
         "
@@ -43,7 +43,7 @@ defineSlots<{ label?: () => unknown; value?: () => unknown; footer?: () => unkno
             <component :is="icon" v-if="icon" :class="cn('size-5 shrink-0', variant === 'default' && 'text-muted-foreground')" :stroke-width="1.5" aria-hidden="true" />
         </div>
         <XSkeleton v-if="loading" :class="cn('h-8 w-28', variant === 'hero' && 'bg-primary-foreground/20')" />
-        <div v-else class="text-2xl leading-8 font-semibold tracking-tight break-words"><slot name="value">{{ (typeof value === 'object' ? value?.formatted : value) ?? empty }}</slot></div>
+        <div v-else class="[font-family:var(--heading-family,inherit)] text-2xl leading-8 font-semibold tracking-tight break-words"><slot name="value">{{ (typeof value === 'object' ? value?.formatted : value) ?? empty }}</slot></div>
         <div v-if="trend || hint" class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <XKpiTrend v-if="trend" :trend="trend" :plain="variant === 'hero'" />
             <span v-if="hint" :class="cn('text-xs', variant === 'default' && 'text-muted-foreground')">{{ hint }}</span>

@@ -1,0 +1,9 @@
+---
+import Welcome from '@/components/Welcome.vue';
+import Layout from '@/layouts/Layout.astro';
+---
+
+<Layout title="{{name}}">
+    <!-- client:load makes a Vue component work in the browser. -->
+    <Welcome client:load />
+</Layout>

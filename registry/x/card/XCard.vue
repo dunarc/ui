@@ -19,7 +19,7 @@ defineSlots<{ default?: () => unknown; /** Beside the title. */ actions?: () => 
 </script>
 
 <template>
-    <section :class="cn('x-card flex min-w-0 flex-col rounded-card border border-border bg-card text-card-foreground', props.class)">
+    <section :class="cn('x-card flex min-w-0 flex-col rounded-card border border-card-border bg-card text-card-foreground', props.class)">
         <div v-if="title || $slots.actions" class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-5 sm:px-6">
             <div class="min-w-0">
                 <component :is="titleAs" v-if="title" class="text-base leading-6 font-semibold">{{ title }}</component>

@@ -3,6 +3,7 @@
 Flat, themeable Vue components you add to your project and own. Built on Reka UI and Tailwind 4.
 
 ```bash
+npx dunarc create my-app        # a new Laravel, Vite, Nuxt or Astro project with everything set up
 npx dunarc init                 # theme, project defaults and AI guidelines
 npx dunarc add button input     # only these, plus what they need
 npx dunarc list
@@ -26,6 +27,7 @@ npm run check    # types, tests and build
 | `registry/laravel` | PHP files that some components add to Laravel projects |
 | `registry/registry.json` | What each component contains and needs |
 | `registry/css/base.css` | Tokens |
+| `registry/templates` | The starters `create` uses for Vite, Nuxt and Astro |
 | `registry/ai` | AI guidelines that `init` installs |
 | `packages/cli` | The `dunarc` command |
 | `apps/docs` | The website |

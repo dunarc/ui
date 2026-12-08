@@ -19,9 +19,17 @@
     --secondary-foreground: var(--foreground);
     --accent: var(--muted);
     --accent-foreground: var(--foreground);
-    --border: hsl(0 0% 84%);
+    --border: hsl(0 0% 87%);
     --border-strong: hsl(0 0% 68%);
     --input: var(--border);
+
+    /* What a style changes: fields, the lines around cards, and how round buttons are. */
+    --field: var(--card);
+    --field-border: var(--input);
+    --card-border: var(--border);
+    --button-radius: var(--radius);
+    /* Charts with one series. */
+    --chart: var(--primary-ink);
 
     /* Status colours. The *-ink pair is the readable version for text and outlines. */
     --success: hsl(142 72% 29%);
@@ -71,7 +79,7 @@
     --card: hsl(0 0% 9%);
     --muted: hsl(0 0% 14%);
     --muted-foreground: hsl(0 0% 66%);
-    --border: hsl(0 0% 24%);
+    --border: hsl(0 0% 20%);
     --border-strong: hsl(0 0% 38%);
     --destructive-ink: hsl(0 85% 72%);
     --success-ink: hsl(142 55% 60%);
@@ -96,6 +104,8 @@
     --radius-lg: var(--radius);
     --radius-card: calc(var(--radius) * 1.5);
     --radius-pill: 9999px;
+    --radius-button: var(--button-radius);
+    --radius-button-xs: calc(var(--button-radius) * 0.75);
 
     --spacing-control: var(--control-height);
     --spacing-control-xs: var(--control-height-xs);
@@ -198,6 +208,9 @@
     --color-border-strong: var(--border-strong);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-field: var(--field);
+    --color-field-border: var(--field-border);
+    --color-card-border: var(--card-border);
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
     --color-warning: var(--warning);
@@ -211,6 +224,7 @@
     --color-success-ink: var(--success-ink);
     --color-warning-ink: var(--warning-ink);
     --color-info-ink: var(--info-ink);
+    --color-chart: var(--chart);
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
@@ -233,6 +247,16 @@
         color: var(--foreground);
         font-family: var(--font-family);
         -webkit-font-smoothing: antialiased;
+    }
+
+    /* Set --heading-family in theme.css to give headings their own font. */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--heading-family, inherit);
     }
 
     button:not(:disabled),

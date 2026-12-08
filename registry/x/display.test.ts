@@ -532,7 +532,7 @@ describe('charts', () => {
     });
 
     it('never repeat a colour, and add up what does not fit', () => {
-        expect(seriesColors([{}])).toEqual(['var(--primary-ink)']);
+        expect(seriesColors([{}])).toEqual(['var(--chart)']);
         expect(seriesColors(Array.from({ length: 9 }, () => ({}))).at(-1)).toBe('var(--muted-foreground)');
         expect(foldItems([5, 4, 3, 2].map((value) => ({ label: String(value), value })), 3).at(-1)).toMatchObject({ label: 'Other', value: 5 });
     });

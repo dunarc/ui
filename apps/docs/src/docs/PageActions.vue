@@ -6,7 +6,7 @@ import { XButtonGroup } from '@/components/x/button-group';
 import { copyToClipboard } from '@/components/x/code-block/clipboard';
 import { XDropdownMenu, XDropdownMenuItem } from '@/components/x/dropdown-menu';
 import { vTooltip } from '@/components/x/tooltip';
-import { ChatGptIcon, ClaudeIcon } from '../site/aiIcons';
+import { ChatGptIcon, ClaudeIcon } from '../site/productIcons';
 import { SITE } from '../site/links';
 
 type Page = { title: string; href: string };

@@ -283,7 +283,7 @@
         },
         {
             "name": "form",
-            "description": "Forms with Zod validation, for Inertia and plain Vue.",
+            "description": "Forms with Zod validation, with or without Inertia.",
             "category": "Form fields",
             "files": ["form/index.ts", "form/useXForm.ts", "form/validation.ts", "form/form.md"],
             "dependencies": {"zod": "^4.0.0"},

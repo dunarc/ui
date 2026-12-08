@@ -5,11 +5,11 @@ import {
     detectProject,
     gitIgnored,
     hash,
-    hasAlias,
     hasSection,
     importStyles,
     insideProject,
     installCommand,
+    missingSettings,
     packageWarnings,
     packages,
     protectFiles,
@@ -26,7 +26,7 @@ import {
     type Config,
 } from './project';
 import { hasRegistryFile, items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
-import { fontPackage, themeFile, type ThemeOptions } from './theme';
+import { fontPackages, themeFile, type ThemeOptions } from './theme';
 
 export type InitOptions = ThemeOptions & { loader: string; install: boolean; force?: boolean; version: string };
 export type InitResult = { config: Config; /** Formatter and linter settings that now skip the components. */ protectedIn: string[]; warnings: string[] };
@@ -258,8 +258,10 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
         );
     }
 
-    if (!config.laravel && !hasAlias(cwd)) {
-        warnings.push('Components import from "@/". Point "@" at ./src in your Vite and TypeScript config.');
+    warnings.push(...missingSettings(cwd, config));
+
+    if (options.primaryText !== 'auto' && !options.primary && options.preset === 'neutral') {
+        warnings.push('The text colour on the brand colour was left out, because there is no brand colour. Add --primary too.');
     }
 
     write(cwd, relativeTo(config.css, 'theme.css'), themeFile(options));
@@ -286,9 +288,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     writeConfig(cwd, config);
 
     if (options.install) {
-        const font = fontPackage(options.font);
-
-        install(cwd, config, [core!], font ? { [font]: '^5.0.0' } : {});
+        install(cwd, config, [core!], Object.fromEntries(fontPackages(options).map((font) => [font, '^5.0.0'])));
     }
 
     return { config, protectedIn, warnings };

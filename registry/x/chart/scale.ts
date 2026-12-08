@@ -23,7 +23,7 @@ export function labelTicks(length: number, width: number, room = 72): number[] {
 const SERIES_COLORS = 8;
 
 export function seriesColors(series: Pick<XChartSeries, 'color'>[]): string[] {
-    return series.map((item, index) => item.color ?? (series.length === 1 ? 'var(--primary-ink)' : index < SERIES_COLORS ? `var(--chart-${index + 1})` : 'var(--muted-foreground)'));
+    return series.map((item, index) => item.color ?? (series.length === 1 ? 'var(--chart)' : index < SERIES_COLORS ? `var(--chart-${index + 1})` : 'var(--muted-foreground)'));
 }
 
 /** Keeps the given order, and adds up what does not fit as "Other". */

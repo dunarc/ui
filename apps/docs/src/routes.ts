@@ -53,7 +53,8 @@ const guideRoutes = Object.entries(pages).map(([file, load]) => {
 export const routes: RouteRecordRaw[] = [
     { path: '/', component: HomePage },
     { path: '/components', component: () => import('./components/ComponentsPage.vue') },
-    { path: '/themes', component: () => import('./themes/ThemesPage.vue') },
+    // Fills the window below the header, without a footer.
+    { path: '/create', component: () => import('./create/CreatePage.vue'), meta: { fullScreen: true } },
     { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...guideRoutes, ...componentRoutes] },
     { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
 ];

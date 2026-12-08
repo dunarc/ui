@@ -4,15 +4,17 @@ import { Command, InvalidArgumentError, Option } from 'commander';
 import { version } from '../package.json';
 import { NAME, TITLE } from './brand';
 import { add, diff, init, markMerged, update, type AddResult, type Original } from './commands';
+import { createProject, isProjectName, packageManager, templates, type Template } from './create';
 import { publishedFile } from './merge';
+import { decodePreset, limits } from './preset';
 import { readConfig } from './project';
 import { items } from './registry';
-import { bundledFonts, defaultTheme, densities, isHex, loaders, presets, type Density, type Preset, type ThemeOptions } from './theme';
+import { bases, bundledFonts, defaultTheme, densities, isHex, loaders, presets, primaryTexts, styles, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
 
-type InitFlags = Partial<ThemeOptions> & { loader?: string; install: boolean; yes?: boolean; force?: boolean };
+type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string; loader?: string };
+type Answers = Partial<ThemeOptions> & { loader?: string };
 
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
-const limits = { height: [28, 72], radius: [0, 32] } as const;
 
 function pixels(name: keyof typeof limits) {
     const [min, max] = limits[name];
@@ -72,14 +74,60 @@ async function ask<T>(answer: Promise<T>): Promise<Exclude<T, symbol>> {
 
 const choices = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
 
-async function askTheme(flags: InitFlags): Promise<InitFlags> {
+function preset(value: string): string {
+    if (!presets.includes(value as Preset) && !decodePreset(value)) {
+        throw new InvalidArgumentError(`Use ${presets.join(', ')} or a code from the Create page.`);
+    }
+
+    return value;
+}
+
+/** The settings both `init` and `create` take. */
+function withTheme(command: Command): Command {
+    return command
+        .option('--preset <name or code>', `${presets.join(', ')}, or a code from the Create page`, preset)
+        .addOption(new Option('--style <name>', 'shape of fields, cards and buttons').choices(Object.keys(styles)))
+        .addOption(new Option('--base <name>', 'tint of the greys').choices(Object.keys(bases)))
+        .option('--primary <hex>', 'brand colour', colour)
+        .addOption(new Option('--primary-text <name>', 'text on the brand colour').choices(primaryTexts))
+        .option('--chart <hex>', 'colour of charts with one series', colour)
+        .option('--font <name>', `system, ${Object.keys(bundledFonts).join(', ')} or any font you load yourself`, font)
+        .option('--heading-font <name>', 'another font for headings', font)
+        .option('--height <px>', 'input and button height', pixels('height'))
+        .option('--radius <px>', 'corner radius', pixels('radius'))
+        .addOption(new Option('--density <name>', 'spacing').choices(Object.keys(densities)))
+        .addOption(new Option('--loader <name>', 'default button loader').choices(loaders));
+}
+
+const set = <T extends object>(values: T): Partial<T> => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<T>;
+
+/** A code fills in everything. What you typed yourself wins over it. */
+function readTheme({ preset: look, style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader }: ThemeFlags): Answers {
+    const design = look && decodePreset(look);
+    const typed = set({ style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader });
+
+    return { ...(design ? { preset: 'neutral', ...design } : set({ preset: look as Preset | undefined })), ...(style ? styles[style] : {}), ...typed };
+}
+
+const complete = (answers: Answers) => ({ ...defaultTheme, ...answers, loader: answers.loader ?? 'dots', version });
+
+async function askTheme(flags: Answers): Promise<Answers> {
     const answers = { ...flags };
 
     answers.preset ??= (await ask(prompts.select({ message: 'Starting look', options: choices(presets) }))) as Preset;
+
+    if (!answers.style) {
+        answers.style = (await ask(prompts.select({ message: 'Style', options: choices(Object.keys(styles)) }))) as Style;
+    }
     answers.primary ??=
         (await ask(
             prompts.text({ message: 'Brand colour (leave blank to keep the preset)', placeholder: '#0a5cff', validate: validate(colour) }),
         )) || undefined;
+
+    if (answers.primary) {
+        answers.primaryText ??= (await ask(prompts.select({ message: 'Text on the brand colour (auto picks the easiest to read)', options: choices(primaryTexts) }))) as PrimaryText;
+    }
+
     answers.font ??=
         (await ask(
             prompts.text({
@@ -91,7 +139,7 @@ async function askTheme(flags: InitFlags): Promise<InitFlags> {
         )) || defaultTheme.font;
 
     for (const [name, message] of [['height', 'Input and button height in px'], ['radius', 'Corner radius in px']] as const) {
-        const fallback = String(defaultTheme[name]);
+        const fallback = String(styles[answers.style][name]);
 
         answers[name] ??= pixels(name)(
             (await ask(prompts.text({ message, defaultValue: fallback, placeholder: fallback, validate: validate(pixels(name)) }))) ||
@@ -129,28 +177,50 @@ function report(result: AddResult): void {
 
 const program = new Command(NAME).description(`${TITLE}: components you add to your project and own.`).version(version);
 
-program
-    .command('init')
+withTheme(program.command('create'))
+    .description('Start a new Laravel, Vite, Nuxt or Astro project with everything set up')
+    .argument('[name]', 'name of the project and its folder')
+    .option('--laravel', templates.laravel)
+    .option('--vite', templates.vite)
+    .option('--nuxt', templates.nuxt)
+    .option('--astro', templates.astro)
+    .option('--all', 'add every component')
+    .action(async (given: string | undefined, flags: ThemeFlags & Partial<Record<Template | 'all', boolean>>) => {
+        const wrongName = 'Use small letters, numbers and dashes, such as my-app.';
+        const name = given ?? (interactive ? (await ask(prompts.text({ message: 'Project name', placeholder: 'my-app', defaultValue: 'my-app', validate: (value) => (value && !isProjectName(value) ? wrongName : undefined) }))) : 'my-app');
+
+        if (!isProjectName(name)) {
+            throw new Error(wrongName);
+        }
+
+        const kinds = Object.keys(templates) as Template[];
+        const [chosen, another] = kinds.filter((kind) => flags[kind]);
+
+        if (another || (!chosen && !interactive)) {
+            throw new Error(`Add one of these: ${kinds.map((kind) => `--${kind}`).join(', ')}.`);
+        }
+
+        const template = chosen ?? ((await ask(prompts.select({ message: 'What are you building with?', options: kinds.map((value) => ({ value, label: templates[value] })) }))) as Template);
+        const cwd = createProject(process.cwd(), name, template);
+        const { warnings } = await init(cwd, { ...complete(readTheme(flags)), install: true });
+        const names = flags.all ? items.filter((item) => item.name !== 'core').map((item) => item.name) : ['button', 'theme-toggle'];
+
+        warnings.push(...(await add(cwd, names, { install: true, version, replace: () => false })).warnings);
+        warnings.forEach((warning) => prompts.log.warn(warning));
+        prompts.log.success(`${name} is ready.`);
+        prompts.log.info(`Next:\ncd ${name}\n${template === 'laravel' ? 'composer run dev' : `${packageManager()} run dev`}`);
+    });
+
+withTheme(program.command('init'))
     .description('Set up the theme, project defaults and AI guidelines')
-    .addOption(new Option('--preset <name>', 'starting look').choices(presets))
-    .option('--primary <hex>', 'brand colour', colour)
-    .option('--font <name>', 'system, inter, roboto or any font you load yourself', font)
-    .option('--height <px>', 'input and button height', pixels('height'))
-    .option('--radius <px>', 'corner radius', pixels('radius'))
-    .addOption(new Option('--density <name>', 'spacing').choices(Object.keys(densities)))
-    .addOption(new Option('--loader <name>', 'default button loader').choices(loaders))
     .option('-y, --yes', 'use defaults for anything not set')
     .option('--force', 'set up again, replacing the theme and defaults')
     .option('--no-install', 'skip installing packages')
-    .action(async (flags: InitFlags) => {
-        const asking = interactive && !flags.yes && (flags.force || !readConfig(process.cwd()));
-        const answers = asking ? await askTheme(flags) : flags;
-        const { config, protectedIn, warnings } = await init(process.cwd(), {
-            ...defaultTheme,
-            ...answers,
-            loader: answers.loader ?? 'dots',
-            version,
-        });
+    .action(async (flags: ThemeFlags & { install: boolean; yes?: boolean; force?: boolean }) => {
+        const theme = readTheme(flags);
+        const asking = interactive && !flags.yes && !decodePreset(flags.preset ?? '') && (flags.force || !readConfig(process.cwd()));
+        const answers = asking ? await askTheme(theme) : theme;
+        const { config, protectedIn, warnings } = await init(process.cwd(), { ...complete(answers), install: flags.install, force: flags.force });
 
         reportProtection(protectedIn);
         warnings.forEach((warning) => prompts.log.warn(warning));

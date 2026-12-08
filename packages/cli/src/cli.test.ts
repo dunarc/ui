@@ -4,7 +4,9 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { xLoaderVariants } from '../../../registry/x/loaders/variants';
 import { add, diff, init, markMerged, update } from './commands';
+import { createProject, isProjectName, packageManager } from './create';
 import { publishedFile } from './merge';
+import { colors, decodePreset, defaultDesign, encodePreset } from './preset';
 import { composerCommand, hash, installCommand, packageWarnings, readConfig, remove, write, writeConfig } from './project';
 import { items, registryDir } from './registry';
 import { brandVars, contrast, defaultTheme, loaders, themeFile } from './theme';
@@ -87,6 +89,15 @@ describe('theme', () => {
         expect(contrast(dark['primary-ink']!, '#171717')).toBeGreaterThanOrEqual(4.5);
     });
 
+    it('uses your text colour, and moves the hover colour away from it', () => {
+        const [white, black] = (['white', 'black'] as const).map((text) => brandVars('#14a8a0', text).light);
+
+        expect([white!['primary-foreground'], black!['primary-foreground']]).toEqual(['#ffffff', '#000000']);
+        expect(contrast(white!['primary-hover']!, '#ffffff')).toBeGreaterThan(contrast('#14a8a0', '#ffffff'));
+        expect(themeFile({ ...defaultTheme, preset: 'gold', primaryText: 'black' }).match(/--primary-foreground: #000000/g)).toHaveLength(2);
+        expect(themeFile({ ...defaultTheme, primaryText: 'white' })).toBe(themeFile(defaultTheme));
+    });
+
     it('writes the chosen shape, and the font import first', () => {
         const css = themeFile({ ...defaultTheme, height: 40, radius: 8, density: 'compact', font: 'Inter' });
 
@@ -94,6 +105,78 @@ describe('theme', () => {
         expect(css).toContain('--control-height: 2.5rem;');
         expect(css).toContain('--radius: 0.5rem;');
         expect(css).toContain('--density: 0.75;');
+    });
+
+    it('imports a heading font once, and only when it differs', () => {
+        const css = themeFile({ ...defaultTheme, font: 'DM Sans', headingFont: 'lora' });
+
+        expect(css.startsWith("@import '@fontsource-variable/dm-sans';\n@import '@fontsource-variable/lora';\n")).toBe(true);
+        expect(css).toContain("--heading-family: 'Lora Variable', Lora, ui-serif");
+        expect(themeFile({ ...defaultTheme, font: 'inter', headingFont: 'inter' })).not.toContain('--heading-family');
+    });
+
+    it('changes nothing for the default style and greys', () => {
+        expect(themeFile(defaultTheme)).not.toMatch(/--(field|card-border|button-radius|muted|chart)/);
+        expect(themeFile({ ...defaultTheme, style: 'arc', base: 'slate', chart: '#ffd400' })).toMatch(/--muted: hsl\(216 18% 96%\)[^]*--button-radius: 9999px[^]*--chart: #/);
+    });
+});
+
+describe('preset codes', () => {
+    const custom = { ...defaultDesign, primary: '#0a5cff', primaryText: 'black' as const, chart: '#000001', headingFont: 'lora', font: 'inter', radius: 32, height: 72, density: 'compact' as const, loader: 'bounce' as const };
+
+    it('hold a whole design', () => {
+        for (const design of [defaultDesign, custom, { ...custom, primary: colors.rose }, { ...custom, chart: undefined }]) {
+            expect(decodePreset(encodePreset(design))).toMatchObject(design);
+        }
+
+        expect(encodePreset({ ...custom, primary: '#ABC' })).toBe(encodePreset({ ...custom, primary: '#aabbcc' }));
+    });
+
+    // Codes that people have saved must keep opening the same design.
+    it('never change their meaning', () => {
+        expect(encodePreset(defaultDesign)).toBe('a5hxZGs5B');
+        expect(encodePreset(custom)).toBe('aMxWNLGAPntU4121111');
+    });
+
+    it('are refused when wrong', () => {
+        const code = encodePreset(custom);
+
+        for (const wrong of ['', 'a', 'gold', 'azzzzzzzz', `${code}1`, code.slice(0, -1), `b${code.slice(1)}`, `${code.slice(0, 4)}0${code.slice(5)}`]) {
+            expect(decodePreset(wrong), wrong).toBeUndefined();
+        }
+    });
+});
+
+describe('create', () => {
+    it.each([
+        ['vite', 'src'],
+        ['nuxt', 'app'],
+        ['astro', 'src'],
+    ] as const)('makes a %s project that init accepts', async (template, source) => {
+        const parent = mkdtempSync(join(tmpdir(), 'dunarc-'));
+        const commands: string[][] = [];
+        const cwd = createProject(parent, 'my-app', template, (_, command) => commands.push(command));
+
+        expect(commands).toEqual([[packageManager(), 'install']]);
+        expect(text(cwd, 'package.json')).toContain('"name": "my-app"');
+        expect(text(cwd, '.gitignore')).toContain('node_modules');
+        expect(await init(cwd, initOptions)).toMatchObject({ warnings: [], config: { components: `${source}/components/x`, importPath: '@/components/x' } });
+        expect(() => createProject(parent, 'my-app', template, () => {})).toThrow('already has files');
+    });
+
+    it('starts Laravel from its own Vue kit', () => {
+        const commands: string[][] = [];
+        createProject(mkdtempSync(join(tmpdir(), 'dunarc-')), 'my-app', 'laravel', (_, command) => commands.push(command));
+
+        expect(commands[0]).toEqual(expect.arrayContaining(['composer', 'create-project', 'laravel/vue-starter-kit', 'my-app']));
+    });
+
+    it('uses the package manager that started it', () => {
+        expect(['pnpm/10.0.0 npm/?', 'yarn/4.0.0', 'bun/1.2.0', 'npm/11.0.0', ''].map((agent) => packageManager(agent))).toEqual(['pnpm', 'yarn', 'bun', 'npm', 'npm']);
+    });
+
+    it('refuses names that are not safe as a folder', () => {
+        expect(['my-app', 'shop2', '../x', 'My App', '-x', 'a;b'].map(isProjectName)).toEqual([true, true, false, false, false, false]);
     });
 });
 
@@ -166,6 +249,15 @@ describe('init', () => {
         expect(text(cwd, 'resources/css/app.css').match(/--font-sans: var\(--font-family\)/g)).toHaveLength(1);
         expect(text(cwd, 'resources/css/x/theme.css')).toContain(':root:root {');
         expect(text(cwd, 'resources/css/x/base.css')).toContain(':root.dark {');
+    });
+
+    it('finds older Nuxt projects, and says which setting is missing', async () => {
+        const cwd = mkdtempSync(join(tmpdir(), 'dunarc-'));
+        write(cwd, 'package.json', JSON.stringify({ dependencies: { nuxt: '^3.0.0', tailwindcss: '^4.0.0' } }));
+        write(cwd, 'assets/main.css', "@import 'tailwindcss';\n");
+
+        expect(await init(cwd, initOptions)).toMatchObject({ config: { components: 'components/x' }, warnings: [expect.stringContaining("path: '~/components/x'")] });
+        expect(text(cwd, 'components/x/config.ts')).toContain('linkComponent: NuxtLink,');
     });
 
     it('stops on Tailwind 3 before writing anything', async () => {

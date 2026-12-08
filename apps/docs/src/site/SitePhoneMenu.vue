@@ -21,7 +21,7 @@ const { preference, setPreference } = useTheme();
 const pages = [
     { label: 'Components', href: '/components' },
     { label: 'Docs', href: '/docs' },
-    { label: 'Theme editor', href: '/themes' },
+    { label: 'Create', href: '/create' },
     { label: 'GitHub', href: GITHUB },
 ];
 const modes = [

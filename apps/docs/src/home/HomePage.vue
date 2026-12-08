@@ -26,7 +26,7 @@ const stats = [
 ];
 const questions = [
     { question: 'Is it free?', answer: 'Yes. It has the MIT licence, so you can use it in personal, company and client projects.' },
-    { question: 'Do I need Laravel?', answer: 'No. It works in any Vue 3 project with Tailwind 4. In Laravel projects it also adds the matching PHP files.' },
+    { question: 'Do I need Laravel?', answer: 'No. It works in any Vue 3 project with Tailwind 4, including Vite, Nuxt and Astro. In Laravel projects it also adds the matching PHP files.' },
     { question: 'Can I change a component?', answer: 'Yes. The code is copied into your project, and updates keep your edits.' },
     { question: 'Which AI tools does it work with?', answer: 'All the common ones, such as Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI. They all use the same skill, which is added to your project when you set it up.' },
 ];

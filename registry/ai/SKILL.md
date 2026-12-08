@@ -36,6 +36,7 @@ import { XButton } from '@/components/x/button';
 - Never use `window.alert`, `window.confirm` or `window.prompt`. Use `useXConfirm` before anything that cannot be undone, `useXConfirmPopup` for a small question beside a button, and `useXToast` for the result of an action.
 - Every form uses `useXForm` from `form`, with a Zod schema, and has matching rules on the server.
 - Links are `XLink`. It uses the project's router, and plain links for other sites.
+- In an Astro project, build interactive pages in one Vue file and show it with `client:load`. Put `XToaster` and `XConfirmHost` in the layout with `client:load` too.
 - Pages with data handle four states: loading, empty, error and filled.
 - Change one instance with props first, then `class`. For a project-wide change, edit the component or wrap it.
 

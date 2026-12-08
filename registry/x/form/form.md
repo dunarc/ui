@@ -33,7 +33,7 @@ Fields stay quiet until the form is submitted. Then every mistake shows under it
 
 **With Inertia** it is Inertia's `useForm`, so `post`, `put`, `reset`, `transform`, `isDirty` and the rest all work. `fields` is an object, not a function. Zod only checks: the form sends what was typed, so use `transform` to change it.
 
-**In plain Vue** send it yourself. `values` has Zod's changes, such as `trim`. `processing` is true until your function finishes:
+**Without Inertia** send it yourself. `values` has Zod's changes, such as `trim`. `processing` is true until your function finishes:
 
 ```ts
 const save = () =>

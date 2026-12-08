@@ -18,7 +18,7 @@ export const xButtonVariants = cva(
                 md: 'h-control gap-2 px-[calc(var(--control-x)*1.5)] text-sm',
                 lg: 'h-control-lg gap-2.5 px-[calc(var(--control-x)*2)] text-base',
             },
-            shape: { default: 'rounded-lg', pill: 'rounded-pill' },
+            shape: { default: 'rounded-button', pill: 'rounded-pill' },
             icon: { true: 'px-0', false: '' },
             block: { true: 'w-full', false: '' },
         },
@@ -40,7 +40,7 @@ export const xButtonVariants = cva(
             { severity: 'neutral', scheme: 'ghost', class: 'text-muted-foreground hover:bg-muted hover:text-foreground' },
             { severity: 'neutral', scheme: 'link', class: 'text-muted-foreground hover:text-foreground' },
             // The full radius would turn such a low button into a pill.
-            { shape: 'default', size: 'xs', class: 'rounded-md' },
+            { shape: 'default', size: 'xs', class: 'rounded-button-xs' },
             { icon: true, size: 'xs', class: 'w-control-xs' },
             { icon: true, size: 'sm', class: 'w-control-sm' },
             { icon: true, size: 'md', class: 'w-control' },

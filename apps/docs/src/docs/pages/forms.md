@@ -56,7 +56,7 @@ Leave checks such as "already taken" to the server. Its message shows under the 
 
 ## Without Inertia
 
-In plain Vue you send the form yourself. `processing` is true until your function finishes:
+Without Inertia you send the form yourself. `processing` is true until your function finishes:
 
 ```ts
 const save = () =>

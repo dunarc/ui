@@ -118,7 +118,7 @@ function use(color: string): void {
                 prioritize-position
                 :collision-padding="8"
                 :aria-label="title"
-                :class="cn(menuClass, 'max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-3.5')"
+                :class="cn('x-color-panel', menuClass, 'max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-3.5')"
                 @escape-key-down="cancel"
             >
                 <XColorPanel v-model="model" :title="title" :alpha="alpha" :swatches="swatches" @done="use">

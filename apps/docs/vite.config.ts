@@ -80,7 +80,7 @@ const markdownPages: Plugin = {
 /** One flat file per page, so the host serves /components and not /components.html. */
 const ssgOptions: ViteSSGOptions = {
     dirStyle: 'flat',
-    includedRoutes: () => ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...docs, '/themes', '/404'],
+    includedRoutes: () => ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...docs, '/create', '/404'],
     // These parts of a page wait until they are on screen, so their scripts must not be fetched early.
     onPageRendered: (_, html) => html.replace(/<link rel="modulepreload"[^>]*\/(?:Bento|Home|Tiles)\w+-[^>]*>/g, ''),
 };

@@ -6,7 +6,7 @@ const twMerge = extendTailwindMerge({
     extend: {
         theme: {
             spacing: ['control', 'control-xs', 'control-sm', 'control-lg', 'control-x', 'control-icon', 'control-inset'],
-            radius: ['card', 'pill'],
+            radius: ['card', 'pill', 'button', 'button-xs'],
         },
     },
 });
