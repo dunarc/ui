@@ -27,7 +27,7 @@ const props = withDefaults(
 defineSlots<{ [name: string]: (props: { item: XTabsItem }) => unknown }>();
 
 const listClasses = {
-    pill: 'min-h-control gap-1 rounded-lg border border-border bg-card p-1',
+    pill: 'min-h-control scroll-p-1 gap-1 rounded-lg border border-border bg-card p-1',
     underline: 'gap-6 border-b border-border',
     ghost: 'gap-1',
 };

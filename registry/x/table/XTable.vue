@@ -9,7 +9,7 @@ import { XChip } from '@/components/x/chip';
 import { XDropdownMenu, XDropdownMenuCheckbox, XDropdownMenuLabel, XDropdownMenuRadio } from '@/components/x/dropdown-menu';
 import { XEmptyState } from '@/components/x/empty-state';
 import { XInput } from '@/components/x/input';
-import { focusClass } from '@/components/x/lib/control';
+import { focusClass, scrollFocusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XPagination } from '@/components/x/pagination';
 import { XSkeleton } from '@/components/x/skeleton';
@@ -166,7 +166,7 @@ watch(lastPage, leaveEmptyPage);
 </script>
 
 <template>
-    <section :aria-busy="loading || table.loading || undefined" :class="cn('x-table min-w-0 overflow-hidden rounded-card border border-card-border bg-card text-card-foreground', props.class)">
+    <section :aria-busy="loading || table.loading || undefined" :class="cn('x-table min-w-0 overflow-hidden rounded-card border border-card-border bg-card text-card-foreground', scrollFocusClass, props.class)">
         <div v-if="title || searchOptions || table.filters.length || hideable.length || sortable.length || $slots.toolbar" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
             <h2 v-if="title" class="shrink-0 text-base font-semibold">{{ title }}</h2>
             <div v-if="searchOptions" class="min-w-0 flex-1 lg:max-w-md">
@@ -214,7 +214,7 @@ watch(lastPage, leaveEmptyPage);
             <template v-if="$slots.empty" #action><slot name="empty" /></template>
         </XEmptyState>
 
-        <div v-else role="region" tabindex="0" :aria-label="title ?? itemLabel" :class="cn('overflow-x-auto transition-opacity', focusClass, 'focus-visible:-outline-offset-2', table.loading && 'pointer-events-none opacity-50')">
+        <div v-else role="region" tabindex="0" data-scroll :aria-label="title ?? itemLabel" :class="cn('overflow-x-auto outline-none transition-opacity', table.loading && 'pointer-events-none opacity-50')">
             <table role="table" :aria-label="title ?? itemLabel" class="block w-full border-collapse lg:table">
                 <thead role="rowgroup" class="hidden lg:table-header-group">
                     <tr role="row" class="border-b border-border text-xs text-muted-foreground">

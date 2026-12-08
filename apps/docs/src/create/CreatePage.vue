@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { focusClass } from '@/components/x/lib/control';
+import { focusClass, scrollFocusClass } from '@/components/x/lib/control';
 import { decodePreset, encodePreset, type Design } from '../../../../packages/cli/src/preset';
 import { brand } from '../site/brand';
 import { usePageHead } from '../site/head';
@@ -81,8 +81,8 @@ usePageHead({ title: 'Create', description: 'Design your own Vue component libra
 
         <DesignPanel v-model="design" :code="code" :can-undo="at > 0 || code !== past[at]" :can-redo="at < past.length - 1 && code === past[at]" @undo="move(-1)" @redo="move(1)" @create="creating = true" />
 
-        <section aria-label="Preview" class="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-3xl border border-border md:rounded-[1.75rem]">
-            <div class="theme-scope h-full scrollbar-none overflow-auto overscroll-contain bg-muted font-sans text-foreground dark:bg-background" tabindex="0" role="group" aria-label="Example cards">
+        <section aria-label="Preview" :class="['relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-3xl border border-border md:rounded-[1.75rem]', scrollFocusClass]">
+            <div class="theme-scope h-full scrollbar-none overflow-auto overscroll-contain bg-muted font-sans text-foreground outline-none dark:bg-background" tabindex="0" data-scroll role="group" aria-label="Example cards">
                 <component :is="previews[preview]" :loader="design.loader" />
             </div>
             <div role="group" aria-label="Choose a preview" class="absolute end-3 bottom-3 flex gap-0.5 rounded-lg border border-border bg-card p-1 shadow-menu md:end-5 md:bottom-5">

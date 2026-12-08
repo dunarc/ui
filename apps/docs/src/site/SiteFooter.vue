@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { focusClass } from '@/components/x/lib/control';
 import { XLink } from '@/components/x/link';
 import { GITHUB, NPM } from './links';
 import SiteLogo from './SiteLogo.vue';
@@ -19,7 +20,7 @@ const columns = [
             </div>
             <nav v-for="column in columns" :key="column.title" :aria-label="column.title" class="flex flex-col gap-3 text-sm">
                 <p class="font-semibold">{{ column.title }}</p>
-                <XLink v-for="link in column.links" :key="link.label" :href="link.href" :external="link.href.startsWith('http')" class="text-muted-foreground transition-colors hover:text-foreground">{{ link.label }}</XLink>
+                <XLink v-for="link in column.links" :key="link.label" :href="link.href" :external="link.href.startsWith('http')" :class="['rounded-sm text-muted-foreground transition-colors hover:text-foreground', focusClass]">{{ link.label }}</XLink>
             </nav>
         </div>
     </footer>

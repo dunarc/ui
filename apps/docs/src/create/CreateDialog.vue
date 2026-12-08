@@ -5,6 +5,7 @@ import { XButton } from '@/components/x/button';
 import { copyToClipboard } from '@/components/x/code-block/clipboard';
 import { XDialog } from '@/components/x/dialog';
 import { focusClass } from '@/components/x/lib/control';
+import { cn } from '@/components/x/lib/utils';
 import { XSwitch } from '@/components/x/switch';
 import type { Design } from '../../../../packages/cli/src/preset';
 import type { Template } from '../../../../packages/cli/src/create';
@@ -30,7 +31,7 @@ const tabs = [...managers.map((value) => ({ value, label: value as string })), {
 const project = computed(() => ({ isNew: isNew.value, template: template.value, all: all.value }));
 const lines = computed(() => (tab.value === 'prompt' ? [projectPrompt(props.design, project.value)] : projectCommands(props.design, project.value, tab.value)));
 
-const tabClass = ['rounded-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground', focusClass, 'focus-visible:-outline-offset-2'];
+const tabClass = cn('rounded-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground', focusClass, 'focus-visible:-outline-offset-2');
 
 const copied = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;

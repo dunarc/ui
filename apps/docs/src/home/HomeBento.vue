@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
 import { focusClass } from '@/components/x/lib/control';
+import { cn } from '@/components/x/lib/utils';
 import { XProgress } from '@/components/x/progress';
 import { XSwitch } from '@/components/x/switch';
 import { brand, brandColours } from '../site/brand';
@@ -39,7 +40,7 @@ const checked = ref(true);
                     <div :class="['flex w-max animate-slide hover:paused focus-within:paused', index === 1 && 'direction-reverse']">
                         <ul v-for="copy in 2" :key="copy" class="flex" :inert="copy === 2">
                             <li v-for="(component, position) in row" :key="component.name" class="pe-2.5">
-                                <RouterLink :to="component.href" :class="['inline-flex min-h-10 items-center rounded-lg bg-muted px-4 text-sm whitespace-nowrap transition-colors hover:bg-border hover:text-foreground', position % 4 !== 1 && 'text-muted-foreground', focusClass, 'focus-visible:-outline-offset-2']">{{ component.title }}</RouterLink>
+                                <RouterLink :to="component.href" :class="cn('inline-flex min-h-10 items-center rounded-lg bg-muted px-4 text-sm whitespace-nowrap transition-colors hover:bg-border hover:text-foreground', position % 4 !== 1 && 'text-muted-foreground', focusClass, 'focus-visible:-outline-offset-2')">{{ component.title }}</RouterLink>
                             </li>
                         </ul>
                     </div>

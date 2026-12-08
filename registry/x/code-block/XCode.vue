@@ -4,7 +4,7 @@ import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { focusClass } from '@/components/x/lib/control';
+import { focusClass, scrollFocusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { copyToClipboard } from './clipboard';
 import type { XCodeToken } from './highlight';
@@ -131,7 +131,7 @@ async function copy(event: MouseEvent): Promise<void> {
 
 <!-- "overflow-clip", because a column layout can squeeze a box with "overflow-hidden" and cut off its last lines. -->
 <template>
-    <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-clip rounded-card border border-border bg-card text-start text-card-foreground', props.class)">
+    <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-clip rounded-card border border-border bg-card text-start text-card-foreground', scrollFocusClass, props.class)">
         <div class="flex min-h-12 items-center gap-2 border-b border-border bg-muted/50 ps-4 pe-2">
             <span v-if="files" class="me-1 hidden shrink-0 gap-1.5 @md:flex" aria-hidden="true"><span v-for="dot in 3" :key="dot" class="size-2.5 rounded-pill bg-border" /></span>
             <SquareTerminal v-else-if="terminal" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
@@ -181,7 +181,8 @@ async function copy(event: MouseEvent): Promise<void> {
             :key="activeTab"
             v-bind="tabs.length ? { value: activeTab } : { role: 'group', tabindex: 0, 'aria-labelledby': titleId }"
             dir="ltr"
-            :class="cn('overflow-x-auto', focusClass, 'focus-visible:-outline-offset-2')"
+            data-scroll
+            class="overflow-x-auto outline-none"
         >
             <!-- Lines are joined by real line breaks, so selected code pastes correctly. -->
             <pre class="w-max min-w-full py-3.5 font-mono text-[0.8125rem] leading-[1.75]"><code><template v-for="(line, index) in shown" :key="index"><span :class="cn('inline-block min-h-[1lh] min-w-full border-s-[3px] pe-5 align-top', numbered ? 'ps-2' : 'ps-4', lineClass(line, index + 1))"><span v-if="numbered" class="me-4 inline-block w-8 text-end text-muted-foreground select-none" aria-hidden="true">{{ index + 1 }}</span><span v-if="diff || terminal" :class="cn('inline-block w-[2ch] select-none', line.sign === '+' ? 'text-success-ink' : line.sign === '−' ? 'text-destructive-ink' : 'text-muted-foreground')" aria-hidden="true">{{ line.sign }}</span><template v-if="tokens?.[index]"><span v-for="(token, part) in tokens[index]" :key="part" :style="{ color: token.color }">{{ token.content }}</span></template><span v-else :class="line.output && 'text-muted-foreground'">{{ line.text }}</span></span>{{ index < shown.length - 1 ? '\n' : '' }}</template></code></pre>

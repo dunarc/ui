@@ -83,7 +83,7 @@ const severities: Record<XButtonSeverity, { text: string; label: string }> = {
             <div class="rounded-[1.125rem] border border-border bg-background p-4 font-mono text-[0.8125rem]">
                 <p><span class="text-info-ink">&lt;XButton</span> <span class="text-warning-ink">severity</span>=<span class="text-success-ink">"{{ severity }}<span class="mx-px inline-block h-[1.15em] w-px animate-pulse bg-foreground align-[-0.2em]" />"</span><span class="text-info-ink">&gt;</span></p>
                 <div role="group" aria-label="Values of severity" class="mt-2.5 flex flex-col rounded-[0.875rem] border border-border bg-card p-1.25 shadow-menu">
-                    <button v-for="(option, value) in severities" :key="value" type="button" :aria-pressed="severity === value" :class="['flex min-h-9 items-center justify-between gap-2.5 rounded-[0.625rem] px-2.5 transition-colors hover:bg-muted aria-pressed:bg-muted', focusClass, 'focus-visible:-outline-offset-2']" @click="severity = value">
+                    <button v-for="(option, value) in severities" :key="value" type="button" :aria-pressed="severity === value" :class="cn('flex min-h-9 items-center justify-between gap-2.5 rounded-[0.625rem] px-2.5 transition-colors hover:bg-muted aria-pressed:bg-muted', focusClass, 'focus-visible:-outline-offset-2')" @click="severity = value">
                         {{ value }}<span class="font-sans text-xs text-muted-foreground max-sm:hidden">{{ option.text }}</span>
                     </button>
                 </div>

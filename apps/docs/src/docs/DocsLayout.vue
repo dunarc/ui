@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue';
 import { focusClass } from '@/components/x/lib/control';
+import { cn } from '@/components/x/lib/utils';
 import { menu } from '../site/catalog';
 
 const side = useTemplateRef<HTMLElement>('side');
@@ -25,7 +26,7 @@ onMounted(() => {
                     v-for="page in group.pages"
                     :key="page.href"
                     :to="page.href"
-                    :class="['flex min-h-8.5 items-center rounded-[0.625rem] px-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground', focusClass, 'focus-visible:-outline-offset-2']"
+                    :class="cn('flex min-h-8.5 items-center rounded-[0.625rem] px-3 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground', focusClass, 'focus-visible:-outline-offset-2')"
                 >
                     {{ page.title }}
                 </RouterLink>

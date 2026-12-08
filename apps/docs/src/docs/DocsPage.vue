@@ -52,9 +52,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', follow));
                 <XButton v-if="next" as-child size="sm" severity="secondary" class="ms-auto"><RouterLink rel="next" :to="next.href"><span class="sr-only">Next page: </span>{{ next.title }}<ArrowRight class="size-4" :stroke-width="1.5" /></RouterLink></XButton>
             </nav>
         </article>
-        <nav aria-label="On this page" class="sticky top-0 hidden max-h-dvh w-45 shrink-0 flex-col gap-3 overflow-y-auto py-10 text-sm xl:flex">
+        <nav aria-label="On this page" class="sticky top-0 -mx-2 hidden max-h-dvh w-49 shrink-0 flex-col gap-3 overflow-y-auto px-2 py-10 text-sm xl:flex">
             <p class="font-semibold">On this page</p>
-            <a v-for="item in contents" :key="item.id" :href="`#${item.id}`" :aria-current="active === item.id ? 'location' : undefined" :class="['rounded-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground', focusClass]">{{ item.text }}</a>
+            <a v-for="item in contents" :key="item.id" :href="`#${item.id}`" :aria-current="active === item.id ? 'location' : undefined" :class="['self-start rounded-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground', focusClass]">{{ item.text }}</a>
         </nav>
     </div>
 </template>

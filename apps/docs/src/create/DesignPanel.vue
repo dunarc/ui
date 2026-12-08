@@ -7,6 +7,7 @@ import { copyToClipboard } from '@/components/x/code-block/clipboard';
 import { XDialog } from '@/components/x/dialog';
 import { XInput } from '@/components/x/input';
 import { focusClass, menuClass } from '@/components/x/lib/control';
+import { cn } from '@/components/x/lib/utils';
 import { useMediaQuery } from '@/components/x/lib/media';
 import { decodePreset, type Design } from '../../../../packages/cli/src/preset';
 import SiteGlow from '../site/SiteGlow.vue';
@@ -93,7 +94,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             <div v-for="group in groups" :key="group[0]" class="shrink-0 rounded-[1.25rem] border border-foreground/7 bg-card/80 max-md:contents md:divide-y md:divide-foreground/7 md:overflow-hidden">
                 <div v-for="setting in group" :key="setting" class="group relative flex h-13 shrink-0 items-center transition-colors hover:bg-foreground/5 has-data-[state=open]:bg-foreground/5 max-md:h-14 max-md:w-38 max-md:rounded-[1.125rem] max-md:border max-md:border-foreground/7 max-md:bg-card/80">
                     <PopoverRoot @update:open="$event && titles[setting].endsWith('font') && loadAllFonts()">
-                        <PopoverTrigger :class="['flex h-full min-w-0 flex-1 items-center gap-2 rounded-[1.125rem] px-3.5 text-start', focusClass, 'focus-visible:-outline-offset-3']">
+                        <PopoverTrigger :class="cn('flex h-full min-w-0 flex-1 items-center gap-2 rounded-[1.125rem] px-3.5 text-start', focusClass, 'focus-visible:-outline-offset-3')">
                             <span class="flex min-w-0 flex-1 flex-col leading-tight">
                                 <span class="text-xs text-muted-foreground">{{ titles[setting] }}</span>
                                 <span class="truncate text-sm font-medium">{{ shown(design, setting) }}</span>

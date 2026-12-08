@@ -87,7 +87,7 @@ onBeforeUnmount(() => observer?.disconnect());
                     <DialogClose as-child><XButton icon size="sm" severity="neutral" scheme="ghost" aria-label="Close"><X class="size-4" :stroke-width="1.5" /></XButton></DialogClose>
                 </div>
                 <div class="relative min-h-0 flex-1 bg-muted">
-                    <div ref="stage" tabindex="0" role="group" aria-label="Preview" class="flex size-full overflow-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+                    <div ref="stage" tabindex="0" role="group" aria-label="Preview" class="flex size-full overflow-auto rounded-b-card p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
                         <img v-if="kind === 'image'" :key="item.id" :src="item.url" :alt="item.name" class="m-auto block max-w-none shrink-0 object-contain" :style="{ width: `${box.width}px`, height: `${box.height}px` }" @error="failed = true" />
                         <XPdfPage v-else-if="kind === 'pdf'" :url="item.url" :page="page" v-bind="box" @loaded="pages = $event" @failed="failed = true" />
                         <XEmptyState v-else variant="fill" :icon="FileText" title="No preview for this file" :description="item.downloadUrl ? 'Download it to open it.' : undefined" />

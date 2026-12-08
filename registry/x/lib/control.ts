@@ -16,6 +16,9 @@ export const bareInputClass =
 /** Keyboard focus for small parts that have no border to change. */
 export const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
+/** For a rounded box around a part that scrolls. Mark that part with data-scroll, and the ring follows the corners of the box. */
+export const scrollFocusClass = 'has-[>[data-scroll]:focus-visible]:outline-2 has-[>[data-scroll]:focus-visible]:-outline-offset-1 has-[>[data-scroll]:focus-visible]:outline-ring';
+
 /** Floating panel. The only surface with a shadow. */
 export const menuClass =
     'z-50 rounded-lg border border-border bg-popover text-popover-foreground shadow-menu outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in motion-reduce:animate-none';
