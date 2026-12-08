@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+    - type: input
+      id: component
+      attributes:
+          label: Component or command
+          placeholder: Drawer, or npx dunarc update
+      validations:
+          required: true
+    - type: textarea
+      id: problem
+      attributes:
+          label: What happens?
+          description: Also say what you expected. Screenshots help.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: How can we repeat it?
+          description: The steps, with a small code example or a link to a project.
+      validations:
+          required: true
+    - type: textarea
+      id: versions
+      attributes:
+          label: Versions
+          description: The dunarc version (npx dunarc --version), your framework and your browser.
+          placeholder: dunarc 0.1.0, Laravel with Inertia, Chrome on macOS
+      validations:
+          required: true
