@@ -1,6 +1,7 @@
 import { Bell, Compass, LayoutGrid, PanelRight, Rows3, TextCursorInput } from '@lucide/vue';
 import type { Component } from 'vue';
 import registry from '../../../../registry/registry.json';
+import { installNames, installPath, installs } from '../docs/installs';
 import { titleOf } from './title';
 
 const icons: Record<string, Component> = {
@@ -26,9 +27,8 @@ export const categories = Object.entries(icons).map(([title, icon]) => ({
 
 const inGroup = (title: string) => components.filter((component) => component.category === title);
 
-/** Pages of the "Start" group, in reading order. */
-export const docsPages = [
-    { title: 'Get started', href: '/docs' },
+/** Pages of the "Guides" group, in reading order. */
+export const guidePages = [
     { title: 'Themes', href: '/docs/themes' },
     { title: 'Project settings', href: '/docs/settings' },
     { title: 'Forms and validation', href: '/docs/forms' },
@@ -38,7 +38,8 @@ export const docsPages = [
 
 /** Every page in the side menu. "Previous" and "next" follow the same order. */
 export const menu = [
-    { title: 'Start', pages: docsPages },
+    { title: 'Start', pages: [{ title: 'Get started', href: '/docs' }, ...installNames.map((name) => ({ title: installs[name], href: installPath(name) }))] },
+    { title: 'Guides', pages: guidePages },
     ...['Overlays', 'Navigation', 'Form fields', 'Data display', 'Feedback and status', 'Layout and type'].map((title) => ({ title, pages: inGroup(title).map((component) => ({ title: component.title, href: component.href })) })),
 ];
 

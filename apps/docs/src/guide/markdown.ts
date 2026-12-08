@@ -2,7 +2,7 @@ import { SITE } from '../site/links';
 import type { Guide, GuideBlock, GuidePart } from './types';
 
 /** Pages that have a Markdown version: the docs and every component. */
-const hasMarkdown = /^\/(docs(\/[\w-]+)?|components\/[\w-]+)$/;
+const hasMarkdown = /^\/(docs(\/[\w-]+){0,2}|components\/[\w-]+)$/;
 
 /** A link inside the site leads to the Markdown version of that page, so an AI tool can read on. */
 const address = (href: string) => (href.startsWith('/') ? `${SITE}${href}${hasMarkdown.test(href) ? '.md' : ''}` : href);

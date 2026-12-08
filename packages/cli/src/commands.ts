@@ -83,7 +83,7 @@ function install(cwd: string, config: Config, selected: RegistryItem[], extra: R
     }
 }
 
-/** The names dunarc.json tracks files under. Core includes the tokens and the AI guidelines. */
+/** The names dunarc.config.json tracks files under. Core includes the tokens and the AI guidelines. */
 function fileKeys(config: Config, item: RegistryItem): string[] {
     return [
         ...item.files,

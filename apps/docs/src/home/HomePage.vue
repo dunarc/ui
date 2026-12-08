@@ -68,10 +68,10 @@ usePageHead({
                 </span>
             </h1>
             <p class="max-w-150 text-lg leading-[1.55] text-pretty text-foreground/80">Add only what a project needs. Set the brand in one file. Let your AI tool build the pages, with code that stays in your project.</p>
-            <button type="button" :class="['mt-2 flex min-h-15 w-full max-w-105 items-center gap-3 rounded-[1.25rem] border border-border-strong/70 bg-card py-1.5 ps-5 pe-1.5 text-muted-foreground transition-colors hover:border-border-strong', focusClass]" @click="searching = true">
-                <Search class="size-5" :stroke-width="1.5" aria-hidden="true" />
-                <span class="flex-1 text-start">Search {{ components.length }} components</span>
-                <span class="flex min-h-12 items-center rounded-[0.9375rem] bg-primary px-5 text-[0.9375rem] font-medium text-primary-foreground" aria-hidden="true">Search</span>
+            <button type="button" :class="['mt-2 flex min-h-15 w-full max-w-105 items-center gap-3 rounded-[1.25rem] border border-border-strong/70 bg-card py-1.5 ps-5 pe-1.5 text-muted-foreground transition-colors hover:border-border-strong max-sm:gap-2.5 max-sm:ps-4 max-sm:text-[0.9375rem]', focusClass]" @click="searching = true">
+                <Search class="size-5 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+                <span class="min-w-0 flex-1 truncate text-start">Search {{ components.length }} components</span>
+                <span class="flex min-h-12 items-center rounded-[0.9375rem] bg-primary px-5 text-[0.9375rem] font-medium text-primary-foreground max-sm:px-4 max-[22.25rem]:hidden" aria-hidden="true">Search</span>
             </button>
             <CommandLine command="npx dunarc init" />
         </section>

@@ -1,5 +1,7 @@
 import type { Template } from '../../../../packages/cli/src/create';
 import { defaultTheme, themeFile } from '../../../../packages/cli/src/theme';
+import { SITE } from '../site/links';
+import { installNames, installPath, installTitle, type Install } from './installs';
 
 /** The text of "Get started", for the page and its Markdown version. */
 export const intro = 'From a new or existing project to your first page.';
@@ -7,7 +9,6 @@ export const intro = 'From a new or existing project to your first page.';
 type Code = { filename: string; lang: string; code: string };
 
 type Framework = {
-    name: string;
     about: string;
     /** What a new project needs on your computer. */
     newProject: string;
@@ -31,7 +32,6 @@ import { XButton } from '@/components/x/button';
 
 export const frameworks: Record<Template, Framework> = {
     laravel: {
-        name: 'Laravel',
         about: 'Laravel with Inertia, Vue 3 and Tailwind 4.',
         newProject: 'You need PHP and Composer on your computer.',
         existing: 'Run this in a Laravel project with Inertia, Vue 3 and Tailwind 4. Laravel’s own Vue starter kit has all of them.',
@@ -40,7 +40,6 @@ export const frameworks: Record<Template, Framework> = {
         folders: ['resources/css', 'resources/js'],
     },
     vite: {
-        name: 'Vite',
         about: 'A regular Vue 3 application with Vite and Tailwind 4.',
         newProject: 'You need Node on your computer.',
         existing: 'Run this in a Vue 3 project with Tailwind 4. “@” must point at your src folder, here and under “paths” in tsconfig.json:',
@@ -50,7 +49,6 @@ export const frameworks: Record<Template, Framework> = {
         folders: ['src', 'src'],
     },
     nuxt: {
-        name: 'Nuxt',
         about: 'Nuxt 4 with Vue 3 and Tailwind 4.',
         newProject: 'You need a recent version of Node on your computer.',
         existing: 'Run this in a Nuxt project with Tailwind 4. It also needs this setting, so Nuxt finds each component once:',
@@ -60,7 +58,6 @@ export const frameworks: Record<Template, Framework> = {
         folders: ['app/assets/css', 'app'],
     },
     astro: {
-        name: 'Astro',
         about: 'Astro pages with Vue 3 components and Tailwind 4.',
         newProject: 'You need a recent version of Node on your computer.',
         existing: 'Run this in an Astro project with the Vue integration and Tailwind 4. “@” must point at your src folder:',
@@ -77,7 +74,14 @@ export const frameworks: Record<Template, Framework> = {
 
 export const templates = Object.keys(frameworks) as Template[];
 
-export const manual = { name: 'Manual', about: 'Any Vue 3 project, set up by hand without the init command.' };
+/** For the page that comes before choosing one. */
+export const anyFramework = {
+    about: 'Choose what you build with, or follow these steps in any of them.',
+    newProject: 'It asks what you want to build with.',
+    existing: 'Run this in the main folder of a project with Vue 3 and Tailwind 4. Vite, Nuxt and Astro each need one setting, which their page shows.',
+};
+
+export const manualAbout = 'Any Vue 3 project, set up by hand without the init command.';
 
 type ManualStep = { id: string; title: string; text: string; link?: { text: string; href: string }; codes?: Code[]; command?: string };
 
@@ -123,12 +127,12 @@ export const manualSteps: ManualStep[] = [
         ],
     },
     {
-        id: 'create-dunarc-json',
-        title: 'Create dunarc.json',
+        id: 'create-the-config-file',
+        title: 'Create dunarc.config.json',
         text: 'Put this in the main folder of your project. It tells the add and update commands where your files are, so change the paths if yours are different.',
         codes: [
             {
-                filename: 'dunarc.json',
+                filename: 'dunarc.config.json',
                 lang: 'json',
                 code: '{\n    "laravel": false,\n    "css": "src/style.css",\n    "components": "src/components/x",\n    "importPath": "@/components/x",\n    "installed": {}\n}',
             },
@@ -142,7 +146,7 @@ export const manualSteps: ManualStep[] = [
     },
 ];
 
-export const createCommand = (template: Template): string => `npx dunarc create my-app --${template}`;
+export const createCommand = (template?: Template): string => `npx dunarc create my-app${template ? ` --${template}` : ''}`;
 
 export const setUp = { title: 'Set up your project', newText: 'This makes a my-app folder with your theme, the project settings and the AI skill in it.', initCommand: 'npx dunarc init' };
 
@@ -163,34 +167,38 @@ export function projectFiles(template: Template): string {
 }
 
 const fence = (lang: string, code: string): string => `\`\`\`${lang}\n${code}\n\`\`\``;
-const each = (write: (template: Template) => string[]): string[] => templates.flatMap((template) => [`### ${frameworks[template].name}`, ...write(template)]);
+const manualMarkdown = manualSteps.flatMap(({ title, text, link, codes = [], command }, index) => [
+    `## ${index + 1}. ${title}`,
+    link ? `${text} [${link.text}](${link.href}).` : text,
+    ...codes.flatMap(({ filename, lang, code }) => [`${filename}:`, fence(lang, code)]),
+    ...(command ? [fence('bash', command)] : []),
+]);
 
-export const startMarkdown = [
-    '# Get started',
-    intro,
-    templates.map((template) => `- ${frameworks[template].name}: ${frameworks[template].about}`).join('\n'),
-    `## 1. ${setUp.title}`,
-    `For a new project, choose one of these. ${setUp.newText} Design it first on the [Create page](https://ui.dunarc.com/create) if you like.`,
-    fence('bash', templates.map(createCommand).join('\n')),
-    `For an existing project, run this in its main folder:`,
-    fence('bash', setUp.initCommand),
-    ...each((template) => {
-        const { existing, setting } = frameworks[template];
+/** Get started, or the page of one installation. */
+export function startMarkdown(name?: Install): string {
+    const template = name === 'manual' ? 'vite' : name;
+    const framework = template ? frameworks[template] : undefined;
+    const { about, newProject, existing } = framework ?? anyFramework;
 
-        return [existing, ...(setting ? [fence(setting.lang, setting.code)] : [])];
-    }),
-    ...steps.map((step, index) => `## ${index + 2}. ${step.title}\n\n${step.text}\n\n${fence(step.prompt ? 'md' : 'bash', step.command)}`),
-    `## ${manual.name}\n\n${manual.about}`,
-    ...manualSteps.map(({ title, text, link, codes = [], command }, index) =>
-        [
-            `### ${index + 1}. ${title}`,
-            link ? `${text} [${link.text}](${link.href}).` : text,
-            ...codes.map(({ filename, lang, code }) => `${filename}:\n\n${fence(lang, code)}`),
-            ...(command ? [fence('bash', command)] : []),
-        ].join('\n\n'),
-    ),
-    '## Use a component',
-    ...each((template) => [frameworks[template].use, fence(frameworks[template].page.lang, frameworks[template].page.code)]),
-    '## What you now have',
-    ...each((template) => [fence('bash', projectFiles(template))]),
-].join('\n\n');
+    const parts = [
+        `# ${name ? installTitle(name) : 'Get started'}`,
+        name === 'manual' ? manualAbout : name ? about : intro,
+        ...(name ? [] : [installNames.map((install) => `- [${installTitle(install)}](${SITE}${installPath(install)}.md)`).join('\n')]),
+        ...(name === 'manual'
+            ? manualMarkdown
+            : [
+                  `## 1. ${setUp.title}`,
+                  '### New project',
+                  `${setUp.newText} ${newProject} To design it first, use the [Create page](${SITE}/create).`,
+                  fence('bash', createCommand(template)),
+                  '### Existing project',
+                  existing,
+                  ...(framework?.setting ? [`${framework.setting.filename}:`, fence(framework.setting.lang, framework.setting.code)] : []),
+                  fence('bash', setUp.initCommand),
+                  ...steps.flatMap((step, index) => [`## ${index + 2}. ${step.title}`, step.text, fence(step.prompt ? 'md' : 'bash', step.command)]),
+              ]),
+        ...(framework && template ? ['## Use a component', framework.use, `${framework.page.filename}:`, fence(framework.page.lang, framework.page.code), '## What you now have', fence('bash', projectFiles(template))] : []),
+    ];
+
+    return `${parts.join('\n\n')}\n`;
+}

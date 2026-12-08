@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowRight } from '@lucide/vue';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { XButton } from '@/components/x/button';
 import { focusClass } from '@/components/x/lib/control';
@@ -30,9 +30,6 @@ onMounted(() => {
     follow();
     window.addEventListener('scroll', follow, { passive: true });
 });
-
-// A page can change its headings while it is open.
-watch(() => props.contents, follow, { flush: 'post' });
 
 onBeforeUnmount(() => window.removeEventListener('scroll', follow));
 </script>

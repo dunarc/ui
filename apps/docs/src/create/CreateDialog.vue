@@ -8,7 +8,7 @@ import { focusClass } from '@/components/x/lib/control';
 import { XSwitch } from '@/components/x/switch';
 import type { Design } from '../../../../packages/cli/src/preset';
 import type { Template } from '../../../../packages/cli/src/create';
-import { frameworks, templates } from '../docs/start';
+import { frameworks } from '../docs/start';
 import FrameworkTiles from '../site/FrameworkTiles.vue';
 import SiteGlow from '../site/SiteGlow.vue';
 import { managers, projectCommands, projectPrompt, shown, type Manager } from './design';
@@ -59,7 +59,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                 <button v-for="kind in kinds" :key="kind.label" type="button" :aria-pressed="isNew === kind.value" :class="['h-9 px-3.5 text-sm', tabClass]" @click="isNew = kind.value">{{ kind.label }}</button>
             </div>
             <div v-if="isNew" class="flex flex-col gap-3">
-                <FrameworkTiles v-model="template" :options="templates" class="*:h-24 max-sm:*:h-20 max-sm:*:gap-2" />
+                <FrameworkTiles v-model="template" class="*:h-24 max-sm:*:h-20 max-sm:*:gap-2" />
                 <p class="text-sm text-muted-foreground">{{ frameworks[template].about }}</p>
             </div>
             <p v-else class="text-sm text-muted-foreground">Run this in the main folder of a Laravel, Vite, Nuxt or Astro project that has Vue 3 and Tailwind 4. The command finds out which one it is.</p>

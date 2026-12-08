@@ -264,7 +264,7 @@ describe('init', () => {
         const cwd = project({ 'package.json': JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^3.4.0' } }) });
 
         await expect(init(cwd, initOptions)).rejects.toThrow('Tailwind 4');
-        expect(existsSync(join(cwd, 'dunarc.json'))).toBe(false);
+        expect(existsSync(join(cwd, 'dunarc.config.json'))).toBe(false);
     });
 });
 

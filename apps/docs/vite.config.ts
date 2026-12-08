@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, type Plugin } from 'vite';
 import type { ViteSSGOptions } from 'vite-ssg';
+import { installNames, installPath } from './src/docs/installs';
 import { startMarkdown } from './src/docs/start';
 import { toMarkdown } from './src/guide/markdown';
 import { parseGuide } from './src/guide/parse';
@@ -36,7 +37,8 @@ const guides: Plugin = {
 
 /** Every docs and component page as Markdown, by its address. */
 const markdown: Record<string, () => string> = {
-    '/docs.md': () => `${startMarkdown}\n`,
+    '/docs.md': () => startMarkdown(),
+    ...Object.fromEntries(installNames.map((name) => [`${installPath(name)}.md`, () => startMarkdown(name)])),
     ...Object.fromEntries(
         docs.map((page) => [
             `${page}.md`,
@@ -80,7 +82,7 @@ const markdownPages: Plugin = {
 /** One flat file per page, so the host serves /components and not /components.html. */
 const ssgOptions: ViteSSGOptions = {
     dirStyle: 'flat',
-    includedRoutes: () => ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...docs, '/create', '/404'],
+    includedRoutes: () => ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', '/404'],
     // These parts of a page wait until they are on screen, so their scripts must not be fetched early.
     onPageRendered: (_, html) => html.replace(/<link rel="modulepreload"[^>]*\/(?:Bento|Home|Tiles)\w+-[^>]*>/g, ''),
 };

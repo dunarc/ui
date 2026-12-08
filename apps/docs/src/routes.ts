@@ -1,6 +1,7 @@
 import { defineComponent, h, type Component } from 'vue';
 import type { RouteRecordRaw } from 'vue-router';
 import DocsLayout from './docs/DocsLayout.vue';
+import { installNames, installPath } from './docs/installs';
 import type { Guide } from './guide/types';
 import HomePage from './home/HomePage.vue';
 import { components } from './site/catalog';
@@ -50,11 +51,20 @@ const guideRoutes = Object.entries(pages).map(([file, load]) => {
     };
 });
 
+const installRoutes = installNames.map((name) => ({
+    path: installPath(name),
+    component: async () => {
+        const { default: page } = await import('./docs/StartPage.vue');
+
+        return defineComponent(() => () => h(page, { name }));
+    },
+}));
+
 export const routes: RouteRecordRaw[] = [
     { path: '/', component: HomePage },
     { path: '/components', component: () => import('./components/ComponentsPage.vue') },
     // Fills the window below the header, without a footer.
     { path: '/create', component: () => import('./create/CreatePage.vue'), meta: { fullScreen: true } },
-    { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...guideRoutes, ...componentRoutes] },
+    { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...installRoutes, ...guideRoutes, ...componentRoutes] },
     { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
 ];
