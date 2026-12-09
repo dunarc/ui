@@ -32,6 +32,9 @@ describe('XButton', () => {
         expect(onClick).not.toHaveBeenCalled();
         expect(wrapper.text()).toBe('Save');
         expect(wrapper.attributes('aria-busy')).toBe('true');
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+        // Not disabled, so it keeps keyboard focus while the request runs.
+        expect(wrapper.attributes('disabled')).toBeUndefined();
         expect(wrapper.find('.x-loader--ring').exists()).toBe(true);
         expect(await violations(wrapper.element)).toEqual([]);
     });
@@ -50,6 +53,35 @@ describe('XButton', () => {
         expect(wrapper.classes()).toContain('x-button');
         expect(wrapper.attributes()).toMatchObject({ 'aria-disabled': 'true', tabindex: '-1', href: '/reviews' });
         expect(wrapper.attributes('type')).toBeUndefined();
+    });
+
+    it('confirms success without changing its width or losing its name', async () => {
+        const wrapper = mount(XButton, { props: { success: false }, slots: { default: 'Save changes' } });
+        const status = wrapper.get('[role="status"]');
+
+        expect(status.text()).toBe('');
+        await wrapper.setProps({ success: true });
+
+        expect(status.text()).toBe('Saved');
+        expect(wrapper.attributes()).toHaveProperty('data-success');
+        expect(wrapper.classes()).toContain('bg-success');
+        expect(wrapper.classes()).not.toContain('bg-primary');
+        expect(wrapper.get('.invisible').text()).toBe('Save changes');
+        expect(await violations(wrapper.element)).toEqual([]);
+    });
+
+    it('does not send its form again while loading', async () => {
+        const onSubmit = vi.fn((event: Event) => event.preventDefault());
+        const wrapper = mount({ components: { XButton }, template: '<form @submit="onSubmit"><XButton type="submit" loading>Save</XButton></form>', setup: () => ({ onSubmit }) }, { attachTo: document.body });
+
+        await wrapper.get('button').trigger('click');
+
+        expect(onSubmit).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it('adds no status region unless success is bound', () => {
+        expect(mount(XButton, { slots: { default: 'Save' } }).find('[role="status"]').exists()).toBe(false);
     });
 
     it('lets class override the variant', () => {
@@ -93,6 +125,58 @@ describe('XInput', () => {
 
         expect(wrapper.get('input').attributes('type')).toBe('text');
         expect(button.attributes('aria-label')).toBe('Hide password');
+    });
+
+    it('marks an optional field, and shows a prefix and suffix around the value', async () => {
+        const wrapper = mount(XInput, { props: { label: 'Website', optional: true, prefix: 'https://', suffix: '.com', modelValue: 'example' } });
+
+        expect(wrapper.get('label').text()).toBe('Website(optional)');
+        expect(wrapper.text()).toContain('https://');
+        expect(wrapper.text()).toContain('.com');
+        expect(wrapper.get('input').element.value).toBe('example');
+        expect(wrapper.get('input').classes()).toEqual(expect.arrayContaining(['rounded-s-none', 'rounded-e-none']));
+        expect(await violations(wrapper.element)).toEqual([]);
+    });
+
+    it('clears with a button that only shows when there is something to clear', async () => {
+        const wrapper = mount(XInput, { props: { label: 'Search', clearable: true, modelValue: 'blue' }, attachTo: document.body });
+
+        await wrapper.get('button[aria-label="Clear"]').trigger('click');
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([['']]);
+        expect(wrapper.emitted('clear')).toHaveLength(1);
+        expect(document.activeElement).toBe(wrapper.get('input').element);
+
+        await wrapper.setProps({ modelValue: '' });
+        expect(wrapper.find('button[aria-label="Clear"]').exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it('counts characters next to the hint, and reads the count with the hint', async () => {
+        const wrapper = mount(XInput, { props: { label: 'Short name', hint: 'Shown on invoices.', counter: true, modelValue: 'Northwind' }, attrs: { maxlength: '20' } });
+        const ids = wrapper.get('input').attributes('aria-describedby')!.split(' ');
+
+        expect(ids).toHaveLength(2);
+        expect(wrapper.get(`[id="${ids[1]}"]`).text()).toBe('9 / 20 characters');
+        expect(wrapper.get('input').attributes('maxlength')).toBe('20');
+        expect(await violations(wrapper.element)).toEqual([]);
+    });
+
+    it('shows a lock when read only and a spinner while loading', async () => {
+        const wrapper = mount(XInput, { props: { label: 'Customer ID', readonly: true, clearable: true, modelValue: 'CUS-1042' } });
+
+        expect(wrapper.get('input').attributes('readonly')).toBeDefined();
+        expect(wrapper.find('.lucide-lock').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Clear"]').exists()).toBe(false);
+
+        await wrapper.setProps({ readonly: false, loading: true });
+        expect(wrapper.get('input').attributes('aria-busy')).toBe('true');
+        expect(wrapper.find('.animate-spin').exists()).toBe(true);
+    });
+
+    it('changes height with size', () => {
+        expect(mount(XInput, { props: { size: 'sm', 'aria-label': 'Small' } }).get('input').classes()).toContain('h-control-sm');
+        expect(mount(XInput, { props: { size: 'lg', 'aria-label': 'Large' } }).get('input').classes()).toContain('h-control-lg');
     });
 });
 

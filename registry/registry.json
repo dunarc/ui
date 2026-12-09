@@ -90,11 +90,11 @@
         },
         {
             "name": "avatar-field",
-            "description": "Photo upload with cropping and removal.",
+            "description": "Photo, logo or cover upload with cropping and removal, in six looks, or a preset to pick.",
             "category": "Form fields",
-            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarField.vue", "avatar-field/index.ts", "avatar-field/avatar-field.md"],
+            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarField.vue", "avatar-field/XAvatarFieldCamera.vue", "avatar-field/XAvatarFieldPicture.vue", "avatar-field/index.ts", "avatar-field/presets.ts", "avatar-field/avatar-field.md"],
             "dependencies": {"@lucide/vue": "^1.17.0", "vue-advanced-cropper": "^2.8.9"},
-            "requires": ["avatar", "button", "dialog", "field"]
+            "requires": ["avatar", "button", "dialog", "dropdown-menu", "field"]
         },
         {
             "name": "badge",
@@ -601,7 +601,7 @@
             "category": "Data display",
             "files": ["person-preview/XPersonLabel.vue", "person-preview/XPersonPreview.vue", "person-preview/index.ts", "person-preview/types.ts", "person-preview/person-preview.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
-            "requires": ["avatar", "button", "hover-card", "link"]
+            "requires": ["avatar", "button", "hover-card", "link", "skeleton"]
         },
         {
             "name": "phone-input",
@@ -756,6 +756,14 @@
             "files": ["tabs/XTabs.vue", "tabs/index.ts", "tabs/types.ts", "tabs/tabs.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": []
+        },
+        {
+            "name": "terminal",
+            "description": "What a command is doing, live: output with colours, steps, exit codes and a command line.",
+            "category": "Data display",
+            "files": ["terminal/XTerminal.vue", "terminal/XTerminalRows.vue", "terminal/clipboard.ts", "terminal/index.ts", "terminal/lines.ts", "terminal/types.ts", "terminal/terminal.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button"]
         },
         {
             "name": "textarea",

@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import { Plus } from '@lucide/vue';
-import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
+import { useFakeForm } from '../examples/button/fake-form';
 
-const saving = ref(false);
-
-function save(): void {
-    saving.value = true;
-    setTimeout(() => (saving.value = false), 2000);
-}
+const { form, save } = useFakeForm();
 </script>
 
 <template>
     <div class="flex max-w-md flex-wrap items-center justify-center gap-3">
-        <XButton :loading="saving" @click="save">Save changes</XButton>
+        <XButton :loading="form.processing" :success="form.recentlySuccessful" @click="save">Save changes</XButton>
         <XButton severity="secondary">Preview</XButton>
         <XButton severity="danger">Delete</XButton>
         <XButton severity="neutral" scheme="outline">Cancel</XButton>

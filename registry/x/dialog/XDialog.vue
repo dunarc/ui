@@ -23,7 +23,12 @@ const props = withDefaults(
     { size: 'md', role: 'dialog', ...xConfig.components.dialog },
 );
 
-defineEmits<{ /** Call `preventDefault()` to focus something else than the first field or button. */ openAutoFocus: [event: Event] }>();
+defineEmits<{
+    /** Call `preventDefault()` to focus something else than the first field or button. */
+    openAutoFocus: [event: Event];
+    /** Call `preventDefault()` to send focus somewhere else than the button that opened it, such as when that button is gone. */
+    closeAutoFocus: [event: Event];
+}>();
 
 defineSlots<{
     /** One button that opens the dialog. */
@@ -53,6 +58,7 @@ const sizeClass = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-
                     )
                 "
                 @open-auto-focus="$emit('openAutoFocus', $event)"
+                @close-auto-focus="$emit('closeAutoFocus', $event)"
                 @escape-key-down="guardClose($event, persistent)"
                 @interact-outside="guardClose($event, persistent)"
             >

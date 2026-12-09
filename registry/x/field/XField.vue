@@ -13,6 +13,8 @@ const props = defineProps<{
     /** Replaces the hint while it is set. */
     error?: string;
     required?: boolean;
+    /** Adds "(optional)" after the label. */
+    optional?: boolean;
     /** The control is a set of options, so the label names the set instead of one input. */
     group?: boolean;
     class?: HTMLAttributes['class'];
@@ -36,13 +38,20 @@ const control = computed(() => ({
 <template>
     <div :class="cn('x-field flex w-full min-w-0 flex-col gap-(--field-gap)', props.class)">
         <div v-if="label || $slots['label-aside']" class="flex items-center justify-between gap-3">
-            <XFormLabel v-if="label" :id="labelId" :for="group ? undefined : controlId" :required="required">
+            <XFormLabel v-if="label" :id="labelId" :for="group ? undefined : controlId" :required="required" :optional="optional">
                 {{ label }}
             </XFormLabel>
             <slot name="label-aside" />
         </div>
         <slot :control="control" />
-        <XErrorTip v-if="error" :id="messageId">{{ error }}</XErrorTip>
-        <XFieldHint v-else-if="hint" :id="messageId">{{ hint }}</XFieldHint>
+        <div v-if="$slots['message-aside']" class="flex items-start justify-between gap-3">
+            <XErrorTip v-if="error" :id="messageId">{{ error }}</XErrorTip>
+            <XFieldHint v-else-if="hint" :id="messageId">{{ hint }}</XFieldHint>
+            <slot name="message-aside" />
+        </div>
+        <template v-else>
+            <XErrorTip v-if="error" :id="messageId">{{ error }}</XErrorTip>
+            <XFieldHint v-else-if="hint" :id="messageId">{{ hint }}</XFieldHint>
+        </template>
     </div>
 </template>

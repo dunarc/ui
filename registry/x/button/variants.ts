@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 /** Keyboard focus is a crisp outline, because a border change is invisible on a solid button. */
 export const xButtonVariants = cva(
-    'x-button relative inline-flex shrink-0 items-center justify-center whitespace-nowrap border border-transparent font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:not-data-loading:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    'x-button relative inline-flex shrink-0 items-center justify-center whitespace-nowrap border border-transparent font-medium transition-[color,background-color,border-color,scale] duration-150 active:not-aria-disabled:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:not-data-loading:opacity-50 aria-disabled:pointer-events-none aria-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
     {
         variants: {
             severity: { primary: '', secondary: '', danger: '', neutral: '' },
@@ -10,7 +10,7 @@ export const xButtonVariants = cva(
                 solid: '',
                 outline: 'bg-transparent',
                 ghost: 'bg-transparent',
-                link: 'bg-transparent underline-offset-4 hover:underline',
+                link: 'bg-transparent underline-offset-4 hover:underline active:scale-100',
             },
             size: {
                 xs: 'h-control-xs gap-1.5 px-3 text-xs',
@@ -49,6 +49,14 @@ export const xButtonVariants = cva(
         defaultVariants: { severity: 'primary', scheme: 'solid', size: 'md', shape: 'default', icon: false, block: false },
     },
 );
+
+/** The success state takes over the colours, whatever the severity. */
+export const xButtonSuccess: Record<XButtonScheme, string> = {
+    solid: 'border-transparent bg-success text-success-foreground hover:bg-success',
+    outline: 'border-success-ink/50 text-success-ink hover:bg-success-ink/10',
+    ghost: 'text-success-ink hover:bg-success-ink/10',
+    link: 'text-success-ink',
+};
 
 type Variants = VariantProps<typeof xButtonVariants>;
 

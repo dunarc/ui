@@ -30,6 +30,12 @@ import { XInput } from '@/components/x/input';
 
 Slots: default, `footer`, and `trigger` for one button that opens it.
 
+When it closes, focus goes back to the button that opened it. If that button is gone, such as a Remove button after the thing was removed, call `preventDefault()` in `@close-auto-focus` and focus something else:
+
+```html
+<XDialog v-model:open="removing" title="Remove this photo?" @close-auto-focus="($event) => { $event.preventDefault(); uploadButton?.focus(); }">
+```
+
 ## Footer
 
 Put the main action last, and set `persistent` while it's saving so the dialog can't be closed halfway:

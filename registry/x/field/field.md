@@ -12,10 +12,11 @@ Label, hint and error around a form control. Every form component already includ
 | --- | --- |
 | `label`, `hint`, `error` | Text. `error` replaces `hint` |
 | `required` | Shows the asterisk and sets `aria-required` |
+| `optional` | Adds “(optional)” after the label, for a form where most fields are required |
 | `group` | The control is a set of options. Names the set through `aria-labelledby` |
 | `id` | Control id. Generated when left out |
 
-Slots: default (`{ control }`) and `label-aside` for something opposite the label.
+Slots: default (`{ control }`), `label-aside` for something opposite the label, and `message-aside` for something opposite the hint, such as a character count.
 
 Make sure you bind `control` to your input. It contains the `id` and the ARIA attributes that connect the input to its label, hint and error.
 

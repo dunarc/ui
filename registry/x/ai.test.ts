@@ -326,7 +326,8 @@ describe('XVoiceInput', () => {
         await nextTick();
 
         button('Speak').click();
-        await flushPromises();
+        // Starting waits for the microphone, which can take more than one flush when the machine is busy.
+        await vi.waitFor(() => expect(recognition).toBeDefined());
         recognition!.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'Show every invoice' }], { isFinal: true })] });
         await nextTick();
         expect(wrapper.text()).toContain('Show every invoice');

@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { XAvatarField } from '@/components/x/avatar-field';
+import { useFakeUpload } from '../examples/avatar-field/fake-upload';
 
-const photo = ref<string | null>(null);
-
-function upload(file: File): void {
-    photo.value = URL.createObjectURL(file);
-}
+const { user, form, upload, remove } = useFakeUpload();
 </script>
 
 <template>
     <div class="w-fit">
-        <XAvatarField name="Ada Lovelace" label="Profile photo" :src="photo" @upload="upload" @remove="photo = null" />
+        <XAvatarField label="Profile photo" :name="user.name" :src="user.photo_url" :progress="form.progress?.percentage" :saved="form.recentlySuccessful" @upload="upload" @remove="remove" />
     </div>
 </template>

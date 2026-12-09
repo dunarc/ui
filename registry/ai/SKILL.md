@@ -64,6 +64,7 @@ import { XButton } from '@/components/x/button';
 | A short AI summary on a dashboard | `ai-summary`, kept in a cache and sent as a deferred prop |
 | Speaking instead of typing | `voice-input` |
 | Drawing on a screenshot or photo before sending it | `image-markup`. The chat prompt already opens pictures with it |
+| What a command prints while it runs, such as a deploy, a backup or tests | `terminal`, with Laravel's `response()->stream` and `useStream`. For commands people copy, `code-block` with `terminal` |
 | Several steps in order | `wizard` |
 | A few words on hover | `v-tooltip` from `tooltip`, never `title` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |
