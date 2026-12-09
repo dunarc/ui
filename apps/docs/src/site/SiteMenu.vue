@@ -22,7 +22,7 @@ import { categories, components } from './catalog';
                 </RouterLink>
             </NavigationMenuLink>
             <NavigationMenuLink as-child>
-                <RouterLink to="/components" :class="['group col-span-2 flex min-h-13 items-center justify-center gap-2 rounded-lg text-sm font-medium', focusClass]">
+                <RouterLink to="/components" :class="['group flex min-h-13 items-center justify-center gap-2 rounded-lg text-sm font-medium', categories.length % 2 ? 'rounded-[1.125rem] border border-border' : 'col-span-2', focusClass]">
                     See all {{ components.length }} components<ArrowRight class="size-4 transition-transform group-hover:translate-x-1" :stroke-width="1.5" aria-hidden="true" />
                 </RouterLink>
             </NavigationMenuLink>

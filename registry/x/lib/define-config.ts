@@ -26,6 +26,7 @@ export type XComponentDefaults = {
     };
     filePicker?: { title?: string; /** Largest file, in megabytes. */ maxSize?: number };
     hoverCard?: { side?: Side; align?: Align; /** Milliseconds. */ delay?: number };
+    imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
     /** Also the spinner inside buttons. */
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
     maskInput?: { /** Stands for each character still to type. */ slotChar?: string; /** Empties a half-filled field. */ clearIncomplete?: boolean };

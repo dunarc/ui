@@ -62,6 +62,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `emptyState` | `iconVariant`, `pattern` |
 | `filePicker` | `title`, `maxSize` |
 | `hoverCard` | `side`, `align`, `delay` |
+| `imageMarkup` | `size` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
 | `money` | `empty` |

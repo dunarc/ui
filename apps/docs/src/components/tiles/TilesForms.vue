@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronLeft, ChevronRight, Image, LayoutGrid, Minus, Plus, Upload, User } from '@lucide/vue';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Image, LayoutGrid, Minus, MoveUpRight, PenLine, Plus, Square, Upload, User, X } from '@lucide/vue';
 import { XAvatar } from '@/components/x/avatar';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
@@ -43,4 +43,9 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <span v-else-if="name === 'textarea'" class="h-22 w-4/5 rounded-lg border border-border bg-card p-3.5 text-start text-muted-foreground">Write a note</span>
     <TileField v-else-if="name === 'user-select'" label="Manager" value="Ada Lovelace"><XAvatar decorative colorful size="xs" name="Ada Lovelace" /></TileField>
     <span v-else-if="name === 'value-stepper'" class="flex items-center gap-4"><ChevronLeft class="size-4" :stroke-width="1.5" />December 2026<ChevronRight class="size-4" :stroke-width="1.5" /></span>
+    <span v-else-if="name === 'image-markup'" class="flex w-4/5 flex-col overflow-hidden rounded-lg border border-border bg-card">
+        <span class="relative flex h-20 items-end gap-2 bg-muted px-4 pb-2.5"><span v-for="(height, index) in [40, 60, 50, 85, 55]" :key="index" class="flex-1 rounded-t-sm bg-border-strong" :style="{ height: `${height}%` }" /><span class="absolute top-2 left-[52%] h-11 w-16 rounded-[50%] border-2 border-[#ef4444]" /></span>
+        <span class="flex items-center gap-1 px-2 py-1.5"><span class="flex size-7 items-center justify-center rounded-md bg-foreground text-background"><PenLine class="size-3.5" :stroke-width="1.5" /></span><span class="flex size-7 items-center justify-center"><MoveUpRight class="size-3.5" :stroke-width="1.5" /></span><span class="flex size-7 items-center justify-center"><Square class="size-3.5" :stroke-width="1.5" /></span><span class="ms-auto me-1 size-4 rounded-full bg-[#ef4444]" /></span>
+    </span>
+    <span v-else-if="name === 'voice-input'" class="flex w-4/5 items-center gap-3 rounded-pill border border-border bg-card p-1.5 ps-3.5"><X class="size-4 text-muted-foreground" :stroke-width="1.5" /><span class="flex h-8 flex-1 items-center justify-center gap-0.75"><span v-for="(height, index) in [6, 12, 20, 10, 26, 16, 30, 22, 12, 28, 18, 8, 24, 14, 20, 10]" :key="index" class="w-0.75 rounded-full bg-foreground" :style="{ height: `${height}px` }" /></span><span class="text-xs text-muted-foreground tabular-nums">0:07</span><span class="flex size-8 items-center justify-center rounded-pill bg-primary text-primary-foreground"><Check class="size-4" :stroke-width="1.75" /></span></span>
 </template>

@@ -1,4 +1,4 @@
-import { Bell, Compass, LayoutGrid, PanelRight, Rows3, TextCursorInput } from '@lucide/vue';
+import { Bell, Compass, LayoutGrid, MessagesSquare, PanelRight, Rows3, Sparkles, TextCursorInput } from '@lucide/vue';
 import type { Component } from 'vue';
 import registry from '../../../../registry/registry.json';
 import { installNames, installPath, installs } from '../docs/installs';
@@ -11,6 +11,8 @@ const icons: Record<string, Component> = {
     Overlays: PanelRight,
     Navigation: Compass,
     'Layout and type': LayoutGrid,
+    AI: Sparkles,
+    'AI elements': MessagesSquare,
 };
 
 export const components = registry.items
@@ -40,8 +42,8 @@ export const guidePages = [
 export const menu = [
     { title: 'Start', pages: [{ title: 'Get started', href: '/docs' }, ...installNames.map((name) => ({ title: installs[name], href: installPath(name) }))] },
     { title: 'Guides', pages: guidePages },
-    ...['Overlays', 'Navigation', 'Form fields', 'Data display', 'Feedback and status', 'Layout and type'].map((title) => ({ title, pages: inGroup(title).map((component) => ({ title: component.title, href: component.href })) })),
+    ...['Overlays', 'Navigation', 'Form fields', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Layout and type'].map((title) => ({ title, pages: inGroup(title).map((component) => ({ title: component.title, href: component.href })) })),
 ];
 
 /** The groups as they appear on the components page. */
-export const sections = ['Overlays', 'Form fields', 'Navigation', 'Data display', 'Feedback and status', 'Layout and type'].map((title) => ({ ...categories.find((category) => category.title === title)!, components: inGroup(title) }));
+export const sections = ['Overlays', 'Form fields', 'Navigation', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Layout and type'].map((title) => ({ ...categories.find((category) => category.title === title)!, components: inGroup(title) }));

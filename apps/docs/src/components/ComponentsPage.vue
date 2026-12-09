@@ -14,6 +14,8 @@ const pictures = {
     navigation: lazyPart('navigation', () => import('./tiles/TilesNavigation.vue')),
     'data-display': lazyPart('data-display', () => import('./tiles/TilesData.vue')),
     'feedback-and-status': lazyPart('feedback-and-status', () => import('./tiles/TilesFeedback.vue')),
+    ai: lazyPart('ai', () => import('./tiles/TilesAI.vue')),
+    'ai-elements': lazyPart('ai-elements', () => import('./tiles/TilesChat.vue')),
     'layout-and-type': lazyPart('layout-and-type', () => import('./tiles/TilesLayout.vue')),
 } as Record<string, ReturnType<typeof lazyPart>>;
 

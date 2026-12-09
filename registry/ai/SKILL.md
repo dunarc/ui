@@ -58,6 +58,12 @@ import { XButton } from '@/components/x/button';
 | Suggestions while typing, where any text is allowed | `autocomplete`. Use `combobox` or `select` when the value must be one of the options |
 | Signing up or changing a password, with its rules | `password`, never a plain `input` of type password |
 | A bell, a list of what happened and live alerts | `notifications`, with `XNotificationAlerts` once in the layout |
+| An assistant chat, with answers, reasoning, tools and sources | `ai-chat`. It takes the AI SDK's `useChat` messages as they are, and Laravel AI streams with `usingVercelDataProtocol()` |
+| One part of a chat, such as only the prompt box or the reasoning | The element on its own: `chat-prompt`, `chat-message`, `chat-response`, `chat-reasoning`, `chat-tool`, `chat-confirmation`, `chat-sources`, `chat-actions`, `chat-suggestions`, `chat-plan`, `chat-attachments` or `chat-conversation`. `ai-chat` adds them all |
+| Rewriting a text field with AI, then keeping or undoing it | `ai-writer` |
+| A short AI summary on a dashboard | `ai-summary`, kept in a cache and sent as a deferred prop |
+| Speaking instead of typing | `voice-input` |
+| Drawing on a screenshot or photo before sending it | `image-markup`. The chat prompt already opens pictures with it |
 | Several steps in order | `wizard` |
 | A few words on hover | `v-tooltip` from `tooltip`, never `title` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |

@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, Copy, FileSpreadsheet, FileText, LoaderCircle, Plus, RefreshCw, Search, ShieldQuestionMark, ThumbsDown, ThumbsUp, X } from '@lucide/vue';
+
+defineProps<{ name: string }>();
+</script>
+
+<template>
+    <span v-if="name === 'ai-chat'" class="flex w-4/5 flex-col gap-2.5 text-start text-[0.8125rem]">
+        <span class="self-end rounded-[1rem] rounded-ee-sm bg-muted px-3.5 py-2">Who still owes us?</span>
+        <span>Three customers owe <strong class="font-semibold">$4,400.00</strong>.</span>
+        <span class="flex items-center justify-between rounded-pill border border-border bg-card py-1.5 ps-3.5 pe-1.5 text-muted-foreground">Ask anything<span class="flex size-7 items-center justify-center rounded-pill bg-primary text-primary-foreground"><ArrowUp class="size-3.5" :stroke-width="1.75" /></span></span>
+    </span>
+    <span v-else-if="name === 'chat-actions'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span>Three customers owe $4,400.00.</span>
+        <span class="flex gap-3.5 text-muted-foreground"><Copy class="size-4" :stroke-width="1.5" /><RefreshCw class="size-4" :stroke-width="1.5" /><ThumbsUp class="size-4 text-foreground" :stroke-width="1.5" /><ThumbsDown class="size-4" :stroke-width="1.5" /></span>
+    </span>
+    <span v-else-if="name === 'chat-attachments'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileText class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">contract.pdf</span><span class="text-xs text-muted-foreground">1.2 MB</span></span><X class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
+        <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileSpreadsheet class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">prices.xlsx</span><span class="text-xs text-muted-foreground">84 KB</span></span><X class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
+    </span>
+    <span v-else-if="name === 'chat-confirmation'" class="flex w-4/5 flex-col gap-2.5 rounded-card border border-border bg-card p-3.5 text-start text-[0.8125rem]">
+        <span class="flex items-center gap-2 font-semibold"><ShieldQuestionMark class="size-4" :stroke-width="1.5" />Send 3 reminders?</span>
+        <span class="flex gap-2"><span class="rounded-lg bg-primary px-3 py-1 text-primary-foreground">Send</span><span class="px-2 py-1 text-muted-foreground">Cancel</span></span>
+    </span>
+    <span v-else-if="name === 'chat-conversation'" class="relative flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span class="self-end rounded-[1rem] rounded-ee-sm bg-muted px-3 py-1.5">Who pays late?</span>
+        <span>Blue Harbour, by nine days.</span>
+        <span class="self-end rounded-[1rem] rounded-ee-sm bg-muted px-3 py-1.5">Draft a reminder</span>
+        <span class="absolute -bottom-3 left-1/2 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card"><ArrowDown class="size-3.5" :stroke-width="1.5" /></span>
+    </span>
+    <span v-else-if="name === 'chat-message'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span class="flex items-center gap-1.5 text-muted-foreground"><Search class="size-3.5" :stroke-width="1.5" />Search invoices<span class="ms-auto text-success-ink">Done</span></span>
+        <span>Three customers owe <strong class="font-semibold">$4,400.00</strong>. <span class="rounded-pill bg-muted px-1.5 text-xs">1</span></span>
+    </span>
+    <span v-else-if="name === 'chat-plan'" class="flex w-4/5 flex-col gap-1.5 text-start text-[0.8125rem]">
+        <span class="mb-0.5 flex justify-between font-semibold">Close November<span class="font-normal text-muted-foreground">2 of 3</span></span>
+        <span class="flex items-center gap-2 text-muted-foreground"><CircleCheck class="size-4" :stroke-width="1.5" />Match payments</span>
+        <span class="flex items-center gap-2 text-muted-foreground"><CircleCheck class="size-4" :stroke-width="1.5" />Find unpaid invoices</span>
+        <span class="flex items-center gap-2"><LoaderCircle class="size-4" :stroke-width="1.5" />Write the reminders</span>
+    </span>
+    <span v-else-if="name === 'chat-prompt'" class="flex w-4/5 flex-col gap-3 rounded-[1.25rem] border border-border bg-card p-3 text-start text-[0.8125rem]">
+        <span class="text-muted-foreground">Ask anything</span>
+        <span class="flex items-center justify-between"><Plus class="size-4" :stroke-width="1.5" /><span class="flex size-7 items-center justify-center rounded-pill bg-primary text-primary-foreground"><ArrowUp class="size-3.5" :stroke-width="1.75" /></span></span>
+    </span>
+    <span v-else-if="name === 'chat-reasoning'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span class="flex items-center gap-1.5 text-muted-foreground"><Brain class="size-4" :stroke-width="1.5" />Thought for 4 seconds<ChevronRight class="size-3.5 rotate-90" :stroke-width="1.5" /></span>
+        <span class="border-s-2 border-border ps-3 text-muted-foreground">Look for invoices past their due date, then add them up.</span>
+    </span>
+    <span v-else-if="name === 'chat-response'" class="flex w-4/5 flex-col gap-1.5 text-start text-[0.8125rem]">
+        <span>Send reminders to <strong class="font-semibold">two customers</strong>:</span>
+        <span class="ps-3">1. Blue Harbour</span>
+        <span class="ps-3">2. Acme Ltd</span>
+        <span class="rounded-md bg-muted px-2 py-1 font-mono text-xs">Invoice::unpaid()->get();</span>
+    </span>
+    <span v-else-if="name === 'chat-sources'" class="flex w-4/5 flex-col gap-2.5 text-start text-[0.8125rem]">
+        <span>Blue Harbour owes the most. <span class="rounded-pill bg-muted px-1.5 text-xs">1</span></span>
+        <span class="flex flex-wrap gap-1.5"><span class="rounded-pill border border-border bg-card px-2.5 py-1">1. Unpaid invoices</span><span class="rounded-pill border border-border bg-card px-2.5 py-1">2. Balances</span></span>
+    </span>
+    <span v-else-if="name === 'chat-suggestions'" class="flex w-4/5 flex-wrap justify-center gap-1.5 text-[0.8125rem]">
+        <span class="rounded-pill border border-border bg-card px-3 py-1.5">Draft a reminder</span>
+        <span class="rounded-pill border border-border bg-card px-3 py-1.5">Who pays late?</span>
+        <span class="rounded-pill border border-border bg-card px-3 py-1.5">Show it by month</span>
+    </span>
+    <span v-else-if="name === 'chat-tool'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><Search class="size-4" :stroke-width="1.5" /><span class="flex-1 font-medium">Search invoices</span><span class="text-success-ink">Done</span></span>
+        <span class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><LoaderCircle class="size-4" :stroke-width="1.5" /><span class="flex-1 font-medium">Write reminders</span><span class="text-muted-foreground">Running</span></span>
+    </span>
+</template>

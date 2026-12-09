@@ -25,6 +25,30 @@
             "requires": ["card", "countries"]
         },
         {
+            "name": "ai-chat",
+            "description": "A whole assistant chat, made of the chat elements. Works with the AI SDK and Laravel AI.",
+            "category": "AI elements",
+            "files": ["ai-chat/index.ts", "ai-chat/ai-chat.md"],
+            "dependencies": {},
+            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-message", "chat-plan", "chat-prompt", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool"]
+        },
+        {
+            "name": "ai-summary",
+            "description": "A short summary written by AI, with when it was written and what to do next.",
+            "category": "AI",
+            "files": ["ai-summary/XAiSummary.vue", "ai-summary/index.ts", "ai-summary/ai-summary.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "skeleton"]
+        },
+        {
+            "name": "ai-writer",
+            "description": "A text field with Write with AI: improve, shorten or translate, then keep or undo the changes.",
+            "category": "AI",
+            "files": ["ai-writer/XAiDiff.vue", "ai-writer/XAiWriter.vue", "ai-writer/diff.ts", "ai-writer/index.ts", "ai-writer/types.ts", "ai-writer/ai-writer.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "dropdown-menu", "field"]
+        },
+        {
             "name": "alert",
             "description": "Message that stays on the page.",
             "category": "Feedback and status",
@@ -127,6 +151,102 @@
             "files": ["chart/XBarChart.vue", "chart/XChartFrame.vue", "chart/XDonutChart.vue", "chart/XLineChart.vue", "chart/XSeriesChart.vue", "chart/index.ts", "chart/scale.ts", "chart/tooltip.ts", "chart/types.ts", "chart/chart.md"],
             "dependencies": {"@unovis/ts": "^1.8.1", "@unovis/vue": "^1.8.1"},
             "requires": []
+        },
+        {
+            "name": "chat-actions",
+            "description": "Copy, try again and thumbs up or down under an answer.",
+            "category": "AI elements",
+            "files": ["chat-actions/XChatActions.vue", "chat-actions/index.ts", "chat-actions/chat-actions.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "code-block"]
+        },
+        {
+            "name": "chat-attachments",
+            "description": "Files in a message or waiting to be sent, with picture previews.",
+            "category": "AI elements",
+            "files": ["chat-attachments/XChatAttachments.vue", "chat-attachments/files.ts", "chat-attachments/index.ts", "chat-attachments/types.ts", "chat-attachments/chat-attachments.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["file-picker"]
+        },
+        {
+            "name": "chat-confirmation",
+            "description": "Asks for a yes before a tool runs, such as one that sends emails.",
+            "category": "AI elements",
+            "files": ["chat-confirmation/XChatConfirmation.vue", "chat-confirmation/index.ts", "chat-confirmation/types.ts", "chat-confirmation/chat-confirmation.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "chat-conversation",
+            "description": "The scrolling list of messages. Follows new text and brings back the latest message.",
+            "category": "AI elements",
+            "files": ["chat-conversation/XChatConversation.vue", "chat-conversation/index.ts", "chat-conversation/chat-conversation.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "chat-message",
+            "description": "One message, with its text, reasoning, tools, files and sources in order. Takes the AI SDK's messages.",
+            "category": "AI elements",
+            "files": ["chat-message/XChatMessage.vue", "chat-message/index.ts", "chat-message/parts.ts", "chat-message/types.ts", "chat-message/chat-message.md"],
+            "dependencies": {},
+            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "image-markup"]
+        },
+        {
+            "name": "chat-plan",
+            "description": "The steps of a longer task, and which one is being done.",
+            "category": "AI elements",
+            "files": ["chat-plan/XChatPlan.vue", "chat-plan/index.ts", "chat-plan/types.ts", "chat-plan/chat-plan.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": []
+        },
+        {
+            "name": "chat-prompt",
+            "description": "The box people type in, with files, a model menu, the microphone and a stop button.",
+            "category": "AI elements",
+            "files": ["chat-prompt/XChatPrompt.vue", "chat-prompt/index.ts", "chat-prompt/types.ts", "chat-prompt/chat-prompt.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "chat-attachments", "dropdown-menu", "image-markup", "voice-input"]
+        },
+        {
+            "name": "chat-reasoning",
+            "description": "The model's thoughts in a row that opens, with how long it thought.",
+            "category": "AI elements",
+            "files": ["chat-reasoning/XChatReasoning.vue", "chat-reasoning/index.ts", "chat-reasoning/chat-reasoning.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["chat-response"]
+        },
+        {
+            "name": "chat-response",
+            "description": "An answer in Markdown as it arrives, with tables, code and numbered citations. HTML is never run.",
+            "category": "AI elements",
+            "files": ["chat-response/XChatResponse.vue", "chat-response/index.ts", "chat-response/markdown.ts", "chat-response/chat-response.md"],
+            "dependencies": {"marked": "^18.4.1"},
+            "requires": ["chat-sources", "code-block"]
+        },
+        {
+            "name": "chat-sources",
+            "description": "The sources an answer used, and the numbered citations that point to them.",
+            "category": "AI elements",
+            "files": ["chat-sources/XChatCitation.vue", "chat-sources/XChatSources.vue", "chat-sources/index.ts", "chat-sources/types.ts", "chat-sources/chat-sources.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["hover-card"]
+        },
+        {
+            "name": "chat-suggestions",
+            "description": "Questions people can ask with one tap.",
+            "category": "AI elements",
+            "files": ["chat-suggestions/XChatSuggestions.vue", "chat-suggestions/index.ts", "chat-suggestions/chat-suggestions.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "chat-tool",
+            "description": "A tool the model used, with its state, what it sent and what came back.",
+            "category": "AI elements",
+            "files": ["chat-tool/XChatTool.vue", "chat-tool/index.ts", "chat-tool/tool.ts", "chat-tool/types.ts", "chat-tool/chat-tool.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["code-block"]
         },
         {
             "name": "checkbox",
@@ -320,6 +440,14 @@
             "files": ["hover-card/XHoverCard.vue", "hover-card/index.ts", "hover-card/hover-card.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": []
+        },
+        {
+            "name": "image-markup",
+            "description": "Draw on a picture before it is sent: a pen, arrows, boxes, circles and notes.",
+            "category": "Form fields",
+            "files": ["image-markup/XImageMarkup.vue", "image-markup/draw.ts", "image-markup/index.ts", "image-markup/types.ts", "image-markup/image-markup.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["button"]
         },
         {
             "name": "input",
@@ -682,6 +810,14 @@
             "description": "Previous and next buttons around a value, such as a month.",
             "category": "Form fields",
             "files": ["value-stepper/XValueStepper.vue", "value-stepper/index.ts", "value-stepper/value-stepper.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button"]
+        },
+        {
+            "name": "voice-input",
+            "description": "Speak instead of typing, with a live waveform. Uses the browser or your own speech to text.",
+            "category": "Form fields",
+            "files": ["voice-input/XVoiceInput.vue", "voice-input/index.ts", "voice-input/speech.ts", "voice-input/voice-input.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["button"]
         },
