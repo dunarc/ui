@@ -13,7 +13,8 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
 </script>
 
 <template>
-    <span v-if="name === 'avatar-field'" class="flex items-center gap-3.5"><XAvatar decorative colorful size="lg" name="Ada Lovelace" /><XButton size="xs" severity="secondary">Change</XButton></span>
+    <span v-if="name === 'autocomplete'" class="flex w-3/5 flex-col gap-1.5 text-start text-[0.8125rem]"><span class="flex h-9 items-center rounded-lg border border-border bg-card px-3">La</span><span class="flex flex-col rounded-lg border border-border bg-card p-1"><span class="rounded-md bg-muted px-2.5 py-1.5"><b class="font-semibold">La</b>gos</span><span class="px-2.5 py-1.5"><b class="font-semibold">La</b>usanne</span></span></span>
+    <span v-else-if="name === 'avatar-field'" class="flex items-center gap-3.5"><XAvatar decorative colorful size="lg" name="Ada Lovelace" /><XButton size="xs" severity="secondary">Change</XButton></span>
     <XButton v-else-if="name === 'button'">Save changes</XButton>
     <span v-else-if="name === 'button-group'" class="flex rounded-lg border border-border bg-card font-medium *:px-3.5 *:py-2.5"><span>Day</span><span class="border-x border-border">Week</span><span>Month</span></span>
     <span v-else-if="name === 'checkbox'" class="flex items-center gap-2.5"><XCheckbox :model-value="true" aria-label="Example" />I agree</span>
@@ -31,6 +32,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <TileField v-else-if="name === 'money-input'" label="Price" value="$1,250.00" />
     <span v-else-if="name === 'number-field'" class="flex h-11.5 items-center gap-6 rounded-lg border border-border bg-card px-3.5"><Minus class="size-4" :stroke-width="1.5" />2<Plus class="size-4" :stroke-width="1.5" /></span>
     <span v-else-if="name === 'otp-input'" class="flex gap-1.5"><span v-for="digit in '4812'" :key="digit" class="flex h-10 w-8.5 items-center justify-center rounded-[0.625rem] border border-border bg-card">{{ digit }}</span></span>
+    <span v-else-if="name === 'password'" class="flex w-4/5 flex-col gap-2.5 text-start"><span class="flex h-11.5 items-center rounded-lg border border-border bg-card px-3.5 tracking-[0.2em]">••••••••••</span><span class="flex gap-1"><span v-for="bar in 4" :key="bar" :class="['h-1 flex-1 rounded-pill', bar < 4 ? 'bg-info-ink' : 'bg-muted']" /></span></span>
     <TileField v-else-if="name === 'phone-input'" label="Phone" value="+234 801 234 5678" />
     <span v-else-if="name === 'radio-cards'" class="flex gap-2.5"><span class="flex flex-col gap-2 rounded-lg border border-primary-ink bg-card p-3.5 text-start"><User class="size-4.5" :stroke-width="1.5" />Personal</span><span class="flex flex-col gap-2 rounded-lg border border-border bg-card p-3.5 text-start"><LayoutGrid class="size-4.5" :stroke-width="1.5" />Business</span></span>
     <span v-else-if="name === 'radio-group'" class="flex flex-col gap-3"><span class="flex items-center gap-2.5"><span :class="[radio, 'border-primary bg-primary']"><span class="size-2 rounded-pill bg-primary-foreground" /></span>Yearly</span><span class="flex items-center gap-2.5"><span :class="radio" />Monthly</span></span>

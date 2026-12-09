@@ -4,6 +4,7 @@ import axe from 'axe-core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import type { Component } from 'vue';
+import { completionFor, highlightParts, XAutocomplete } from './autocomplete';
 import { XAvatar } from './avatar';
 import { XAvatarField } from './avatar-field';
 import { XCheckbox } from './checkbox';
@@ -23,6 +24,7 @@ import { XMoneyInput } from './money-input';
 import { currencyDigits, formatTyped, fromMinor, toMinor } from './money-input/money';
 import { XNumberField } from './number-field';
 import { XOtpInput } from './otp-input';
+import { generatePassword, passwordRequirements, passwordRulesAttribute, passwordStrength, XPassword } from './password';
 import { XPhoneInput, isPhoneValid } from './phone-input';
 import { XProgress } from './progress';
 import { XRadioCards } from './radio-cards';
@@ -109,6 +111,11 @@ describe('accessibility', () => {
         ['XAvatar', XAvatar, { name: 'Ada Lovelace' }],
         ['XProgress', XProgress, { value: 40, label: 'Uploading' }],
         ['XValueStepper', XValueStepper, { value: 'December' }],
+        ['XPassword', XPassword, { ...common, rules: { min: 12, numbers: true }, strength: true, generate: true, modelValue: 'harbour' }],
+        ['XPassword repeat', XPassword, { label: 'Repeat password', match: 'Harbour7!', modelValue: 'Harbour7!' }],
+        ['XAutocomplete', XAutocomplete, { ...common, options: ['Lagos', 'Lahore'], modelValue: 'La' }],
+        ['XAutocomplete chips', XAutocomplete, { ...common, options: ['Lagos'], multiple: true, modelValue: ['Lagos', 'Accra'] }],
+        ['XAutocomplete inline', XAutocomplete, { ...common, options: ['ada@gmail.com'], inline: true, modelValue: 'ada@g' }],
     ])('%s has no violations', async (_name, component, props) => {
         const wrapper = mount(component, { props, attachTo: document.body });
 
@@ -626,5 +633,140 @@ describe('XDialog', () => {
 describe('XAvatar', () => {
     it.each([['Ada Lovelace', 'AL'], ['Ada', 'AD'], ['  ', '?'], ['Ada King Lovelace', 'AL']])('shows initials for "%s"', (name, initials) => {
         expect(mount(XAvatar, { props: { name } }).text()).toBe(initials);
+    });
+});
+
+describe('XPassword', () => {
+    const rules = { min: 12, mixedCase: true, numbers: true, symbols: true };
+
+    it('ticks off the rules that are met', () => {
+        expect(passwordRequirements('Harbour7', rules).map(({ key, met }) => [key, met])).toEqual([
+            ['min', false],
+            ['mixedCase', true],
+            ['numbers', true],
+            ['symbols', false],
+        ]);
+    });
+
+    it('only lists the maximum once it is passed', () => {
+        expect(passwordRequirements('abc', { max: 4 })).toEqual([]);
+        expect(passwordRequirements('abcdef', { max: 4 })).toEqual([{ key: 'max', label: 'No more than 4 characters', met: false }]);
+    });
+
+    it('rates common and long passwords', () => {
+        expect(passwordStrength('password123')).toBeLessThanOrEqual(1);
+        expect(passwordStrength('aaaaaaaaaaaaaaaa')).toBe(1);
+        expect(passwordStrength('Quiet-Harbour-47-Lantern')).toBe(4);
+        // An unmet rule holds it back, however long it is.
+        expect(passwordStrength('quiet-harbour-47-lantern', { mixedCase: true })).toBeLessThanOrEqual(2);
+    });
+
+    it('generates passwords that meet the rules', () => {
+        for (let round = 0; round < 50; round++) {
+            const password = generatePassword(rules);
+
+            expect(password).toHaveLength(16);
+            expect(password).toMatch(/[a-z]/);
+            expect(password).toMatch(/[A-Z]/);
+            expect(password).toMatch(/[0-9]/);
+            expect(password).not.toMatch(/[0O1lI]/);
+            expect(passwordRequirements(password, rules).every((requirement) => requirement.met)).toBe(true);
+            expect(passwordStrength(password, rules)).toBe(4);
+        }
+
+        expect(generatePassword({ min: 24 })).toHaveLength(24);
+        expect(generatePassword({ max: 12 })).toHaveLength(12);
+    });
+
+    it('writes the rules for password managers', () => {
+        expect(passwordRulesAttribute(rules)).toBe('minlength: 12; required: lower; required: upper; required: digit; required: special;');
+    });
+
+    it('warns about Caps Lock while focused', async () => {
+        const { wrapper } = field(XPassword, '');
+        const input = wrapper.find('input');
+
+        await input.trigger('focus');
+        const event = new KeyboardEvent('keydown', { key: 'A' });
+
+        Object.defineProperty(event, 'getModifierState', { value: (key: string) => key === 'CapsLock' });
+        input.element.dispatchEvent(event);
+        await flushPromises();
+        expect(wrapper.text()).toContain('Caps Lock');
+
+        await input.trigger('blur');
+        expect(wrapper.text()).not.toContain('Caps Lock');
+    });
+
+    it('says when the repeat does not match, once it is as long', async () => {
+        const { value, wrapper } = field(XPassword, 'Harb', { label: 'Repeat password', match: 'Harbour7!' });
+
+        await wrapper.find('input').trigger('focus');
+        expect(wrapper.text()).not.toContain('does not match');
+        value.value = 'Harbour7?';
+        await flushPromises();
+        expect(wrapper.text()).toContain('This does not match your new password.');
+        value.value = 'Harbour7!';
+        await flushPromises();
+        expect(wrapper.text()).toContain('Both passwords match.');
+        value.value = 'Harb';
+        await wrapper.find('input').trigger('blur');
+        expect(wrapper.text()).toContain('This does not match your new password.');
+    });
+
+    it('switches autocomplete between signing in and a new password', () => {
+        expect(mount(XPassword).find('input').attributes('autocomplete')).toBe('current-password');
+        expect(mount(XPassword, { props: { strength: true } }).find('input').attributes('autocomplete')).toBe('new-password');
+    });
+});
+
+describe('XAutocomplete', () => {
+    it('marks every typed word, ignoring accents', () => {
+        expect(highlightParts('São Paulo', 'sao pa')).toEqual([
+            { text: 'São', match: true },
+            { text: ' ', match: false },
+            { text: 'Pa', match: true },
+            { text: 'ulo', match: false },
+        ]);
+    });
+
+    it('finishes the word, keeping what was typed', () => {
+        const emails = [{ value: 'a', label: 'ada@gmail.com' }];
+
+        expect(completionFor('ADA@g', emails)).toBe('mail.com');
+        expect(completionFor('ada@gmail.com', emails)).toBe('');
+        expect(completionFor('', emails)).toBe('');
+    });
+
+    it('keeps free text and suggests as you type', async () => {
+        const { value, wrapper } = field(XAutocomplete, '', { label: 'City', options: ['Lagos', 'Lahore', 'Accra'] });
+
+        await wrapper.find('input').setValue('la');
+        await flushPromises();
+        expect(listOptions().map((option) => option.textContent!.trim())).toEqual(['Lagos', 'Lahore']);
+        expect(value.value).toBe('la');
+
+        await choose('Lahore');
+        expect(value.value).toBe('Lahore');
+    });
+
+    it('adds chips with a comma and removes them with Backspace', async () => {
+        const { value, wrapper } = field(XAutocomplete, ['ada@example.com'], { label: 'Invite', multiple: true, options: [] });
+        const input = wrapper.find('input');
+
+        await input.setValue('sara@example.com');
+        await input.trigger('keydown', { key: ',' });
+        expect(value.value).toEqual(['ada@example.com', 'sara@example.com']);
+
+        await input.setValue('');
+        await input.trigger('keydown', { key: 'Backspace' });
+        expect(value.value).toEqual(['ada@example.com']);
+    });
+
+    it('accepts the inline ending with Tab', async () => {
+        const { value, wrapper } = field(XAutocomplete, 'ada@g', { label: 'Email', inline: true, options: ['ada@gmail.com'] });
+
+        await wrapper.find('input').trigger('keydown', { key: 'Tab' });
+        expect(value.value).toBe('ada@gmail.com');
     });
 });

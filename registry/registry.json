@@ -49,6 +49,14 @@
             "requires": ["badge", "button", "empty-state", "loaders"]
         },
         {
+            "name": "autocomplete",
+            "description": "Suggestions while typing, with free text, chips and inline completion.",
+            "category": "Form fields",
+            "files": ["autocomplete/XAutocomplete.vue", "autocomplete/index.ts", "autocomplete/suggest.ts", "autocomplete/autocomplete.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "requires": ["combobox", "field"]
+        },
+        {
             "name": "avatar",
             "description": "Photo with initials as a fallback.",
             "category": "Data display",
@@ -411,6 +419,14 @@
             "requires": ["field"]
         },
         {
+            "name": "notifications",
+            "description": "A bell, a list and live alerts with sound. Reads Laravel notifications.",
+            "category": "Feedback and status",
+            "files": ["notifications/XNotificationAlerts.vue", "notifications/XNotificationBell.vue", "notifications/XNotificationItem.vue", "notifications/XNotificationList.vue", "notifications/XNotificationSettings.vue", "notifications/index.ts", "notifications/sound.ts", "notifications/state.ts", "notifications/time.ts", "notifications/types.ts", "notifications/notifications.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0", "vaul-vue": "^0.4.1"},
+            "requires": ["avatar", "button", "input", "link", "select-button", "switch"]
+        },
+        {
             "name": "number-field",
             "description": "Number input with minus and plus buttons.",
             "category": "Form fields",
@@ -441,6 +457,15 @@
             "files": ["pagination/XPagination.vue", "pagination/index.ts", "pagination/pages.ts", "pagination/pagination.md"],
             "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": ["button"]
+        },
+        {
+            "name": "password",
+            "description": "Password field with requirements, strength and a generator. Reads Laravel's password rules.",
+            "category": "Form fields",
+            "files": ["password/XPassword.vue", "password/generate.ts", "password/index.ts", "password/rules.ts", "password/password.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "requires": ["button", "field"],
+            "laravel": {"files": ["app/Support/PasswordRules.php"], "composer": {}}
         },
         {
             "name": "person-preview",

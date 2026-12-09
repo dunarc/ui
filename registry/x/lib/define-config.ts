@@ -30,6 +30,21 @@ export type XComponentDefaults = {
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
     maskInput?: { /** Stands for each character still to type. */ slotChar?: string; /** Empties a half-filled field. */ clearIncomplete?: boolean };
     money?: { /** Shown when there is no amount. */ empty?: string };
+    notifications?: {
+        /** The sound for a new notification, until someone picks their own. */
+        sound?: 'chime' | 'pop' | 'bell' | 'knock' | 'off';
+        /** Where live alerts appear. */
+        position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+        /** The look of the list. */
+        list?: 'detailed' | 'compact' | 'minimal';
+        /** The look of a live alert. */
+        alert?: 'card' | 'compact' | 'accent';
+        /** The bell's icon, such as BellRing from @lucide/vue. */
+        icon?: Component;
+        /** Shown in place of the icon while the sound is off. Without it, the icon stays the same. */
+        mutedIcon?: Component;
+    };
+    password?: { /** Where the rules for a new password show. */ requirements?: 'list' | 'popover' | 'none' };
     popover?: { side?: Side; align?: Align };
     progress?: { size?: 'sm' | 'md' };
     select?: { placeholder?: string };

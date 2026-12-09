@@ -36,7 +36,7 @@ import { XButton } from '@/components/x/button';
 - Never use `window.alert`, `window.confirm` or `window.prompt`. Use `useXConfirm` before anything that cannot be undone, `useXConfirmPopup` for a small question beside a button, and `useXToast` for the result of an action.
 - Every form uses `useXForm` from `form`, with a Zod schema, and has matching rules on the server.
 - Links are `XLink`. It uses the project's router, and plain links for other sites.
-- In an Astro project, build interactive pages in one Vue file and show it with `client:load`. Put `XToaster` and `XConfirmHost` in the layout with `client:load` too.
+- In an Astro project, build interactive pages in one Vue file and show it with `client:load`. Put `XToaster`, `XConfirmHost` and `XNotificationAlerts` in the layout with `client:load` too.
 - Pages with data handle four states: loading, empty, error and filled.
 - Change one instance with props first, then `class`. For a project-wide change, edit the component or wrap it.
 
@@ -55,6 +55,9 @@ import { XButton } from '@/components/x/button';
 | Joined buttons, a split button, or a field with a button | `button-group` |
 | Actions on right click, with the items of `dropdown-menu` | `context-menu` |
 | Text in a fixed format, such as a card or plate number | `mask-input` |
+| Suggestions while typing, where any text is allowed | `autocomplete`. Use `combobox` or `select` when the value must be one of the options |
+| Signing up or changing a password, with its rules | `password`, never a plain `input` of type password |
+| A bell, a list of what happened and live alerts | `notifications`, with `XNotificationAlerts` once in the layout |
 | Several steps in order | `wizard` |
 | A few words on hover | `v-tooltip` from `tooltip`, never `title` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |

@@ -65,6 +65,8 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
 | `money` | `empty` |
+| `notifications` | `sound`, the starting sound until someone picks their own. `position` and `alert`, where live alerts appear and how they look. `list`, the look of the list. `icon` and `mutedIcon`, the bell's icons |
+| `password` | `requirements`, which is `list`, `popover` or `none` |
 | `popover` | `side`, `align` |
 | `progress` | `size` |
 | `select` | `placeholder` |

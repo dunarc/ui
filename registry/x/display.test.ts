@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import axe from 'axe-core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, reactive, withDirectives } from 'vue';
 import type { Component } from 'vue';
@@ -16,6 +17,8 @@ import { XEmptyState } from './empty-state';
 import { defineXConfig } from './lib/define-config';
 import { XLink } from './link';
 import { formatMoney } from './money';
+import { dayGroup, fromLaravel, shortTimeAgo, timeAgo, useXNotifications, XNotificationAlerts, XNotificationBell, XNotificationList } from './notifications';
+import { isBetween } from './notifications/time';
 import { pageList } from './pagination';
 import { XSeparator } from './separator';
 import { activeHref } from './sidebar/active';
@@ -660,5 +663,217 @@ describe('config', () => {
 
         expect(mount(XButton).classes()).toEqual(expect.arrayContaining(['rounded-pill', 'h-control-lg']));
         expect(mount(XButton, { props: { size: 'sm' } }).classes()).toEqual(expect.arrayContaining(['rounded-pill', 'h-control-sm']));
+    });
+});
+
+describe('notifications', () => {
+    const now = new Date(2026, 11, 9, 10, 0);
+    const store = useXNotifications();
+    const sample = [
+        { id: 1, title: '**Tunde Bello** mentioned you', category: 'mention', createdAt: new Date(2026, 11, 9, 9, 58) },
+        { id: 2, title: '**Acme Ltd** paid $1,250.00', createdAt: new Date(2026, 11, 9, 9, 46) },
+        { id: 3, title: 'Your export is ready', read: true, createdAt: new Date(2026, 11, 8, 16, 20) },
+    ];
+
+    afterEach(() => store.clear());
+
+    it('writes how long ago, by the calendar', () => {
+        expect(timeAgo(new Date(2026, 11, 9, 9, 59, 40), now)).toBe('Just now');
+        expect(timeAgo(new Date(2026, 11, 9, 9, 58), now)).toBe('2 minutes ago');
+        expect(timeAgo(new Date(2026, 11, 9, 9, 0), now)).toBe('1 hour ago');
+        expect(timeAgo(new Date(2026, 11, 8, 23, 50), now)).toBe('Yesterday at 11:50 PM');
+        expect(timeAgo('2026-12-06T09:15', now)).toBe('6 Dec at 9:15 AM');
+        expect(timeAgo('2025-12-06T16:15', now)).toBe('6 Dec 2025 at 4:15 PM');
+        expect([dayGroup(new Date(2026, 11, 9, 0, 5), now), dayGroup(new Date(2026, 11, 8, 23, 50), now), dayGroup('2026-12-01', now)]).toEqual(['Today', 'Yesterday', 'Earlier']);
+    });
+
+    it('writes the short form for tight rows', () => {
+        expect(shortTimeAgo(new Date(2026, 11, 9, 9, 59, 40), now)).toBe('now');
+        expect(shortTimeAgo(new Date(2026, 11, 9, 9, 46), now)).toBe('14m');
+        expect(shortTimeAgo(new Date(2026, 11, 9, 7, 0), now)).toBe('3h');
+        expect(shortTimeAgo(new Date(2026, 11, 8, 23, 0), now)).toBe('Yesterday');
+        expect(shortTimeAgo(new Date(2026, 11, 7, 12, 0), now)).toBe('Mon');
+        expect(shortTimeAgo('2026-11-20T12:00', now)).toBe('20 Nov');
+    });
+
+    it('knows quiet hours across midnight', () => {
+        expect(isBetween('22:00', '07:00', new Date(2026, 11, 9, 23, 30))).toBe(true);
+        expect(isBetween('22:00', '07:00', new Date(2026, 11, 9, 6, 59))).toBe(true);
+        expect(isBetween('22:00', '07:00', new Date(2026, 11, 9, 7, 0))).toBe(false);
+        expect(isBetween('09:00', '17:00', new Date(2026, 11, 9, 12, 0))).toBe(true);
+    });
+
+    it('reads Laravel rows and broadcasts', () => {
+        expect(fromLaravel({ id: 'a1', type: 'App\\Notifications\\Paid', data: { title: 'Paid' }, read_at: '2026-12-09 09:00:00', created_at: '2026-12-09T08:00:00Z' })).toEqual({
+            id: 'a1',
+            title: 'Paid',
+            read: true,
+            createdAt: '2026-12-09T08:00:00Z',
+        });
+        expect(fromLaravel({ id: 'b2', type: 'App\\Notifications\\Paid', title: 'Paid', href: '/invoices/1' })).toMatchObject({ id: 'b2', title: 'Paid', href: '/invoices/1', read: false });
+        // A category column beside data, as some apps add.
+        expect(fromLaravel({ id: 'c3', data: { title: 'Mentioned' }, category: 'mention', priority: 2 })).toMatchObject({ id: 'c3', title: 'Mentioned', category: 'mention' });
+    });
+
+    it('keeps the newest first, and counts what is unread', () => {
+        store.set([...sample].reverse());
+        expect(store.items.value.map((item) => item.id)).toEqual([1, 2, 3]);
+        expect(store.unread.value).toBe(2);
+
+        const added = store.add({ title: 'New' });
+
+        expect(store.items.value[0]).toEqual(added);
+        expect(store.alerts.value).toEqual([{ notification: added }]);
+        expect(store.unread.value).toBe(3);
+
+        store.add({ title: 'Quiet' }, { alert: false });
+        expect(store.alerts.value).toHaveLength(1);
+
+        store.markRead(1);
+        expect(store.unread.value).toBe(3);
+        store.markAllRead();
+        expect(store.unread.value).toBe(0);
+    });
+
+    it('saves the chosen settings in the browser', async () => {
+        store.settings.sound = 'knock';
+        await flushPromises();
+        expect(JSON.parse(localStorage.getItem('x-notifications')!).sound).toBe('knock');
+        store.settings.sound = 'chime';
+    });
+
+    it('filters by tab, marks as read and groups by day', async () => {
+        store.set(sample);
+        const list = show(XNotificationList, { props: { categories: [{ value: 'mention', label: 'Mentions' }] } });
+
+        expect(list.findAll('article')).toHaveLength(3);
+        expect(list.find('h3').text()).toBe('Yesterday');
+        expect(list.text()).toContain('Tunde Bello mentioned you, unread');
+
+        await list.findAll('[role=tab]')[2]!.trigger('mousedown');
+        await flushPromises();
+        expect(list.findAll('article')).toHaveLength(1);
+
+        await list.find('article button').trigger('click');
+        expect(list.emitted('select')![0]).toEqual([expect.objectContaining({ id: 1 })]);
+        expect(store.unread.value).toBe(1);
+
+        await button('Mark all as read').click();
+        await flushPromises();
+        expect(list.emitted('readAll')).toHaveLength(1);
+        expect(list.text()).not.toContain('Mark all as read');
+    });
+
+    it('has a compact list with a read button on each row, and a sound button', async () => {
+        store.set(sample);
+        const list = show(XNotificationList, { props: { variant: 'compact' } });
+
+        expect(list.find('[role=tablist]').exists()).toBe(false);
+        expect(list.findAll('time')).toHaveLength(3);
+
+        button('Mark as read').click();
+        await flushPromises();
+        expect(list.emitted('toggleRead')![0]).toEqual([expect.objectContaining({ id: 1 }), true]);
+        expect(store.unread.value).toBe(1);
+
+        button('Mark as unread').click();
+        await flushPromises();
+        expect(store.unread.value).toBe(2);
+
+        button('Turn the sound off').click();
+        await flushPromises();
+        expect(store.settings.sound).toBe('off');
+        button('Turn the sound on').click();
+        await flushPromises();
+        expect(store.settings.sound).toBe('chime');
+    });
+
+    it('has a minimal list of single lines', () => {
+        store.set(sample);
+        const list = show(XNotificationList, { props: { variant: 'minimal', viewAllHref: '/notifications' } });
+
+        expect(list.text()).toContain('2 new');
+        expect(list.findAll('article')).toHaveLength(3);
+        expect(list.find('a[href="/notifications"]').text()).toBe('View all');
+        expect(document.querySelector('[aria-label="Notification settings"]')).toBeNull();
+    });
+
+    it('shows an empty state', () => {
+        expect(show(XNotificationList).text()).toContain("You're all caught up");
+    });
+
+    it('opens the settings in place, and comes back', async () => {
+        show(XNotificationList);
+        button('Notification settings').click();
+        await flushPromises();
+        expect(document.body.textContent).toContain('Desktop alerts');
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('Back to notifications');
+
+        button('Back to notifications').click();
+        await flushPromises();
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('Notification settings');
+    });
+
+    it('takes another icon, and a muted one only when given', async () => {
+        const Inbox = defineComponent(() => () => h('svg', { 'data-icon': 'inbox' }));
+        const Off = defineComponent(() => () => h('svg', { 'data-icon': 'off' }));
+        const bell = show(XNotificationBell, { props: { notifications: [], icon: Inbox } });
+
+        expect(bell.find('[data-icon=inbox]').exists()).toBe(true);
+        store.settings.sound = 'off';
+        await flushPromises();
+        expect(bell.find('[data-icon=inbox]').exists()).toBe(true);
+        await bell.setProps({ mutedIcon: Off });
+        expect(bell.find('[data-icon=off]').exists()).toBe(true);
+        store.settings.sound = 'chime';
+    });
+
+    it('names the bell with the count, and caps the number', () => {
+        const many = Array.from({ length: 120 }, (_, id) => ({ id, title: `Note ${id}` }));
+        const bell = show(XNotificationBell, { props: { notifications: many } });
+
+        expect(bell.find('button').attributes('aria-label')).toBe('Notifications, 99+ unread');
+        expect(bell.text()).toBe('99+');
+        expect(show(XNotificationBell, { props: { notifications: [] } }).find('button').attributes('aria-label')).toBe('Notifications');
+    });
+
+    it('shows a new notification as an alert, until it is closed', async () => {
+        show(XNotificationAlerts);
+        await flushPromises();
+        store.add({ title: '**Tunde Bello** mentioned you', actions: [{ label: 'Reply', name: 'reply', primary: true }] });
+        await flushPromises();
+
+        const region = document.querySelector('[data-position=top-right]')!;
+
+        expect(region.textContent).toContain('Tunde Bello mentioned you');
+        button('Dismiss').click();
+        await flushPromises();
+        expect(store.alerts.value).toEqual([]);
+    });
+
+    it('puts each alert in its own place and look', async () => {
+        show(XNotificationAlerts, { props: { position: 'top-left', variant: 'accent' } });
+        await flushPromises();
+        store.add({ title: 'Here' });
+        store.add({ title: 'There' }, { position: 'bottom-center', variant: 'compact' });
+        await flushPromises();
+
+        const place = (position: string) => document.querySelector(`[data-position=${position}]`)!;
+
+        expect(place('top-left').textContent).toContain('Here');
+        expect(place('top-left').querySelector('.rounded-full')).toBeNull();
+        expect(place('bottom-center').textContent).toContain('There');
+        expect(place('bottom-center').querySelector('.rounded-full')).not.toBeNull();
+        expect(document.querySelectorAll('[aria-live=polite]')).toHaveLength(6);
+    });
+
+    it('has no accessibility problems', async () => {
+        store.set(sample.map((item) => ({ ...item, actions: [{ label: 'Open', href: '/a' }], file: { name: 'a.xlsx', href: '/a.xlsx' } })));
+        show(XNotificationList, { props: { viewAllHref: '/notifications', categories: [{ value: 'mention', label: 'Mentions' }] } });
+        show(XNotificationBell);
+
+        const result = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
+
+        expect(result.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(' ')}`)).toEqual([]);
     });
 });
