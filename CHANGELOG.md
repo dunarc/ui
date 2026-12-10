@@ -2,7 +2,7 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
-## Unreleased
+## 0.3.0
 
 DunarcUI has its own icons now.
 

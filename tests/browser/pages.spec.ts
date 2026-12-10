@@ -2,10 +2,16 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const pages = [...readFileSync('apps/docs/dist/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/[^/<]+([^<]*)<\/loc>/g)].map((match) => match[1] || '/');
+const sitemap = [...readFileSync('apps/docs/dist/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/[^/<]+([^<]*)<\/loc>/g)].map((match) => match[1] || '/');
+
+// Every icon has a page and they all share one layout, so it checks the first few of them.
+const isIconPage = (path: string) => /^\/icons\/(?!all$)[^/]+$/.test(path);
+const pages = [...sitemap.filter((path) => !isIconPage(path)), ...sitemap.filter(isIconPage).slice(0, 5)];
 
 for (const path of pages) {
     test(`${path} has no errors and is easy to read`, async ({ page, isMobile }) => {
+        test.slow(path === '/icons/all', 'It shows every icon, which takes longer to check.');
+
         const errors: string[] = [];
 
         page.on('pageerror', (error) => errors.push(error.message));
