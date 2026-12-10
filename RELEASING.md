@@ -14,7 +14,7 @@ For maintainers. GitHub publishes each version to npm after a maintainer approve
 
 4. Wait until Check, Browser tests and Templates have passed. Then open the release run, choose **Review deployments**, select **npm** and choose **Approve and deploy**.
 
-The action publishes the package to npm, then creates the tag and the GitHub release with the notes from the changelog.
+The action publishes the package to npm, updates the site at ui.dunarc.com, then creates the tag and the GitHub release with the notes from the changelog.
 
 ## Releasing the icon pack
 
@@ -25,6 +25,14 @@ npm version minor -w @dunarc/icons --no-git-tag-version
 ```
 
 When a new version of `dunarc` needs new icons, raise both versions in the same commit, and raise the `@dunarc/icons` range for `core` in `registry/registry.json`.
+
+## Updating the site
+
+Pushing to `main` does not change ui.dunarc.com. Cloudflare Pages builds the site from `main` only when its deploy hook is called, and only the `npm` environment holds that hook, as the secret `CLOUDFLARE_DEPLOY_HOOK`. A release calls it once npm has the new packages, so the site never shows a version people cannot install yet.
+
+To put a fix to the site live without a release, wait until Check and Browser tests have passed on `main`, then run [Update the site](https://github.com/dunarc/ui/actions/workflows/site.yml) from the Actions tab and approve it the same way.
+
+The hook builds the newest commit on `main`, so anything pushed after the release goes live with it.
 
 ## How npm trusts GitHub
 

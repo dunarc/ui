@@ -1,0 +1,44 @@
+name: Update the site
+
+# Puts the newest main live at ui.dunarc.com without an npm release, for fixes to the site alone.
+# Releases update the site on their own. Start it from the Actions tab; it waits for a maintainer to approve it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+
+jobs:
+  checks:
+    name: Look at the checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Check and Browser tests passed on this commit
+        run: |
+          for workflow in check.yml browser.yml; do
+            result=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --commit "$GITHUB_SHA" --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"')
+            [ "$result" = "completed success" ] || { echo "::error::$workflow has not passed on ${GITHUB_SHA::7} ($result). Wait for it, or fix it, then start this again."; exit 1; }
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  site:
+    name: Update the site
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: npm
+      url: https://ui.dunarc.com
+    steps:
+      - run: |
+          if [ -z "$DEPLOY_HOOK" ]; then echo "::error::Add CLOUDFLARE_DEPLOY_HOOK to the npm environment's secrets."; exit 1; fi
+          curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}

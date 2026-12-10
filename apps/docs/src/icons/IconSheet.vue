@@ -57,7 +57,7 @@ const sizes = [16, 20, 24, 32, 48];
             <div class="flex flex-col gap-2 md:col-span-2 lg:col-span-1">
                 <IconActions :icon="icon" />
                 <XButton as-child severity="secondary" scheme="ghost">
-                    <RouterLink :to="iconHref(icon)">Open the {{ icon.name }} page<ArrowRight class="size-4" /></RouterLink>
+                    <RouterLink :to="iconHref(icon)">Open the icon page<ArrowRight class="size-4" /></RouterLink>
                 </XButton>
                 <div class="mt-auto flex justify-end gap-1 pt-2">
                     <XButton icon severity="neutral" scheme="ghost" aria-label="Previous icon" @click="emit('step', -1)"><ChevronLeft class="size-4.5" /></XButton>

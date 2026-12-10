@@ -1,6 +1,7 @@
 name: Release
 
-# Starts when the version of dunarc or @dunarc/icons changes. Nothing is published until a maintainer approves it.
+# Starts when the version of dunarc or @dunarc/icons changes. Nothing is published until a maintainer approves it,
+# and the site at ui.dunarc.com updates after npm has the new packages.
 on:
   push:
     branches: [main]
@@ -100,6 +101,14 @@ jobs:
         run: npm publish "./dunarc-$VERSION.tgz" --access public
         env:
           VERSION: ${{ needs.package.outputs.version }}
+
+      # The site goes live only once npm has the packages it shows.
+      - name: Update the site
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then echo "::warning::CLOUDFLARE_DEPLOY_HOOK is not set in the npm environment, so the site was not updated."; exit 0; fi
+          curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
 
   release:
     name: Create the GitHub release
