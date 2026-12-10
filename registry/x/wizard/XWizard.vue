@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -7,6 +6,7 @@ import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XProgress } from '@/components/x/progress';
 import type { XWizardStep } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 /** The current step's value. */
 const model = defineModel<string>();
@@ -76,7 +76,7 @@ async function next(): Promise<void> {
                     v-bind="position < index ? { type: 'button', disabled: loading, onClick: () => go(position) } : {}"
                     :class="cn('flex w-full flex-col gap-1 border-t-2 border-border pt-3 text-left text-sm', position <= index && 'border-primary-ink', position < index && focusClass)"
                 >
-                    <span class="flex items-center gap-1.5 text-xs text-muted-foreground">Step {{ position + 1 }}<Check v-if="position < index" class="size-3.5 text-primary-ink" :stroke-width="2" aria-label="done" /></span>
+                    <span class="flex items-center gap-1.5 text-xs text-muted-foreground">Step {{ position + 1 }}<XIcon name="check" v-if="position < index" class="size-3.5 text-primary-ink" aria-label="done" :stroke-extra="0.5" /></span>
                     <span :class="cn('truncate font-medium', position > index && 'text-muted-foreground')">{{ item.title }}</span>
                 </component>
             </li>

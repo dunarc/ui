@@ -10,6 +10,7 @@ import { tintClass } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 import { XTextarea } from '@/components/x/textarea';
 import type { XConfirmAnswer, XConfirmOptions, XConfirmPosition } from './state';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -82,7 +83,7 @@ watch(
 <template>
     <XDialog v-model:open="open" role="alertdialog" :title="title" :description="description" size="sm" :persistent="persistent || loading" :class="positionClass[position]" @open-auto-focus="onOpenFocus">
         <template v-if="icon" #icon>
-            <span :class="cn('mb-2.5 flex size-10 items-center justify-center rounded-pill border', tintClass[severity])"><component :is="icon" class="size-5" :stroke-width="1.5" aria-hidden="true" /></span>
+            <span :class="cn('mb-2.5 flex size-10 items-center justify-center rounded-pill border', tintClass[severity])"><XIcon tone :icon="icon" class="size-5" aria-hidden="true" /></span>
         </template>
         <template v-if="hasFields || $slots.default" #default>
             <form class="flex flex-col gap-4" @submit.prevent="submit">

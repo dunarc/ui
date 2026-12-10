@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue';
+import { Search } from '@dunarc/icons';
 import { XChatConversation, XChatMessage, XChatPrompt, XChatSuggestions } from '@/components/x/ai-chat';
 import { firstAnswer, suggestions, useFakeChat } from '../examples/ai-chat/fake-chat';
 

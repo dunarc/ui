@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight } from '@lucide/vue';
+import { ArrowUpRight } from '@dunarc/icons';
 import { focusClass } from '@/components/x/lib/control';
 
 defineProps<{ title: string; text: string; href: string }>();

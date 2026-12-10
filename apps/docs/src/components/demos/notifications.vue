@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BanknoteArrowDown, BellRing, FileSpreadsheet } from '@lucide/vue';
+import { BanknoteArrowDown, BellRing, FileSheet } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { useXNotifications, XNotificationAlerts, XNotificationBell } from '@/components/x/notifications';
 import { useXToast } from '@/components/x/toast';
@@ -24,7 +24,7 @@ notifications.set([
         ],
         createdAt: ago(60),
     },
-    { id: 4, title: 'Your export is ready', icon: FileSpreadsheet, read: true, file: { name: 'november-sales.xlsx', size: '240 KB', href: '#' }, createdAt: yesterday },
+    { id: 4, title: 'Your export is ready', icon: FileSheet, read: true, file: { name: 'november-sales.xlsx', size: '240 KB', href: '#' }, createdAt: yesterday },
 ]);
 
 function sendTest(): void {

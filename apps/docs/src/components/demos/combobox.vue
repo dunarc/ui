@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
+import { ChevronDown } from '@dunarc/icons';
 import { PopoverTrigger } from 'reka-ui';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Check, Minus } from '@lucide/vue';
 import { CheckboxIndicator, CheckboxRoot } from 'reka-ui';
 import { computed, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XErrorTip, XFieldHint } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -44,8 +44,8 @@ const messageId = computed(() => `${controlId.value}-message`);
             "
         >
             <CheckboxIndicator>
-                <Minus v-if="model === 'indeterminate'" class="size-3.5" :stroke-width="2.5" />
-                <Check v-else class="size-3.5" :stroke-width="2.5" />
+                <XIcon name="minus" v-if="model === 'indeterminate'" class="size-3.5" :stroke-extra="1" />
+                <XIcon name="check" v-else class="size-3.5" :stroke-extra="1" />
             </CheckboxIndicator>
         </CheckboxRoot>
         <div v-if="label || $slots.default || hint || error" class="flex min-w-0 flex-col gap-1">

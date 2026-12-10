@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, File, Folder } from '@lucide/vue';
+import { Check, FileIcon, Folder } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
@@ -22,10 +22,10 @@ const steps = ['Read the table guide', 'Added XTable and XDrawer', 'Wrote Custom
 const tree = [
     { name: 'components/x', icon: Folder, indent: 0 },
     { name: 'drawer', icon: Folder, indent: 20 },
-    { name: 'XDrawer.vue', icon: File, indent: 40, strong: true },
-    { name: 'drawer.md', icon: File, indent: 40 },
+    { name: 'XDrawer.vue', icon: FileIcon, indent: 40, strong: true },
+    { name: 'drawer.md', icon: FileIcon, indent: 40 },
     { name: 'css/x', icon: Folder, indent: 0 },
-    { name: 'theme.css', icon: File, indent: 20, strong: true },
+    { name: 'theme.css', icon: FileIcon, indent: 20, strong: true },
 ];
 const on = ref(true);
 const checked = ref(true);
@@ -97,8 +97,8 @@ const checked = ref(true);
             <BentoTile title="Laravel included" text="Phone rules, money and status helpers in PHP are added for you.">
                 <pre class="rounded-lg bg-background p-4 font-mono text-[0.8125rem] leading-[1.9] whitespace-pre-wrap text-foreground/80"><span class="text-muted-foreground">// CustomerRequest.php</span>
 'phone' => [
-  'required',
-  new PhoneNumber('NG'),
+    'required',
+    new PhoneNumber('NG'),
 ]</pre>
             </BentoTile>
         </div>

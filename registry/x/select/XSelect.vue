@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronDown, X } from '@lucide/vue';
 import { PopoverAnchor, PopoverTrigger } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -8,6 +7,7 @@ import { xConfig } from '@/components/x/config';
 import { XField } from '@/components/x/field';
 import { focusClass, groupClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -104,7 +104,7 @@ const iconButtonClass = cn(
                                             :aria-label="`Remove ${option.label}`"
                                             @click="remove(option.value)"
                                         >
-                                            <X class="size-3.5" :stroke-width="1.5" />
+                                            <XIcon name="close" class="size-3.5" />
                                         </button>
                                     </span>
                                 </div>
@@ -121,9 +121,9 @@ const iconButtonClass = cn(
                                     :aria-label="label ? `Clear ${label}` : 'Clear'"
                                     @click="model = multiple ? [] : null"
                                 >
-                                    <X class="size-4" :stroke-width="1.5" />
+                                    <XIcon name="close" class="size-4" />
                                 </button>
-                                <ChevronDown class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" />
+                                <XIcon name="chevronDown" class="size-4 shrink-0 text-muted-foreground" />
                             </div>
                         </div>
                     </PopoverAnchor>

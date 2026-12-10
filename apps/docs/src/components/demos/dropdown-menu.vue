@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, FolderInput, Pencil, Trash2 } from '@lucide/vue';
+import { Copy, FolderInput, Pencil, Trash } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import {
@@ -26,6 +26,6 @@ const totals = ref(true);
         </XDropdownMenuSub>
         <XDropdownMenuCheckbox v-model="totals">Show totals</XDropdownMenuCheckbox>
         <XDropdownMenuSeparator />
-        <XDropdownMenuItem :icon="Trash2" danger>Delete</XDropdownMenuItem>
+        <XDropdownMenuItem :icon="Trash" danger>Delete</XDropdownMenuItem>
     </XDropdownMenu>
 </template>

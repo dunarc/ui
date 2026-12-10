@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Building2, LayoutGrid, List, User } from '@lucide/vue';
+import { Building, LayoutGrid, List, User } from '@dunarc/icons';
 import { reactive, ref } from 'vue';
 import { z } from 'zod';
 import { XAvatar } from '@/components/x/avatar';
@@ -190,7 +190,7 @@ const sectionClass = 'grid items-start gap-5 rounded-card border border-border b
                     label="Account type"
                     :options="[
                         { value: 'personal', label: 'Personal', description: 'Just me', icon: User },
-                        { value: 'business', label: 'Business', description: 'For a team', icon: Building2 },
+                        { value: 'business', label: 'Business', description: 'For a team', icon: Building },
                     ]"
                 />
             </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Pipette, X } from '@lucide/vue';
 import { ColorAreaArea, ColorAreaRoot, ColorAreaThumb, convertToHsb, type Color } from 'reka-ui';
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -8,6 +7,7 @@ import { cn } from '@/components/x/lib/utils';
 import { checks, paint, readColor, textOn, writeColor, type XColorFormat, type XColorSwatch, type XHsb } from './colors';
 import XColorSlider from './XColorSlider.vue';
 import XColorText from './XColorText.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 /** The picker itself. XColorPicker shows it in a popover, or on the page. */
 const model = defineModel<string | null>({ required: true });
@@ -79,7 +79,7 @@ async function pickFromScreen(): Promise<void> {
         </ColorAreaRoot>
 
         <div class="flex items-center gap-3">
-            <XButton v-if="canPickFromScreen" icon size="sm" severity="secondary" aria-label="Pick a color from the screen" @click="pickFromScreen"><Pipette class="size-4" :stroke-width="1.5" /></XButton>
+            <XButton v-if="canPickFromScreen" icon size="sm" severity="secondary" aria-label="Pick a color from the screen" @click="pickFromScreen"><XIcon name="pickColor" class="size-4" /></XButton>
             <div class="flex min-w-0 flex-1 flex-col gap-2">
                 <XColorSlider label="Hue" :max="360" unit="°" track="linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)" :thumb="pure" :model-value="color.h" @update:model-value="set({ h: $event })" />
                 <XColorSlider v-if="alpha" label="Opacity" :max="100" unit="%" :track="`linear-gradient(to right, transparent, ${solid}), ${checks}`" :thumb="paint(color)" :model-value="color.alpha * 100" @update:model-value="set({ alpha: $event / 100 })" />
@@ -93,15 +93,15 @@ async function pickFromScreen(): Promise<void> {
                     <option value="rgb">RGB</option>
                     <option value="hsl">HSL</option>
                 </select>
-                <ChevronDown class="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground" :stroke-width="1.5" />
+                <XIcon name="chevronDown" class="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             </span>
             <XColorText data-control :value="chosen || $slots.footer ? writeColor(color, format) : ''" placeholder="None" aria-label="Color value" :class="cn(bareInputClass, 'px-3 font-mono md:text-[0.8125rem]', format === 'hex' && 'uppercase')" @write="write" @keydown.enter.prevent="emit('done', writeColor(color))" />
-            <button v-if="clearable && model" type="button" :class="cn('me-2 inline-flex size-6 shrink-0 items-center justify-center self-center rounded-sm text-muted-foreground hover:text-foreground', focusClass)" aria-label="Clear" @click="model = ''"><X class="size-4" :stroke-width="1.5" /></button>
+            <button v-if="clearable && model" type="button" :class="cn('me-2 inline-flex size-6 shrink-0 items-center justify-center self-center rounded-sm text-muted-foreground hover:text-foreground', focusClass)" aria-label="Clear" @click="model = ''"><XIcon name="close" class="size-4" /></button>
         </div>
 
         <div v-if="choices.length" role="group" aria-label="Quick colors" class="grid grid-cols-8 justify-items-center gap-y-2">
             <button v-for="choice in choices" :key="choice.value" type="button" :title="choice.label" :aria-label="choice.label" :aria-pressed="!!chosen && writeColor(chosen) === writeColor(readColor(choice.value, alpha) ?? color)" :class="cn('group flex size-7 items-center justify-center rounded-pill border border-foreground/15', focusClass)" :style="{ background: choice.value, color: textOn(readColor(choice.value) ?? color) }" @click="write(choice.value, true)">
-                <Check class="hidden size-3.5 group-aria-pressed:block" :stroke-width="2.5" />
+                <XIcon name="check" class="hidden size-3.5 group-aria-pressed:block" :stroke-extra="1" />
             </button>
         </div>
 

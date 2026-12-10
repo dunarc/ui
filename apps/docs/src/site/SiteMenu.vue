@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight } from '@lucide/vue';
+import { ArrowRight } from '@dunarc/icons';
 import { NavigationMenuLink } from 'reka-ui';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';

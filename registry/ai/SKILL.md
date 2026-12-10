@@ -28,7 +28,7 @@ import { XButton } from '@/components/x/button';
 - **Brand changes** go in `{{theme}}`, never in a component. The app name, logo, country, currency and backdrop blur are in `{{components}}/config.ts`. So are default props for a whole project, such as `components: { drawer: { floating: false } }`. `{{components}}/lib/define-config.ts` lists them all.
 - **Mobile first.** Every screen works at 360px wide, then grows with `sm:`, `md:` and `lg:`.
 - **Dark mode** comes from the tokens. If you need a `dark:` class, you are probably missing a token.
-- **Icons** are from `@lucide/vue` with `:stroke-width="1.5"`.
+- **Icons** are from `@dunarc/icons`, the project's own pack, for example `import { Bell } from '@dunarc/icons'` and `<Bell class="size-5" />`. Leave the colour alone so it follows the text colour. The stroke width is 1.5; if `icons.strokeWidth` in `{{components}}/config.ts` sets another width, pass the same value with `:stroke-width` so page icons match the components. If config.ts has `icons: { set: lucide }`, the project uses Lucide instead: import page icons from `@lucide/vue` then. Inside components, never import an icon directly: use `<XIcon name="close" />` from `{{components}}/lib/XIcon.vue`, which follows the icon map in config.ts.
 
 ## Using components
 

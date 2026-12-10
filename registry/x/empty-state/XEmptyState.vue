@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Inbox } from '@lucide/vue';
 import { computed } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
@@ -11,6 +10,8 @@ import XEmptyStateFileIcon from './XEmptyStateFile.vue';
 import XEmptyStateIcon from './XEmptyStateIcon.vue';
 import XEmptyStateDrawing from './XEmptyStateIllustration.vue';
 import XEmptyStatePattern from './XEmptyStatePattern.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -44,7 +45,7 @@ const props = withDefaults(
         align?: 'center' | 'start';
         class?: HTMLAttributes['class'];
     }>(),
-    { titleAs: 'p', icon: () => Inbox, iconVariant: 'box', tone: 'neutral', fileVariant: 'solid', avatarLayout: 'rings', pattern: 'none', patternSize: 'md', variant: 'default', align: 'center', ...xConfig.components.emptyState },
+    { titleAs: 'p', icon: () => xIcons.empty, iconVariant: 'box', tone: 'neutral', fileVariant: 'solid', avatarLayout: 'rings', pattern: 'none', patternSize: 'md', variant: 'default', align: 'center', ...xConfig.components.emptyState },
 );
 
 defineSlots<{
@@ -87,7 +88,7 @@ const titleClass = { sm: 'text-sm', md: 'text-base', lg: 'text-lg' };
         <div class="relative flex max-w-full justify-center" :aria-hidden="$slots.media ? undefined : true">
             <XEmptyStatePattern v-if="pattern !== 'none'" :pattern="pattern" :size="patternSize" class="-z-1" />
             <slot name="media">
-                <component :is="icon" v-if="variant === 'widget'" class="size-5 text-muted-foreground" :stroke-width="1.5" />
+                <XIcon tone :icon="icon" v-if="variant === 'widget'" class="size-5 text-muted-foreground" />
                 <XEmptyStateDrawing v-else-if="illustration" :type="illustration" :icon="icon" :size="size" />
                 <XEmptyStateFileIcon v-else-if="file" :type="file" :variant="fileVariant" :size="size" />
                 <XEmptyStateAvatars v-else-if="avatars?.length && avatarLayout !== 'rings'" :avatars="avatars" :layout="avatarLayout" :size="size"><XEmptyStateIcon :icon="icon" :variant="iconVariant" :tone="tone" :size="size" /></XEmptyStateAvatars>

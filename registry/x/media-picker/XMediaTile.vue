@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Image, Star, Trash2 } from '@lucide/vue';
 import { XButton } from '@/components/x/button';
 import type { XMediaItem } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineProps<{ item: XMediaItem; disabled?: boolean }>();
 
@@ -12,7 +12,7 @@ const emit = defineEmits<{ primary: []; remove: [] }>();
     <figure class="group relative min-w-0 overflow-hidden rounded-lg bg-muted">
         <img v-if="item.url" :src="item.url" :alt="item.name" class="size-full object-cover" />
         <span v-else class="flex size-full items-center justify-center text-muted-foreground" role="img" :aria-label="item.name">
-            <Image class="size-6" :stroke-width="1.5" />
+            <XIcon tone name="image" class="size-6" />
         </span>
         <!-- Hidden until hover or focus, except on touch screens. -->
         <div class="absolute inset-x-2 top-2 flex justify-between transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
@@ -27,7 +27,7 @@ const emit = defineEmits<{ primary: []; remove: [] }>();
                 title="Main image"
                 @click="item.isPrimary || emit('primary')"
             >
-                <Star :class="['size-3.5', item.isPrimary && 'fill-current']" :stroke-width="1.5" />
+                <XIcon name="primary" :class="['size-3.5', item.isPrimary && 'fill-current']" />
             </XButton>
             <XButton
                 icon
@@ -39,7 +39,7 @@ const emit = defineEmits<{ primary: []; remove: [] }>();
                 title="Remove"
                 @click="emit('remove')"
             >
-                <Trash2 class="size-3.5" :stroke-width="1.5" />
+                <XIcon name="delete" class="size-3.5" />
             </XButton>
         </div>
     </figure>

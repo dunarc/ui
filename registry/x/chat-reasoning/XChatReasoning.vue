@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Brain, ChevronRight } from '@lucide/vue';
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 import { computed, ref, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XChatResponse } from '@/components/x/chat-response';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = defineProps<{
     text: string;
@@ -48,9 +48,9 @@ const label = computed(() => {
 <template>
     <CollapsibleRoot v-model:open="open" :class="cn('x-chat-reasoning flex flex-col', props.class)">
         <CollapsibleTrigger :class="cn('group -mx-1 flex min-h-8 items-center gap-2 self-start rounded-md px-1 text-sm text-muted-foreground transition-colors hover:text-foreground', focusClass)">
-            <Brain class="size-4" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon name="reasoning" class="size-4" aria-hidden="true" />
             <span :class="streaming && 'x-chat-shimmer font-medium'">{{ label }}</span>
-            <ChevronRight class="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon name="chevronRight" class="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
         </CollapsibleTrigger>
         <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
             <XChatResponse :text="text" class="border-s border-border ms-2 mt-1.5 ps-4 text-sm leading-6 text-muted-foreground" />

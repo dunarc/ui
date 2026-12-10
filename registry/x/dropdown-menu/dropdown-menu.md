@@ -4,7 +4,7 @@ A button that opens a list of actions.
 
 ```vue
 <script setup lang="ts">
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Trash } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/components/x/dropdown-menu';
 </script>
@@ -14,7 +14,7 @@ import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/comp
         <template #trigger><XButton severity="secondary">Actions</XButton></template>
         <XDropdownMenuItem :icon="Pencil" href="/invoices/12/edit">Edit</XDropdownMenuItem>
         <XDropdownMenuSeparator />
-        <XDropdownMenuItem :icon="Trash2" danger @select="remove">Delete</XDropdownMenuItem>
+        <XDropdownMenuItem :icon="Trash" danger @select="remove">Delete</XDropdownMenuItem>
     </XDropdownMenu>
 </template>
 ```

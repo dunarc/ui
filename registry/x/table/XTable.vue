@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="T extends object">
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronsUpDown, Columns3, Inbox, ListFilter, Search, SearchX } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
 import { XBadge } from '@/components/x/badge';
@@ -18,6 +17,8 @@ import type { XTableFilterValues, XTableMeta } from './types';
 import type { XTableState } from './useXTable';
 import XTableFilters from './XTableFilters.vue';
 import XTableRow from './XTableRow.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -37,7 +38,7 @@ const props = withDefaults(
         emptyIcon?: Component;
         class?: HTMLAttributes['class'];
     }>(),
-    { itemLabel: 'results', emptyIcon: () => Inbox },
+    { itemLabel: 'results', emptyIcon: () => xIcons.empty },
 );
 
 const emit = defineEmits<{ 'row-click': [row: T] }>();
@@ -170,20 +171,20 @@ watch(lastPage, leaveEmptyPage);
         <div v-if="title || searchOptions || table.filters.length || hideable.length || sortable.length || $slots.toolbar" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
             <h2 v-if="title" class="shrink-0 text-base font-semibold">{{ title }}</h2>
             <div v-if="searchOptions" class="min-w-0 flex-1 lg:max-w-md">
-                <XInput :model-value="typed" type="search" class="h-control-sm min-h-10" :aria-label="searchOptions.placeholder ?? 'Search'" :placeholder="searchOptions.placeholder ?? 'Search'" @update:model-value="onSearch"><template #leading><Search :stroke-width="1.5" /></template></XInput>
+                <XInput :model-value="typed" type="search" class="h-control-sm min-h-10" :aria-label="searchOptions.placeholder ?? 'Search'" :placeholder="searchOptions.placeholder ?? 'Search'" @update:model-value="onSearch"><template #leading><XIcon name="search" /></template></XInput>
             </div>
             <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
                 <XButton v-if="table.filters.length" size="sm" severity="secondary" class="min-h-10" aria-haspopup="dialog" @click="filtersOpen = true">
-                    <template #leading><ListFilter class="size-4" :stroke-width="1.5" /></template>Filters<template v-if="table.active.length" #trailing><XBadge tone="primary" variant="solid">{{ table.active.length }}</XBadge></template>
+                    <template #leading><XIcon name="filter" class="size-4" /></template>Filters<template v-if="table.active.length" #trailing><XBadge tone="primary" variant="solid">{{ table.active.length }}</XBadge></template>
                 </XButton>
                 <XDropdownMenu v-if="hideable.length">
-                    <template #trigger><XButton icon size="sm" severity="secondary" class="hidden size-10 lg:inline-flex" aria-label="Show or hide columns"><Columns3 class="size-4" :stroke-width="1.5" /></XButton></template>
+                    <template #trigger><XButton icon size="sm" severity="secondary" class="hidden size-10 lg:inline-flex" aria-label="Show or hide columns"><XIcon name="columns" class="size-4" /></XButton></template>
                     <XDropdownMenuLabel>Columns</XDropdownMenuLabel>
                     <XDropdownMenuCheckbox v-for="column in hideable" :key="column.key" :model-value="!table.hidden.includes(column.key)" :disabled="!table.hidden.includes(column.key) && table.visibleColumns.length === 1" @update:model-value="table.toggleColumn(column.key)">{{ column.label }}</XDropdownMenuCheckbox>
                 </XDropdownMenu>
                 <XDropdownMenu v-if="sortable.length" align="start">
                     <template #trigger>
-                        <XButton size="sm" severity="secondary" class="min-h-10 lg:hidden"><template #leading><ArrowUpDown class="size-4" :stroke-width="1.5" /></template>Sort</XButton>
+                        <XButton size="sm" severity="secondary" class="min-h-10 lg:hidden"><template #leading><XIcon name="sort" class="size-4" /></template>Sort</XButton>
                     </template>
                     <XDropdownMenuRadio v-model="sortChoice" label="Sort" :options="sortOptions" />
                 </XDropdownMenu>
@@ -207,7 +208,7 @@ watch(lastPage, leaveEmptyPage);
         <div v-if="loading" class="flex flex-col" aria-hidden="true">
             <div v-for="row in 5" :key="row" class="flex items-center gap-6 border-b border-border px-5 py-4 last:border-b-0"><XSkeleton class="flex-2" /><XSkeleton v-for="cell in Math.min(4, Math.max(0, table.visibleColumns.length - 1))" :key="cell" class="hidden flex-1 lg:block" /></div>
         </div>
-        <XEmptyState v-else-if="visible.length === 0 && narrowed" variant="compact" :icon="SearchX" title="No matches" description="Try another search, or clear the filters.">
+        <XEmptyState v-else-if="visible.length === 0 && narrowed" variant="compact" :icon="xIcons.noResults" title="No matches" description="Try another search, or clear the filters.">
             <template #action><XButton size="sm" severity="secondary" @click="table.clear">Clear search and filters</XButton></template>
         </XEmptyState>
         <XEmptyState v-else-if="visible.length === 0" variant="compact" :icon="emptyIcon" :title="emptyTitle ?? `No ${itemLabel} yet`" :description="emptyDescription">
@@ -231,7 +232,7 @@ watch(lastPage, leaveEmptyPage);
                         >
                             <button v-if="column.sortable" type="button" :class="cn('inline-flex items-center gap-1 rounded-sm font-medium hover:text-foreground', focusClass, table.sort?.key === column.key && 'text-foreground')" @click="table.toggleSort(column.key)">
                                 {{ column.label }}
-                                <component :is="table.sort?.key !== column.key ? ChevronsUpDown : table.sort.direction === 'asc' ? ArrowUp : ArrowDown" class="size-3.5" :stroke-width="1.5" aria-hidden="true" />
+                                <XIcon :icon="table.sort?.key !== column.key ? xIcons.chevronsUpDown : table.sort.direction === 'asc' ? xIcons.arrowUp : xIcons.arrowDown" class="size-3.5" aria-hidden="true" />
                             </button>
                             <template v-else>{{ column.label }}</template>
                         </th>

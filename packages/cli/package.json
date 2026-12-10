@@ -33,7 +33,7 @@
         "node": ">=20.19"
     },
     "scripts": {
-        "build": "tsup src/index.ts --format esm --target node20 --clean && node scripts/copy-registry.mjs",
+        "build": "tsup src/index.ts --format esm --target node20 --clean && node ../../scripts/indent-built.mjs dist/index.js && node scripts/copy-registry.mjs",
         "prepack": "npm run build"
     },
     "dependencies": {

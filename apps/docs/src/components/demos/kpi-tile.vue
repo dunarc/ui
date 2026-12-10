@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Users, Wallet } from '@lucide/vue';
+import { Users, Wallet } from '@dunarc/icons';
 import { XKpiTile } from '@/components/x/kpi-tile';
 </script>
 

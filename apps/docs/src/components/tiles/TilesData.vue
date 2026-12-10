@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, FileText, Image } from '@lucide/vue';
+import { ChevronDown, FileText, ImageIcon } from '@dunarc/icons';
 import { XAvatar, XAvatarGroup } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
 import { XFlag } from '@/components/x/countries';
@@ -15,7 +15,7 @@ const rows = [['Acme Ltd', 'Paid', 'success'], ['Northwind', 'Sent', 'info'], ['
 <template>
     <span v-if="name === 'accordion'" class="w-3/4 text-start text-[0.8125rem]"><span class="flex items-center justify-between border-b border-border py-2.5 font-medium">Can I get a refund?<ChevronDown class="size-4 rotate-180" :stroke-width="1.5" /></span><span class="block py-2.5 text-muted-foreground">Yes, within 14 days.</span></span>
     <span v-else-if="name === 'address-card'" class="flex items-start gap-3 text-start"><XFlag code="NG" class="mt-1" /><span>12 Marina Road<br /><span class="text-muted-foreground">Lagos, Nigeria</span></span></span>
-    <span v-else-if="name === 'asset-gallery'" class="flex gap-2.5 *:flex *:size-16 *:items-center *:justify-center *:rounded-lg *:border *:border-border *:bg-card"><span><Image class="size-5" :stroke-width="1.5" /></span><span><FileText class="size-5" :stroke-width="1.5" /></span></span>
+    <span v-else-if="name === 'asset-gallery'" class="flex gap-2.5 *:flex *:size-16 *:items-center *:justify-center *:rounded-lg *:border *:border-border *:bg-card"><span><ImageIcon class="size-5" :stroke-width="1.5" /></span><span><FileText class="size-5" :stroke-width="1.5" /></span></span>
     <XAvatarGroup v-else-if="name === 'avatar'" :people="people" />
     <span v-else-if="name === 'card'" class="flex w-3/5 flex-col gap-2.5 rounded-card border border-border bg-card p-4"><span class="text-start font-semibold">Team</span><span class="h-2 rounded-pill bg-border" /><span class="h-2 w-2/3 rounded-pill bg-border" /></span>
     <span v-else-if="name === 'chart'" class="block w-3/5"><MiniBars /></span>

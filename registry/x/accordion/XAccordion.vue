@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
 import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XAccordionItem } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 /** The open item, or a list of them with `multiple`. */
 const model = defineModel<string | string[]>();
@@ -41,7 +41,7 @@ defineSlots<{
             <AccordionHeader :as="titleAs">
                 <AccordionTrigger :class="cn('group flex w-full items-center justify-between gap-4 rounded-sm py-4 text-left text-sm font-medium disabled:opacity-50', focusClass)">
                     <span class="min-w-0"><slot name="title" :item="item">{{ item.title }}</slot></span>
-                    <ChevronDown class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" :stroke-width="1.5" />
+                    <XIcon name="chevronDown" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
                 </AccordionTrigger>
             </AccordionHeader>
             <AccordionContent class="overflow-hidden text-sm text-muted-foreground data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">

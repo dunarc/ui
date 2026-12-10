@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Share2 } from '@lucide/vue';
+import { Copy, Share } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XCard } from '@/components/x/card';
 import { XContextMenu } from '@/components/x/context-menu';
@@ -16,7 +16,7 @@ const sorts = [{ value: 'name', label: 'Name' }, { value: 'date', label: 'Date' 
             <XCard tabindex="0" class="w-64 text-center outline-ring">Right-click here</XCard>
         </template>
         <XDropdownMenuItem :icon="Copy" shortcut="⌘C">Copy</XDropdownMenuItem>
-        <XDropdownMenuSub label="Share" :icon="Share2">
+        <XDropdownMenuSub label="Share" :icon="Share">
             <XDropdownMenuItem>Email</XDropdownMenuItem>
             <XDropdownMenuItem>Copy link</XDropdownMenuItem>
         </XDropdownMenuSub>

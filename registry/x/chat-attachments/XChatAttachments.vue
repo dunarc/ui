@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { File as FileIcon, FileSpreadsheet, FileText, X } from '@lucide/vue';
 import { onBeforeUnmount, shallowRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { formatFileSize } from '@/components/x/file-picker';
@@ -7,6 +6,8 @@ import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { fileNameOf, fileTypeOf } from './files';
 import type { XChatFile } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = defineProps<{
     files: XChatFile[];
@@ -46,7 +47,7 @@ watch(
 onBeforeUnmount(() => previews.value.forEach((url) => URL.revokeObjectURL(url)));
 
 const imageOf = (file: XChatFile) => (file instanceof File ? previews.value.get(file) : fileTypeOf(file).startsWith('image/') ? file.url : undefined);
-const iconOf = (file: XChatFile) => (/sheet|excel|csv/.test(fileTypeOf(file) + fileNameOf(file)) ? FileSpreadsheet : /pdf|text|word|document/.test(fileTypeOf(file)) ? FileText : FileIcon);
+const iconOf = (file: XChatFile) => (/sheet|excel|csv/.test(fileTypeOf(file) + fileNameOf(file)) ? xIcons.fileSheet : /pdf|text|word|document/.test(fileTypeOf(file)) ? xIcons.fileText : xIcons.file);
 const sizeOf = (file: XChatFile) => (file.size !== undefined ? formatFileSize(file.size) : fileTypeOf(file).split('/').pop()?.toUpperCase());
 const detailOf = (file: XChatFile) => [props.marked?.includes(file) && 'Marked up', sizeOf(file)].filter(Boolean).join(' · ');
 const canOpen = (file: XChatFile) => props.openable && Boolean(imageOf(file));
@@ -62,7 +63,7 @@ const canOpen = (file: XChatFile) => props.openable && Boolean(imageOf(file));
                 @click="canOpen(file) && $emit('open', index)"
             >
                 <img v-if="imageOf(file)" :src="imageOf(file)" alt="" class="size-9 shrink-0 rounded-lg object-cover" />
-                <span v-else class="flex size-9 shrink-0 items-center justify-center"><component :is="iconOf(file)" class="size-5" :stroke-width="1.5" aria-hidden="true" /></span>
+                <span v-else class="flex size-9 shrink-0 items-center justify-center"><XIcon tone :icon="iconOf(file)" class="size-5" aria-hidden="true" /></span>
                 <span class="flex min-w-0 flex-col leading-tight">
                     <span class="truncate text-sm font-medium"><span v-if="canOpen(file)" class="sr-only">{{ `${openLabel ?? 'Open'} ` }}</span>{{ fileNameOf(file) }}</span>
                     <span v-if="detailOf(file)" class="text-xs text-muted-foreground">{{ detailOf(file) }}</span>
@@ -75,7 +76,7 @@ const canOpen = (file: XChatFile) => props.openable && Boolean(imageOf(file));
                 :class="cn('flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', focusClass)"
                 @click="$emit('remove', index)"
             >
-                <X class="size-3.5" :stroke-width="1.5" aria-hidden="true" />
+                <XIcon name="close" class="size-3.5" aria-hidden="true" />
             </button>
         </li>
     </ul>

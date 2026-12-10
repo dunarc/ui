@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronRight, LoaderCircle, Wrench } from '@lucide/vue';
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 import { computed } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
@@ -8,6 +7,8 @@ import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { toolNameOf, toolTitle } from './tool';
 import type { XChatToolPart, XChatToolState } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = defineProps<{
     /** A tool part from a message. The props below can be used instead. */
@@ -54,12 +55,12 @@ const hasDetails = computed(() => input.value !== undefined || output.value !== 
 <template>
     <CollapsibleRoot v-model:open="open" :disabled="!hasDetails" :class="cn('x-chat-tool flex flex-col overflow-hidden rounded-xl border border-border', props.class)">
         <CollapsibleTrigger :class="cn('group flex min-h-11 w-full items-center gap-2.5 rounded-[inherit] px-3.5 text-start text-sm transition-colors enabled:hover:bg-muted/50', focusClass, 'focus-visible:-outline-offset-2')">
-            <component :is="icon ?? Wrench" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon tone :icon="icon ?? xIcons.tool" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span class="min-w-0 flex-1 truncate font-medium">{{ title }}</span>
             <span :class="['flex shrink-0 items-center gap-1.5', status.class]">
-                <LoaderCircle v-if="status.busy" class="size-3.5 animate-spin motion-reduce:animate-none" :stroke-width="1.5" aria-hidden="true" />{{ status.label }}
+                <XIcon name="loading" v-if="status.busy" class="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />{{ status.label }}
             </span>
-            <ChevronRight v-if="hasDetails" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon name="chevronRight" v-if="hasDetails" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
         </CollapsibleTrigger>
         <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
             <div class="flex flex-col gap-3 border-t border-border p-3.5 text-sm">

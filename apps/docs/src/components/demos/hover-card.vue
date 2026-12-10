@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Globe, MapPin } from '@lucide/vue';
+import { Globe, MapPin } from '@dunarc/icons';
 import { XAvatar } from '@/components/x/avatar';
 import { XButton } from '@/components/x/button';
 import { XHoverCard } from '@/components/x/hover-card';

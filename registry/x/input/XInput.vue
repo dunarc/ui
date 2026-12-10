@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Eye, EyeOff, LoaderCircle, Lock, X } from '@lucide/vue';
 import { computed, onMounted, ref, useAttrs, useId, useSlots, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XField } from '@/components/x/field';
 import { inputClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -140,10 +140,10 @@ defineExpose({ focus });
                     />
                     <span v-if="trailing.length" class="absolute inset-y-0 right-0 flex items-center pr-[calc(var(--control-x)-0.375rem)] text-muted-foreground">
                         <span v-if="loading" class="flex w-[calc(var(--control-icon)+0.75rem)] justify-center" aria-hidden="true">
-                            <LoaderCircle class="size-control-icon animate-spin motion-reduce:animate-none" :stroke-width="1.5" />
+                            <XIcon name="loading" class="size-control-icon animate-spin motion-reduce:animate-none" />
                         </span>
                         <span v-else-if="readonly" class="flex w-[calc(var(--control-icon)+0.75rem)] justify-center" aria-hidden="true">
-                            <Lock class="size-[calc(var(--control-icon)*0.85)]" :stroke-width="1.5" />
+                            <XIcon name="locked" class="size-[calc(var(--control-icon)*0.85)]" />
                         </span>
                         <span v-if="$slots.trailing" class="flex w-[calc(var(--control-icon)+0.75rem)] justify-center [&_svg]:size-control-icon">
                             <slot name="trailing" />
@@ -157,7 +157,7 @@ defineExpose({ focus });
                             aria-label="Clear"
                             @click="clear"
                         >
-                            <X class="size-[calc(var(--control-icon)*0.9)]" :stroke-width="1.5" />
+                            <XIcon name="close" class="size-[calc(var(--control-icon)*0.9)]" />
                         </XButton>
                         <XButton
                             v-if="isPassword"
@@ -169,8 +169,8 @@ defineExpose({ focus });
                             :aria-label="revealed ? 'Hide password' : 'Show password'"
                             @click="revealed = !revealed"
                         >
-                            <EyeOff v-if="revealed" class="size-control-icon" :stroke-width="1.5" />
-                            <Eye v-else class="size-control-icon" :stroke-width="1.5" />
+                            <XIcon name="hide" v-if="revealed" class="size-control-icon" />
+                            <XIcon name="show" v-else class="size-control-icon" />
                         </XButton>
                     </span>
                 </div>

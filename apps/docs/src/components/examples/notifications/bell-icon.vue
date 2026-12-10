@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BellRing, Inbox, Megaphone } from '@lucide/vue';
+import { BellRing, Inbox, Megaphone } from '@dunarc/icons';
 import { XNotificationBell } from '@/components/x/notifications';
 </script>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy, FolderOpen, Lock, Redo2, Shuffle, Undo2 } from '@lucide/vue';
+import { Check, Copy, FolderOpen, Lock, Redo, Shuffle, Undo } from '@dunarc/icons';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { onBeforeUnmount, reactive, ref } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -85,8 +85,8 @@ onBeforeUnmount(() => clearTimeout(timer));
         <h1 class="sr-only md:hidden">Your design</h1>
         <div class="hidden h-10 shrink-0 items-center ps-3 pe-1 md:flex">
             <h1 class="flex-1 text-sm font-semibold">Your design</h1>
-            <button type="button" aria-label="Undo" :disabled="!canUndo" :class="iconClass" @click="$emit('undo')"><Undo2 class="size-4" :stroke-width="1.5" /></button>
-            <button type="button" aria-label="Redo" :disabled="!canRedo" :class="iconClass" @click="$emit('redo')"><Redo2 class="size-4" :stroke-width="1.5" /></button>
+            <button type="button" aria-label="Undo" :disabled="!canUndo" :class="iconClass" @click="$emit('undo')"><Undo class="size-4" :stroke-width="1.5" /></button>
+            <button type="button" aria-label="Redo" :disabled="!canRedo" :class="iconClass" @click="$emit('redo')"><Redo class="size-4" :stroke-width="1.5" /></button>
         </div>
 
         <!-- One column of cards. On phones, one line of rows that moves sideways. -->

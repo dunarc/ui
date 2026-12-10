@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BriefcaseBusiness, Smile } from '@lucide/vue';
+import { Briefcase, Smile } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XAiWriter } from '@/components/x/ai-writer';
 import { fakeRewrite as rewrite } from './fake-rewrite';
@@ -15,7 +15,7 @@ const post = ref('we fix phones fast and cheap, come to our shop');
             :rewrite="rewrite"
             :actions="[
                 { value: 'friendly', label: 'Make it friendly', icon: Smile },
-                { value: 'formal', label: 'Make it formal', icon: BriefcaseBusiness },
+                { value: 'formal', label: 'Make it formal', icon: Briefcase },
             ]"
             :languages="['English', 'Yoruba', 'Hausa', 'Igbo']"
         />

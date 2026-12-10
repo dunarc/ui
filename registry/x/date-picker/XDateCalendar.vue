@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { DateValue } from '@internationalized/date';
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import {
     CalendarCell,
     CalendarCellTrigger,
@@ -30,6 +29,7 @@ import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { monthNames } from './dates';
 import XDateJumper from './XDateJumper.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 /** The day that decides which month is showing. */
 const month = defineModel<DateValue>('month', { required: true });
@@ -105,12 +105,12 @@ const stepClass = cn(
         @update:placeholder="month = $event"
     >
         <div class="flex items-center justify-between gap-1 pb-2">
-            <component :is="parts.Prev" :class="stepClass" aria-label="Previous month"><ChevronLeft class="size-4" :stroke-width="1.5" /></component>
+            <component :is="parts.Prev" :class="stepClass" aria-label="Previous month"><XIcon name="chevronLeft" class="size-4" /></component>
             <div class="flex gap-1.5">
                 <XDateJumper :model-value="month.month" label="Month" :options="monthOptions" @update:model-value="month = month.set({ month: Number($event) })" />
                 <XDateJumper :model-value="month.year" label="Year" :options="yearOptions" @update:model-value="month = month.set({ year: Number($event) })" />
             </div>
-            <component :is="parts.Next" :class="stepClass" aria-label="Next month"><ChevronRight class="size-4" :stroke-width="1.5" /></component>
+            <component :is="parts.Next" :class="stepClass" aria-label="Next month"><XIcon name="chevronRight" class="size-4" /></component>
         </div>
         <component :is="parts.Grid" v-for="page in grid" :key="page.value.toString()" class="border-separate border-spacing-y-0.5">
             <component :is="parts.Head">

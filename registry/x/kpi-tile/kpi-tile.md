@@ -4,7 +4,7 @@ One headline number on a dashboard.
 
 ```vue
 <script setup lang="ts">
-import { Wallet } from '@lucide/vue';
+import { Wallet } from '@dunarc/icons';
 import { XKpiTile } from '@/components/x/kpi-tile';
 </script>
 

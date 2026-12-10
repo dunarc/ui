@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { RefreshCw, Sparkles } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { cn } from '@/components/x/lib/utils';
 import { XSkeleton } from '@/components/x/skeleton';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -56,11 +56,11 @@ const updated = computed(() => {
 <template>
     <article :aria-labelledby="titleId" :aria-busy="loading || undefined" :class="cn('x-ai-summary flex flex-col gap-3 rounded-card border border-border bg-card p-5 sm:p-6', props.class)">
         <div class="flex items-center gap-2">
-            <Sparkles class="size-4.5 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon tone name="ai" class="size-4.5 shrink-0" aria-hidden="true" />
             <h3 :id="titleId" class="min-w-0 flex-1 truncate font-semibold">{{ title }}</h3>
             <time v-if="date && !loading" :datetime="date.toISOString()" class="shrink-0 text-xs text-muted-foreground">{{ updated }}</time>
             <XButton v-if="refreshable" icon size="xs" severity="neutral" scheme="ghost" aria-label="Write a new summary" :disabled="loading" class="-me-1.5" @click="$emit('refresh')">
-                <RefreshCw class="size-3.5" :stroke-width="1.5" />
+                <XIcon name="refresh" class="size-3.5" />
             </XButton>
         </div>
         <p v-if="error" class="text-[0.9375rem] text-destructive-ink">{{ error }}</p>

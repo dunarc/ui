@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { RefreshCw, Upload, X } from '@lucide/vue';
 import { computed, ref, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton, xButtonVariants } from '@/components/x/button';
@@ -9,6 +8,7 @@ import { cn } from '@/components/x/lib/utils';
 import { XProgress } from '@/components/x/progress';
 import { addFiles, describeFile, filePickerKey, formatFileSize, matchesAccept, type XExistingFile, type XFileProgress, type XFileRejection } from './files';
 import XFileThumb from './XFileThumb.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -180,7 +180,7 @@ const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-borde
                 :disabled="disabled"
                 @change="onChange"
             />
-            <Upload class="mb-3 size-5 text-muted-foreground" :stroke-width="1.5" />
+            <XIcon name="upload" class="mb-3 size-5 text-muted-foreground" />
             <span class="font-medium">{{ title }}</span>
             <span v-if="description" class="mt-1 text-xs text-muted-foreground">{{ description }}</span>
             <span :class="cn(xButtonVariants({ severity: 'neutral', scheme: 'outline', size: 'sm' }), 'mt-4')" aria-hidden="true">Browse files</span>
@@ -201,8 +201,8 @@ const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-borde
                     <XProgress v-if="percent !== undefined" size="sm" class="mt-1.5 h-1" :active="percent === 100" :value="percent" :label="`Uploading ${file.name}`" />
                 </span>
                 <span v-if="!together" class="flex shrink-0">
-                    <XButton v-if="state === 'failed'" icon severity="neutral" scheme="ghost" class="size-9" :disabled="disabled" :aria-label="`Try ${file.name} again`" @click="retry(file)"><RefreshCw class="size-4" :stroke-width="1.5" /></XButton>
-                    <XButton icon severity="neutral" scheme="ghost" class="size-9" :disabled="disabled" :aria-label="state === 'busy' ? `Cancel ${file.name}` : `Remove ${file.name}`" @click="remove(file)"><X class="size-4" :stroke-width="1.5" /></XButton>
+                    <XButton v-if="state === 'failed'" icon severity="neutral" scheme="ghost" class="size-9" :disabled="disabled" :aria-label="`Try ${file.name} again`" @click="retry(file)"><XIcon name="refresh" class="size-4" /></XButton>
+                    <XButton icon severity="neutral" scheme="ghost" class="size-9" :disabled="disabled" :aria-label="state === 'busy' ? `Cancel ${file.name}` : `Remove ${file.name}`" @click="remove(file)"><XIcon name="close" class="size-4" /></XButton>
                 </span>
             </li>
         </ul>

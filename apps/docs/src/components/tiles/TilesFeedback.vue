@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, CircleCheck, Inbox, TriangleAlert } from '@lucide/vue';
+import { Bell, CircleCheck, Inbox, TriangleAlert } from '@dunarc/icons';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
 import { XChip } from '@/components/x/chip';

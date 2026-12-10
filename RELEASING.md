@@ -16,6 +16,18 @@ For maintainers. GitHub publishes each version to npm after a maintainer approve
 
 The action publishes the package to npm, then creates the tag and the GitHub release with the notes from the changelog.
 
+## Releasing the icon pack
+
+The icons are their own package, `@dunarc/icons`, in `packages/icons`. Change its version the same way, and the same action publishes it before `dunarc`:
+
+```bash
+npm version minor -w @dunarc/icons --no-git-tag-version
+```
+
+When a new version of `dunarc` needs new icons, raise both versions in the same commit, and raise the `@dunarc/icons` range for `core` in `registry/registry.json`.
+
 ## How npm trusts GitHub
 
 No npm password or token is stored on GitHub. On npm, the package's trusted publisher is this repository, with the workflow `release.yml` and the environment `npm`. If one of those names changes, change it on npm too.
+
+`@dunarc/icons` lives in the `dunarc` organisation on npm and has the same trusted publisher. npm only lets you add a trusted publisher to a package that already exists, so its first version was published by hand with `npm publish --access public` from `packages/icons`.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CreditCard, FileText, Package, Upload } from '@lucide/vue';
+import { CreditCard, FileText, Package, Upload } from '@dunarc/icons';
 import { XEmptyState } from '@/components/x/empty-state';
 </script>
 

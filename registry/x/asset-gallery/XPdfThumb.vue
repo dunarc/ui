@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { FileText } from '@lucide/vue';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { drawPdfPage, openPdf } from './pdf';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = defineProps<{ url: string }>();
 
@@ -39,6 +39,6 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-    <FileText v-if="!drawn" class="size-8 text-muted-foreground" :stroke-width="1.5" />
+    <XIcon tone name="fileText" v-if="!drawn" class="size-8 text-muted-foreground" />
     <canvas ref="canvas" class="absolute inset-x-0 top-0 h-auto! w-full!" :class="!drawn && 'invisible'" />
 </template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Minus, Plus } from '@lucide/vue';
 import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { XField } from '@/components/x/field';
 import { bareInputClass, groupClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -50,13 +50,13 @@ const stepClass =
             :class="cn('x-number-field', groupClass, props.class)"
             @update:model-value="model = $event ?? null"
         >
-            <NumberFieldDecrement :class="stepClass" aria-label="Decrease"><Minus class="size-control-icon" :stroke-width="1.5" /></NumberFieldDecrement>
+            <NumberFieldDecrement :class="stepClass" aria-label="Decrease"><XIcon name="minus" class="size-control-icon" /></NumberFieldDecrement>
             <NumberFieldInput
                 v-bind="{ ...control, ...$attrs }"
                 data-control
                 :class="cn(bareInputClass, 'px-0 text-center tabular-nums')"
             />
-            <NumberFieldIncrement :class="stepClass" aria-label="Increase"><Plus class="size-control-icon" :stroke-width="1.5" /></NumberFieldIncrement>
+            <NumberFieldIncrement :class="stepClass" aria-label="Increase"><XIcon name="plus" class="size-control-icon" /></NumberFieldIncrement>
         </NumberFieldRoot>
     </XField>
 </template>

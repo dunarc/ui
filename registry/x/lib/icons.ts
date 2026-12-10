@@ -1,0 +1,214 @@
+import {
+    ArrowDown,
+    ArrowLeft,
+    ArrowUp,
+    ArrowUpRight,
+    ArrowsUpDown,
+    Ban,
+    Bell,
+    BellOff,
+    BellRing,
+    Brain,
+    Building,
+    Calendar,
+    Camera,
+    CapsLock,
+    Check,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsUpDown,
+    Circle,
+    CircleAlert,
+    CircleCheck,
+    CircleDashed,
+    CircleX,
+    Clock,
+    Close,
+    Code,
+    Columns,
+    Copy,
+    Download,
+    Enter,
+    Eye,
+    EyeOff,
+    FileIcon,
+    FileSheet,
+    FileText,
+    FileWarning,
+    Filter,
+    Folder,
+    Globe,
+    ImageIcon,
+    ImagePlus,
+    Images,
+    Inbox,
+    Info,
+    LayoutList,
+    Loader,
+    Lock,
+    Mail,
+    MailOpen,
+    Menu,
+    Mic,
+    Minus,
+    Monitor,
+    Moon,
+    MoreVertical,
+    Music,
+    PanelLeft,
+    PenLine,
+    Phone,
+    Pipette,
+    Play,
+    Plus,
+    Redo,
+    Refresh,
+    RotateBack,
+    Search,
+    SearchX,
+    Settings,
+    ShieldQuestion,
+    Shrink,
+    Sparkles,
+    SpellCheck,
+    Square,
+    Star,
+    Sun,
+    Terminal,
+    ThumbsDown,
+    ThumbsUp,
+    Translate,
+    Trash,
+    TrendingDown,
+    TrendingUp,
+    TriangleAlert,
+    Type,
+    Undo,
+    Upload,
+    Wand,
+    Wrench,
+    ZoomIn,
+    ZoomOut,
+} from '@dunarc/icons';
+import type { Component } from 'vue';
+import { xConfig } from '@/components/x/config';
+
+/**
+ * The icon each meaning draws. Components ask for a meaning, such as close or success,
+ * and config.ts can point any of them at another icon, or all of them at another set.
+ */
+export const xDefaultIcons = {
+    // Controls
+    close: Close, // Dialog, Drawer, Alert, Toast, and more
+    check: Check, // Checkbox, Combobox, Dropdown menu, Sheet nav, and more
+    minus: Minus, // Checkbox (partly checked), Number field
+    plus: Plus, // Number field, Autocomplete (create), Avatar field
+    chevronDown: ChevronDown, // Accordion, Select, Phone input, Date picker, and more
+    chevronLeft: ChevronLeft, // Pagination, Date picker, Value stepper, Asset gallery, and more
+    chevronRight: ChevronRight, // Pagination, Date picker, Value stepper, Asset gallery, and more
+    chevronsUpDown: ChevronsUpDown, // Sheet nav, Table (not sorted)
+    arrowUp: ArrowUp, // Table (sorted up)
+    arrowDown: ArrowDown, // Table (sorted down), Chat conversation (scroll down)
+    arrowLeft: ArrowLeft, // Notifications (back from settings)
+    sort: ArrowsUpDown, // Table (sort button on phones)
+    search: Search, // Combobox, Command palette, Search trigger, Table
+    noResults: SearchX, // Table
+    loading: Loader, // Input, Chat plan, Chat tool, Terminal
+    more: MoreVertical, // Table row menu
+    filter: Filter, // Table
+    columns: Columns, // Table
+    menu: Menu, // Sidebar (phone)
+    sidebar: PanelLeft, // Sidebar (collapse)
+    list: LayoutList, // Sheet nav
+    enter: Enter, // Command palette
+    // Actions
+    copy: Copy, // Code block, Terminal, Chat actions, Password, and more
+    show: Eye, // Input, Password
+    hide: EyeOff, // Input, Password
+    locked: Lock, // Input (read only)
+    delete: Trash, // Asset gallery, Avatar field, Media picker, Terminal
+    upload: Upload, // File picker, Avatar field
+    download: Download, // Asset gallery, Notifications
+    refresh: Refresh, // AI summary, Chat actions, File picker (try again), Password (another)
+    reset: RotateBack, // Image markup (start over), Terminal
+    undo: Undo, // Image markup
+    redo: Redo, // Image markup
+    zoomIn: ZoomIn, // Asset gallery, Avatar field
+    zoomOut: ZoomOut, // Asset gallery, Avatar field
+    pickColor: Pipette, // Color picker
+    capsLock: CapsLock, // Password
+    primary: Star, // Media picker
+    // Status
+    info: Info, // Alert, Toast, Status badge
+    success: CircleCheck, // Alert, Toast, Status badge, Password, and more
+    warning: TriangleAlert, // Alert, Toast, Status badge
+    error: CircleAlert, // Alert, Toast
+    blocked: Ban, // Status badge
+    pending: CircleDashed, // Status badge
+    waiting: Circle, // Chat plan, Terminal, Password
+    failed: CircleX, // Chat plan, Terminal
+    trendUp: TrendingUp, // KPI tile
+    trendDown: TrendingDown, // KPI tile
+    trendFlat: Minus, // KPI tile
+    // Files and media
+    file: FileIcon, // Asset gallery, Chat attachments, File picker
+    fileText: FileText, // Asset gallery, Chat attachments, File picker
+    fileSheet: FileSheet, // Chat attachments
+    fileError: FileWarning, // File picker
+    folder: Folder, // Empty state
+    image: ImageIcon, // Empty state, File picker, Media picker, Avatar field
+    images: Images, // Media picker
+    addImage: ImagePlus, // Avatar field
+    camera: Camera, // Avatar field
+    video: Play, // Empty state
+    audio: Music, // Empty state
+    code: Code, // Empty state
+    terminal: Terminal, // Code block, Terminal
+    empty: Inbox, // Empty state, Table
+    calendar: Calendar, // Date picker
+    time: Clock, // Date picker
+    // People and messages
+    email: Mail, // Person preview, Notifications (mark unread)
+    emailOpen: MailOpen, // Notifications (mark read)
+    phone: Phone, // Person preview
+    company: Building, // Person preview, Avatar field (logo)
+    website: Globe, // Chat sources
+    bell: Bell, // Notifications
+    bellRing: BellRing, // Notifications (sound on)
+    bellOff: BellOff, // Notifications (sound off)
+    settings: Settings, // Notifications
+    light: Sun, // Theme toggle
+    dark: Moon, // Theme toggle
+    system: Monitor, // Theme toggle
+    // AI and drawing
+    ai: Sparkles, // AI summary, AI writer
+    improve: Wand, // AI writer
+    spelling: SpellCheck, // AI writer
+    shorter: Shrink, // AI writer
+    translate: Translate, // AI writer
+    reasoning: Brain, // Chat reasoning
+    tool: Wrench, // Chat tool
+    approval: ShieldQuestion, // Chat confirmation
+    good: ThumbsUp, // Chat actions
+    bad: ThumbsDown, // Chat actions
+    attach: Plus, // Chat prompt
+    send: ArrowUp, // Chat prompt
+    stop: Square, // Chat prompt
+    microphone: Mic, // Voice input
+    pen: PenLine, // Image markup
+    arrow: ArrowUpRight, // Image markup
+    box: Square, // Image markup
+    circle: Circle, // Image markup
+    text: Type, // Image markup
+} satisfies Record<string, Component>;
+
+export type XIconName = keyof typeof xDefaultIcons;
+
+/** Icons for some or all meanings, such as a whole set from another library. */
+export type XIconSet = Partial<Record<XIconName, Component>>;
+
+const { style: _style, strokeWidth: _strokeWidth, set, ...replaced } = xConfig.icons;
+
+/** What each meaning draws in this project: the defaults, then the set, then single icons from config.ts. */
+export const xIcons: Record<XIconName, Component> = { ...xDefaultIcons, ...set, ...replaced };

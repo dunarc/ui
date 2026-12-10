@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Send, Trash2 } from '@lucide/vue';
+import { Send, Trash } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XDateTime } from '@/components/x/date-time';
@@ -52,7 +52,7 @@ function remove(ids: (string | number)[]): void {
         <template #row-actions="{ row }">
             <XTableRowMenu :label="`Actions for ${row.number}`">
                 <XDropdownMenuItem :icon="Send" @select="toast.success(`${row.number} sent`)">Send</XDropdownMenuItem>
-                <XDropdownMenuItem :icon="Trash2" danger @select="remove([row.id])">Delete</XDropdownMenuItem>
+                <XDropdownMenuItem :icon="Trash" danger @select="remove([row.id])">Delete</XDropdownMenuItem>
             </XTableRowMenu>
         </template>
         <template #row-detail="{ row }">{{ row.customer }} was handled by {{ row.team }}.</template>

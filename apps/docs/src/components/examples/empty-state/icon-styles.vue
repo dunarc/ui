@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue';
+import { Search } from '@dunarc/icons';
 import { XEmptyState } from '@/components/x/empty-state';
 </script>
 

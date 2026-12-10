@@ -2,6 +2,20 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
+## Unreleased
+
+DunarcUI has its own icons now.
+
+### New
+
+- **@dunarc/icons.** 1,050 free icons for Vue, in line and duotone, drawn on one 24 pixel grid. Each one takes `size`, `stroke-width`, `color` and `duotone`, and comes as a plain SVG file too. Browse them at [ui.dunarc.com/icons](https://ui.dunarc.com/icons), where you can search, change the style and copy the import or the SVG.
+- **Icons in config.ts.** `icons.style: 'duotone'` fills the bigger icons in alerts, toasts, empty states and file tiles. `icons.strokeWidth` sets the stroke of every icon in the components, and any meaning, such as `close` or `success`, can draw another icon.
+- **Lucide icons.** `npx dunarc add icons-lucide` adds a map that puts Lucide icons inside every component, if you prefer them.
+
+### Changed
+
+- Components draw `@dunarc/icons` in place of Lucide. `npx dunarc@latest update` installs the package and moves the components over. Lucide icons on your own pages keep working, and you can pass them to any component that takes an icon.
+
 ## 0.2.0
 
 21 new components, and richer versions of several old ones.

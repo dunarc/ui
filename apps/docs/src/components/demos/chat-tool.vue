@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Cloud, Mail, Search } from '@lucide/vue';
+import { Cloud, Mail, Search } from '@dunarc/icons';
 import { XChatTool } from '@/components/x/chat-tool';
 </script>
 

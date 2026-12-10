@@ -1,0 +1,43 @@
+{
+    "name": "@dunarc/icons",
+    "version": "0.1.0",
+    "description": "Free line and duotone icons for Vue, made for DunarcUI.",
+    "keywords": [
+        "icons",
+        "vue",
+        "svg",
+        "duotone",
+        "dunarc"
+    ],
+    "homepage": "https://ui.dunarc.com/icons",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dunarc/ui.git",
+        "directory": "packages/icons"
+    },
+    "author": "Dunarc Global Limited",
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./meta.json": "./dist/meta.json",
+        "./svg/*": "./dist/svg/*"
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "prepack": "npm run build"
+    },
+    "peerDependencies": {
+        "vue": "^3.3.0"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.0"
+    }
+}

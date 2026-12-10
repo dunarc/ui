@@ -4,12 +4,12 @@ Pick one from a few options that need a description or icon.
 
 ```vue
 <script setup lang="ts">
-import { Building2, User } from '@lucide/vue';
+import { Building, User } from '@dunarc/icons';
 import { XRadioCards } from '@/components/x/radio-cards';
 
 const types = [
     { value: 'personal', label: 'Personal', description: 'Just me', icon: User },
-    { value: 'business', label: 'Business', description: 'For a team', icon: Building2 },
+    { value: 'business', label: 'Business', description: 'For a team', icon: Building },
 ];
 </script>
 
@@ -21,7 +21,7 @@ const types = [
 | Prop | Purpose |
 | --- | --- |
 | `v-model` | The chosen `value`, or `null` |
-| `options` | `{ value, label, description?, icon?, disabled? }[]`. `icon` is a Lucide component |
+| `options` | `{ value, label, description?, icon?, disabled? }[]`. `icon` is an icon component |
 | `columns` | 1 to 4 on larger screens. Phones show one |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 

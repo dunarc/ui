@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Copy, SquareTerminal } from '@lucide/vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
@@ -11,6 +10,8 @@ import type { XCodeToken } from './highlight';
 import { copyText, diffLines, parseLines, plainLines, terminalLines, type XCodeLine } from './lines';
 import { convertCommand, packageManagers, usePackageManager, type XPackageManager } from './package-manager';
 import type { XCodeFile } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -134,7 +135,7 @@ async function copy(event: MouseEvent): Promise<void> {
     <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-clip rounded-card border border-border bg-card text-start text-card-foreground', scrollFocusClass, props.class)">
         <div class="flex min-h-12 items-center gap-2 border-b border-border bg-muted/50 ps-4 pe-2">
             <span v-if="files" class="me-1 hidden shrink-0 gap-1.5 @md:flex" aria-hidden="true"><span v-for="dot in 3" :key="dot" class="size-2.5 rounded-pill bg-border" /></span>
-            <SquareTerminal v-else-if="terminal" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon name="terminal" v-else-if="terminal" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 
             <TabsList v-if="tabs.length" :aria-label="files ? 'Files' : 'Package manager'" class="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
                 <TabsTrigger
@@ -168,7 +169,7 @@ async function copy(event: MouseEvent): Promise<void> {
                     :class="cn('inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2 text-xs font-medium transition-colors hover:border-border-strong', focusClass, 'focus-visible:-outline-offset-2')"
                     @click="copy"
                 >
-                    <component :is="copied ? Check : Copy" :class="cn('size-3.5', copied && 'text-success-ink')" :stroke-width="1.5" aria-hidden="true" />
+                    <XIcon :icon="copied ? xIcons.check : xIcons.copy" :class="cn('size-3.5', copied && 'text-success-ink')" aria-hidden="true" />
                     <span :class="cn('@max-xs:hidden', copied && 'text-success-ink')">{{ copied ? 'Copied' : 'Copy' }}</span>
                 </button>
                 <span role="status" class="sr-only">{{ copied ? 'Copied' : '' }}</span>
@@ -191,7 +192,7 @@ async function copy(event: MouseEvent): Promise<void> {
         <div v-if="isLong" :class="cn('flex justify-center pb-4', !expanded && 'pointer-events-none absolute inset-x-0 bottom-0 items-end bg-linear-to-b from-transparent to-card to-70% pt-16')">
             <button type="button" :aria-expanded="expanded" :class="cn('pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-pill border border-border bg-card px-3.5 text-[0.8125rem] font-medium transition-colors hover:border-border-strong', focusClass)" @click="expanded = !expanded">
                 {{ expanded ? 'Show less' : `Show all ${lines.length} lines` }}
-                <ChevronDown :class="cn('size-3.5 transition-transform motion-reduce:transition-none', expanded && 'rotate-180')" :stroke-width="1.5" aria-hidden="true" />
+                <XIcon name="chevronDown" :class="cn('size-3.5 transition-transform motion-reduce:transition-none', expanded && 'rotate-180')" aria-hidden="true" />
             </button>
         </div>
     </TabsRoot>

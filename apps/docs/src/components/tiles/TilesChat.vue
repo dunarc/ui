@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, Copy, FileSpreadsheet, FileText, LoaderCircle, Plus, RefreshCw, Search, ShieldQuestionMark, ThumbsDown, ThumbsUp, X } from '@lucide/vue';
+import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, Close, Copy, FileSheet, FileText, Loader, Plus, Refresh, Search, ShieldQuestion, ThumbsDown, ThumbsUp } from '@dunarc/icons';
 
 defineProps<{ name: string }>();
 </script>
@@ -12,14 +12,14 @@ defineProps<{ name: string }>();
     </span>
     <span v-else-if="name === 'chat-actions'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
         <span>Three customers owe $4,400.00.</span>
-        <span class="flex gap-3.5 text-muted-foreground"><Copy class="size-4" :stroke-width="1.5" /><RefreshCw class="size-4" :stroke-width="1.5" /><ThumbsUp class="size-4 text-foreground" :stroke-width="1.5" /><ThumbsDown class="size-4" :stroke-width="1.5" /></span>
+        <span class="flex gap-3.5 text-muted-foreground"><Copy class="size-4" :stroke-width="1.5" /><Refresh class="size-4" :stroke-width="1.5" /><ThumbsUp class="size-4 text-foreground" :stroke-width="1.5" /><ThumbsDown class="size-4" :stroke-width="1.5" /></span>
     </span>
     <span v-else-if="name === 'chat-attachments'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
-        <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileText class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">contract.pdf</span><span class="text-xs text-muted-foreground">1.2 MB</span></span><X class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
-        <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileSpreadsheet class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">prices.xlsx</span><span class="text-xs text-muted-foreground">84 KB</span></span><X class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
+        <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileText class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">contract.pdf</span><span class="text-xs text-muted-foreground">1.2 MB</span></span><Close class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
+        <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileSheet class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">prices.xlsx</span><span class="text-xs text-muted-foreground">84 KB</span></span><Close class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
     </span>
     <span v-else-if="name === 'chat-confirmation'" class="flex w-4/5 flex-col gap-2.5 rounded-card border border-border bg-card p-3.5 text-start text-[0.8125rem]">
-        <span class="flex items-center gap-2 font-semibold"><ShieldQuestionMark class="size-4" :stroke-width="1.5" />Send 3 reminders?</span>
+        <span class="flex items-center gap-2 font-semibold"><ShieldQuestion class="size-4" :stroke-width="1.5" />Send 3 reminders?</span>
         <span class="flex gap-2"><span class="rounded-lg bg-primary px-3 py-1 text-primary-foreground">Send</span><span class="px-2 py-1 text-muted-foreground">Cancel</span></span>
     </span>
     <span v-else-if="name === 'chat-conversation'" class="relative flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
@@ -36,7 +36,7 @@ defineProps<{ name: string }>();
         <span class="mb-0.5 flex justify-between font-semibold">Close November<span class="font-normal text-muted-foreground">2 of 3</span></span>
         <span class="flex items-center gap-2 text-muted-foreground"><CircleCheck class="size-4" :stroke-width="1.5" />Match payments</span>
         <span class="flex items-center gap-2 text-muted-foreground"><CircleCheck class="size-4" :stroke-width="1.5" />Find unpaid invoices</span>
-        <span class="flex items-center gap-2"><LoaderCircle class="size-4" :stroke-width="1.5" />Write the reminders</span>
+        <span class="flex items-center gap-2"><Loader class="size-4" :stroke-width="1.5" />Write the reminders</span>
     </span>
     <span v-else-if="name === 'chat-prompt'" class="flex w-4/5 flex-col gap-3 rounded-[1.25rem] border border-border bg-card p-3 text-start text-[0.8125rem]">
         <span class="text-muted-foreground">Ask anything</span>
@@ -63,6 +63,6 @@ defineProps<{ name: string }>();
     </span>
     <span v-else-if="name === 'chat-tool'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
         <span class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><Search class="size-4" :stroke-width="1.5" /><span class="flex-1 font-medium">Search invoices</span><span class="text-success-ink">Done</span></span>
-        <span class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><LoaderCircle class="size-4" :stroke-width="1.5" /><span class="flex-1 font-medium">Write reminders</span><span class="text-muted-foreground">Running</span></span>
+        <span class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><Loader class="size-4" :stroke-width="1.5" /><span class="flex-1 font-medium">Write reminders</span><span class="text-muted-foreground">Running</span></span>
     </span>
 </template>

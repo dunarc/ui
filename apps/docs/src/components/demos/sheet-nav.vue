@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, CreditCard, User, Users } from '@lucide/vue';
+import { Bell, CreditCard, User, Users } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XSheetNav } from '@/components/x/sheet-nav';
 

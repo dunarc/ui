@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Bell } from '@lucide/vue';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui';
 import { DrawerContent, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTitle } from 'vaul-vue';
 import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue';
@@ -13,6 +12,8 @@ import { cn } from '@/components/x/lib/utils';
 import { useXNotifications } from './state';
 import type { XNotification, XNotificationAction, XNotificationCategory, XNotificationListVariant } from './types';
 import XNotificationList from './XNotificationList.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -50,7 +51,7 @@ const unread = computed(() => (props.notifications ? props.notifications.filter(
 const count = computed(() => (unread.value > props.max ? `${props.max}+` : String(unread.value)));
 const look = computed(() => props.variant ?? xConfig.components.notifications?.list ?? 'detailed');
 const shownIcon = computed(() => {
-    const icon = props.icon ?? xConfig.components.notifications?.icon ?? Bell;
+    const icon = props.icon ?? xConfig.components.notifications?.icon ?? xIcons.bell;
     const mutedIcon = props.mutedIcon ?? xConfig.components.notifications?.mutedIcon;
 
     return store.settings.sound === 'off' && mutedIcon ? mutedIcon : icon;
@@ -121,7 +122,7 @@ const listEvents = {
                 :class="cn('x-notification-bell', xButtonVariants({ severity: 'secondary', scheme: 'outline', icon: true }), props.class)"
                 @click="toggle"
             >
-                <component :is="shownIcon" :class="cn('size-5', ringing && 'x-notification-bell__ring')" :stroke-width="1.5" aria-hidden="true" />
+                <XIcon :icon="shownIcon" :class="cn('size-5', ringing && 'x-notification-bell__ring')" aria-hidden="true" />
                 <template v-if="unread">
                     <span v-if="dot" class="absolute top-2 right-2.5 size-2 rounded-full bg-destructive ring-2 ring-card" aria-hidden="true" />
                     <span v-else class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[0.6875rem] font-semibold text-destructive-foreground tabular-nums ring-2 ring-background" aria-hidden="true">

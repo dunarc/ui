@@ -10,15 +10,16 @@
         "node": ">=20.19"
     },
     "scripts": {
+        "postinstall": "npm run build -w @dunarc/icons",
         "dev": "npm run dev -w docs",
-        "build": "npm run build -w dunarc && npm run build -w docs",
+        "build": "npm run build -w @dunarc/icons && npm run build -w dunarc && npm run build -w docs",
         "test": "vitest run",
         "test:browser": "playwright test",
         "test:template": "npm run build -w dunarc && tests/template.sh",
         "types": "vue-tsc --noEmit",
-        "lint": "eslint . --max-warnings 0",
+        "lint": "eslint . --max-warnings 0 && node scripts/check-indent.mjs",
         "lint:fix": "eslint . --fix",
-        "check": "npm run lint && npm run types && npm run test && npm run build"
+        "check": "npm run build -w @dunarc/icons && npm run lint && npm run types && npm run test && npm run build"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",

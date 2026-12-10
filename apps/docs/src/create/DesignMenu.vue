@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check } from '@lucide/vue';
+import { Check } from '@dunarc/icons';
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import { computed } from 'vue';
 import { XColorPicker } from '@/components/x/color-picker';

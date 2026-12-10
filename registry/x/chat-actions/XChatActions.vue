@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from '@lucide/vue';
 import { onBeforeUnmount, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { copyToClipboard } from '@/components/x/code-block/clipboard';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -44,17 +45,17 @@ onBeforeUnmount(() => clearTimeout(timer));
 <template>
     <div role="group" aria-label="Answer actions" :class="cn('x-chat-actions -ms-2 flex items-center text-muted-foreground', props.class)">
         <XButton v-if="text !== undefined" icon size="sm" severity="neutral" scheme="ghost" :aria-label="copied ? 'Copied' : 'Copy'" @click="copy">
-            <component :is="copied ? Check : Copy" class="size-4" :stroke-width="1.5" />
+            <XIcon :icon="copied ? xIcons.check : xIcons.copy" class="size-4" />
         </XButton>
         <XButton v-if="retry" icon size="sm" severity="neutral" scheme="ghost" aria-label="Try again" @click="$emit('retry')">
-            <RefreshCw class="size-4" :stroke-width="1.5" />
+            <XIcon name="refresh" class="size-4" />
         </XButton>
         <template v-if="rate">
             <XButton icon size="sm" severity="neutral" scheme="ghost" aria-label="Good answer" :aria-pressed="feedback === 'good'" :class="feedback === 'good' && 'text-foreground'" @click="toggle('good')">
-                <ThumbsUp class="size-4" :stroke-width="1.5" :fill="feedback === 'good' ? 'currentColor' : 'none'" />
+                <XIcon name="good" class="size-4" :fill="feedback === 'good' ? 'currentColor' : 'none'" />
             </XButton>
             <XButton icon size="sm" severity="neutral" scheme="ghost" aria-label="Bad answer" :aria-pressed="feedback === 'bad'" :class="feedback === 'bad' && 'text-foreground'" @click="toggle('bad')">
-                <ThumbsDown class="size-4" :stroke-width="1.5" :fill="feedback === 'bad' ? 'currentColor' : 'none'" />
+                <XIcon name="bad" class="size-4" :fill="feedback === 'bad' ? 'currentColor' : 'none'" />
             </XButton>
         </template>
         <slot />

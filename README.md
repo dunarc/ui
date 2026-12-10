@@ -1,23 +1,23 @@
 <p>
 <a href="https://ui.dunarc.com">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/images/banner-dark.webp">
-  <img src=".github/images/banner-light.webp" alt="DunarcUI. Vue components you own. Free, accessible components for Laravel, Vite, Nuxt and Astro." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/banner-dark.webp">
+    <img src=".github/images/banner-light.webp" alt="DunarcUI. Vue components you own. Free, accessible components for Laravel, Vite, Nuxt and Astro." width="100%">
 </picture>
 </a>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/dunarc"><img src="https://img.shields.io/npm/v/dunarc?style=flat-square&color=dc2626&label=npm" alt="npm version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/npm/l/dunarc?style=flat-square&color=404040" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/Vue-3-404040?style=flat-square" alt="Vue 3">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4-404040?style=flat-square" alt="Tailwind CSS 4">
+    <a href="https://www.npmjs.com/package/dunarc"><img src="https://img.shields.io/npm/v/dunarc?style=flat-square&color=dc2626&label=npm" alt="npm version"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/npm/l/dunarc?style=flat-square&color=404040" alt="MIT license"></a>
+    <img src="https://img.shields.io/badge/Vue-3-404040?style=flat-square" alt="Vue 3">
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-404040?style=flat-square" alt="Tailwind CSS 4">
 </p>
 
 <p align="center">
-  <a href="https://ui.dunarc.com/docs"><b>Docs</b></a> ·
-  <a href="https://ui.dunarc.com/components"><b>Components</b></a> ·
-  <a href="https://ui.dunarc.com/create"><b>Create your design</b></a>
+    <a href="https://ui.dunarc.com/docs"><b>Docs</b></a> ·
+    <a href="https://ui.dunarc.com/components"><b>Components</b></a> ·
+    <a href="https://ui.dunarc.com/create"><b>Create your design</b></a>
 </p>
 
 DunarcUI is a set of Vue components for dashboards, client portals and online shops. The command copies them into your project, so the code is yours to read and change. They are built on [Reka UI](https://reka-ui.com) and [Tailwind CSS](https://tailwindcss.com).
@@ -62,8 +62,8 @@ The [docs](https://ui.dunarc.com/docs) have a guide for each framework.
 - **Laravel is included.** Forms work with Inertia, and phone rules and status enums come as PHP files.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/images/components-dark.webp">
-  <img src=".github/images/components-light.webp" alt="A code field, plan picker, date range, chart, file upload and profile form made with DunarcUI" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/components-dark.webp">
+    <img src=".github/images/components-light.webp" alt="A code field, plan picker, date range, chart, file upload and profile form made with DunarcUI" width="100%">
 </picture>
 
 ## Make it your own
@@ -76,8 +76,8 @@ Design yours on the [Create page](https://ui.dunarc.com/create), see it on real 
 
 <a href="https://ui.dunarc.com/create">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/images/create-dark.webp">
-  <img src=".github/images/create-light.webp" alt="The Create page, with the design settings on the left and a live preview on the right" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/create-dark.webp">
+    <img src=".github/images/create-light.webp" alt="The Create page, with the design settings on the left and a live preview on the right" width="100%">
 </picture>
 </a>
 

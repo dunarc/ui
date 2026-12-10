@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from '@lucide/vue';
+import { Plus } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { useFakeForm } from '../examples/button/fake-form';
 

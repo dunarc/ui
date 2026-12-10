@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UserPlus } from '@lucide/vue';
+import { UserPlus } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
 

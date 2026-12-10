@@ -4,6 +4,7 @@ import { cn } from '@/components/x/lib/utils';
 import { XSkeleton } from '@/components/x/skeleton';
 import type { XKpiTrendValue } from './types';
 import XKpiTrend from './XKpiTrend.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -40,7 +41,7 @@ defineSlots<{ label?: () => unknown; value?: () => unknown; footer?: () => unkno
     >
         <div class="flex items-start justify-between gap-3">
             <div :class="cn('min-w-0 text-sm font-medium', variant === 'default' && 'text-muted-foreground')"><slot name="label">{{ label }}</slot></div>
-            <component :is="icon" v-if="icon" :class="cn('size-5 shrink-0', variant === 'default' && 'text-muted-foreground')" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon tone :icon="icon" v-if="icon" :class="cn('size-5 shrink-0', variant === 'default' && 'text-muted-foreground')" aria-hidden="true" />
         </div>
         <XSkeleton v-if="loading" :class="cn('h-8 w-28', variant === 'hero' && 'bg-primary-foreground/20')" />
         <div v-else class="[font-family:var(--heading-family,inherit)] text-2xl leading-8 font-semibold tracking-tight break-words"><slot name="value">{{ (typeof value === 'object' ? value?.formatted : value) ?? empty }}</slot></div>

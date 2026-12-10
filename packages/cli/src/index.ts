@@ -203,7 +203,8 @@ withTheme(program.command('create'))
         const template = chosen ?? ((await ask(prompts.select({ message: 'What are you building with?', options: kinds.map((value) => ({ value, label: templates[value] })) }))) as Template);
         const cwd = createProject(process.cwd(), name, template);
         const { warnings } = await init(cwd, { ...complete(readTheme(flags)), install: true });
-        const names = flags.all ? items.filter((item) => item.name !== 'core').map((item) => item.name) : ['button', 'theme-toggle'];
+        // Core items, such as the Lucide icon map, are added by name only.
+        const names = flags.all ? items.filter((item) => item.category !== 'Core').map((item) => item.name) : ['button', 'theme-toggle'];
 
         warnings.push(...(await add(cwd, names, { install: true, version, replace: () => false })).warnings);
         warnings.forEach((warning) => prompts.log.warn(warning));
@@ -236,7 +237,7 @@ program
     .option('--overwrite', 'replace files you have edited')
     .option('--no-install', 'skip installing packages')
     .action(async (names: string[], flags: { all?: boolean; overwrite?: boolean; install: boolean }) => {
-        const available = items.filter((item) => item.name !== 'core');
+        const available = items.filter((item) => item.category !== 'Core');
         let selected = flags.all ? available.map((item) => item.name) : names;
 
         if (selected.length === 0 && interactive) {

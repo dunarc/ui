@@ -4,7 +4,7 @@ An empty card that shows a faint sketch of what will be there, with a message on
 
 ```vue
 <script setup lang="ts">
-import { TrendingUp } from '@lucide/vue';
+import { TrendingUp } from '@dunarc/icons';
 import { XCard } from '@/components/x/card';
 import { XEmptyOverlay } from '@/components/x/empty-overlay';
 import { XSkeleton } from '@/components/x/skeleton';

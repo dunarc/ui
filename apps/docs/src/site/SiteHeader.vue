@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Moon, Search, Sun } from '@lucide/vue';
+import { ChevronDown, Moon, Search, Sun } from '@dunarc/icons';
 import { NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuRoot, NavigationMenuTrigger } from 'reka-ui';
 import { useRoute } from 'vue-router';
 import { XButton } from '@/components/x/button';
@@ -38,6 +38,7 @@ const toggleTheme = () => setPreference(document.documentElement.classList.conta
                         </NavigationMenuContent>
                     </NavigationMenuItem>
                     <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/docs" :data-current="current('/docs')" :class="itemClass">Docs</RouterLink></NavigationMenuLink></NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/icons" :data-current="current('/icons')" :class="itemClass">Icons</RouterLink></NavigationMenuLink></NavigationMenuItem>
                     <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/create" :data-current="current('/create')" :class="itemClass">Create</RouterLink></NavigationMenuLink></NavigationMenuItem>
                 </NavigationMenuList>
             </NavigationMenuRoot>

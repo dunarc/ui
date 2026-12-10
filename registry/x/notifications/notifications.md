@@ -68,7 +68,7 @@ notifications.set([
     {
         id: 4,
         title: 'Your export is ready',
-        icon: FileSpreadsheet,
+        icon: FileSheet,
         read: true,
         file: { name: 'november-sales.xlsx', size: '240 KB', href: '/exports/42' },
     },
@@ -155,7 +155,7 @@ Without `notifications`, the bell counts the shared list from `useXNotifications
 
 ## Bell icon
 
-`icon` changes the icon on the bell. Any icon from `@lucide/vue` works, or a component of your own.
+`icon` changes the icon on the bell. Any icon from `@dunarc/icons` works, so does one from Lucide or another set, or a component of your own.
 
 ```html
 <XNotificationBell />
@@ -167,7 +167,7 @@ Without `notifications`, the bell counts the shared list from `useXNotifications
 The icon stays the same when someone turns the sound off. To show that it is off, give `muted-icon` too. Set both for the whole app in config.ts:
 
 ```ts
-import { BellOff, BellRing } from '@lucide/vue';
+import { BellOff, BellRing } from '@dunarc/icons';
 
 notifications: { icon: BellRing, mutedIcon: BellOff },
 ```

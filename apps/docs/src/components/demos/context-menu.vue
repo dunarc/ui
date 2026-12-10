@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Eye, FolderInput, Pencil, Trash2 } from '@lucide/vue';
+import { Copy, Eye, FolderInput, Pencil, Trash } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XContextMenu } from '@/components/x/context-menu';
 import { XDropdownMenuCheckbox, XDropdownMenuItem, XDropdownMenuSeparator, XDropdownMenuSub } from '@/components/x/dropdown-menu';
@@ -23,6 +23,6 @@ const pinned = ref(false);
         </XDropdownMenuSub>
         <XDropdownMenuCheckbox v-model="pinned">Pin to top</XDropdownMenuCheckbox>
         <XDropdownMenuSeparator />
-        <XDropdownMenuItem :icon="Trash2" danger>Delete</XDropdownMenuItem>
+        <XDropdownMenuItem :icon="Trash" danger>Delete</XDropdownMenuItem>
     </XContextMenu>
 </template>

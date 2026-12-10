@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Scissors } from '@lucide/vue';
+import { Scissors } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XSeparator } from '@/components/x/separator';
 </script>

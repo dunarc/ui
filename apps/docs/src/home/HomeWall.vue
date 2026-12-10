@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Upload } from '@lucide/vue';
+import { Upload } from '@dunarc/icons';
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';

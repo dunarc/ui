@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Send, Trash2 } from '@lucide/vue';
+import { Send, Trash } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { useXConfirm, XConfirmHost } from '@/components/x/confirm';
 
@@ -7,7 +7,7 @@ const confirm = useXConfirm();
 
 const remove = () =>
     confirm.require({
-        icon: Trash2,
+        icon: Trash,
         title: 'Delete this customer?',
         description: 'Their invoices stay.',
         confirmLabel: 'Delete customer',

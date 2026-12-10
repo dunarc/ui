@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Check, Mic, X } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { cn } from '@/components/x/lib/utils';
 import { canRecord, formatDuration, speechRecognition, type XSpeechRecognition } from './speech';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -254,7 +254,7 @@ defineExpose({ start, cancel, finish });
 <template>
     <template v-if="supported">
         <XButton v-if="!active" ref="mic" icon severity="neutral" scheme="ghost" :aria-label="label" :class="props.class" @click="start">
-            <Mic class="size-4.5" :stroke-width="1.5" />
+            <XIcon name="microphone" class="size-4.5" />
         </XButton>
         <div v-else :class="cn('x-voice-input flex w-full min-w-0 flex-col gap-3', props.class)" @keydown.esc.stop="cancel">
             <p v-if="showTranscript" class="min-h-6 text-[0.9375rem] leading-6">
@@ -262,7 +262,7 @@ defineExpose({ start, cancel, finish });
             </p>
             <div class="flex items-center gap-3">
                 <XButton icon size="sm" severity="secondary" scheme="outline" aria-label="Cancel recording" :disabled="working" @click="cancel">
-                    <X class="size-4" :stroke-width="1.5" />
+                    <XIcon name="close" class="size-4" />
                 </XButton>
                 <div class="flex h-9 min-w-0 flex-1 items-center justify-center gap-0.75 overflow-hidden" aria-hidden="true">
                     <span
@@ -274,7 +274,7 @@ defineExpose({ start, cancel, finish });
                 </div>
                 <span class="text-sm text-muted-foreground tabular-nums">{{ formatDuration(seconds) }}</span>
                 <XButton ref="done" icon size="sm" shape="pill" aria-label="Use this recording" :loading="working" @click="finish">
-                    <Check class="size-4" :stroke-width="1.75" />
+                    <XIcon name="check" class="size-4" :stroke-extra="0.25" />
                 </XButton>
             </div>
             <span role="status" class="sr-only">{{ working ? 'Writing it down' : 'Recording' }}</span>

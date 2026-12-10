@@ -3,10 +3,13 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, type Plugin } from 'vite';
+import registry from '../../registry/registry.json';
 import type { ViteSSGOptions } from 'vite-ssg';
 import { installNames, installPath, installTitle } from './src/docs/installs';
 import { createCommand, frameworks, intro, manualAbout, startMarkdown } from './src/docs/start';
 import { toMarkdown } from './src/guide/markdown';
+import { groups as iconGroups, iconHref, icons, nameWords } from './src/icons/data';
+import { readIconUses } from './src/icons/uses';
 import { parseGuide } from './src/guide/parse';
 import { components } from './src/site/catalog';
 import { llms, robots, sitemap } from './src/site/crawlers';
@@ -16,7 +19,9 @@ import { titleOf } from './src/site/title';
 
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const library = path('../../registry/x');
-const folders = readdirSync(library, { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'lib').map((entry) => entry.name);
+// Core items, such as the Lucide icon map, have no component page.
+const coreFolders = new Set(registry.items.filter((item) => item.category === 'Core').flatMap((item) => item.files.map((file) => file.split('/')[0])));
+const folders = readdirSync(library, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !coreFolders.has(entry.name)).map((entry) => entry.name);
 const docs = readdirSync(path('./src/docs/pages')).map((file) => `/docs/${file.replace('.md', '')}`);
 
 /** The page of each component, by the names its folder exports. */
@@ -39,6 +44,22 @@ const guides: Plugin = {
     },
 };
 
+/** `virtual:icon-uses`: which components use each icon, read from the icon map while building. */
+const iconUses: Plugin = {
+    name: 'icon-uses',
+    resolveId: (id) => (id === 'virtual:icon-uses' ? '\0virtual:icon-uses' : undefined),
+    load(id) {
+        if (id !== '\0virtual:icon-uses') {
+            return undefined;
+        }
+
+        const file = `${library}/lib/icons.ts`;
+        this.addWatchFile(file);
+
+        return `export default ${JSON.stringify(readIconUses(readFileSync(file, 'utf8')))}`;
+    },
+};
+
 const guideOf = (page: string) => parseGuide(readFileSync(path(`./src${page.replace('/docs/', '/docs/pages/')}.md`), 'utf8'), { links });
 
 /** Every docs and component page as Markdown, by its address. */
@@ -58,9 +79,10 @@ const markdown: Record<string, () => string> = {
     ...Object.fromEntries(folders.map((name) => [`/components/${name}.md`, () => toMarkdown({ title: titleOf(name), name, guide: parseGuide(readFileSync(`${library}/${name}/${name}.md`, 'utf8'), { component: true, links }) })])),
 };
 
-const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create'];
+const iconPages = ['/icons', '/icons/all', ...iconGroups.map((group) => group.href), ...icons.map(iconHref)];
+const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', ...iconPages];
 
-const commands: Record<string, string> = { '/docs/forms': 'npx dunarc add form', '/docs/updating': 'npx dunarc update' };
+const commands: Record<string, string> = { '/docs/forms': 'npx dunarc add form', '/docs/icons': 'npm install @dunarc/icons', '/docs/updating': 'npx dunarc update' };
 
 /** What the share image of each page says. */
 const shares: Record<string, () => Share> = {
@@ -82,6 +104,10 @@ const shares: Record<string, () => Share> = {
         ]),
     ),
     ...Object.fromEntries(components.map(({ name, title, description, href }) => [href, () => ({ title, text: description, command: `npx dunarc add ${name}` })])),
+    '/icons': () => ({ title: 'Icons that fit right in.', text: `${icons.length} free icons for Vue, in line and duotone.`, command: 'npm install @dunarc/icons' }),
+    '/icons/all': () => ({ title: 'All icons', text: `Search ${icons.length} free icons, then copy the import or the SVG.`, command: 'npm install @dunarc/icons' }),
+    ...Object.fromEntries(iconGroups.map((group) => [group.href, () => ({ title: `${group.title} icons`, text: `${group.icons.length} free icons for Vue, in line and duotone.`, command: 'npm install @dunarc/icons' })])),
+    ...Object.fromEntries(icons.map((icon) => [iconHref(icon), () => ({ title: `${icon.name} icon`, text: `The ${nameWords(icon.name)} icon, free in line and duotone.`, command: `import { ${icon.name} } from '@dunarc/icons'` })])),
 };
 
 const files: Record<string, () => string | Promise<Buffer>> = {
@@ -131,7 +157,7 @@ const ssgOptions: ViteSSGOptions = {
 };
 
 export default defineConfig({
-    plugins: [guides, extraFiles, vue(), tailwindcss()],
+    plugins: [guides, iconUses, extraFiles, vue(), tailwindcss()],
     resolve: {
         alias: [
             // The site is a project that uses the library, so it has its own settings file.

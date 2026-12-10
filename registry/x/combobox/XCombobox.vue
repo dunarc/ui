@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, Search } from '@lucide/vue';
 import {
     ListboxContent,
     ListboxFilter,
@@ -17,6 +16,7 @@ import { menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { searchOptions } from './search';
 import type { XOption, XOptionValue } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const model = defineModel<XOptionValue | XOptionValue[] | null>({ default: null });
 const open = defineModel<boolean>('open', { default: false });
@@ -131,7 +131,7 @@ watch(open, (isOpen) => {
                     @update:model-value="update"
                 >
                     <div v-if="filter" class="flex shrink-0 items-center gap-2 border-b border-border px-3">
-                        <Search class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" />
+                        <XIcon name="search" class="size-4 shrink-0 text-muted-foreground" />
                         <ListboxFilter
                             v-model="query"
                             auto-focus
@@ -166,7 +166,7 @@ watch(open, (isOpen) => {
                                     "
                                     aria-hidden="true"
                                 >
-                                    <Check v-if="isSelected" class="size-3" :stroke-width="2.5" />
+                                    <XIcon name="check" v-if="isSelected" class="size-3" :stroke-extra="1" />
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <slot name="option" :option="option" :selected="isSelected">
@@ -176,7 +176,7 @@ watch(open, (isOpen) => {
                                         </span>
                                     </slot>
                                 </span>
-                                <Check v-if="!multiple && isSelected" class="size-4 shrink-0" :stroke-width="1.5" />
+                                <XIcon name="check" v-if="!multiple && isSelected" class="size-4 shrink-0" />
                             </ListboxItem>
                         </ListboxGroup>
                     </ListboxContent>

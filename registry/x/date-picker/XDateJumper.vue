@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 /** A small native select, which phones open as their own wheel or list. */
 const model = defineModel<string | number>({ required: true });
@@ -17,6 +17,6 @@ defineProps<{ label: string; options: { value: string | number; label: string }[
             <option v-if="model === ''" value="" disabled>--</option>
             <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
-        <ChevronDown class="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground" :stroke-width="1.5" />
+        <XIcon name="chevronDown" class="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
     </span>
 </template>

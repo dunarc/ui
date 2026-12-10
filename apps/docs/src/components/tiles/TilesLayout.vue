@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Monitor, Smartphone } from '@lucide/vue';
+import { Monitor, Smartphone } from '@dunarc/icons';
 
 defineProps<{ name: string }>();
 

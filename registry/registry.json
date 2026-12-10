@@ -2,10 +2,18 @@
     "items": [
         {
             "name": "core",
-            "description": "Class merging, shared control styles and project defaults. Added by init.",
+            "description": "Class merging, shared control styles, icons and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts"],
-            "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0"},
+            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts", "lib/icons.ts", "lib/XIcon.vue"],
+            "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0", "@dunarc/icons": "^0.1.0"},
+            "requires": []
+        },
+        {
+            "name": "icons-lucide",
+            "description": "Lucide icons inside every component, in place of DunarcUI's own.",
+            "category": "Core",
+            "files": ["icons-lucide/lucide.ts", "icons-lucide/index.ts", "icons-lucide/icons-lucide.md"],
+            "dependencies": {"@lucide/vue": "^1.17.0"},
             "requires": []
         },
         {
@@ -13,7 +21,7 @@
             "description": "Questions or sections that open and close.",
             "category": "Data display",
             "files": ["accordion/XAccordion.vue", "accordion/index.ts", "accordion/types.ts", "accordion/accordion.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": []
         },
         {
@@ -37,7 +45,7 @@
             "description": "A short summary written by AI, with when it was written and what to do next.",
             "category": "AI",
             "files": ["ai-summary/XAiSummary.vue", "ai-summary/index.ts", "ai-summary/ai-summary.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "skeleton"]
         },
         {
@@ -45,7 +53,7 @@
             "description": "A text field with Write with AI: improve, shorten or translate, then keep or undo the changes.",
             "category": "AI",
             "files": ["ai-writer/XAiDiff.vue", "ai-writer/XAiWriter.vue", "ai-writer/diff.ts", "ai-writer/index.ts", "ai-writer/types.ts", "ai-writer/ai-writer.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "dropdown-menu", "field"]
         },
         {
@@ -53,7 +61,7 @@
             "description": "Message that stays on the page.",
             "category": "Feedback and status",
             "files": ["alert/XAlert.vue", "alert/index.ts", "alert/alert.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button"]
         },
         {
@@ -69,7 +77,7 @@
             "description": "Files as tiles, with a viewer for images and PDFs.",
             "category": "Data display",
             "files": ["asset-gallery/XAssetGallery.vue", "asset-gallery/XAssetViewer.vue", "asset-gallery/XPdfPage.vue", "asset-gallery/XPdfThumb.vue", "asset-gallery/assets.ts", "asset-gallery/index.ts", "asset-gallery/pdf.ts", "asset-gallery/asset-gallery.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
+            "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
             "requires": ["badge", "button", "empty-state", "loaders"]
         },
         {
@@ -77,7 +85,7 @@
             "description": "Suggestions while typing, with free text, chips and inline completion.",
             "category": "Form fields",
             "files": ["autocomplete/XAutocomplete.vue", "autocomplete/index.ts", "autocomplete/suggest.ts", "autocomplete/autocomplete.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["combobox", "field"]
         },
         {
@@ -93,7 +101,7 @@
             "description": "Photo, logo or cover upload with cropping and removal, in six looks, or a preset to pick.",
             "category": "Form fields",
             "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarField.vue", "avatar-field/XAvatarFieldCamera.vue", "avatar-field/XAvatarFieldPicture.vue", "avatar-field/index.ts", "avatar-field/presets.ts", "avatar-field/avatar-field.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "vue-advanced-cropper": "^2.8.9"},
+            "dependencies": {"vue-advanced-cropper": "^2.8.9"},
             "requires": ["avatar", "button", "dialog", "dropdown-menu", "field"]
         },
         {
@@ -117,7 +125,7 @@
             "description": "Links back up from the current page.",
             "category": "Navigation",
             "files": ["breadcrumb/XBreadcrumb.vue", "breadcrumb/index.ts", "breadcrumb/types.ts", "breadcrumb/breadcrumb.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["link"]
         },
         {
@@ -157,7 +165,7 @@
             "description": "Copy, try again and thumbs up or down under an answer.",
             "category": "AI elements",
             "files": ["chat-actions/XChatActions.vue", "chat-actions/index.ts", "chat-actions/chat-actions.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "code-block"]
         },
         {
@@ -165,7 +173,7 @@
             "description": "Files in a message or waiting to be sent, with picture previews.",
             "category": "AI elements",
             "files": ["chat-attachments/XChatAttachments.vue", "chat-attachments/files.ts", "chat-attachments/index.ts", "chat-attachments/types.ts", "chat-attachments/chat-attachments.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["file-picker"]
         },
         {
@@ -173,7 +181,7 @@
             "description": "Asks for a yes before a tool runs, such as one that sends emails.",
             "category": "AI elements",
             "files": ["chat-confirmation/XChatConfirmation.vue", "chat-confirmation/index.ts", "chat-confirmation/types.ts", "chat-confirmation/chat-confirmation.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button"]
         },
         {
@@ -181,7 +189,7 @@
             "description": "The scrolling list of messages. Follows new text and brings back the latest message.",
             "category": "AI elements",
             "files": ["chat-conversation/XChatConversation.vue", "chat-conversation/index.ts", "chat-conversation/chat-conversation.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button"]
         },
         {
@@ -197,7 +205,7 @@
             "description": "The steps of a longer task, and which one is being done.",
             "category": "AI elements",
             "files": ["chat-plan/XChatPlan.vue", "chat-plan/index.ts", "chat-plan/types.ts", "chat-plan/chat-plan.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": []
         },
         {
@@ -205,7 +213,7 @@
             "description": "The box people type in, with files, a model menu, the microphone and a stop button.",
             "category": "AI elements",
             "files": ["chat-prompt/XChatPrompt.vue", "chat-prompt/index.ts", "chat-prompt/types.ts", "chat-prompt/chat-prompt.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "chat-attachments", "dropdown-menu", "image-markup", "voice-input"]
         },
         {
@@ -213,7 +221,7 @@
             "description": "The model's thoughts in a row that opens, with how long it thought.",
             "category": "AI elements",
             "files": ["chat-reasoning/XChatReasoning.vue", "chat-reasoning/index.ts", "chat-reasoning/chat-reasoning.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["chat-response"]
         },
         {
@@ -229,7 +237,7 @@
             "description": "The sources an answer used, and the numbered citations that point to them.",
             "category": "AI elements",
             "files": ["chat-sources/XChatCitation.vue", "chat-sources/XChatSources.vue", "chat-sources/index.ts", "chat-sources/types.ts", "chat-sources/chat-sources.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["hover-card"]
         },
         {
@@ -245,7 +253,7 @@
             "description": "A tool the model used, with its state, what it sent and what came back.",
             "category": "AI elements",
             "files": ["chat-tool/XChatTool.vue", "chat-tool/index.ts", "chat-tool/tool.ts", "chat-tool/types.ts", "chat-tool/chat-tool.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["code-block"]
         },
         {
@@ -253,7 +261,7 @@
             "description": "Checkbox with label, hint, error and a partly-checked state.",
             "category": "Form fields",
             "files": ["checkbox/XCheckbox.vue", "checkbox/index.ts", "checkbox/checkbox.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["field"]
         },
         {
@@ -261,7 +269,7 @@
             "description": "Rounded tag that can be removed.",
             "category": "Feedback and status",
             "files": ["chip/XChip.vue", "chip/index.ts", "chip/chip.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": []
         },
         {
@@ -269,7 +277,7 @@
             "description": "Code, terminal commands and file changes, with colours and a copy button.",
             "category": "Layout and type",
             "files": ["code-block/XCode.vue", "code-block/XInlineCode.vue", "code-block/clipboard.ts", "code-block/highlight.ts", "code-block/index.ts", "code-block/lines.ts", "code-block/package-manager.ts", "code-block/types.ts", "code-block/code-block.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0", "shiki": "^4.6.1"},
+            "dependencies": {"reka-ui": "^2.12.0", "shiki": "^4.6.1"},
             "requires": []
         },
         {
@@ -277,7 +285,7 @@
             "description": "Color field or inline picker, with sliders, eyedropper and quick colors.",
             "category": "Form fields",
             "files": ["color-picker/XColorPanel.vue", "color-picker/XColorPicker.vue", "color-picker/XColorSlider.vue", "color-picker/XColorText.vue", "color-picker/colors.ts", "color-picker/index.ts", "color-picker/color-picker.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["button", "field"]
         },
         {
@@ -285,7 +293,7 @@
             "description": "Searchable option list behind a trigger you design. Powers the selects.",
             "category": "Form fields",
             "files": ["combobox/XCombobox.vue", "combobox/index.ts", "combobox/search.ts", "combobox/types.ts", "combobox/combobox.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": []
         },
         {
@@ -293,7 +301,7 @@
             "description": "Search palette with a keyboard shortcut and search button.",
             "category": "Overlays",
             "files": ["command/XCommandPalette.vue", "command/XSearchTrigger.vue", "command/index.ts", "command/keys.ts", "command/types.ts", "command/command.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["combobox", "kbd", "link", "loaders"]
         },
         {
@@ -341,7 +349,7 @@
             "description": "Date, date and time, time, or date range.",
             "category": "Form fields",
             "files": ["date-picker/XDateCalendar.vue", "date-picker/XDateJumper.vue", "date-picker/XDatePicker.vue", "date-picker/dates.ts", "date-picker/index.ts", "date-picker/date-picker.md"],
-            "dependencies": {"@internationalized/date": "^3.12.4", "@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"@internationalized/date": "^3.12.4", "reka-ui": "^2.12.0"},
             "requires": ["button", "field"]
         },
         {
@@ -358,7 +366,7 @@
             "description": "Modal dialog with title, scrolling body and footer.",
             "category": "Overlays",
             "files": ["dialog/XDialog.vue", "dialog/index.ts", "dialog/dialog.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["button"]
         },
         {
@@ -366,7 +374,7 @@
             "description": "Panel that slides in from the side.",
             "category": "Overlays",
             "files": ["drawer/XDrawer.vue", "drawer/index.ts", "drawer/stack.ts", "drawer/drawer.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["button"]
         },
         {
@@ -374,7 +382,7 @@
             "description": "Button that opens a list of actions.",
             "category": "Overlays",
             "files": ["dropdown-menu/XDropdownMenu.vue", "dropdown-menu/XDropdownMenuCheckbox.vue", "dropdown-menu/XDropdownMenuItem.vue", "dropdown-menu/XDropdownMenuLabel.vue", "dropdown-menu/XDropdownMenuRadio.vue", "dropdown-menu/XDropdownMenuSeparator.vue", "dropdown-menu/XDropdownMenuSub.vue", "dropdown-menu/index.ts", "dropdown-menu/itemClass.ts", "dropdown-menu/dropdown-menu.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["link"]
         },
         {
@@ -390,7 +398,7 @@
             "description": "Message for an empty list or page, with an icon, illustration or avatars.",
             "category": "Feedback and status",
             "files": ["empty-state/XEmptyState.vue", "empty-state/XEmptyStateAvatars.vue", "empty-state/XEmptyStateFile.vue", "empty-state/XEmptyStateIcon.vue", "empty-state/XEmptyStateIllustration.vue", "empty-state/XEmptyStatePattern.vue", "empty-state/index.ts", "empty-state/types.ts", "empty-state/empty-state.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["avatar"]
         },
         {
@@ -406,7 +414,7 @@
             "description": "Drop zone with type and size checks, photo previews and upload states.",
             "category": "Form fields",
             "files": ["file-picker/XFilePicker.vue", "file-picker/XFileThumb.vue", "file-picker/files.ts", "file-picker/index.ts", "file-picker/file-picker.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "field", "loaders", "progress"]
         },
         {
@@ -446,7 +454,7 @@
             "description": "Draw on a picture before it is sent: a pen, arrows, boxes, circles and notes.",
             "category": "Form fields",
             "files": ["image-markup/XImageMarkup.vue", "image-markup/draw.ts", "image-markup/index.ts", "image-markup/types.ts", "image-markup/image-markup.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["button"]
         },
         {
@@ -454,7 +462,7 @@
             "description": "Text input with label, hint, error, icons and password reveal.",
             "category": "Form fields",
             "files": ["input/XInput.vue", "input/index.ts", "input/input.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "field"]
         },
         {
@@ -470,7 +478,7 @@
             "description": "Headline number with its own period menu.",
             "category": "Data display",
             "files": ["kpi-period-tile/XKpiPeriodTile.vue", "kpi-period-tile/index.ts", "kpi-period-tile/kpi-period-tile.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["dropdown-menu", "kpi-tile", "link", "money"]
         },
         {
@@ -478,7 +486,7 @@
             "description": "Headline number with a trend.",
             "category": "Data display",
             "files": ["kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["skeleton"]
         },
         {
@@ -518,7 +526,7 @@
             "description": "Image gallery, featured image or logo, filled from your media library.",
             "category": "Form fields",
             "files": ["media-picker/XMediaPicker.vue", "media-picker/XMediaTile.vue", "media-picker/index.ts", "media-picker/types.ts", "media-picker/media-picker.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "field"]
         },
         {
@@ -551,7 +559,7 @@
             "description": "A bell, a list and live alerts with sound. Reads Laravel notifications.",
             "category": "Feedback and status",
             "files": ["notifications/XNotificationAlerts.vue", "notifications/XNotificationBell.vue", "notifications/XNotificationItem.vue", "notifications/XNotificationList.vue", "notifications/XNotificationSettings.vue", "notifications/index.ts", "notifications/sound.ts", "notifications/state.ts", "notifications/time.ts", "notifications/types.ts", "notifications/notifications.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0", "vaul-vue": "^0.4.1"},
+            "dependencies": {"reka-ui": "^2.12.0", "vaul-vue": "^0.4.1"},
             "requires": ["avatar", "button", "input", "link", "select-button", "switch"]
         },
         {
@@ -559,7 +567,7 @@
             "description": "Number input with minus and plus buttons.",
             "category": "Form fields",
             "files": ["number-field/XNumberField.vue", "number-field/index.ts", "number-field/number-field.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["field"]
         },
         {
@@ -575,7 +583,7 @@
             "description": "Back button for detail pages.",
             "category": "Navigation",
             "files": ["page-back/XPageBack.vue", "page-back/index.ts", "page-back/page-back.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "link"]
         },
         {
@@ -583,7 +591,7 @@
             "description": "Moves through the pages of a list.",
             "category": "Navigation",
             "files": ["pagination/XPagination.vue", "pagination/index.ts", "pagination/pages.ts", "pagination/pagination.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button"]
         },
         {
@@ -591,7 +599,7 @@
             "description": "Password field with requirements, strength and a generator. Reads Laravel's password rules.",
             "category": "Form fields",
             "files": ["password/XPassword.vue", "password/generate.ts", "password/index.ts", "password/rules.ts", "password/password.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "field"],
             "laravel": {"files": ["app/Support/PasswordRules.php"], "composer": {}}
         },
@@ -600,7 +608,7 @@
             "description": "Person with contact details on hover.",
             "category": "Data display",
             "files": ["person-preview/XPersonLabel.vue", "person-preview/XPersonPreview.vue", "person-preview/index.ts", "person-preview/types.ts", "person-preview/person-preview.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["avatar", "button", "hover-card", "link", "skeleton"]
         },
         {
@@ -608,7 +616,7 @@
             "description": "International phone input with a country picker. Adds Laravel validation.",
             "category": "Form fields",
             "files": ["phone-input/XPhoneInput.vue", "phone-input/index.ts", "phone-input/phone.ts", "phone-input/phone-input.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "libphonenumber-js": "^1.13.18", "reka-ui": "^2.12.0"},
+            "dependencies": {"libphonenumber-js": "^1.13.18", "reka-ui": "^2.12.0"},
             "requires": ["combobox", "countries", "field"],
             "laravel": {"files": ["app/Actions/Phone/NormalizePhoneNumber.php", "app/Rules/PhoneNumber.php"], "composer": {"giggsey/libphonenumber-for-php": "^9.0"}}
         },
@@ -657,7 +665,7 @@
             "description": "Single or multiple select with search, groups, chips and clear.",
             "category": "Form fields",
             "files": ["select/XSelect.vue", "select/index.ts", "select/select.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["combobox", "field"]
         },
         {
@@ -681,7 +689,7 @@
             "description": "Section navigation for phones.",
             "category": "Navigation",
             "files": ["sheet-nav/XSheetNav.vue", "sheet-nav/index.ts", "sheet-nav/types.ts", "sheet-nav/sheet-nav.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["bottom-sheet", "link"]
         },
         {
@@ -689,7 +697,7 @@
             "description": "Dashboard frame with a collapsible sidebar and phone menu.",
             "category": "Navigation",
             "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/active.ts", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["badge", "button", "drawer", "dropdown-menu", "link", "tooltip"]
         },
         {
@@ -729,7 +737,7 @@
             "description": "Status of a record, with an icon and colour.",
             "category": "Feedback and status",
             "files": ["status-badge/XStatusBadge.vue", "status-badge/index.ts", "status-badge/types.ts", "status-badge/status-badge.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": [],
             "laravel": {"files": ["app/Enums/Concerns/DisplaysStatus.php", "app/Enums/StatusColour.php"], "composer": {}}
         },
@@ -746,7 +754,7 @@
             "description": "List with search, filters, sorting, paging and bulk actions.",
             "category": "Data display",
             "files": ["table/XTable.vue", "table/XTableFilterField.vue", "table/XTableFilters.vue", "table/XTableRow.vue", "table/XTableRowMenu.vue", "table/dates.ts", "table/filters.ts", "table/index.ts", "table/rows.ts", "table/types.ts", "table/useXTable.ts", "table/table.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["badge", "button", "checkbox", "chip", "date-picker", "drawer", "dropdown-menu", "empty-state", "field", "input", "link", "pagination", "select", "skeleton"]
         },
         {
@@ -762,7 +770,7 @@
             "description": "What a command is doing, live: output with colours, steps, exit codes and a command line.",
             "category": "Data display",
             "files": ["terminal/XTerminal.vue", "terminal/XTerminalRows.vue", "terminal/clipboard.ts", "terminal/index.ts", "terminal/lines.ts", "terminal/types.ts", "terminal/terminal.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "reka-ui": "^2.12.0"},
+            "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["button"]
         },
         {
@@ -778,7 +786,7 @@
             "description": "Light, dark or device colour mode.",
             "category": "Navigation",
             "files": ["theme-toggle/XThemeToggle.vue", "theme-toggle/index.ts", "theme-toggle/useTheme.ts", "theme-toggle/theme-toggle.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": []
         },
         {
@@ -786,7 +794,7 @@
             "description": "Short message about something that just happened.",
             "category": "Feedback and status",
             "files": ["toast/XToastCard.vue", "toast/XToaster.vue", "toast/index.ts", "toast/state.ts", "toast/toast.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0", "vue-sonner": "^2.0.9"},
+            "dependencies": {"vue-sonner": "^2.0.9"},
             "requires": ["loaders"]
         },
         {
@@ -818,7 +826,7 @@
             "description": "Previous and next buttons around a value, such as a month.",
             "category": "Form fields",
             "files": ["value-stepper/XValueStepper.vue", "value-stepper/index.ts", "value-stepper/value-stepper.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button"]
         },
         {
@@ -826,7 +834,7 @@
             "description": "Speak instead of typing, with a live waveform. Uses the browser or your own speech to text.",
             "category": "Form fields",
             "files": ["voice-input/XVoiceInput.vue", "voice-input/index.ts", "voice-input/speech.ts", "voice-input/voice-input.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button"]
         },
         {
@@ -834,7 +842,7 @@
             "description": "Long form split into steps.",
             "category": "Navigation",
             "files": ["wizard/XWizard.vue", "wizard/index.ts", "wizard/types.ts", "wizard/wizard.md"],
-            "dependencies": {"@lucide/vue": "^1.17.0"},
+            "dependencies": {},
             "requires": ["button", "progress"]
         }
     ]

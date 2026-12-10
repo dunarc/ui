@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Plus, X } from '@lucide/vue';
 import {
     AutocompleteAnchor,
     AutocompleteContent,
@@ -18,6 +17,7 @@ import { XField } from '@/components/x/field';
 import { bareInputClass, focusClass, groupClass, menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { completionFor, highlightParts, toOptions } from './suggest';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -251,7 +251,7 @@ const rowClass =
                             :class="cn('inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-muted-foreground hover:text-foreground', focusClass, 'focus-visible:-outline-offset-4')"
                             @click="remove(value)"
                         >
-                            <X class="size-3.5" :stroke-width="1.5" />
+                            <XIcon name="close" class="size-3.5" />
                         </button>
                     </span>
                     <AutocompleteInput
@@ -306,7 +306,7 @@ const rowClass =
                             <template v-if="canCreate">
                                 <div v-if="shown.length" class="-mx-1 my-1 h-px bg-border" />
                                 <AutocompleteItem :value="CREATE" :text-value="createLabel(text.trim())" :class="cn(rowClass, 'font-medium')" @select="pick($event)">
-                                    <Plus class="size-4 shrink-0" :stroke-width="1.5" />
+                                    <XIcon name="plus" class="size-4 shrink-0" />
                                     <span class="truncate">{{ createLabel(text.trim()) }}</span>
                                 </AutocompleteItem>
                             </template>

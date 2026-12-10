@@ -1,4 +1,5 @@
 import type { Component } from 'vue';
+import type { XIconSet } from './icons';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
 type Align = 'start' | 'center' | 'end';
@@ -40,7 +41,7 @@ export type XComponentDefaults = {
         list?: 'detailed' | 'compact' | 'minimal';
         /** The look of a live alert. */
         alert?: 'card' | 'compact' | 'accent';
-        /** The bell's icon, such as BellRing from @lucide/vue. */
+        /** The bell's icon, such as BellRing from @dunarc/icons. */
         icon?: Component;
         /** Shown in place of the icon while the sound is off. Without it, the icon stays the same. */
         mutedIcon?: Component;
@@ -66,6 +67,15 @@ export type XComponentDefaults = {
     tooltip?: { side?: Side; /** Milliseconds. */ delay?: number };
 };
 
+/** The icons inside the components. Each name, such as close or success, is one meaning; lib/icons.ts lists them all. */
+export type XIconConfig = XIconSet & {
+    /** 'duotone' adds a soft fill to the bigger icons, such as alerts, toasts and empty states. */
+    style?: 'line' | 'duotone';
+    strokeWidth?: number;
+    /** A whole set, such as the Lucide map from npx dunarc add icons-lucide. Single icons above still win. */
+    set?: XIconSet;
+};
+
 export type XConfig = {
     app?: {
         name?: string;
@@ -82,15 +92,17 @@ export type XConfig = {
     };
     /** The layer behind dialogs, drawers and other panels. */
     backdrop?: { blur?: boolean };
+    icons?: XIconConfig;
     components?: XComponentDefaults;
 };
 
 /** Checks your settings, and fills in the ones you leave out. */
-export function defineXConfig({ app, region, backdrop, components }: XConfig) {
+export function defineXConfig({ app, region, backdrop, icons, components }: XConfig) {
     return {
         app: { name: 'Your app', linkComponent: 'a' as string | Component, ...app, logo: { lightMode: '', darkMode: '', ...app?.logo } },
         region: { country: 'US', currency: 'USD', ...region },
         backdrop: { blur: true, ...backdrop },
+        icons: { style: 'line' as 'line' | 'duotone', strokeWidth: 1.5, ...icons },
         components: { ...components },
     };
 }

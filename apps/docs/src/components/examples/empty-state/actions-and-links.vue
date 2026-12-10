@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SearchX } from '@lucide/vue';
+import { SearchX } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
 import { XLink } from '@/components/x/link';

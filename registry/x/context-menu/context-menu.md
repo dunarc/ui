@@ -6,7 +6,7 @@ The items are the same ones XDropdownMenu uses, so anything you know from there 
 
 ```vue
 <script setup lang="ts">
-import { Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Trash } from '@dunarc/icons';
 import { XContextMenu } from '@/components/x/context-menu';
 import { XDropdownMenuItem, XDropdownMenuSeparator } from '@/components/x/dropdown-menu';
 </script>
@@ -16,7 +16,7 @@ import { XDropdownMenuItem, XDropdownMenuSeparator } from '@/components/x/dropdo
         <template #trigger><InvoiceCard :invoice="invoice" /></template>
         <XDropdownMenuItem :icon="Pencil" href="/invoices/12/edit">Edit</XDropdownMenuItem>
         <XDropdownMenuSeparator />
-        <XDropdownMenuItem :icon="Trash2" danger @select="remove">Delete</XDropdownMenuItem>
+        <XDropdownMenuItem :icon="Trash" danger @select="remove">Delete</XDropdownMenuItem>
     </XContextMenu>
 </template>
 ```
@@ -33,7 +33,7 @@ You can use submenus, checkboxes, radio choices, headings and shortcuts, just li
         <XCard tabindex="0" class="w-64 text-center outline-ring">Right-click here</XCard>
     </template>
     <XDropdownMenuItem :icon="Copy" shortcut="⌘C">Copy</XDropdownMenuItem>
-    <XDropdownMenuSub label="Share" :icon="Share2">
+    <XDropdownMenuSub label="Share" :icon="Share">
         <XDropdownMenuItem>Email</XDropdownMenuItem>
         <XDropdownMenuItem>Copy link</XDropdownMenuItem>
     </XDropdownMenuSub>
@@ -76,7 +76,7 @@ Many people never think to right-click, and Mac keyboards have no key for it. Al
 <!-- InvoiceActions.vue -->
 <template>
     <XDropdownMenuItem :icon="Pencil">Edit</XDropdownMenuItem>
-    <XDropdownMenuItem :icon="Trash2" danger>Delete</XDropdownMenuItem>
+    <XDropdownMenuItem :icon="Trash" danger>Delete</XDropdownMenuItem>
 </template>
 ```
 
@@ -123,7 +123,7 @@ const remove = () =>
 ```
 
 ```html
-<XDropdownMenuItem :icon="Trash2" danger @select="remove">Delete</XDropdownMenuItem>
+<XDropdownMenuItem :icon="Trash" danger @select="remove">Delete</XDropdownMenuItem>
 ```
 
 ## Props

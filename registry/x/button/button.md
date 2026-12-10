@@ -96,7 +96,7 @@ Put an icon in the `leading` or `trailing` slot and the gap between it and the t
 
 ```html
 <XButton icon scheme="outline" severity="secondary" aria-label="Edit"><Pencil class="size-5" :stroke-width="1.5" /></XButton>
-<XButton icon scheme="ghost" severity="neutral" aria-label="Delete"><Trash2 class="size-5" :stroke-width="1.5" /></XButton>
+<XButton icon scheme="ghost" severity="neutral" aria-label="Delete"><Trash class="size-5" :stroke-width="1.5" /></XButton>
 <XButton icon shape="pill" aria-label="Add"><Plus class="size-5" :stroke-width="1.5" /></XButton>
 <XButton shape="pill">Follow</XButton>
 ```

@@ -57,7 +57,7 @@ describe('XAvatarField', () => {
 
         await wrapper.setProps({ progress: null, saved: true, src: '/ada.jpg' });
         expect(wrapper.get('[role="status"]').text()).toBe('The photo is saved');
-        expect(wrapper.find('.lucide-check').exists()).toBe(true);
+        expect(wrapper.find('.dunarc-icon-check').exists()).toBe(true);
         wrapper.unmount();
     });
 

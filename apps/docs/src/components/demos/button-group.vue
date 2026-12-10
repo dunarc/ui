@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Archive, ChevronDown, Clock, Tag, Trash2 } from '@lucide/vue';
+import { Archive, ChevronDown, Clock, Tag, Trash } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XButtonGroup } from '@/components/x/button-group';
 import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/components/x/dropdown-menu';
@@ -24,7 +24,7 @@ import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/comp
                     <XDropdownMenuItem :icon="Tag">Add a label</XDropdownMenuItem>
                     <XDropdownMenuItem :icon="Archive">Archive all</XDropdownMenuItem>
                     <XDropdownMenuSeparator />
-                    <XDropdownMenuItem :icon="Trash2" danger>Delete</XDropdownMenuItem>
+                    <XDropdownMenuItem :icon="Trash" danger>Delete</XDropdownMenuItem>
                 </XDropdownMenu>
             </XButtonGroup>
         </XButtonGroup>

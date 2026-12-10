@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CreditCard, Search } from '@lucide/vue';
+import { CreditCard, Search } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XInput } from '@/components/x/input';
 

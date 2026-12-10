@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Archive, Copy, Download, Printer, Star } from '@lucide/vue';
+import { Archive, Copy, Download, Printer, Star } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XKbd } from '@/components/x/kbd';
 import { vTooltip, XTooltip } from '@/components/x/tooltip';

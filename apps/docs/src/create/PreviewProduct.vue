@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CalendarDate, type DateValue } from '@internationalized/date';
-import { FileText, Inbox, Send } from '@lucide/vue';
+import { FileText, Inbox, Send } from '@dunarc/icons';
 import type { DateRange } from 'reka-ui';
 import { ref, shallowRef } from 'vue';
 import { XAvatar } from '@/components/x/avatar';

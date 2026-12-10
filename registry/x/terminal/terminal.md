@@ -147,7 +147,7 @@ The terminal grows with its lines up to 28rem, then scrolls. Give it a height of
 | Prop | Purpose | Default |
 | --- | --- | --- |
 | `title` | Shown in the header. Without it there is no header | |
-| `icon` | A Lucide icon in place of the terminal icon | |
+| `icon` | An icon component in place of the terminal icon | |
 | `lines` | Lines of text, or `{ text, tone }`. Also works with `v-model:lines` | `[]` |
 | `output` | Raw text from a command, colour codes included | |
 | `steps` | Steps that open and close, used in place of lines | |

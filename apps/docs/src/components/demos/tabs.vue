@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Building2, FileText, Users } from '@lucide/vue';
+import { Building, FileText, Users } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XTabs } from '@/components/x/tabs';
 
 const tab = ref('details');
 
 const items = [
-    { value: 'details', label: 'Details', icon: Building2 },
+    { value: 'details', label: 'Details', icon: Building },
     { value: 'files', label: 'Files', icon: FileText, count: 3 },
     { value: 'people', label: 'People', icon: Users },
 ];

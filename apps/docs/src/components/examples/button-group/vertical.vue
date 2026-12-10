@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Minus, Plus } from '@lucide/vue';
+import { Minus, Plus } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XButtonGroup } from '@/components/x/button-group';
 </script>

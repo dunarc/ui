@@ -35,7 +35,7 @@ Add an icon above the title. Its color follows `severity`.
 
 ```ts
 confirm.require({
-    icon: Trash2,
+    icon: Trash,
     title: 'Delete this customer?',
     description: 'Their invoices stay.',
     confirmLabel: 'Delete customer',

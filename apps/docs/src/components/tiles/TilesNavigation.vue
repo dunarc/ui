@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ChevronRight, ChevronsUpDown, Monitor, Moon, Sun } from '@lucide/vue';
+import { ArrowLeft, ChevronRight, ChevronsUpDown, Monitor, Moon, Sun } from '@dunarc/icons';
 
 defineProps<{ name: string }>();
 </script>

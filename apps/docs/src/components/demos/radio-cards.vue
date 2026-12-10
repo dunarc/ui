@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Building2, User } from '@lucide/vue';
+import { Building, User } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XRadioCards } from '@/components/x/radio-cards';
 
@@ -7,7 +7,7 @@ const type = ref('business');
 
 const types = [
     { value: 'personal', label: 'Personal', description: 'Just me', icon: User },
-    { value: 'business', label: 'Business', description: 'For a team', icon: Building2 },
+    { value: 'business', label: 'Business', description: 'For a team', icon: Building },
 ];
 </script>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Mail, Moon, Plus, Search, Sun } from '@lucide/vue';
+import { ArrowRight, Mail, Moon, Plus, Search, Sun } from '@dunarc/icons';
 import { computed, reactive, ref, watchEffect } from 'vue';
 import { XButton, type XButtonScheme, type XButtonSeverity, type XButtonSize } from '@/components/x/button';
 import { XInput } from '@/components/x/input';

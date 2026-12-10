@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Monitor, Moon, Sun } from '@lucide/vue';
 import type { HTMLAttributes } from 'vue';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { useTheme } from './useTheme';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = defineProps<{
     /** Full width, with equal segments. */
@@ -12,9 +13,9 @@ const props = defineProps<{
 }>();
 
 const modes = [
-    { value: 'light', label: 'Light mode', icon: Sun },
-    { value: 'dark', label: 'Dark mode', icon: Moon },
-    { value: 'system', label: 'Match my device', icon: Monitor },
+    { value: 'light', label: 'Light mode', icon: xIcons.light },
+    { value: 'dark', label: 'Dark mode', icon: xIcons.dark },
+    { value: 'system', label: 'Match my device', icon: xIcons.system },
 ] as const;
 
 const { preference, setPreference } = useTheme();
@@ -37,7 +38,7 @@ const { preference, setPreference } = useTheme();
             "
             @click="setPreference(mode.value)"
         >
-            <component :is="mode.icon" class="size-4" :stroke-width="1.5" />
+            <XIcon :icon="mode.icon" class="size-4" />
         </button>
     </div>
 </template>

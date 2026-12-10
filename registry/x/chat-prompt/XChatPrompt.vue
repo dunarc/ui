@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowUp, ChevronDown, Plus, Square } from '@lucide/vue';
 import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -9,6 +8,7 @@ import { XVoiceInput } from '@/components/x/voice-input';
 import type { XChatModel, XChatStatus } from './types';
 import { XChatAttachments } from '@/components/x/chat-attachments';
 import { XImageMarkup, type XMark } from '@/components/x/image-markup';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const text = defineModel<string>({ default: '' });
 const files = defineModel<File[]>('files', { default: () => [] });
@@ -184,14 +184,14 @@ defineExpose({ focus: () => field.value?.focus() });
             <template v-if="!speaking">
                 <template v-if="attach">
                     <XButton icon size="sm" severity="neutral" scheme="ghost" aria-label="Add a file" :disabled="disabled" @click="picker?.click()">
-                        <Plus class="size-4.5" :stroke-width="1.5" />
+                        <XIcon name="attach" class="size-4.5" />
                     </XButton>
                     <input ref="picker" type="file" multiple :accept="accept" class="hidden" tabindex="-1" aria-hidden="true" @change="add(($event.target as HTMLInputElement).files); ($event.target as HTMLInputElement).value = ''" />
                 </template>
                 <XDropdownMenu v-if="models.length" align="start" side="top">
                     <template #trigger>
                         <XButton size="sm" severity="secondary" scheme="ghost" :disabled="disabled" :aria-label="`Model: ${modelLabel}`" class="gap-1 px-2.5">
-                            {{ modelLabel }}<ChevronDown class="size-3.5" :stroke-width="1.5" />
+                            {{ modelLabel }}<XIcon name="chevronDown" class="size-3.5" />
                         </XButton>
                     </template>
                     <XDropdownMenuRadio v-model="model" label="Model" :options="models" />
@@ -201,10 +201,10 @@ defineExpose({ focus: () => field.value?.focus() });
             <XVoiceInput v-if="voice" v-model:active="speaking" :transcribe="transcribe" class="shrink-0" @result="heard" />
             <template v-if="!speaking">
                 <XButton v-if="busy" icon size="sm" shape="pill" aria-label="Stop" class="size-9" @click="$emit('stop')">
-                    <Square class="size-3.5" fill="currentColor" :stroke-width="1.5" />
+                    <XIcon name="stop" class="size-3.5" fill="currentColor" />
                 </XButton>
                 <XButton v-else type="submit" icon size="sm" shape="pill" aria-label="Send" :disabled="!canSend" class="size-9">
-                    <ArrowUp class="size-4.5" :stroke-width="1.75" />
+                    <XIcon name="send" class="size-4.5" :stroke-extra="0.25" />
                 </XButton>
             </template>
         </div>

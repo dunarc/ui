@@ -6,6 +6,7 @@ import { XField } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XSelectButtonOption, XSelectButtonValue } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -90,7 +91,7 @@ function update(next: unknown): void {
                     )
                 "
             >
-                <component :is="option.icon" v-if="option.icon" class="size-4 shrink-0" :stroke-width="1.5" />
+                <XIcon :icon="option.icon" v-if="option.icon" class="size-4 shrink-0" />
                 <span v-if="!option.iconOnly" class="truncate">{{ option.label }}</span>
             </ToggleGroupItem>
         </ToggleGroupRoot>

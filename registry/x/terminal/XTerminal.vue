@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, ChevronRight, Circle, CircleCheck, CircleX, Copy, LoaderCircle, RotateCcw, SquareTerminal, Trash2 } from '@lucide/vue';
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onUpdated, ref, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
@@ -10,6 +9,8 @@ import { copyToClipboard } from './clipboard';
 import { durationText, rowsText, toRows } from './lines';
 import type { XTerminalLine, XTerminalStep, XTerminalStepStatus } from './types';
 import XTerminalRows from './XTerminalRows.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -175,10 +176,10 @@ function toggleStep(index: number, open: boolean): void {
 }
 
 const stepIcon: Record<XTerminalStepStatus, { icon: Component; class: string; label: string }> = {
-    waiting: { icon: Circle, class: 'text-muted-foreground', label: 'Waiting' },
-    running: { icon: LoaderCircle, class: 'animate-spin text-info-ink motion-reduce:animate-none', label: 'Running' },
-    done: { icon: CircleCheck, class: 'text-success-ink', label: 'Done' },
-    failed: { icon: CircleX, class: 'text-destructive-ink', label: 'Failed' },
+    waiting: { icon: xIcons.waiting, class: 'text-muted-foreground', label: 'Waiting' },
+    running: { icon: xIcons.loading, class: 'animate-spin text-info-ink motion-reduce:animate-none', label: 'Running' },
+    done: { icon: xIcons.success, class: 'text-success-ink', label: 'Done' },
+    failed: { icon: xIcons.failed, class: 'text-destructive-ink', label: 'Failed' },
 };
 
 /* New lines scroll into view, unless the reader has scrolled up to look at older ones. */
@@ -212,23 +213,23 @@ onUpdated(() => {
         "
     >
         <div v-if="title" class="flex min-h-12 shrink-0 items-center gap-2.5 border-b border-border ps-4 pe-2">
-            <component :is="icon ?? SquareTerminal" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon :icon="icon ?? xIcons.terminal" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ title }}</span>
             <span v-if="status" :class="cn('inline-flex h-6 shrink-0 items-center gap-1.5 rounded-pill bg-muted px-2.5 text-xs font-medium whitespace-nowrap', status.class, !hasButtons && !$slots.actions && 'me-2')" aria-hidden="true">
-                <LoaderCircle v-if="status.busy" class="size-3.5 animate-spin motion-reduce:animate-none" :stroke-width="1.5" />
+                <XIcon name="loading" v-if="status.busy" class="size-3.5 animate-spin motion-reduce:animate-none" />
                 {{ status.label }}
             </span>
             <span role="status" class="sr-only">{{ status?.label }}</span>
             <div v-if="hasButtons || $slots.actions" class="flex shrink-0 items-center">
                 <slot name="actions" />
                 <XButton v-if="copyable" icon size="sm" severity="neutral" scheme="ghost" :aria-label="copied ? 'Copied' : 'Copy output'" @click="copy">
-                    <component :is="copied ? Check : Copy" :class="cn('size-4', copied && 'text-success-ink')" :stroke-width="1.5" />
+                    <XIcon :icon="copied ? xIcons.check : xIcons.copy" :class="cn('size-4', copied && 'text-success-ink')" />
                 </XButton>
                 <XButton v-if="clearable" icon size="sm" severity="neutral" scheme="ghost" aria-label="Clear" @click="clear">
-                    <Trash2 class="size-4" :stroke-width="1.5" />
+                    <XIcon name="delete" class="size-4" />
                 </XButton>
                 <XButton v-if="rerunnable" icon size="sm" severity="neutral" scheme="ghost" aria-label="Run again" :disabled="running" @click="$emit('rerun')">
-                    <RotateCcw class="size-4" :stroke-width="1.5" />
+                    <XIcon name="reset" class="size-4" />
                 </XButton>
             </div>
         </div>
@@ -237,10 +238,10 @@ onUpdated(() => {
         <div v-if="steps" ref="body" data-scroll class="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
             <CollapsibleRoot v-for="(step, index) in steps" :key="index" :open="openSteps.has(index)" @update:open="toggleStep(index, $event)">
                 <CollapsibleTrigger :class="cn('group flex min-h-11 w-full items-center gap-2.5 px-4 text-start text-sm transition-colors hover:bg-muted/50', focusClass, 'focus-visible:-outline-offset-2')">
-                    <component :is="stepIcon[step.status].icon" :class="cn('size-4 shrink-0', stepIcon[step.status].class)" :stroke-width="1.5" aria-hidden="true" />
+                    <XIcon :icon="stepIcon[step.status].icon" :class="cn('size-4 shrink-0', stepIcon[step.status].class)" aria-hidden="true" />
                     <span class="min-w-0 flex-1 truncate font-medium">{{ step.title }}<span class="sr-only">, {{ stepIcon[step.status].label }}</span></span>
                     <span class="shrink-0 text-xs text-muted-foreground">{{ step.duration !== undefined ? durationText(step.duration) : step.status === 'waiting' ? 'Waiting' : '' }}</span>
-                    <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" :stroke-width="1.5" aria-hidden="true" />
+                    <XIcon name="chevronRight" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
                 </CollapsibleTrigger>
                 <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
                     <div role="log" :aria-label="`${step.title} output`" class="ps-[2.625rem] pe-4 pb-3.5 font-mono text-[0.8125rem] leading-[1.85] break-words whitespace-pre-wrap" dir="ltr">

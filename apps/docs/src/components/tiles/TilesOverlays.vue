@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MousePointer2, PanelRight } from '@lucide/vue';
+import { MousePointer, PanelRight } from '@dunarc/icons';
 import { XAvatar } from '@/components/x/avatar';
 import { XButton } from '@/components/x/button';
 import { XKbd, XKbdGroup } from '@/components/x/kbd';
@@ -12,7 +12,7 @@ const panel = 'flex flex-col gap-3.5 rounded-card border border-border bg-card p
 <template>
     <span v-if="name === 'bottom-sheet'" class="h-16.5 w-3/5 self-end rounded-t-lg border border-b-0 border-border bg-muted" />
     <XKbdGroup v-else-if="name === 'command'"><XKbd>⌘</XKbd><XKbd>K</XKbd></XKbdGroup>
-    <span v-else-if="name === 'context-menu'" class="relative"><span class="block rounded-card border border-border bg-card py-3 ps-4 pe-8 text-start text-[0.8125rem] leading-[1.9]">Open<br />Rename<br />Delete</span><MousePointer2 class="absolute -start-3.5 -top-3.5 size-5 fill-foreground" :stroke-width="1.5" /></span>
+    <span v-else-if="name === 'context-menu'" class="relative"><span class="block rounded-card border border-border bg-card py-3 ps-4 pe-8 text-start text-[0.8125rem] leading-[1.9]">Open<br />Rename<br />Delete</span><MousePointer class="absolute -start-3.5 -top-3.5 size-5 fill-foreground" :stroke-width="1.5" /></span>
     <span v-else-if="name === 'dialog'" :class="panel"><span class="text-[0.9375rem] font-semibold">Delete?</span><span class="flex gap-2.5"><XButton size="xs" severity="secondary">Cancel</XButton><XButton size="xs" severity="danger">Delete</XButton></span></span>
     <PanelRight v-else-if="name === 'drawer'" class="size-8.5" :stroke-width="1.5" />
     <span v-else-if="name === 'dropdown-menu'" class="rounded-card border border-border bg-card py-3 ps-4 pe-8 text-start text-[0.8125rem] leading-[1.9]">Edit<br />Copy<br />Delete</span>

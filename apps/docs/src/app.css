@@ -37,6 +37,14 @@
     padding-inline: 1.5rem;
 }
 
+/* Faint squares behind an icon preview, like a drawing grid. Set --cell for their size. */
+@utility icon-grid {
+    --grid-line: color-mix(in oklab, var(--color-foreground) 7%, transparent);
+    background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: var(--cell, 18px) var(--cell, 18px);
+    background-position: center;
+}
+
 @utility direction-reverse {
     animation-direction: reverse;
 }

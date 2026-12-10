@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Bell, Download, Mail, MailOpen, X } from '@lucide/vue';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
@@ -10,6 +9,8 @@ import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
 import { shortTimeAgo, timeAgo, toDate } from './time';
 import type { XNotification, XNotificationAction } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -79,7 +80,7 @@ const rowClass = {
             v-if="variant === 'accent' && !notification.avatar"
             :class="cn('mt-px shrink-0', inkClass[tone])"
             aria-hidden="true"
-        ><component :is="notification.icon ?? Bell" class="size-5" :stroke-width="1.5" /></span>
+        ><XIcon tone :icon="notification.icon ?? xIcons.bell" class="size-5" /></span>
         <XAvatar
             v-else-if="notification.avatar"
             :name="notification.avatar.name"
@@ -100,10 +101,10 @@ const rowClass = {
             "
             aria-hidden="true"
         >
-            <component
-                :is="notification.icon ?? Bell"
+            <XIcon
+                :icon="notification.icon ?? xIcons.bell"
                 :class="cn(oneLine ? 'size-3.5' : 'size-[1.125rem]', notification.tone ? inkClass[notification.tone] : variant !== 'compact' && 'text-foreground')"
-                :stroke-width="1.5"
+                tone
             />
         </span>
 
@@ -147,7 +148,7 @@ const rowClass = {
                     <span class="min-w-0 flex-1 truncate">{{ notification.file.name }}</span>
                     <span v-if="notification.file.size" class="text-xs text-muted-foreground">{{ notification.file.size }}</span>
                     <XButton as-child severity="neutral" scheme="ghost" size="sm" icon>
-                        <a :href="notification.file.href" download :aria-label="`Download ${notification.file.name}`"><Download class="size-4" :stroke-width="1.5" /></a>
+                        <a :href="notification.file.href" download :aria-label="`Download ${notification.file.name}`"><XIcon name="download" class="size-4" /></a>
                     </XButton>
                 </div>
 
@@ -185,7 +186,7 @@ const rowClass = {
             aria-label="Dismiss"
             @click="emit('dismiss', notification)"
         >
-            <X :class="variant === 'pill' ? 'size-3.5' : 'size-4'" :stroke-width="1.5" />
+            <XIcon name="close" :class="variant === 'pill' ? 'size-3.5' : 'size-4'" />
         </XButton>
         <XButton
             v-else-if="variant === 'compact'"
@@ -197,8 +198,8 @@ const rowClass = {
             :aria-label="notification.read ? 'Mark as unread' : 'Mark as read'"
             @click="emit('toggleRead', notification, !notification.read)"
         >
-            <Mail v-if="notification.read" class="size-4" :stroke-width="1.5" />
-            <MailOpen v-else class="size-4" :stroke-width="1.5" />
+            <XIcon name="email" v-if="notification.read" class="size-4" />
+            <XIcon name="emailOpen" v-else class="size-4" />
         </XButton>
         <span v-else-if="variant === 'minimal'" :class="cn('size-1.5 shrink-0 rounded-full', !notification.read && 'bg-info-ink')" aria-hidden="true" />
         <span v-else-if="!notification.read" class="mt-1.5 size-2 shrink-0 rounded-full bg-info-ink" aria-hidden="true" />

@@ -32,7 +32,7 @@ The `actions` slot puts buttons under the details, such as Message or View profi
 <XPersonPreview :person="ada">
     <template #actions>
         <XButton size="sm" class="flex-1" @click="message(ada)">
-            <template #leading><MessageCircle class="size-4" :stroke-width="1.5" /></template>
+            <template #leading><Message class="size-4" :stroke-width="1.5" /></template>
             Message
         </XButton>
         <XButton size="sm" scheme="outline" severity="secondary" as-child><a href="/team/1">View profile</a></XButton>

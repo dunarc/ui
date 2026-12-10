@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Camera, Trash2 } from '@lucide/vue';
 import { XDropdownMenu, XDropdownMenuItem } from '@/components/x/dropdown-menu';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 defineProps<{ hasPhoto: boolean; disabled?: boolean }>();
 
@@ -18,10 +19,10 @@ const buttonClass = cn(
 <template>
     <XDropdownMenu v-if="hasPhoto" align="end">
         <template #trigger>
-            <button type="button" :class="buttonClass" :disabled="disabled" aria-label="Photo options"><Camera class="size-4" :stroke-width="1.5" aria-hidden="true" /></button>
+            <button type="button" :class="buttonClass" :disabled="disabled" aria-label="Photo options"><XIcon name="camera" class="size-4" aria-hidden="true" /></button>
         </template>
-        <XDropdownMenuItem :icon="Camera" @select="$emit('change')">Change photo</XDropdownMenuItem>
-        <XDropdownMenuItem :icon="Trash2" danger @select="$emit('remove')">Remove photo</XDropdownMenuItem>
+        <XDropdownMenuItem :icon="xIcons.camera" @select="$emit('change')">Change photo</XDropdownMenuItem>
+        <XDropdownMenuItem :icon="xIcons.delete" danger @select="$emit('remove')">Remove photo</XDropdownMenuItem>
     </XDropdownMenu>
-    <button v-else type="button" data-pick :class="buttonClass" :disabled="disabled" aria-label="Add a photo" @click="$emit('change')"><Camera class="size-4" :stroke-width="1.5" aria-hidden="true" /></button>
+    <button v-else type="button" data-pick :class="buttonClass" :disabled="disabled" aria-label="Add a photo" @click="$emit('change')"><XIcon name="camera" class="size-4" aria-hidden="true" /></button>
 </template>

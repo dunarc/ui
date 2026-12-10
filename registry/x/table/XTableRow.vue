@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="T extends object">
-import { ChevronRight } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
@@ -8,6 +7,7 @@ import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
 import { cellText, cellValue } from './rows';
 import type { XTableState } from './useXTable';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = defineProps<{ table: XTableState<T>; row: T; hasActions: boolean; hasMobileCard: boolean; columnCount: number }>();
 
@@ -60,7 +60,7 @@ function onClick(event: MouseEvent): void {
     >
         <td v-if="options.selectable" role="cell" data-x-table-ignore class="lg:w-10 lg:py-3 lg:pl-5"><XCheckbox :model-value="table.selectedIds.includes(id)" :aria-label="`Select ${name}`" @update:model-value="table.toggleSelected(row)" /></td>
         <td v-if="options.expandable" role="cell" data-x-table-ignore class="lg:w-10 lg:pl-4">
-            <XButton icon severity="neutral" scheme="ghost" class="size-8" :aria-expanded="expanded" :aria-label="`Details of ${name}`" @click="table.toggleExpanded(row)"><ChevronRight :class="cn('size-4 transition-transform motion-reduce:transition-none', expanded && 'rotate-90')" :stroke-width="1.5" /></XButton>
+            <XButton icon severity="neutral" scheme="ghost" class="size-8" :aria-expanded="expanded" :aria-label="`Details of ${name}`" @click="table.toggleExpanded(row)"><XIcon name="chevronRight" :class="cn('size-4 transition-transform motion-reduce:transition-none', expanded && 'rotate-90')" /></XButton>
         </td>
         <td v-if="hasMobileCard" role="cell" class="min-w-0 flex-1 py-1 lg:hidden"><slot name="mobile-card" :row="row" /></td>
         <td
@@ -79,7 +79,7 @@ function onClick(event: MouseEvent): void {
         </td>
         <td v-if="hasActions" role="cell" data-x-table-ignore class="cursor-default lg:w-px lg:pr-4 lg:pl-3"><div class="flex items-center justify-end gap-1"><slot name="row-actions" :row="row" /></div></td>
         <td v-if="!hasMobileCard && details.length" role="cell" class="lg:hidden">
-            <XButton icon severity="neutral" scheme="ghost" class="-mr-2 size-10" :aria-expanded="mobileOpen" :aria-controls="mobileOpen ? detailsId : undefined" :aria-label="`More about ${name}`" @click="mobileOpen = !mobileOpen"><ChevronRight :class="cn('size-4 transition-transform motion-reduce:transition-none', mobileOpen && 'rotate-90')" :stroke-width="1.5" /></XButton>
+            <XButton icon severity="neutral" scheme="ghost" class="-mr-2 size-10" :aria-expanded="mobileOpen" :aria-controls="mobileOpen ? detailsId : undefined" :aria-label="`More about ${name}`" @click="mobileOpen = !mobileOpen"><XIcon name="chevronRight" :class="cn('size-4 transition-transform motion-reduce:transition-none', mobileOpen && 'rotate-90')" /></XButton>
         </td>
         <td v-if="mobileOpen && !hasMobileCard" :id="detailsId" role="cell" data-x-table-ignore class="basis-full cursor-default py-2 lg:hidden">
             <dl class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-x-4 gap-y-3 rounded-lg bg-muted p-4 text-sm">

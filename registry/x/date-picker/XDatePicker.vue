@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { getLocalTimeZone, today, type DateValue } from '@internationalized/date';
-import { CalendarDays, Clock, X } from '@lucide/vue';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger, type DateRange } from 'reka-ui';
 import { computed, ref, shallowRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -12,6 +11,8 @@ import { cn } from '@/components/x/lib/utils';
 import { currentTime, formatValue, isoDay, isoTime, toDay, toTime, type XDateMode, type XDateValue, type XHourCycle } from './dates';
 import XDateCalendar from './XDateCalendar.vue';
 import XDateJumper from './XDateJumper.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 defineOptions({ inheritAttrs: false });
 
@@ -181,7 +182,7 @@ const minuteOptions = computed(() =>
                             :aria-invalid="control['aria-invalid']"
                             class="flex min-w-0 flex-1 items-center gap-2.5 rounded-[inherit] px-control-x text-start outline-none disabled:cursor-not-allowed"
                         >
-                            <component :is="mode === 'time' ? Clock : CalendarDays" class="size-control-icon shrink-0 text-muted-foreground" :stroke-width="1.5" />
+                            <XIcon :icon="mode === 'time' ? xIcons.time : xIcons.calendar" class="size-control-icon shrink-0 text-muted-foreground" />
                             <span :class="cn('truncate tabular-nums', !display && 'text-muted-foreground')">{{ display || placeholder || placeholders[mode] }}</span>
                         </button>
                     </PopoverTrigger>
@@ -192,7 +193,7 @@ const minuteOptions = computed(() =>
                         :aria-label="label ? `Clear ${label}` : 'Clear'"
                         @click="model = null"
                     >
-                        <X class="size-4" :stroke-width="1.5" />
+                        <XIcon name="close" class="size-4" />
                     </button>
                 </div>
             </PopoverAnchor>

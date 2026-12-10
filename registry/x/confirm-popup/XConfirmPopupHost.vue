@@ -8,6 +8,7 @@ import { menuClass } from '@/components/x/lib/control';
 import { inkClass } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 import { useHost } from './state';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const { shown, open, loading, confirm } = useHost();
 
@@ -75,7 +76,7 @@ function keepWhileLoading(event: Event): void {
                     :class="cn('x-confirm-popup', menuClass, 'flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-4 p-4 text-sm')"
                 >
                     <div class="flex gap-3">
-                        <component :is="options.icon" v-if="options.icon" :class="cn('size-5 shrink-0', inkClass[options.severity])" :stroke-width="1.5" aria-hidden="true" />
+                        <XIcon tone :icon="options.icon" v-if="options.icon" :class="cn('size-5 shrink-0', inkClass[options.severity])" aria-hidden="true" />
                         <div class="flex min-w-0 flex-col gap-1 wrap-break-word">
                             <p :id="`${id}-title`" class="font-medium">{{ options.title }}</p>
                             <p v-if="options.description" :id="`${id}-description`" class="text-muted-foreground">{{ options.description }}</p>

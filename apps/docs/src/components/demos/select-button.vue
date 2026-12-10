@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutGrid, List } from '@lucide/vue';
+import { LayoutGrid, List } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XSelectButton } from '@/components/x/select-button';
 

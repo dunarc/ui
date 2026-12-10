@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ShieldQuestionMark } from '@lucide/vue';
 import { useId } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -32,7 +33,7 @@ const descriptionId = useId();
 <template>
     <div role="group" :aria-labelledby="titleId" :aria-describedby="description ? descriptionId : undefined" :class="cn('x-chat-confirmation flex flex-col gap-4 rounded-card border border-border p-5', props.class)">
         <div class="flex items-start gap-3">
-            <component :is="icon ?? ShieldQuestionMark" class="mt-px size-5 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon tone :icon="icon ?? xIcons.approval" class="mt-px size-5 shrink-0" aria-hidden="true" />
             <div class="flex min-w-0 flex-col gap-0.5">
                 <p :id="titleId" class="font-semibold">{{ title }}</p>
                 <p v-if="description" :id="descriptionId" class="text-sm text-muted-foreground">{{ description }}</p>

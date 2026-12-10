@@ -5,7 +5,8 @@ import { parseGuide } from './parse';
 import type { GuideBlock } from './types';
 
 const read = (name: string) => readFileSync(`registry/x/${name}/${name}.md`, 'utf8');
-const names = registry.items.map((item) => item.name).filter((name) => name !== 'core');
+// Core items have no component page.
+const names = registry.items.filter((item) => item.category !== 'Core').map((item) => item.name);
 
 it('gives component guides their headings', () => {
     const { title, description, blocks } = parseGuide(read('drawer'), { component: true, links: { XDrawer: '/components/drawer', XDialog: '/components/dialog' } });

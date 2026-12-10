@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, Languages, Shrink, Sparkles, SpellCheck, WandSparkles } from '@lucide/vue';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -9,6 +8,8 @@ import { controlClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XAiWriteAction, XAiWriteRequest } from './types';
 import XAiDiff from './XAiDiff.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 defineOptions({ inheritAttrs: false });
 
@@ -35,9 +36,9 @@ const props = withDefaults(
     {
         rows: 4,
         actions: () => [
-            { value: 'improve', label: 'Improve writing', icon: WandSparkles },
-            { value: 'spelling', label: 'Fix spelling', icon: SpellCheck },
-            { value: 'shorter', label: 'Make shorter', icon: Shrink },
+            { value: 'improve', label: 'Improve writing', icon: xIcons.improve },
+            { value: 'spelling', label: 'Fix spelling', icon: xIcons.spelling },
+            { value: 'shorter', label: 'Make shorter', icon: xIcons.shorter },
         ],
         languages: () => ['English', 'French', 'Spanish', 'Portuguese'],
         buttonLabel: 'Write with AI',
@@ -102,12 +103,12 @@ function accept(): void {
             <XDropdownMenu align="end">
                 <template #trigger>
                     <XButton size="sm" severity="secondary" scheme="ghost" :disabled="disabled || phase !== 'edit' || !model.trim()" class="-me-2 gap-1.5">
-                        <Sparkles class="size-4" :stroke-width="1.5" />
+                        <XIcon name="ai" class="size-4" />
                         <span :class="phase === 'working' && 'x-ai-shimmer'">{{ phase === 'working' ? 'Writing…' : buttonLabel }}</span>
                     </XButton>
                 </template>
                 <XDropdownMenuItem v-for="action in actions" :key="action.value" :icon="action.icon" @select="choose(action.value)">{{ action.label }}</XDropdownMenuItem>
-                <XDropdownMenuSub v-if="languages.length" label="Translate" :icon="Languages">
+                <XDropdownMenuSub v-if="languages.length" label="Translate" :icon="xIcons.translate">
                     <XDropdownMenuItem v-for="language in languages" :key="language" @select="choose('translate', language)">{{ language }}</XDropdownMenuItem>
                 </XDropdownMenuSub>
             </XDropdownMenu>
@@ -118,7 +119,7 @@ function accept(): void {
                     <XAiDiff :before="model" :after="proposal" />
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <XButton ref="keep" size="sm" @click="accept"><Check class="size-4" :stroke-width="1.75" />Keep</XButton>
+                    <XButton ref="keep" size="sm" @click="accept"><XIcon name="check" class="size-4" :stroke-extra="0.25" />Keep</XButton>
                     <XButton size="sm" severity="secondary" scheme="outline" @click="back">Undo</XButton>
                     <XButton size="sm" severity="secondary" scheme="ghost" @click="last && run(last.request, last.start, last.end)">Try again</XButton>
                 </div>

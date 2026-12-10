@@ -45,3 +45,7 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Again after the build, for the files the packages ship.
+      - name: Indentation of built files
+        run: node scripts/check-indent.mjs

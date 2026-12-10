@@ -652,6 +652,7 @@ describe('config', () => {
             app: { name: 'Your app', linkComponent: 'a', logo: { lightMode: '/logo.svg', darkMode: '' } },
             region: { country: 'NG', currency: 'USD' },
             backdrop: { blur: true },
+            icons: { style: 'line', strokeWidth: 1.5 },
             components: {},
         });
     });

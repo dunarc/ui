@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { computed, ref, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -10,6 +9,7 @@ import { focusClass, groupClass, menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { checks, defaultSwatches, paint, readColor, textOn, writeColor, type XColorSwatch } from './colors';
 import XColorPanel from './XColorPanel.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -104,7 +104,7 @@ function use(color: string): void {
                         </button>
                     </PopoverTrigger>
                     <button v-if="clearable && model && !disabled" type="button" :class="cn('mr-control-x inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground', focusClass)" :aria-label="label ? `Clear ${label}` : 'Clear'" @click="model = ''">
-                        <X class="size-4" :stroke-width="1.5" />
+                        <XIcon name="close" class="size-4" />
                     </button>
                 </div>
             </PopoverAnchor>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheck, CloudOff } from '@lucide/vue';
+import { CircleCheck, CloudOff } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
 </script>

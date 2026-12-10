@@ -324,6 +324,8 @@ describe('XVoiceInput', () => {
 
         const wrapper = show(XVoiceInput);
         await nextTick();
+        // Vue drops a click that lands in the same millisecond its listener was added, so let a little time pass first.
+        await new Promise((resolve) => setTimeout(resolve, 5));
 
         button('Speak').click();
         // Starting waits for the microphone, which can take more than one flush when the machine is busy.

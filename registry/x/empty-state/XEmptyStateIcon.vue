@@ -3,6 +3,7 @@ import type { Component } from 'vue';
 import { inkClass, solidClass, tintClass, type XTone } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 import type { XEmptyStateIconVariant, XEmptyStateSize } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineProps<{ icon: Component; variant: XEmptyStateIconVariant; tone: XTone; size: XEmptyStateSize }>();
 
@@ -23,6 +24,6 @@ const boxed = 'rounded-lg border border-border bg-card';
             )
         "
     >
-        <component :is="icon" :stroke-width="1.5" />
+        <XIcon tone :icon="icon" />
     </span>
 </template>

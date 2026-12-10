@@ -64,7 +64,7 @@ Mark the tool as needing approval on your server. XChatMessage then asks under t
 | `cancel-label` | | `Not now` |
 | `danger` | A red confirm button, for something that cannot be undone | `false` |
 | `loading` | The confirm button waits, such as while the answer is sent | `false` |
-| `icon` | A Lucide icon | A shield with a question mark |
+| `icon` | An icon component | A shield with a question mark |
 | `@confirm`, `@cancel` | Which button was clicked | |
 
 ## Accessibility

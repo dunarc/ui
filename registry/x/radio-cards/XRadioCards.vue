@@ -5,6 +5,7 @@ import { XField } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XRadioOption } from '@/components/x/radio-group';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -53,7 +54,7 @@ const columnClass = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:gr
                 "
             >
                 <slot name="option" :option="option" :selected="model === option.value">
-                    <component :is="option.icon" v-if="option.icon" class="size-5 shrink-0 text-muted-foreground" :stroke-width="1.5" />
+                    <XIcon :icon="option.icon" v-if="option.icon" class="size-5 shrink-0 text-muted-foreground" />
                     <span class="flex min-w-0 flex-1 flex-col gap-1">
                         <span class="text-sm leading-5 font-medium">{{ option.label }}</span>
                         <span v-if="option.description" class="text-xs text-muted-foreground">{{ option.description }}</span>

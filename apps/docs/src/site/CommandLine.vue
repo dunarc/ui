@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy } from '@lucide/vue';
+import { Check, Copy } from '@dunarc/icons';
 import { onBeforeUnmount, ref } from 'vue';
 import { copyToClipboard } from '@/components/x/code-block/clipboard';
 import { focusClass } from '@/components/x/lib/control';

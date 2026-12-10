@@ -4,7 +4,7 @@ Tells people why a page or list is empty, and what they can do about it.
 
 ```vue
 <script setup lang="ts">
-import { Users } from '@lucide/vue';
+import { Users } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
 </script>
@@ -113,7 +113,7 @@ With `avatar-layout="row"`, up to six avatars line up on either side of the icon
 
 ```html
 <XEmptyState
-    :icon="MessagesSquare"
+    :icon="Messages"
     :avatars="people"
     avatar-layout="row"
     title="Start a conversation"
@@ -193,7 +193,7 @@ On a dashboard, XEmptyOverlay often works better. It puts the message on top of 
 | `title` | What is missing | Required |
 | `title-as` | The tag of the title. Use a heading when it names a page or section | `p` |
 | `description`, `eyebrow` | What to do about it, and a small line above the title | |
-| `icon` | A Lucide icon | `Inbox` |
+| `icon` | An icon component | `Inbox` |
 | `icon-variant` | `box`, `frame`, `soft`, `gradient`, `solid` or `ring` | `box` |
 | `tone` | `neutral`, `primary`, `success`, `warning`, `danger` or `info` | `neutral` |
 | `illustration` | `cloud`, `box`, `documents` or `credit-card` | |

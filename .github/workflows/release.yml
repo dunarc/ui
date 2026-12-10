@@ -1,10 +1,10 @@
 name: Release
 
-# Starts when the version in packages/cli/package.json changes. Nothing is published until a maintainer approves it.
+# Starts when the version of dunarc or @dunarc/icons changes. Nothing is published until a maintainer approves it.
 on:
   push:
     branches: [main]
-    paths: [packages/cli/package.json]
+    paths: [packages/cli/package.json, packages/icons/package.json]
 
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.new }}
+      icons: ${{ steps.version.outputs.icons }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,29 +37,41 @@ jobs:
             echo "new=$version" >> "$GITHUB_OUTPUT"
           fi
 
+          icons=$(node -p "require('./packages/icons/package.json').version")
+
+          if curl -fs "https://registry.npmjs.org/@dunarc/icons/$icons" > /dev/null; then
+            echo "@dunarc/icons $icons is already on npm."
+          else
+            echo "icons=$icons" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.version.outputs.new
+        if: steps.version.outputs.new || steps.version.outputs.icons
         with:
           node-version-file: .node-version
           package-manager-cache: false
 
-      - if: steps.version.outputs.new
+      - if: steps.version.outputs.new || steps.version.outputs.icons
         run: |
           npm ci
           npm run check
-          npm pack -w dunarc
+          if [ -n "$VERSION" ]; then npm pack -w dunarc; fi
+          if [ -n "$ICONS" ]; then npm pack -w @dunarc/icons; fi
+        env:
+          VERSION: ${{ steps.version.outputs.new }}
+          ICONS: ${{ steps.version.outputs.icons }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.version.outputs.new
+        if: steps.version.outputs.new || steps.version.outputs.icons
         with:
           name: package
-          path: dunarc-*.tgz
+          path: '*.tgz'
 
   # Only this job can publish, so it runs none of the project's own code.
   publish:
     name: Publish to npm
     needs: package
-    if: needs.package.outputs.version
+    if: needs.package.outputs.version || needs.package.outputs.icons
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -77,13 +90,21 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - run: npm publish "./dunarc-$VERSION.tgz" --access public
+      # The icons go first: a new dunarc may need the new icons.
+      - if: needs.package.outputs.icons
+        run: npm publish "./dunarc-icons-$ICONS.tgz" --access public
+        env:
+          ICONS: ${{ needs.package.outputs.icons }}
+
+      - if: needs.package.outputs.version
+        run: npm publish "./dunarc-$VERSION.tgz" --access public
         env:
           VERSION: ${{ needs.package.outputs.version }}
 
   release:
     name: Create the GitHub release
     needs: [package, publish]
+    if: needs.package.outputs.version
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

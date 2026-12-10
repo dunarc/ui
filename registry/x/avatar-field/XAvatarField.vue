@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Building2, ImageIcon, ImagePlus, Plus, Upload } from '@lucide/vue';
 import { computed, defineAsyncComponent, nextTick, ref, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -10,6 +9,8 @@ import { cn } from '@/components/x/lib/utils';
 import { presetFile, xAvatarPresets, type XAvatarPreset } from './presets';
 import XAvatarFieldCamera from './XAvatarFieldCamera.vue';
 import XAvatarFieldPicture from './XAvatarFieldPicture.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 // Loaded when a photo is picked, so the cropper does not slow the page down.
 const XAvatarCropper = defineAsyncComponent(() => import('./XAvatarCropper.vue'));
@@ -238,7 +239,7 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
                     "
                     @click="pick('photo')"
                 >
-                    <XAvatarFieldPicture :name="name" :src="src" :icon="ImagePlus" :progress="progress" :saved="saved" decorative class="size-16 text-xl" />
+                    <XAvatarFieldPicture :name="name" :src="src" :icon="xIcons.addImage" :progress="progress" :saved="saved" decorative class="size-16 text-xl" />
                     <span class="min-w-0 flex-1">
                         <span class="block font-semibold">{{ src ? 'Drop a new photo here' : 'Drop a photo here' }}</span>
                         <span class="text-sm text-muted-foreground">or click to choose one</span>
@@ -249,11 +250,11 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
 
             <!-- Logo: a rounded square, with an icon until there is one. -->
             <div v-else-if="variant === 'logo'" class="flex items-center gap-4">
-                <XAvatarFieldPicture :name="name" :src="src" :icon="Building2" :progress="progress" :saved="saved" :invalid="Boolean(message)" class="size-22 rounded-[1.125rem] text-2xl" />
+                <XAvatarFieldPicture :name="name" :src="src" :icon="xIcons.company" :progress="progress" :saved="saved" :invalid="Boolean(message)" class="size-22 rounded-[1.125rem] text-2xl" />
                 <div class="flex flex-col items-start gap-2.5">
                     <p v-if="hintText" :id="hintId" class="text-sm text-muted-foreground">{{ hintText }}</p>
                     <div class="flex flex-wrap gap-2">
-                        <XButton v-bind="smallButton" data-pick :loading="loading" :disabled="disabled || uploading" @click="pick('photo')"><Upload class="size-4" :stroke-width="1.5" />{{ src ? 'Change logo' : 'Upload logo' }}</XButton>
+                        <XButton v-bind="smallButton" data-pick :loading="loading" :disabled="disabled || uploading" @click="pick('photo')"><XIcon name="upload" class="size-4" />{{ src ? 'Change logo' : 'Upload logo' }}</XButton>
                         <XButton v-if="src" size="sm" severity="danger" scheme="ghost" :disabled="busy" @click="removing = true">Remove</XButton>
                     </div>
                 </div>
@@ -265,7 +266,7 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
                 <div class="relative flex h-24 justify-end bg-muted p-2.5">
                     <img v-if="cover" :src="cover" alt="" class="absolute inset-0 size-full object-cover" />
                     <XButton v-bind="smallButton" :disabled="busy" class="relative bg-background" @click="pick('cover')">
-                        <ImageIcon class="size-4" :stroke-width="1.5" />{{ cover ? 'Change cover' : 'Add a cover' }}
+                        <XIcon name="image" class="size-4" />{{ cover ? 'Change cover' : 'Add a cover' }}
                     </XButton>
                 </div>
                 <div class="-mt-8 flex items-end gap-7 px-4 pb-4.5">
@@ -311,7 +312,7 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
                     @click="pick('photo')"
                 >
                     <img v-if="src && chosen === undefined" :src="src" alt="" class="size-full rounded-full object-cover" />
-                    <Plus v-else class="size-5" :stroke-width="1.5" />
+                    <XIcon name="plus" v-else class="size-5" />
                 </button>
                 <XButton v-if="src" size="sm" severity="danger" scheme="ghost" :disabled="busy" class="basis-full justify-start px-0 sm:basis-auto sm:self-center sm:px-3" @click="removing = true">Remove</XButton>
             </div>

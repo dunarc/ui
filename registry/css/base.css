@@ -59,6 +59,9 @@
     /* The only drop shadow in the system, for menus. Everything else stays flat. */
     --elevation-menu: 0 1px 2px hsl(0 0% 5% / 0.06), 0 12px 32px -4px hsl(0 0% 5% / 0.14);
 
+    /* How strong the fill of a duotone icon is. A soft fill reads weaker on dark, so dark mode raises it. */
+    --icon-tone-opacity: 0.2;
+
     /* Control sizes follow --control-height and --density, which theme.css sets. */
     --control-height-xs: max(1.5rem, calc(var(--control-height) - 1rem));
     --control-height-sm: max(1.75rem, calc(var(--control-height) - 0.5rem));
@@ -94,6 +97,7 @@
     --chart-7: #9887ef;
     --chart-8: #eb6263;
     --elevation-menu: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -4px rgb(0 0 0 / 0.6);
+    --icon-tone-opacity: 0.25;
 }
 
 @theme inline {

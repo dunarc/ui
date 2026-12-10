@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Copy, FileText, X } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Close, Copy, FileText } from '@dunarc/icons';
 import { computed, ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XButtonGroup } from '@/components/x/button-group';
@@ -18,7 +18,7 @@ const question = encodeURIComponent(`Read ${SITE}${file} from the DunarcUI docs.
 
 const result = ref<'copied' | 'failed'>();
 const label = computed(() => ({ copied: 'Copied', failed: 'Could not copy' })[result.value!] ?? 'Copy page');
-const icon = computed(() => ({ copied: Check, failed: X })[result.value!] ?? Copy);
+const icon = computed(() => ({ copied: Check, failed: Close })[result.value!] ?? Copy);
 let timer: number | undefined;
 
 async function load(): Promise<string> {

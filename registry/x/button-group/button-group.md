@@ -90,7 +90,7 @@ Nest groups to add space between sets of buttons. On phones they wrap onto the n
     <XButtonGroup>
         <XButton severity="secondary">Snooze</XButton>
         <XButton icon severity="secondary" aria-label="More">
-            <Ellipsis class="size-4" :stroke-width="1.5" />
+            <MoreHorizontal class="size-4" :stroke-width="1.5" />
         </XButton>
     </XButtonGroup>
 </XButtonGroup>

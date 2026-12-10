@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue';
+import { Search } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XButtonGroup } from '@/components/x/button-group';

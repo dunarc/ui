@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CornerDownLeft, Search } from '@lucide/vue';
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, ListboxContent, ListboxFilter, ListboxGroup, ListboxGroupLabel, ListboxItem, ListboxRoot } from 'reka-ui';
 import { computed, ref, useId, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -11,6 +10,7 @@ import { XLink } from '@/components/x/link';
 import { XLoader } from '@/components/x/loaders';
 import { useShortcut } from './keys';
 import type { XCommandItem } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 const query = defineModel<string>('query', { default: '' });
@@ -80,7 +80,7 @@ watch(() => props.items, () => open.value && highlightFirst());
                 <DialogTitle class="sr-only">{{ placeholder }}</DialogTitle>
                 <ListboxRoot ref="listbox" highlight-on-hover class="flex min-h-0 flex-1 flex-col">
                     <div class="flex shrink-0 items-center gap-3 border-b border-border px-5">
-                        <Search class="size-5 shrink-0 text-muted-foreground" :stroke-width="1.5" />
+                        <XIcon name="search" class="size-5 shrink-0 text-muted-foreground" />
                         <ListboxFilter v-model="query" auto-focus role="searchbox" :aria-label="placeholder" :aria-controls="listId" :placeholder="placeholder" class="h-14 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
                         <XLoader v-if="loading" size="sm" />
                     </div>
@@ -100,7 +100,7 @@ watch(() => props.items, () => open.value && highlightFirst());
                                     :href="item.href"
                                     class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-muted"
                                 >
-                                    <component :is="item.icon" v-if="item.icon" class="size-4 shrink-0 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
+                                    <XIcon :icon="item.icon" v-if="item.icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate font-medium">{{ item.label }}</span>
                                         <span v-if="item.description" class="block truncate text-xs text-muted-foreground">{{ item.description }}</span>
@@ -115,7 +115,7 @@ watch(() => props.items, () => open.value && highlightFirst());
                 <div class="hidden shrink-0 items-center gap-4 border-t border-border px-5 py-3 text-xs text-muted-foreground sm:flex">
                     <slot name="footer">
                         <span class="flex items-center gap-1.5"><XKbd>↑</XKbd><XKbd>↓</XKbd>Move</span>
-                        <span class="flex items-center gap-1.5"><XKbd><CornerDownLeft class="size-3" :stroke-width="1.5" /></XKbd>Open</span>
+                        <span class="flex items-center gap-1.5"><XKbd><XIcon name="enter" class="size-3" /></XKbd>Open</span>
                         <span class="flex items-center gap-1.5"><XKbd>Esc</XKbd>Close</span>
                     </slot>
                 </div>

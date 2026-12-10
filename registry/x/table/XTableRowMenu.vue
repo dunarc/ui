@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { EllipsisVertical } from '@lucide/vue';
 import { XButton } from '@/components/x/button';
 import { XDropdownMenu } from '@/components/x/dropdown-menu';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 withDefaults(defineProps<{ /** Say which row: "Actions for Acme Ltd". */ label?: string }>(), { label: 'Row actions' });
 </script>
@@ -9,7 +9,7 @@ withDefaults(defineProps<{ /** Say which row: "Actions for Acme Ltd". */ label?:
 <template>
     <XDropdownMenu>
         <template #trigger>
-            <XButton icon size="sm" severity="neutral" scheme="ghost" :aria-label="label"><EllipsisVertical class="size-4" :stroke-width="1.5" /></XButton>
+            <XButton icon size="sm" severity="neutral" scheme="ghost" :aria-label="label"><XIcon name="more" class="size-4" /></XButton>
         </template>
         <slot />
     </XDropdownMenu>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MessageCircle } from '@lucide/vue';
+import { Message } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XPersonPreview, type XPerson } from '@/components/x/person-preview';
@@ -17,7 +17,7 @@ function message(person: XPerson) {
         <XPersonPreview :person="ada">
             <template #actions>
                 <XButton size="sm" class="flex-1" @click="message(ada)">
-                    <template #leading><MessageCircle class="size-4" :stroke-width="1.5" /></template>
+                    <template #leading><Message class="size-4" :stroke-width="1.5" /></template>
                     Message
                 </XButton>
                 <XButton size="sm" scheme="outline" severity="secondary" as-child><a href="/team/1">View profile</a></XButton>

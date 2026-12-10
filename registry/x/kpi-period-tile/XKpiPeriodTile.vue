@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
 import { XDropdownMenu, XDropdownMenuRadio } from '@/components/x/dropdown-menu';
@@ -7,6 +6,7 @@ import { XKpiTile, type XKpiTrendValue } from '@/components/x/kpi-tile';
 import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
 import { XMoney, type XMoneyValue } from '@/components/x/money';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const period = defineModel<string>('period', { required: true });
 
@@ -41,7 +41,7 @@ const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offs
                     <!-- Above the link that covers the tile. -->
                     <button type="button" :disabled="loading" :class="cn('relative z-1 -my-1 flex max-w-full items-center gap-1 py-1 text-left', focusRing)">
                         <span class="truncate">{{ title }}</span><span class="sr-only">, change period</span>
-                        <ChevronDown class="size-4 shrink-0" :stroke-width="1.5" />
+                        <XIcon name="chevronDown" class="size-4 shrink-0" />
                     </button>
                 </template>
                 <XDropdownMenuRadio v-model="period" :options="periods" label="Period" />
@@ -49,7 +49,7 @@ const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offs
         </template>
         <template #value><XMoney v-if="typeof value === 'object'" :value="value" /><template v-else>{{ value }}</template></template>
         <template v-if="href" #footer>
-            <XLink :href="href" :class="cn('flex w-fit items-center gap-1 text-xs font-medium after:absolute after:inset-0 after:rounded-card', focusRing)">{{ linkLabel }}<span class="sr-only">: {{ title }}</span><ChevronRight class="size-3.5" :stroke-width="1.5" aria-hidden="true" /></XLink>
+            <XLink :href="href" :class="cn('flex w-fit items-center gap-1 text-xs font-medium after:absolute after:inset-0 after:rounded-card', focusRing)">{{ linkLabel }}<span class="sr-only">: {{ title }}</span><XIcon name="chevronRight" class="size-3.5" aria-hidden="true" /></XLink>
         </template>
     </XKpiTile>
 </template>

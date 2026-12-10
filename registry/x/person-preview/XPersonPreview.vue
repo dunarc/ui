@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Building2, Check, Copy, Mail, Phone } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -10,6 +9,7 @@ import { XLink } from '@/components/x/link';
 import { XSkeleton } from '@/components/x/skeleton';
 import type { XPerson, XPersonDetail } from './types';
 import XPersonLabel from './XPersonLabel.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -84,14 +84,14 @@ const rootClass = computed(() => cn('x-person-preview inline-flex max-w-full min
             </div>
             <template v-else>
                 <ul v-if="hasList" class="mt-4 flex flex-col gap-2 text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0">
-                    <li v-if="person.department" class="flex items-center gap-2"><Building2 :stroke-width="1.5" aria-hidden="true" />{{ person.department }}</li>
-                    <li v-if="person.email" class="flex items-center gap-2"><Mail :stroke-width="1.5" aria-hidden="true" /><a :href="`mailto:${person.email}`" :class="cn('min-w-0 truncate rounded-sm hover:text-foreground', focusClass)">{{ person.email }}</a></li>
+                    <li v-if="person.department" class="flex items-center gap-2"><XIcon name="company" aria-hidden="true" />{{ person.department }}</li>
+                    <li v-if="person.email" class="flex items-center gap-2"><XIcon name="email" aria-hidden="true" /><a :href="`mailto:${person.email}`" :class="cn('min-w-0 truncate rounded-sm hover:text-foreground', focusClass)">{{ person.email }}</a></li>
                     <li v-if="phone" class="flex items-center gap-2">
-                        <Phone :stroke-width="1.5" aria-hidden="true" /><a :href="`tel:${phone.e164}`" :class="cn('min-w-0 flex-1 truncate rounded-sm hover:text-foreground', focusClass)">{{ phone.formatted }}</a>
-                        <XButton icon severity="neutral" scheme="ghost" class="-my-1.5 size-8" :aria-label="copied ? 'Copied' : 'Copy phone number'" @click="copyPhone"><Check v-if="copied" :stroke-width="1.5" /><Copy v-else :stroke-width="1.5" /></XButton>
+                        <XIcon name="phone" aria-hidden="true" /><a :href="`tel:${phone.e164}`" :class="cn('min-w-0 flex-1 truncate rounded-sm hover:text-foreground', focusClass)">{{ phone.formatted }}</a>
+                        <XButton icon severity="neutral" scheme="ghost" class="-my-1.5 size-8" :aria-label="copied ? 'Copied' : 'Copy phone number'" @click="copyPhone"><XIcon name="check" v-if="copied" /><XIcon name="copy" v-else /></XButton>
                     </li>
                     <li v-for="detail in details" :key="detail.text" class="flex items-center gap-2">
-                        <component :is="detail.icon" v-if="detail.icon" :stroke-width="1.5" aria-hidden="true" />
+                        <XIcon :icon="detail.icon" v-if="detail.icon" aria-hidden="true" />
                         <a v-if="detail.href" :href="detail.href" :class="cn('min-w-0 truncate rounded-sm hover:text-foreground', focusClass)">{{ detail.text }}</a>
                         <span v-else class="min-w-0 truncate">{{ detail.text }}</span>
                     </li>

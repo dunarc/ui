@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import type { XEmptyStateIllustration, XEmptyStateSize } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineProps<{ type: XEmptyStateIllustration; icon: Component; size: XEmptyStateSize }>();
 
@@ -36,6 +37,6 @@ const dots = [[16, 26, 5], [144, 14, 4], [150, 44, 6], [12, 92, 6]];
                 <path class="fill-none [stroke-linecap:round] [stroke-width:3]" d="M42 69h16M42 78h10" />
             </template>
         </svg>
-        <span class="absolute bottom-0 flex aspect-square w-[30%] items-center justify-center rounded-pill bg-foreground text-background"><component :is="icon" class="size-1/2" :stroke-width="1.5" /></span>
+        <span class="absolute bottom-0 flex aspect-square w-[30%] items-center justify-center rounded-pill bg-foreground text-background"><XIcon :icon="icon" class="size-1/2" /></span>
     </span>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleHelp, FileText, LayoutDashboard, Settings, TrendingUp, Users, Wallet } from '@lucide/vue';
+import { CircleHelp, FileText, LayoutDashboard, Settings, TrendingUp, Users, Wallet } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XAppLogo } from '@/components/x/app-logo';
 import { XAvatar } from '@/components/x/avatar';

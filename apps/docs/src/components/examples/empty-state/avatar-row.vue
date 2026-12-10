@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MessagesSquare } from '@lucide/vue';
+import { Messages } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
 
@@ -8,7 +8,7 @@ const people = ['Ada Obi', 'Tunde Bello', 'Zainab Musa', 'Chidi Eze', 'Grace Col
 
 <template>
     <XEmptyState
-        :icon="MessagesSquare"
+        :icon="Messages"
         :avatars="people"
         avatar-layout="row"
         title="Start a conversation"

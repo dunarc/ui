@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileText, Plus, Users } from '@lucide/vue';
+import { FileText, Plus, Users } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XCommandPalette, XSearchTrigger, type XCommandItem } from '@/components/x/command';
 

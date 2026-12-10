@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Building2, Copy, FileText, Pencil, Trash2, Users } from '@lucide/vue';
+import { Building, Copy, FileText, Pencil, Trash, Users } from '@dunarc/icons';
 import { reactive, ref } from 'vue';
 import { XAccordion } from '@/components/x/accordion';
 import { XAddressCard } from '@/components/x/address-card';
@@ -55,7 +55,7 @@ import InvoiceTable from './InvoiceTable.vue';
 const toast = useXToast();
 const confirm = useXConfirm();
 const tones: XTone[] = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'];
-const tabs = [{ value: 'details', label: 'Details', icon: Building2 }, { value: 'files', label: 'Files', icon: FileText, count: 3 }, { value: 'people', label: 'People', icon: Users }];
+const tabs = [{ value: 'details', label: 'Details', icon: Building }, { value: 'files', label: 'Files', icon: FileText, count: 3 }, { value: 'people', label: 'People', icon: Users }];
 const tab = ref('details');
 const page = ref(6);
 const columnsOn = ref(true);
@@ -134,7 +134,7 @@ async function removeCustomer(): Promise<void> {
                 <XDropdownMenuCheckbox v-model="columnsOn">Show totals</XDropdownMenuCheckbox>
                 <XDropdownMenuSub label="Move to" :icon="Copy"><XDropdownMenuItem>Archive</XDropdownMenuItem><XDropdownMenuItem>Leads</XDropdownMenuItem></XDropdownMenuSub>
                 <XDropdownMenuSeparator />
-                <XDropdownMenuItem :icon="Trash2" danger>Delete</XDropdownMenuItem>
+                <XDropdownMenuItem :icon="Trash" danger>Delete</XDropdownMenuItem>
             </XDropdownMenu>
             <XPopover label="Rename"><template #trigger><XButton severity="secondary">Popover</XButton></template><template #default="{ close }"><div class="flex flex-col gap-3"><XInput label="Name" model-value="Acme Ltd" /><XButton size="sm" @click="close">Save</XButton></div></template></XPopover>
             <XDrawer title="Edit customer" description="Changes are saved for everyone."><template #trigger><XButton severity="secondary">Drawer</XButton></template><XInput label="Name" model-value="Acme Ltd" /><template #footer><XButton severity="secondary">Cancel</XButton><XButton>Save</XButton></template></XDrawer>

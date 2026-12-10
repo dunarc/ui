@@ -5,7 +5,7 @@ The whole dashboard frame: a sidebar that collapses to icons, a top bar, and a m
 ```vue
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { LayoutDashboard, Settings, Users } from '@lucide/vue';
+import { LayoutDashboard, Settings, Users } from '@dunarc/icons';
 import { XAppLogo } from '@/components/x/app-logo';
 import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XSidebar, type XNavGroup } from '@/components/x/sidebar';

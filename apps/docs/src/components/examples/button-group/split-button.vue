@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
+import { ChevronDown } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XButtonGroup } from '@/components/x/button-group';
 import { XDropdownMenu, XDropdownMenuItem } from '@/components/x/dropdown-menu';

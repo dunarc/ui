@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, Circle, MoveUpRight, PenLine, Redo2, RotateCcw, Square, Type, Undo2, X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import type { Component, HTMLAttributes } from 'vue';
@@ -10,6 +9,8 @@ import { backdropClass } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
 import { drawMarks, fontSizeFor, lineWidthFor, markedFile, outlineFor } from './draw';
 import type { XMark, XMarkColor, XMarkPoint, XMarkTool } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -50,11 +51,11 @@ const emit = defineEmits<{
 }>();
 
 const tools: { value: XMarkTool; label: string; icon: Component }[] = [
-    { value: 'pen', label: 'Pen', icon: PenLine },
-    { value: 'arrow', label: 'Arrow', icon: MoveUpRight },
-    { value: 'box', label: 'Box', icon: Square },
-    { value: 'circle', label: 'Circle', icon: Circle },
-    { value: 'text', label: 'Text', icon: Type },
+    { value: 'pen', label: 'Pen', icon: xIcons.pen },
+    { value: 'arrow', label: 'Arrow', icon: xIcons.arrow },
+    { value: 'box', label: 'Box', icon: xIcons.box },
+    { value: 'circle', label: 'Circle', icon: xIcons.circle },
+    { value: 'text', label: 'Text', icon: xIcons.text },
 ];
 
 // The window's widest size, and how tall the picture may be inside it, so a wider window shows a bigger picture.
@@ -337,7 +338,7 @@ onBeforeUnmount(() => (draft = undefined));
                     </div>
                     <XButton v-if="!readonly" size="sm" class="sm:hidden" :loading="saving" @click="done">Done</XButton>
                     <DialogClose as-child>
-                        <XButton icon severity="neutral" scheme="ghost" aria-label="Close" :class="['size-9', !readonly && 'max-sm:hidden']"><X class="size-4.5" :stroke-width="1.5" /></XButton>
+                        <XButton icon severity="neutral" scheme="ghost" aria-label="Close" :class="['size-9', !readonly && 'max-sm:hidden']"><XIcon name="close" class="size-4.5" /></XButton>
                     </DialogClose>
                 </div>
 
@@ -392,7 +393,7 @@ onBeforeUnmount(() => (draft = undefined));
 
                 <template v-if="!readonly">
                     <div class="flex justify-center pt-2 sm:hidden">
-                        <XButton size="sm" severity="neutral" scheme="ghost" :disabled="!drawn.length" @click="change([])"><RotateCcw class="size-4" :stroke-width="1.5" />Start again</XButton>
+                        <XButton size="sm" severity="neutral" scheme="ghost" :disabled="!drawn.length" @click="change([])"><XIcon name="reset" class="size-4" />Start again</XButton>
                     </div>
                     <div class="flex flex-wrap items-center gap-x-1.5 gap-y-3 px-4 pt-3 pb-5 sm:border-t sm:border-border sm:px-3.5 sm:py-2.5">
                         <div role="group" aria-label="Tool" class="flex flex-1 justify-between gap-1.5 sm:flex-none sm:justify-start max-sm:order-2">
@@ -406,7 +407,7 @@ onBeforeUnmount(() => (draft = undefined));
                                 :class="cn('flex size-10 items-center justify-center rounded-[0.625rem] transition-colors hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background', focusClass)"
                                 @click="tool = option.value"
                             >
-                                <component :is="option.icon" class="size-4.5" :stroke-width="1.5" />
+                                <XIcon :icon="option.icon" class="size-4.5" />
                             </button>
                         </div>
                         <span class="mx-2 h-6 w-px bg-border max-sm:hidden" />
@@ -424,17 +425,17 @@ onBeforeUnmount(() => (draft = undefined));
                         </div>
                         <span class="flex-1 max-sm:hidden" />
                         <div class="flex gap-1.5 max-sm:order-3 max-sm:ms-1.5 max-sm:border-s max-sm:border-border max-sm:ps-1.5">
-                            <XButton icon severity="neutral" scheme="ghost" aria-label="Undo" class="size-10" :disabled="!past.length" @click="undo"><Undo2 class="size-4.5" :stroke-width="1.5" /></XButton>
-                            <XButton icon severity="neutral" scheme="ghost" aria-label="Redo" class="size-10" :disabled="!future.length" @click="redo"><Redo2 class="size-4.5" :stroke-width="1.5" /></XButton>
+                            <XButton icon severity="neutral" scheme="ghost" aria-label="Undo" class="size-10" :disabled="!past.length" @click="undo"><XIcon name="undo" class="size-4.5" /></XButton>
+                            <XButton icon severity="neutral" scheme="ghost" aria-label="Redo" class="size-10" :disabled="!future.length" @click="redo"><XIcon name="redo" class="size-4.5" /></XButton>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 border-t border-border px-5 py-3.5 max-sm:hidden">
-                        <XButton size="sm" severity="neutral" scheme="ghost" :disabled="!drawn.length" @click="change([])"><RotateCcw class="size-4" :stroke-width="1.5" />Start again</XButton>
+                        <XButton size="sm" severity="neutral" scheme="ghost" :disabled="!drawn.length" @click="change([])"><XIcon name="reset" class="size-4" />Start again</XButton>
                         <span class="flex-1" />
                         <DialogClose as-child>
                             <XButton size="sm" severity="secondary" scheme="outline">Cancel</XButton>
                         </DialogClose>
-                        <XButton size="sm" :loading="saving" @click="done"><Check class="size-4" :stroke-width="1.5" />Done</XButton>
+                        <XButton size="sm" :loading="saving" @click="done"><XIcon name="check" class="size-4" />Done</XButton>
                     </div>
                 </template>
             </DialogContent>

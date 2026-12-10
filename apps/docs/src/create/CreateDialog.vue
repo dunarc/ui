@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy } from '@lucide/vue';
+import { Check, Copy } from '@dunarc/icons';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { copyToClipboard } from '@/components/x/code-block/clipboard';

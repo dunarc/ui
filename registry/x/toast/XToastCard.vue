@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@lucide/vue';
 import { computed, onMounted, useTemplateRef, watch } from 'vue';
 import { XLoader } from '@/components/x/loaders';
 import { toasts, useXToast, type XToast } from './state';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = defineProps<{ id: number; closeButton: boolean }>();
 
@@ -13,7 +14,7 @@ const { dismiss } = useXToast();
 /** Keeps the last text while the card leaves. */
 const toast = computed<XToast | undefined>((last) => toasts.value.find((item) => item.id === props.id) ?? last);
 
-const icons = { success: CircleCheck, error: CircleAlert, info: Info, warning: TriangleAlert };
+const icons = { success: xIcons.success, error: xIcons.error, info: xIcons.info, warning: xIcons.warning };
 /** The card is dark in both modes, so these stay light. */
 const iconClass = { success: 'text-emerald-400', error: 'text-red-400', info: 'text-sky-400', warning: 'text-amber-400' };
 
@@ -49,14 +50,14 @@ function runAction(): void {
 
         <div ref="content" class="relative flex items-center gap-3 px-4 py-3.5">
             <XLoader v-if="toast.type === 'wait'" variant="ring" size="sm" class="mx-0.5" aria-hidden="true" />
-            <component :is="icons[toast.type]" v-else :class="['size-5 shrink-0', iconClass[toast.type]]" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon tone :icon="icons[toast.type]" v-else :class="['size-5 shrink-0', iconClass[toast.type]]" aria-hidden="true" />
             <div class="min-w-0 flex-1 break-words">
                 <p class="font-medium">{{ toast.title }}</p>
                 <p v-if="toast.description" class="mt-0.5 text-xs opacity-75">{{ toast.description }}</p>
             </div>
             <span v-if="toast.progress !== undefined" class="text-xs tabular-nums opacity-75" aria-hidden="true">{{ Math.round(toast.progress) }}%</span>
             <button v-if="toast.action" type="button" class="h-8 shrink-0 rounded-md bg-background px-3 text-xs font-medium text-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:bg-foreground dark:text-background" @click="runAction">{{ toast.action.label }}</button>
-            <button v-if="closeButton || toast.duration === 0" type="button" aria-label="Dismiss" class="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" @click="dismiss(id)"><X class="size-4" :stroke-width="1.5" /></button>
+            <button v-if="closeButton || toast.duration === 0" type="button" aria-label="Dismiss" class="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" @click="dismiss(id)"><XIcon name="close" class="size-4" /></button>
         </div>
     </div>
 </template>

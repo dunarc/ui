@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Image, Images } from '@lucide/vue';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
@@ -8,6 +7,7 @@ import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XMediaItem } from './types';
 import XMediaTile from './XMediaTile.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -85,7 +85,7 @@ const addClass = computed(() =>
                     "
                 >
                     <img v-if="logo?.url" :src="logo.url" :alt="logo.name" class="size-full object-contain p-1.5" />
-                    <Image v-else class="size-5" :stroke-width="1.5" />
+                    <XIcon tone name="image" v-else class="size-5" />
                 </span>
                 <div class="flex min-w-0 flex-col gap-2">
                     <span class="truncate text-sm text-muted-foreground">{{ logo?.name ?? 'No image yet' }}</span>
@@ -113,7 +113,7 @@ const addClass = computed(() =>
                     :class="cn(addClass, variant === 'featured' && !items.length ? 'col-span-full min-h-40' : 'aspect-square min-h-0 overflow-hidden')"
                     @click="emit('pick')"
                 >
-                    <Images class="size-5 shrink-0 text-muted-foreground @min-[7rem]:mb-1" :stroke-width="1.5" />
+                    <XIcon tone name="images" class="size-5 shrink-0 text-muted-foreground @min-[7rem]:mb-1" />
                     <span class="line-clamp-2 text-xs font-medium @min-[7rem]:text-sm">{{ pickLabel }}</span>
                     <span class="text-xs text-muted-foreground @max-[4.5rem]:sr-only">{{ remaining }} remaining</span>
                 </button>

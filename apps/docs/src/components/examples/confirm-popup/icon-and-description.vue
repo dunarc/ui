@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Send } from '@lucide/vue';
+import { Send } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { useXConfirmPopup, XConfirmPopupHost } from '@/components/x/confirm-popup';
 

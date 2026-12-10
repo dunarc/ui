@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileText, LayoutDashboard, Settings, Users } from '@lucide/vue';
+import { FileText, LayoutDashboard, Settings, Users } from '@dunarc/icons';
 import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XSidebar, type XNavGroup } from '@/components/x/sidebar';
 import { XHeading, XText } from '@/components/x/typography';

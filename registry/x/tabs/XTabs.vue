@@ -5,6 +5,7 @@ import { xConfig } from '@/components/x/config';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XTabsItem } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const active = defineModel<string>();
 
@@ -56,7 +57,7 @@ const tabClasses = {
                     )
                 "
             >
-                <component :is="item.icon" v-if="item.icon" class="size-4" :stroke-width="1.5" aria-hidden="true" />
+                <XIcon :icon="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
                 {{ item.label }}
                 <span v-if="item.count !== undefined" class="text-xs tabular-nums opacity-70">{{ item.count }}</span>
             </TabsTrigger>

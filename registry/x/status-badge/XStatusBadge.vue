@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Ban, CircleCheck, CircleDashed, Info, TriangleAlert } from '@lucide/vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
 import { fillClass, solidClass, tintClass } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 import type { XStatus } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = withDefaults(
     defineProps<{
@@ -18,7 +19,7 @@ const props = withDefaults(
     { scheme: 'light', size: 'md', ...xConfig.components.statusBadge },
 );
 
-const icons = { success: CircleCheck, warning: TriangleAlert, danger: Ban, info: Info, neutral: CircleDashed };
+const icons = { success: xIcons.success, warning: xIcons.warning, danger: xIcons.blocked, info: xIcons.info, neutral: xIcons.pending };
 </script>
 
 <template>
@@ -44,7 +45,7 @@ const icons = { success: CircleCheck, warning: TriangleAlert, danger: Ban, info:
             )
         "
     >
-        <component :is="icons[status.colour]" v-if="!hideIcon" :class="size === 'sm' ? 'size-3.5' : 'size-4'" :stroke-width="1.5" aria-hidden="true" />
+        <XIcon tone :icon="icons[status.colour]" v-if="!hideIcon" :class="size === 'sm' ? 'size-3.5' : 'size-4'" aria-hidden="true" />
         {{ status.label }}
     </span>
 </template>

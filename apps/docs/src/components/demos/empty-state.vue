@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Users } from '@lucide/vue';
+import { Users } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
 </script>

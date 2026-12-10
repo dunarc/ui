@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -8,6 +7,7 @@ import { xConfig } from '@/components/x/config';
 import { backdropClass, guardClose } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
 import { useDrawerStack } from './stack';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -76,7 +76,7 @@ const stackStyle = computed(() => {
                     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-5"><slot /></div>
                     <div v-if="$slots.footer" class="flex gap-3 border-t border-border p-5 *:flex-1"><slot name="footer" /></div>
                     <DialogClose v-if="!persistent" as-child>
-                        <XButton icon severity="neutral" scheme="ghost" class="absolute top-4 right-4 size-8" aria-label="Close"><X class="size-4" :stroke-width="1.5" /></XButton>
+                        <XButton icon severity="neutral" scheme="ghost" class="absolute top-4 right-4 size-8" aria-label="Close"><XIcon name="close" class="size-4" /></XButton>
                     </DialogClose>
                 </div>
             </DialogContent>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Download, File as FileIcon, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XBadge } from '@/components/x/badge';
@@ -9,6 +8,7 @@ import { cn } from '@/components/x/lib/utils';
 import { assetKind, type XAsset } from './assets';
 import XAssetViewer from './XAssetViewer.vue';
 import XPdfThumb from './XPdfThumb.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(defineProps<{ items: XAsset[]; size?: 'sm' | 'md' | 'lg'; class?: HTMLAttributes['class'] }>(), { size: 'md' });
 
@@ -38,7 +38,7 @@ function show(position: number): void {
             <span class="relative flex aspect-square items-center justify-center overflow-hidden bg-muted">
                 <img v-if="assetKind(item) === 'image'" :src="item.url" alt="" loading="lazy" class="absolute inset-0 size-full object-cover" />
                 <XPdfThumb v-else-if="assetKind(item) === 'pdf'" :url="item.url" />
-                <FileIcon v-else class="size-8 text-muted-foreground" :stroke-width="1.5" />
+                <XIcon tone name="file" v-else class="size-8 text-muted-foreground" />
                 <XBadge v-if="item.badge" class="absolute bottom-2 left-2 bg-card text-foreground">{{ item.badge }}</XBadge>
             </span>
             <span class="flex items-center gap-1 py-2 pr-1.5 pl-3">
@@ -46,8 +46,8 @@ function show(position: number): void {
                     <span class="block truncate text-sm font-medium" :title="item.name">{{ item.name }}</span>
                     <span v-if="item.size" class="block text-xs text-muted-foreground">{{ item.size }}</span>
                 </span>
-                <XButton v-if="item.downloadUrl" as-child icon severity="neutral" scheme="ghost" class="relative z-2 size-8" :aria-label="`Download ${item.name}`"><a :href="item.downloadUrl" download><Download class="size-4" :stroke-width="1.5" /></a></XButton>
-                <XButton v-if="item.removable" icon severity="neutral" scheme="ghost" class="relative z-2 size-8" :aria-label="`Remove ${item.name}`" @click="$emit('remove', item)"><Trash2 class="size-4" :stroke-width="1.5" /></XButton>
+                <XButton v-if="item.downloadUrl" as-child icon severity="neutral" scheme="ghost" class="relative z-2 size-8" :aria-label="`Download ${item.name}`"><a :href="item.downloadUrl" download><XIcon name="download" class="size-4" /></a></XButton>
+                <XButton v-if="item.removable" icon severity="neutral" scheme="ghost" class="relative z-2 size-8" :aria-label="`Remove ${item.name}`" @click="$emit('remove', item)"><XIcon name="delete" class="size-4" /></XButton>
             </span>
         </li>
     </ul>

@@ -13,6 +13,10 @@ export const xConfig = defineXConfig({
     backdrop: {
         blur: true,
     },
+    icons: {
+        style: 'line',
+        strokeWidth: 1.5,
+    },
     components: {
         button: { size: 'md', shape: 'default' },
         confirm: { position: 'center' },

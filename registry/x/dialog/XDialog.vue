@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { xConfig } from '@/components/x/config';
 import { backdropClass, guardClose } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -71,7 +71,7 @@ const sizeClass = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl', xl: 'max-w-
                 <div v-if="$slots.footer" class="flex flex-col-reverse gap-3 p-5 pt-0 sm:flex-row sm:justify-end"><slot name="footer" /></div>
                 <!-- Last, so opening the dialog focuses its first field or button instead. -->
                 <DialogClose v-if="!persistent" as-child>
-                    <XButton icon severity="neutral" scheme="ghost" class="absolute top-4 right-4 size-8" aria-label="Close"><X class="size-4" :stroke-width="1.5" /></XButton>
+                    <XButton icon severity="neutral" scheme="ghost" class="absolute top-4 right-4 size-8" aria-label="Close"><XIcon name="close" class="size-4" /></XButton>
                 </DialogClose>
             </DialogContent>
         </DialogPortal>

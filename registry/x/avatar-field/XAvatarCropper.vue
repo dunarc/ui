@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ZoomIn, ZoomOut } from '@lucide/vue';
 import { onBeforeUnmount, ref } from 'vue';
 import { CircleStencil, Cropper, RectangleStencil } from 'vue-advanced-cropper';
 import 'vue-advanced-cropper/dist/style.css';
 import { XButton } from '@/components/x/button';
 import { focusClass } from '@/components/x/lib/control';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -73,8 +73,8 @@ defineExpose({ crop });
             />
         </div>
         <div class="flex justify-center gap-2">
-            <XButton icon size="sm" severity="neutral" scheme="outline" aria-label="Zoom out" @click="cropper?.zoom(1 / 1.15)"><ZoomOut class="size-4" :stroke-width="1.5" /></XButton>
-            <XButton icon size="sm" severity="neutral" scheme="outline" aria-label="Zoom in" @click="cropper?.zoom(1.15)"><ZoomIn class="size-4" :stroke-width="1.5" /></XButton>
+            <XButton icon size="sm" severity="neutral" scheme="outline" aria-label="Zoom out" @click="cropper?.zoom(1 / 1.15)"><XIcon name="zoomOut" class="size-4" /></XButton>
+            <XButton icon size="sm" severity="neutral" scheme="outline" aria-label="Zoom in" @click="cropper?.zoom(1.15)"><XIcon name="zoomIn" class="size-4" /></XButton>
         </div>
     </div>
 </template>

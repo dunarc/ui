@@ -166,7 +166,7 @@ describe('XInput', () => {
         const wrapper = mount(XInput, { props: { label: 'Customer ID', readonly: true, clearable: true, modelValue: 'CUS-1042' } });
 
         expect(wrapper.get('input').attributes('readonly')).toBeDefined();
-        expect(wrapper.find('.lucide-lock').exists()).toBe(true);
+        expect(wrapper.find('.dunarc-icon-lock').exists()).toBe(true);
         expect(wrapper.find('button[aria-label="Clear"]').exists()).toBe(false);
 
         await wrapper.setProps({ readonly: false, loading: true });

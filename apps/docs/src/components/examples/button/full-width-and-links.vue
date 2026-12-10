@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight } from '@lucide/vue';
+import { ArrowUpRight } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 </script>
 

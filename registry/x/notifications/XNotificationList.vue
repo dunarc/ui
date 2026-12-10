@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowLeft, Bell, BellOff, BellRing, Check, Settings } from '@lucide/vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -13,6 +12,7 @@ import { dayGroup } from './time';
 import type { XNotification, XNotificationAction, XNotificationCategory, XNotificationListVariant } from './types';
 import XNotificationItem from './XNotificationItem.vue';
 import XNotificationSettings from './XNotificationSettings.vue';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -123,7 +123,7 @@ async function show(next: 'list' | 'settings'): Promise<void> {
         <template v-if="view === 'settings'">
             <div class="flex items-center gap-1 px-2 pt-2 pb-1">
                 <XButton ref="back" severity="neutral" scheme="ghost" size="sm" icon aria-label="Back to notifications" @click="show('list')">
-                    <ArrowLeft class="size-4" :stroke-width="1.5" />
+                    <XIcon name="arrowLeft" class="size-4" />
                 </XButton>
                 <h2 :id="titleId" class="text-base font-semibold">Notification settings</h2>
             </div>
@@ -134,14 +134,14 @@ async function show(next: 'list' | 'settings'): Promise<void> {
             <div :class="cn('flex shrink-0 items-center gap-2 px-4', variant === 'compact' ? 'border-b border-border py-2.5 pe-2' : 'pt-3 pb-1.5')">
                 <h2 :id="titleId" class="flex-1 font-semibold">{{ title }}</h2>
                 <template v-if="unread">
-                    <XButton v-if="variant === 'compact'" severity="secondary" scheme="ghost" size="xs" @click="readAll"><Check class="size-3.5" :stroke-width="1.5" />Mark all read</XButton>
+                    <XButton v-if="variant === 'compact'" severity="secondary" scheme="ghost" size="xs" @click="readAll"><XIcon name="check" class="size-3.5" />Mark all read</XButton>
                     <span v-else class="rounded-full bg-muted px-2 text-xs leading-5 font-medium">{{ unread }} new</span>
                 </template>
             </div>
 
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <div v-if="!list.length" class="flex flex-col items-center gap-1 px-6 py-10 text-center">
-                    <span class="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-muted" aria-hidden="true"><Bell class="size-5" :stroke-width="1.5" /></span>
+                    <span class="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-muted" aria-hidden="true"><XIcon tone name="bell" class="size-5" /></span>
                     <p class="font-semibold">You're all caught up</p>
                     <p class="text-muted-foreground">New notifications will appear here.</p>
                 </div>
@@ -154,14 +154,14 @@ async function show(next: 'list' | 'settings'): Promise<void> {
 
             <div v-if="variant === 'compact'" class="flex shrink-0 items-center gap-2 border-t border-border bg-muted/40 p-2">
                 <XButton severity="neutral" scheme="ghost" size="sm" icon :aria-label="store.settings.sound === 'off' ? 'Turn the sound on' : 'Turn the sound off'" @click="store.toggleSound()">
-                    <BellOff v-if="store.settings.sound === 'off'" class="size-4" :stroke-width="1.5" />
-                    <BellRing v-else class="size-4" :stroke-width="1.5" />
+                    <XIcon name="bellOff" v-if="store.settings.sound === 'off'" class="size-4" />
+                    <XIcon name="bellRing" v-else class="size-4" />
                 </XButton>
                 <span class="flex flex-1 justify-center">
                     <XLink v-if="viewAllHref" :href="viewAllHref" :class="cn('rounded-sm text-xs font-medium hover:underline', focusClass)">View all</XLink>
                 </span>
                 <XButton v-if="settings" ref="gear" severity="neutral" scheme="ghost" size="sm" icon aria-label="Notification settings" @click="show('settings')">
-                    <Settings class="size-4" :stroke-width="1.5" />
+                    <XIcon name="settings" class="size-4" />
                 </XButton>
             </div>
             <XLink
@@ -178,7 +178,7 @@ async function show(next: 'list' | 'settings'): Promise<void> {
                 <h2 :id="titleId" class="flex-1 text-base font-semibold">{{ title }}</h2>
                 <XButton v-if="unread" severity="secondary" scheme="ghost" size="sm" @click="readAll">Mark all as read</XButton>
                 <XButton v-if="settings" ref="gear" severity="neutral" scheme="ghost" size="sm" icon aria-label="Notification settings" @click="show('settings')">
-                    <Settings class="size-4" :stroke-width="1.5" />
+                    <XIcon name="settings" class="size-4" />
                 </XButton>
             </div>
 
@@ -203,7 +203,7 @@ async function show(next: 'list' | 'settings'): Promise<void> {
 
                 <TabsContent v-for="item in tabs" :key="item.value" :value="item.value" :class="cn('min-h-0 flex-1 overflow-y-auto', focusClass, 'focus-visible:-outline-offset-2')">
                     <div v-if="!shown.length" class="flex flex-col items-center gap-1 px-6 py-12 text-center">
-                        <span class="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-muted" aria-hidden="true"><Bell class="size-5" :stroke-width="1.5" /></span>
+                        <span class="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-muted" aria-hidden="true"><XIcon tone name="bell" class="size-5" /></span>
                         <p class="font-semibold">{{ empty.title }}</p>
                         <p class="text-muted-foreground">{{ empty.description }}</p>
                     </div>

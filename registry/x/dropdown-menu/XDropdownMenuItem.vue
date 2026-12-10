@@ -4,6 +4,7 @@ import type { Component, HTMLAttributes } from 'vue';
 import { XLink } from '@/components/x/link';
 import { cn } from '@/components/x/lib/utils';
 import { menuItemClass } from './itemClass';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = defineProps<{
     icon?: Component;
@@ -25,7 +26,7 @@ defineEmits<{ select: [event: Event] }>();
 <template>
     <DropdownMenuItem as-child :disabled="disabled" @select="$emit('select', $event)">
         <XLink as="div" :href="href" :external="external" :class="cn(menuItemClass, danger && 'text-destructive-ink data-highlighted:bg-destructive-ink/10', props.class)">
-            <component :is="icon" v-if="icon" :class="!danger && 'text-muted-foreground'" :stroke-width="1.5" aria-hidden="true" />
+            <XIcon :icon="icon" v-if="icon" :class="!danger && 'text-muted-foreground'" aria-hidden="true" />
             <span class="min-w-0 flex-1"><slot /></span>
             <span v-if="shortcut" class="text-xs text-muted-foreground">{{ shortcut }}</span>
         </XLink>

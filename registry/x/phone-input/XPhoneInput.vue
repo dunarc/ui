@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
 import { PopoverAnchor, PopoverTrigger } from 'reka-ui';
 import { ref, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
@@ -11,6 +10,7 @@ import { bareInputClass, focusClass, groupClass } from '@/components/x/lib/contr
 import { writeFormatted } from '@/components/x/lib/format-input';
 import { cn } from '@/components/x/lib/utils';
 import { dialCode, formatNational, phoneCountryOptions, splitPhone, toE164 } from './phone';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -108,7 +108,7 @@ function onCountry(value: XOptionValue | XOptionValue[] | null): void {
                             >
                                 <XFlag :code="country" />
                                 {{ dialCode(country) }}
-                                <ChevronDown class="size-4 text-muted-foreground" :stroke-width="1.5" />
+                                <XIcon name="chevronDown" class="size-4 text-muted-foreground" />
                             </button>
                         </PopoverTrigger>
                         <input

@@ -4,7 +4,7 @@ One message in a chat. It shows the message's parts in order: text as Markdown, 
 
 ```vue
 <script setup lang="ts">
-import { Search } from '@lucide/vue';
+import { Search } from '@dunarc/icons';
 import { XChatMessage, type XChatUIMessage } from '@/components/x/chat-message';
 
 const messages: XChatUIMessage[] = [

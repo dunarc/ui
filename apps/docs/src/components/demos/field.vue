@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Star } from '@lucide/vue';
+import { Star } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XField } from '@/components/x/field';
 

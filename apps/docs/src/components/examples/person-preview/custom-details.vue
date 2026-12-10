@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin } from '@lucide/vue';
+import { MapPin } from '@dunarc/icons';
 import { XPersonPreview } from '@/components/x/person-preview';
 
 const ada = {

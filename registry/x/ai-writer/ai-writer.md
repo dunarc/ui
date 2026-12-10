@@ -41,7 +41,7 @@ Replace the menu with what suits your app, and choose the languages under Transl
     :rewrite="rewrite"
     :actions="[
         { value: 'friendly', label: 'Make it friendly', icon: Smile },
-        { value: 'formal', label: 'Make it formal', icon: BriefcaseBusiness },
+        { value: 'formal', label: 'Make it formal', icon: Briefcase },
     ]"
     :languages="['English', 'Yoruba', 'Hausa', 'Igbo']"
 />

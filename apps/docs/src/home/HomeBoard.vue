@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue';
+import { Search } from '@dunarc/icons';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';

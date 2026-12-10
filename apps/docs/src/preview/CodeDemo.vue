@@ -9,27 +9,27 @@ const form = ref({ name: '', email: '' })
 <\/script>
 
 <template>
-  <XButton @click="open = true">Edit customer</XButton>
-  <XDrawer v-model:open="open" title="Edit customer">
-    <XInput v-model="form.name" label="Name" />
-    <XInput v-model="form.email" label="Email" />
-  </XDrawer>
+    <XButton @click="open = true">Edit customer</XButton>
+    <XDrawer v-model:open="open" title="Edit customer">
+        <XInput v-model="form.name" label="Name" />
+        <XInput v-model="form.email" label="Email" />
+    </XDrawer>
 </template>`;
 
 const invoice = `import { computed, type Ref } from 'vue'
 
 // Adds up every line on an invoice
 export function useInvoice(items: Ref<Item[]>) {
-  const total = computed(() =>
-    items.value.reduce((sum, item) => sum + item.price, 0)
-  )
-  return { total }
+    const total = computed(() =>
+        items.value.reduce((sum, item) => sum + item.price, 0)
+    )
+    return { total }
 }`;
 
 const change = `export default defineConfig({
--  radius: 'md',
-+  radius: 'lg',
-  brand: '#e5322d',
+-    radius: 'md',
++    radius: 'lg',
+    brand: '#e5322d',
 })`;
 
 const controller = `<?php

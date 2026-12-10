@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownLeft, ArrowUpRight, Coffee, FileText, Package, Plus } from '@lucide/vue';
+import { ArrowDownLeft, ArrowUpRight, Coffee, FileText, Package, Plus } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';

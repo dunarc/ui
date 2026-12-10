@@ -9,7 +9,7 @@ There are two ways to write it, and both look and work the same:
 
 ```vue
 <script setup lang="ts">
-import { Copy } from '@lucide/vue';
+import { Copy } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { vTooltip } from '@/components/x/tooltip';
 </script>

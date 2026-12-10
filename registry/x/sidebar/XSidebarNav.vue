@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 import { computed } from 'vue';
 import { XBadge } from '@/components/x/badge';
@@ -10,6 +9,7 @@ import { XLink } from '@/components/x/link';
 import { XTooltip } from '@/components/x/tooltip';
 import { activeHref } from './active';
 import type { XNavGroup, XNavItem } from './types';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = defineProps<{ groups: XNavGroup[]; current: string; /** Icons only. */ collapsed?: boolean; label: string }>();
 
@@ -36,7 +36,7 @@ const rowClass = cn(
                     <XDropdownMenu v-if="item.children && collapsed" side="right" align="start">
                         <template #trigger>
                             <button type="button" :aria-label="item.label" :class="cn(rowClass, 'justify-center px-0', hasActive(item) && 'bg-muted text-foreground')">
-                                <component :is="item.icon" class="size-5 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+                                <XIcon :icon="item.icon" class="size-5 shrink-0" aria-hidden="true" />
                             </button>
                         </template>
                         <XDropdownMenuLabel>{{ item.label }}</XDropdownMenuLabel>
@@ -45,9 +45,9 @@ const rowClass = cn(
 
                     <CollapsibleRoot v-else-if="item.children" :default-open="hasActive(item)">
                         <CollapsibleTrigger :class="cn(rowClass, 'group', hasActive(item) && 'text-foreground')">
-                            <component :is="item.icon" v-if="item.icon" class="size-5 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+                            <XIcon :icon="item.icon" v-if="item.icon" class="size-5 shrink-0" aria-hidden="true" />
                             <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
-                            <ChevronDown class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" :stroke-width="1.5" />
+                            <XIcon name="chevronDown" class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
                         </CollapsibleTrigger>
                         <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
                             <ul class="ml-[1.375rem] flex flex-col gap-1 border-l border-border py-1 pl-3">
@@ -70,7 +70,7 @@ const rowClass = cn(
                             :class="cn(rowClass, collapsed && 'relative justify-center px-0')"
                             @click="$emit('navigate')"
                         >
-                            <component :is="item.icon" v-if="item.icon" class="size-5 shrink-0" :stroke-width="1.5" aria-hidden="true" />
+                            <XIcon :icon="item.icon" v-if="item.icon" class="size-5 shrink-0" aria-hidden="true" />
                             <template v-if="!collapsed">
                                 <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                 <XBadge v-if="item.badge !== undefined">{{ item.badge }}</XBadge>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Check, File as FileIcon, FileText, FileWarning, Image } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cn } from '@/components/x/lib/utils';
 import { XLoader } from '@/components/x/loaders';
+import XIcon from '@/components/x/lib/XIcon.vue';
+import { xIcons } from '@/components/x/lib/icons';
 
 const props = defineProps<{ name: string; /** Photos show themselves. */ file?: File; src?: string | null; state?: 'ready' | 'busy' | 'done' | 'failed' }>();
 
@@ -12,14 +13,14 @@ const broken = ref(false);
 const picture = computed(() => (broken.value ? undefined : (preview.value ?? props.src)));
 const icon = computed(() => {
     if (props.state === 'failed') {
-        return FileWarning;
+        return xIcons.fileError;
     }
 
     if (/\.(jpe?g|png|webp|gif|avif|heic|svg)$/i.test(props.name)) {
-        return Image;
+        return xIcons.image;
     }
 
-    return /\.(pdf|docx?|txt|md)$/i.test(props.name) ? FileText : FileIcon;
+    return /\.(pdf|docx?|txt|md)$/i.test(props.name) ? xIcons.fileText : xIcons.file;
 });
 
 onMounted(() => {
@@ -37,8 +38,8 @@ onBeforeUnmount(() => preview.value && URL.revokeObjectURL(preview.value));
         <img v-if="picture" :src="picture" alt="" class="size-full object-cover" @error="broken = true" />
         <span v-if="state === 'busy' || state === 'done'" :class="cn('flex items-center justify-center', picture && 'absolute inset-0 bg-background/70 text-foreground')">
             <XLoader v-if="state === 'busy'" variant="ring" size="sm" />
-            <Check v-else class="size-4 text-success-ink" :stroke-width="2" />
+            <XIcon name="check" v-else class="size-4 text-success-ink" :stroke-extra="0.5" />
         </span>
-        <component :is="icon" v-else-if="!picture" class="size-4" :stroke-width="1.5" />
+        <XIcon tone :icon="icon" v-else-if="!picture" class="size-4" />
     </span>
 </template>

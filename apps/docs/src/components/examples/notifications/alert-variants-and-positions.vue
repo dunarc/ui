@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BanknoteArrowDown } from '@lucide/vue';
+import { BanknoteArrowDown } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { useXNotifications, type XNotificationAlertVariant, type XNotificationPosition } from '@/components/x/notifications';

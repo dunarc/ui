@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Bell, Compass, FileText, Menu, PanelRight, Search, Table2 } from '@lucide/vue';
+import { ArrowRight, Bell, Compass, FileText, Menu, PanelRight, Search, Table } from '@dunarc/icons';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
@@ -23,7 +23,7 @@ import MiniLine from './MiniLine.vue';
             <span class="tracking-[0.35em]">481•••</span><span><XButton size="sm">Save</XButton></span><span>₦125,000</span>
         </JobCard>
         <JobCard title="Tables and lists" text="Search, filters, sorting and bulk actions." href="/components/table">
-            <span><Table2 class="size-6.5" :stroke-width="1.5" /></span><span><XBadge tone="success">Paid</XBadge></span><span><XBadge tone="danger">Overdue</XBadge></span>
+            <span><Table class="size-6.5" :stroke-width="1.5" /></span><span><XBadge tone="success">Paid</XBadge></span><span><XBadge tone="danger">Overdue</XBadge></span>
             <span><Search class="size-5.5" :stroke-width="1.5" /></span><span><XCheckbox :model-value="true" aria-label="Example" /><XCheckbox :model-value="true" aria-label="Example" /></span><span>1 2 3 … 9</span>
         </JobCard>
         <JobCard title="Panels and menus" text="Drawers, sheets, dialogs, menus and toasts." href="/components#overlays">

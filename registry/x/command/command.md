@@ -4,7 +4,7 @@ Search and jump to anything, with ⌘K or Ctrl K.
 
 ```vue
 <script setup lang="ts">
-import { FileText, Plus } from '@lucide/vue';
+import { FileText, Plus } from '@dunarc/icons';
 import { XCommandPalette, XSearchTrigger, type XCommandItem } from '@/components/x/command';
 
 const items: XCommandItem[] = [

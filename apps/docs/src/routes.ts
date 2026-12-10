@@ -1,5 +1,5 @@
 import { defineComponent, h, type Component } from 'vue';
-import type { RouteRecordRaw } from 'vue-router';
+import { useRoute, type RouteRecordRaw } from 'vue-router';
 import DocsLayout from './docs/DocsLayout.vue';
 import { installNames, installPath } from './docs/installs';
 import type { Guide } from './guide/types';
@@ -60,10 +60,26 @@ const installRoutes = installNames.map((name) => ({
     },
 }));
 
+/** A page that starts afresh, with its own title, when this part of the address changes, such as from one icon to the next. */
+function freshFor(param: string, load: () => Promise<{ default: Component }>) {
+    return async () => {
+        const { default: page } = await load();
+
+        return defineComponent(() => {
+            const route = useRoute();
+
+            return () => h(page, { key: String(route.params[param] ?? '') });
+        });
+    };
+}
+
 export const routes: RouteRecordRaw[] = [
     { path: '/', component: HomePage },
     { path: '/components', component: () => import('./components/ComponentsPage.vue') },
     // Fills the window below the header, without a footer.
+    { path: '/icons', component: () => import('./icons/IconsPage.vue') },
+    { path: '/icons/all/:group?', component: freshFor('group', () => import('./icons/IconsBrowse.vue')) },
+    { path: '/icons/:name', component: freshFor('name', () => import('./icons/IconPage.vue')) },
     { path: '/create', component: () => import('./create/CreatePage.vue'), meta: { fullScreen: true } },
     { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...installRoutes, ...guideRoutes, ...componentRoutes] },
     { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },

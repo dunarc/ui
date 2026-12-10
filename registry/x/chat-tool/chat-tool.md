@@ -4,7 +4,7 @@ A tool the model used, such as a search in your database, with how it is going.
 
 ```vue
 <script setup lang="ts">
-import { Cloud, Mail, Search } from '@lucide/vue';
+import { Cloud, Mail, Search } from '@dunarc/icons';
 import { XChatTool } from '@/components/x/chat-tool';
 </script>
 
@@ -35,7 +35,7 @@ XChatMessage does this for every tool in a message. Give the tools better names 
 | --- | --- | --- |
 | `part` | A tool part from the AI SDK. Fills in the props below | |
 | `title` | The tool's name | From the part |
-| `icon` | A Lucide icon | Wrench |
+| `icon` | An icon component | Wrench |
 | `state` | Where the tool is, in the AI SDK's words | |
 | `input` | What the model sent the tool | |
 | `output` | What the tool sent back | |

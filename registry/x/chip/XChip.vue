@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
 import type { HTMLAttributes } from 'vue';
 import { focusClass } from '@/components/x/lib/control';
 import { tintClass, type XTone } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -50,7 +50,7 @@ defineSlots<{ icon?: () => unknown; default?: () => unknown }>();
             :class="cn('inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-foreground/10', focusClass, 'focus-visible:-outline-offset-2')"
             @click="$emit('remove')"
         >
-            <X class="size-3.5" :stroke-width="1.5" />
+            <XIcon name="close" class="size-3.5" />
         </button>
     </span>
 </template>

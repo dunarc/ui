@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { cn } from '@/components/x/lib/utils';
 import { pageList } from './pages';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const page = defineModel<number>('page', { default: 1 });
 
@@ -33,7 +33,7 @@ const from = computed(() => (page.value - 1) * props.perPage + 1);
             {{ total === 0 ? 'No results' : `Showing ${from.toLocaleString('en')}–${Math.min(total, from + perPage - 1).toLocaleString('en')} of ${total.toLocaleString('en')}` }}
         </p>
         <div v-if="last > 1" class="flex items-center gap-1">
-            <XButton icon size="sm" severity="secondary" aria-label="Previous page" :disabled="disabled || page <= 1" @click="page--"><ChevronLeft class="size-4" :stroke-width="1.5" /></XButton>
+            <XButton icon size="sm" severity="secondary" aria-label="Previous page" :disabled="disabled || page <= 1" @click="page--"><XIcon name="chevronLeft" class="size-4" /></XButton>
             <span :class="cn('px-2 text-muted-foreground tabular-nums', !simple && 'sm:hidden')">{{ page }} / {{ last }}</span>
             <template v-if="!simple">
                 <template v-for="(item, index) in pageList(page, last)" :key="index">
@@ -53,7 +53,7 @@ const from = computed(() => (page.value - 1) * props.perPage + 1);
                     </XButton>
                 </template>
             </template>
-            <XButton icon size="sm" severity="secondary" aria-label="Next page" :disabled="disabled || page >= last" @click="page++"><ChevronRight class="size-4" :stroke-width="1.5" /></XButton>
+            <XButton icon size="sm" severity="secondary" aria-label="Next page" :disabled="disabled || page >= last" @click="page++"><XIcon name="chevronRight" class="size-4" /></XButton>
         </div>
     </nav>
 </template>

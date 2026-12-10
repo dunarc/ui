@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Mail } from '@lucide/vue';
+import { Copy, Mail } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XBottomSheet } from '@/components/x/bottom-sheet';
 import { XButton } from '@/components/x/button';

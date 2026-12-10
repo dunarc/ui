@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Ellipsis } from '@lucide/vue';
+import { ArrowLeft, MoreHorizontal } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XButtonGroup } from '@/components/x/button-group';
 </script>
@@ -18,7 +18,7 @@ import { XButtonGroup } from '@/components/x/button-group';
         <XButtonGroup>
             <XButton severity="secondary">Snooze</XButton>
             <XButton icon severity="secondary" aria-label="More">
-                <Ellipsis class="size-4" :stroke-width="1.5" />
+                <MoreHorizontal class="size-4" :stroke-width="1.5" />
             </XButton>
         </XButtonGroup>
     </XButtonGroup>

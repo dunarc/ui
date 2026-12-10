@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Menu, Moon, Search, Sun, X } from '@lucide/vue';
+import { ArrowRight, Close, Menu, Moon, Search, Sun } from '@dunarc/icons';
 import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -21,6 +21,7 @@ const { preference, setPreference } = useTheme();
 const pages = [
     { label: 'Components', href: '/components' },
     { label: 'Docs', href: '/docs' },
+    { label: 'Icons', href: '/icons' },
     { label: 'Create', href: '/create' },
     { label: 'GitHub', href: GITHUB },
 ];
@@ -46,7 +47,7 @@ function search(): void {
                 <DialogTitle class="sr-only">Menu</DialogTitle>
                 <div class="flex h-18 shrink-0 items-center justify-between ps-6 pe-5" @click="route.path === '/' && (open = false)">
                     <SiteLogo />
-                    <DialogClose aria-label="Close menu" :class="['flex size-11 items-center justify-center rounded-pill border border-border bg-card/70', focusClass]"><X class="size-5" :stroke-width="1.5" /></DialogClose>
+                    <DialogClose aria-label="Close menu" :class="['flex size-11 items-center justify-center rounded-pill border border-border bg-card/70', focusClass]"><Close class="size-5" :stroke-width="1.5" /></DialogClose>
                 </div>
 
                 <div class="animate-rise px-5 pt-2">

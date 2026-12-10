@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight } from '@lucide/vue';
+import { ArrowLeft, ArrowRight } from '@dunarc/icons';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { XButton } from '@/components/x/button';

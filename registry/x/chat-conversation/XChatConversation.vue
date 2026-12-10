@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ArrowDown } from '@lucide/vue';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { scrollFocusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -81,7 +81,7 @@ defineExpose({ scrollToBottom });
                 class="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-menu"
                 @click="scrollToBottom(true)"
             >
-                <ArrowDown class="size-4" :stroke-width="1.5" />
+                <XIcon name="arrowDown" class="size-4" />
             </XButton>
         </Transition>
     </div>

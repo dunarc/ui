@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Search } from '@lucide/vue';
+import { ArrowRight, Search } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { focusClass } from '@/components/x/lib/control';
 import { components } from '../site/catalog';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Wallet } from '@lucide/vue';
+import { Wallet } from '@dunarc/icons';
 import { computed, ref } from 'vue';
 import { XKpiPeriodTile } from '@/components/x/kpi-period-tile';
 

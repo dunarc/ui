@@ -1,22 +1,22 @@
-import { Bell, Compass, LayoutGrid, MessagesSquare, PanelRight, Rows3, Sparkles, TextCursorInput } from '@lucide/vue';
+import { Bell, Compass, InputCursor, LayoutGrid, Messages, PanelRight, Rows, Sparkles } from '@dunarc/icons';
 import type { Component } from 'vue';
 import registry from '../../../../registry/registry.json';
 import { installNames, installPath, installs } from '../docs/installs';
 import { titleOf } from './title';
 
 const icons: Record<string, Component> = {
-    'Form fields': TextCursorInput,
-    'Data display': Rows3,
+    'Form fields': InputCursor,
+    'Data display': Rows,
     'Feedback and status': Bell,
     Overlays: PanelRight,
     Navigation: Compass,
     'Layout and type': LayoutGrid,
     AI: Sparkles,
-    'AI elements': MessagesSquare,
+    'AI elements': Messages,
 };
 
 export const components = registry.items
-    .filter((item) => item.name !== 'core')
+    .filter((item) => item.category !== 'Core')
     .map(({ name, description, category }) => ({ name, description, category, title: titleOf(name), href: `/components/${name}` }));
 
 export const categories = Object.entries(icons).map(([title, icon]) => ({
@@ -33,6 +33,7 @@ const inGroup = (title: string) => components.filter((component) => component.ca
 export const guidePages = [
     { title: 'Themes', href: '/docs/themes' },
     { title: 'Project settings', href: '/docs/settings' },
+    { title: 'Icons', href: '/docs/icons' },
     { title: 'Forms and validation', href: '/docs/forms' },
     { title: 'AI skills', href: '/docs/skills' },
     { title: 'Updating', href: '/docs/updating' },
