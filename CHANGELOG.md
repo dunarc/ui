@@ -2,6 +2,33 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
+## Unreleased
+
+The components move now, and how much is one setting.
+
+### New
+
+- **Motion setting.** `motion: 'subtle'` in `config.ts` is the default. `'full'` adds springier bounces and larger movements, and `'none'` keeps only quick fades. Visitors who ask their device for reduced motion always get `'none'`. A `data-motion` attribute on any element changes one part of a page, and the timings are CSS properties such as `--x-motion-duration` that your own styles can use. See [Project settings](https://ui.dunarc.com/docs/settings#motion).
+- **Built-in motion.** Buttons press in and spring back. Tabs, select buttons, menus, the command palette and the sidebar have a highlight that glides to the chosen or hovered item. Numbers in KPI tiles, money, gauges and number fields roll to their new value. Pictures in the asset gallery, media picker and chat attachments can zoom on hover with their new `zoom` prop. The thinking text in chat reasoning and the AI writer shimmers. Checkbox ticks draw in, and radio dots grow.
+- **Theme reveal.** Switching the theme spreads the new colours in a circle from the toggle, slides them in from the left, or fades them in: `reveal="circle" | "slide" | "fade" | "none"`. Theme toggle also has a single-button look, `variant="button"`, and `revealTheme()` gives your own control the same effect.
+- **Effects.** Fifteen new components in a new group: Number ticker, Shimmer text, Typing text, Spinning text, Highlighter, Image zoom, Shine border, Border beam, Beam, Glare, Tilt, Magnetic, Reveal, Click effect and Confetti. Each follows the motion setting. Shimmer text comes in three looks: a glint for work in progress, a shiny band for a "new" badge, and colours moving through a headline. Glare slides back when the pointer leaves, or plays once with `play-once`, and takes the text colour so it shows in light and dark mode. Confetti has `fireworks()`, `sideCannons()`, stars and emoji, as well as single bursts. Beam curves like a cable by default, or draws a straight line with `straight`. It sends a two-colour band of light along the line, can repeat with a pause, and takes offsets so two beams between the same pair can pass each other. Spinning text turns words in a ring around an icon or a button. Highlighter draws a mark by hand on a few words: a marker, underline, box, circle, bracket or strike. Image zoom, Tilt, Magnetic and Reveal install `motion-v`, Confetti installs `canvas-confetti`, and Highlighter installs `rough-notation`. The other components need no new packages.
+- **Motion in new projects.** The Create page and `npx dunarc create` ask for the motion level, and `--motion full` sets it from the command line. Preset codes keep it, and older codes still open with `subtle`.
+- **Nav menu.** `npx dunarc add nav-menu` adds links whose children open below their parent, as deep as you need. A line, dots, curves, arrows or a hooked arrow tie each child to its parent, with a dark path from the top of the list to the current page, and `branches="current"` draws only that path. Parents above the current page open by themselves, the arrow keys move between rows, and a collapsed menu opens children to the side. Set the default look with `navMenu` in `config.ts`.
+- **Tree view.** Added Tree view, which shows folders and files with lines for each level, icons picked from the file type, checkboxes that tick whole folders, and folders that load their rows when first opened.
+- **Media library.** `npx dunarc add media-library` adds a page for every file your app keeps, in a list or a grid that fits as many tiles as the width allows or the number of columns you set for each screen size, with filters, search, bulk delete and an optional folder tree. Uploads show their progress on the tiles and in a dock, and dropping files anywhere on the window starts them. The details dialog previews pictures, GIFs, videos, audio with its waveform and PDFs page by page, edits the alt text, title, caption and description, says where a file is used before it is deleted, and can crop, rotate, flip and straighten a picture, with a way back to the original. The chooser opens the same library in a dialog for picking files, with an upload tab, and pictures from a URL or stock photos if you allow them. Give it your files and listen for events, or pass a `defineMediaLibrary` adapter that talks to your server. The guide has recipes for Laravel, Spatie Media Library and stock photos from Unsplash.
+
+### Changed
+
+- Dialogs, drawers, popovers, tooltips, accordions, switches and progress bars take their timings from the motion setting.
+- The sidebar's links are now a nav menu, so they go more than one level deep and take `indicator` and `branches`. `XSidebarNav` still works, and `navigate` now passes the link that was clicked.
+- Tabs can stand in a column beside their content, a tab can say why it is disabled with a tooltip, and the chosen tab scrolls into view in a long row.
+- Wizard steps can show as numbered circles or down the side, an optional step can be skipped, and a step the server finds a problem in is marked in red.
+- Breadcrumb items can carry an icon, or show only the icon with `iconOnly`. Deep paths fold the middle levels into a menu, set by `max`, and on phones the levels above the current page open from a menu instead of being hidden.
+- Page back can show its text beside the arrow with `text`, and `variant="link"` draws it as a quiet link instead of a button.
+- Pagination can offer a choice of rows per page, keeping the first row on screen when the size changes, and has a next and previous only mode for Laravel's `cursorPaginate()`. A new `change` event gives the page and size together.
+- Date picker can show quick range presets beside the calendar, block days such as weekends and holidays, with an optional reason shown in a tooltip, and show two months side by side for a range. A picked range now reads as one band, rounded only at its two ends. The table's date filter now counts its ranges with the same code.
+- Media picker opens the media library's chooser when you give it a `library`, keeps its pictures in `v-model:items`, and has a new `add` event for files picked from the library.
+
 ## 0.3.0
 
 DunarcUI has its own icons now.

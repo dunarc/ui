@@ -47,6 +47,7 @@ npx dunarc init --style arc --primary "#0a5cff" --font inter --heading-font outf
 | `--height` | Inputs and buttons, from 28 to 72 pixels |
 | `--density` | `comfortable` or `compact` spacing |
 | `--loader` | `dots`, `ring`, `spokes`, `bars`, `pulse` or `bounce` |
+| `--motion` | How much the components move: `subtle`, `full` or `none`. See [Motion](/docs/settings#motion) |
 | `--yes` | Only for `init`. Uses the normal value for anything you left out, without asking |
 
 From your one colour it works out the hover colour, the text colour on buttons, and a version that is easy to read as text. It does this for light and dark.
@@ -86,4 +87,4 @@ Dark mode is included. It follows the `dark` class on the page, and XThemeToggle
 
 ## Other settings
 
-The app name, logo, country, currency and the defaults of components are in `config.ts`. See [Project settings](/docs/settings).
+The app name, logo, country, currency, motion and the defaults of components are in `config.ts`. See [Project settings](/docs/settings).

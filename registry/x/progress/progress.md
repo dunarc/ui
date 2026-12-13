@@ -21,3 +21,7 @@ import { XProgress } from '@/components/x/progress';
 | `label` | Required. Read by screen readers |
 
 When you do not know how long it will take, use XLoader.
+
+## Motion
+
+The bar moves smoothly to its new value. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one bar still, put it inside an element with `data-motion="none"`.

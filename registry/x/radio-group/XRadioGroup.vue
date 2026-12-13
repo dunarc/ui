@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui';
+import { ref, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XField } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
@@ -22,6 +23,11 @@ const props = defineProps<{
     inline?: boolean;
     class?: HTMLAttributes['class'];
 }>();
+
+// The dot grows in when the choice changes, not when the page loads.
+const changed = ref(false);
+
+watch(model, () => (changed.value = true));
 </script>
 
 <template>
@@ -49,7 +55,7 @@ const props = defineProps<{
                         )
                     "
                 >
-                    <RadioGroupIndicator class="size-2 rounded-full bg-primary-foreground" />
+                    <RadioGroupIndicator :class="cn('size-2 rounded-full bg-primary-foreground', changed && 'animate-grow')" />
                 </RadioGroupItem>
                 <div class="flex min-w-0 flex-col gap-1">
                     <label :for="`${control.id}-${index}`" class="text-sm leading-5">{{ option.label }}</label>

@@ -172,6 +172,16 @@ Make the button full width and let the text take up the free space:
 | `leading` | An icon before the text |
 | `trailing` | An icon after the text |
 
+## Motion
+
+Pressing a button makes it a little smaller, and it springs back when you let go. Link buttons stay still. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one button still, put it inside an element with `data-motion="none"`.
+
+```html
+<div data-motion="none">
+    <XButton>Save</XButton>
+</div>
+```
+
 ## Accessibility
 
 It's a real `<button>`, so Enter and Space press it and it works in forms without extra code. Focus shows as an outline that keeps its contrast on every colour. While loading, the button is marked busy and keeps its name, so a screen reader still says "Save changes, busy". The success text is announced through a status message, and the pressed shrink is turned off for people who ask for less motion. An icon button needs an `aria-label`, because the icon has no name of its own.

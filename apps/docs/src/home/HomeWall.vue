@@ -15,6 +15,7 @@ import MiniBars from './MiniBars.vue';
 import MiniCalendar from './MiniCalendar.vue';
 import MiniDonut from './MiniDonut.vue';
 import MiniLine from './MiniLine.vue';
+import { people as cast } from '../components/media';
 
 const invoices: { number: string; customer: string; status: string; tone: XTone; total: string }[] = [
     { number: 'INV-1034', customer: 'Acme Ltd', status: 'Paid', tone: 'success', total: '$125.00' },
@@ -23,9 +24,9 @@ const invoices: { number: string; customer: string; status: string; tone: XTone;
     { number: 'INV-1031', customer: 'Blue Harbour', status: 'Draft', tone: 'neutral', total: '$96.50' },
 ];
 const team = [
-    { name: 'Ada Lovelace', role: 'Engineering', on: true },
-    { name: 'Grace Hopper', role: 'Operations', on: true },
-    { name: 'Katherine Johnson', role: 'Research', on: false },
+    { ...cast.ada, role: 'Engineering', on: true },
+    { ...cast.grace, role: 'Operations', on: true },
+    { ...cast.chioma, role: 'Research', on: false },
 ];
 const plans = [
     { value: 'monthly', label: 'Monthly', description: 'Cancel at any time' },
@@ -79,7 +80,7 @@ onBeforeUnmount(() => {
             </div>
             <div class="[--shift:-50px]">
                 <HomeCard title="Verify your phone"><XInput label="Phone" model-value="+234 801 234 5678" autocomplete="off" /><XOtpInput aria-label="Code" model-value="481" /></HomeCard>
-                <HomeCard title="Team"><div v-for="person in team" :key="person.name" class="flex items-center gap-2.5 text-sm"><XAvatar size="sm" colorful decorative :name="person.name" /><span class="flex-1">{{ person.name }}<span class="block text-xs text-muted-foreground">{{ person.role }}</span></span><XSwitch :model-value="person.on" :aria-label="person.name" /></div></HomeCard>
+                <HomeCard title="Team"><div v-for="person in team" :key="person.name" class="flex items-center gap-2.5 text-sm"><XAvatar size="sm" colorful decorative :name="person.name" :src="person.src" /><span class="flex-1">{{ person.name }}<span class="block text-xs text-muted-foreground">{{ person.role }}</span></span><XSwitch :model-value="person.on" :aria-label="person.name" /></div></HomeCard>
                 <HomeCard title="Invoices by state"><MiniBars /></HomeCard>
             </div>
             <div class="[--shift:70px]">

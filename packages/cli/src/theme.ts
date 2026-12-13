@@ -2,6 +2,8 @@
 export const presets = ['neutral', 'gold', 'red'] as const;
 export const densities = { comfortable: 1, compact: 0.75 } as const;
 export const loaders = ['dots', 'ring', 'spokes', 'bars', 'pulse', 'bounce'] as const;
+/** How much the components move. The first is the default. */
+export const motions = ['subtle', 'full', 'none'] as const;
 
 /** Fonts installed for you. Any other name is used as-is, and the project loads it. */
 export const bundledFonts = {

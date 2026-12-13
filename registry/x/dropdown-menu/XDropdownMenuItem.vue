@@ -25,7 +25,7 @@ defineEmits<{ select: [event: Event] }>();
 
 <template>
     <DropdownMenuItem as-child :disabled="disabled" @select="$emit('select', $event)">
-        <XLink as="div" :href="href" :external="external" :class="cn(menuItemClass, danger && 'text-destructive-ink data-highlighted:bg-destructive-ink/10', props.class)">
+        <XLink as="div" :data-danger="danger ? '' : undefined" :href="href" :external="external" :class="cn(menuItemClass, danger && 'text-destructive-ink data-highlighted:bg-destructive-ink/10', props.class)">
             <XIcon :icon="icon" v-if="icon" :class="!danger && 'text-muted-foreground'" aria-hidden="true" />
             <span class="min-w-0 flex-1"><slot /></span>
             <span v-if="shortcut" class="text-xs text-muted-foreground">{{ shortcut }}</span>

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
 import { cn } from '@/components/x/lib/utils';
+import { XNumberTicker } from '@/components/x/number-ticker';
 import { formatMoney, type XMoneyValue } from './format';
 
 const props = withDefaults(
@@ -34,5 +35,5 @@ const money = computed(() => {
 </script>
 
 <template>
-    <span :class="cn('x-money whitespace-nowrap tabular-nums', props.class)" :title="money?.title">{{ money?.text ?? empty }}</span>
+    <XNumberTicker :value="money?.text ?? empty" :class="cn('x-money whitespace-nowrap', props.class)" :title="money?.title" />
 </template>

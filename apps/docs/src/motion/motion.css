@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '../../../../registry/css/base.css';
+@import '../theme.css';
+@source '../../../../registry/x';
+@source './';

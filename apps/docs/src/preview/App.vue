@@ -97,7 +97,7 @@ function save(): void {
             <section class="flex flex-col gap-5">
                 <h2 class="text-2xl font-semibold">Input and field</h2>
                 <form class="grid gap-5 rounded-card border border-border bg-card p-5 sm:grid-cols-2" novalidate @submit.prevent="save">
-                    <XInput v-model="form.name" label="Full name" hint="As it appears on your ID." placeholder="Ada Lovelace" required />
+                    <XInput v-model="form.name" label="Full name" hint="As it appears on your ID." placeholder="Ada Okafor" required />
                     <XInput v-model="form.email" label="Email" type="email" error="Enter a valid email address.">
                         <template #leading><Mail :stroke-width="1.5" /></template>
                     </XInput>

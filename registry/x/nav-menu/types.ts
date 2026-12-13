@@ -1,0 +1,20 @@
+import type { Component } from 'vue';
+import type { XTone } from '@/components/x/lib/tone';
+
+export type XNavItem = {
+    label: string;
+    href?: string;
+    icon?: Component;
+    /** Small number or word after the label. */
+    badge?: string | number;
+    /** Colour of the badge. */
+    badgeTone?: XTone;
+    /** Opens a new tab. */
+    external?: boolean;
+    /** Links shown under this one. They can have children of their own. */
+    children?: XNavItem[];
+};
+
+export type XNavGroup = { label?: string; items: XNavItem[] };
+
+export type XNavIndicator = 'line' | 'dots' | 'curve' | 'arrow' | 'hook';

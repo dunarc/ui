@@ -19,7 +19,7 @@ The card shows the department, email and phone when the person has them, with a 
 `details` adds lines under the built-in ones. Each has an `icon`, the `text` and, if it should be a link, an `href`. Use it for things that help someone decide how to reach the person, such as their city and local time.
 
 ```html
-<XPersonPreview :person="ada" :details="[{ icon: MapPin, text: 'London, 14:20' }]" />
+<XPersonPreview :person="ada" :details="[{ icon: MapPin, text: 'Lagos, 14:20' }]" />
 ```
 
 Keep it to two or three lines. A card that needs more is better as the person's page.

@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XField } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
+import type { XMediaFile, XMediaLibraryAdapter } from '@/components/x/media-library';
 import type { XMediaItem } from './types';
 import XMediaTile from './XMediaTile.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
 
+/** Loaded the first time it opens, so a picker without `library` never loads it. */
+const XMediaChooser = defineAsyncComponent(() => import('@/components/x/media-library/XMediaChooser.vue'));
+
+/** The chosen images. Use v-model:items, or pass `items` and handle the events yourself. */
+const items = defineModel<XMediaItem[]>('items', { default: () => [] });
+
 const props = withDefaults(
     defineProps<{
-        items?: XMediaItem[];
         /** Equal tiles, one large main image with the rest beside it, or a single logo. */
         variant?: 'gallery' | 'featured' | 'logo';
         /** Most images allowed. A logo is always one. */
@@ -23,28 +29,69 @@ const props = withDefaults(
         error?: string;
         required?: boolean;
         disabled?: boolean;
+        /** Pictures zoom in a little on hover. A number sets how far, such as 1.5. Off unless you ask for it. */
+        zoom?: boolean | number;
+        /** From defineMediaLibrary(). The add tile then opens the media library chooser itself. */
+        library?: XMediaLibraryAdapter;
+        /** What the chooser lists and accepts. */
+        accept?: string;
+        /** Largest upload in the chooser, in megabytes. */
+        maxSize?: number;
         class?: HTMLAttributes['class'];
     }>(),
-    { items: () => [], variant: 'gallery', max: 8, pickLabel: 'Choose images' },
+    { variant: 'gallery', max: 8, pickLabel: 'Choose images', zoom: false, accept: 'image/*' },
 );
 
 const emit = defineEmits<{
-    /** Open your media library, then add the choice to `items`. */
+    /** Open your media library, then add the choice to `items`. Not sent when `library` is given. */
     pick: [];
+    /** Files chosen in the chooser, when `library` is given. They are added to `items` too. */
+    add: [files: XMediaFile[]];
     /** The logo was cleared. */
     clear: [];
     remove: [id: XMediaItem['id']];
     primary: [id: XMediaItem['id']];
 }>();
 
-const logo = computed(() => props.items[0]);
-const remaining = computed(() => Math.max(0, props.max - props.items.length));
+const logo = computed(() => items.value[0]);
+const remaining = computed(() => Math.max(0, props.max - items.value.length));
+const choosing = ref(false);
+
+function pick(): void {
+    if (props.library) {
+        choosing.value = true;
+    } else {
+        emit('pick');
+    }
+}
+
+function add(files: XMediaFile[]): void {
+    const added = files.map((file) => ({ id: file.id, name: file.title || file.name, url: file.thumbUrl ?? file.url }));
+
+    items.value = props.variant === 'logo' ? added.slice(0, 1) : [...items.value, ...added].slice(0, props.max);
+    emit('add', files);
+}
+
+function remove(id: XMediaItem['id']): void {
+    items.value = items.value.filter((item) => item.id !== id);
+    emit('remove', id);
+}
+
+function makePrimary(id: XMediaItem['id']): void {
+    items.value = items.value.map((item) => ({ ...item, isPrimary: item.id === id }));
+    emit('primary', id);
+}
+
+function clear(): void {
+    items.value = [];
+    emit('clear');
+}
 
 /** The featured layout shows the main image first, wherever it is in the list. */
 const ordered = computed(() => {
-    const main = props.items.find((item) => item.isPrimary);
+    const main = items.value.find((item) => item.isPrimary);
 
-    return props.variant === 'featured' && main ? [main, ...props.items.filter((item) => item !== main)] : props.items;
+    return props.variant === 'featured' && main ? [main, ...items.value.filter((item) => item !== main)] : items.value;
 });
 
 const addClass = computed(() =>
@@ -90,8 +137,8 @@ const addClass = computed(() =>
                 <div class="flex min-w-0 flex-col gap-2">
                     <span class="truncate text-sm text-muted-foreground">{{ logo?.name ?? 'No image yet' }}</span>
                     <div class="flex flex-wrap gap-2">
-                        <XButton size="sm" severity="neutral" scheme="outline" :disabled="disabled" @click="emit('pick')">{{ logo ? 'Change' : pickLabel }}</XButton>
-                        <XButton v-if="logo" size="sm" severity="danger" scheme="ghost" :disabled="disabled" @click="emit('clear')">Remove</XButton>
+                        <XButton size="sm" severity="neutral" scheme="outline" :disabled="disabled" @click="pick">{{ logo ? 'Change' : pickLabel }}</XButton>
+                        <XButton v-if="logo" size="sm" severity="danger" scheme="ghost" :disabled="disabled" @click="clear">Remove</XButton>
                     </div>
                 </div>
             </template>
@@ -101,9 +148,10 @@ const addClass = computed(() =>
                     :key="item.id"
                     :item="item"
                     :disabled="disabled"
+                    :zoom="zoom === false ? false : zoom === true ? 1.3 : zoom"
                     :class="cn('aspect-square', variant === 'featured' && index === 0 && 'col-span-2 row-span-2')"
-                    @primary="emit('primary', item.id)"
-                    @remove="emit('remove', item.id)"
+                    @primary="makePrimary(item.id)"
+                    @remove="remove(item.id)"
                 />
                 <!-- Always the size of an image, so its text adapts to the space. -->
                 <button
@@ -111,7 +159,7 @@ const addClass = computed(() =>
                     type="button"
                     :disabled="disabled"
                     :class="cn(addClass, variant === 'featured' && !items.length ? 'col-span-full min-h-40' : 'aspect-square min-h-0 overflow-hidden')"
-                    @click="emit('pick')"
+                    @click="pick"
                 >
                     <XIcon tone name="images" class="size-5 shrink-0 text-muted-foreground @min-[7rem]:mb-1" />
                     <span class="line-clamp-2 text-xs font-medium @min-[7rem]:text-sm">{{ pickLabel }}</span>
@@ -119,5 +167,15 @@ const addClass = computed(() =>
                 </button>
             </template>
         </div>
+        <XMediaChooser
+            v-if="library"
+            v-model:open="choosing"
+            :library="library"
+            :accept="accept"
+            :max-size="maxSize"
+            :max="variant === 'logo' ? 1 : remaining"
+            :exclude="variant === 'logo' ? [] : items.map((item) => item.id)"
+            @pick="add"
+        />
     </XField>
 </template>

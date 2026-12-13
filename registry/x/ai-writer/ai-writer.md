@@ -92,6 +92,10 @@ Route::post('/rewrite', function (Request $request) {
 | `languages` | The languages under Translate | English, French, Spanish, Portuguese |
 | `button-label` | The menu button's words | `Write with AI` |
 
+## Motion
+
+"Writing…" shimmers with XShimmerText while the AI works. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
+
 ## Accessibility
 
 The menu works with the arrow keys, and Translate opens with the right arrow. While the text is being rewritten, the field cannot be changed and screen readers hear “Writing”. When the suggestion is ready, they hear so, and the keyboard moves to Keep. Removed and added words are read as “Removed” and “Added”, so the changes do not rely on colour.

@@ -18,6 +18,7 @@ import { XRadioCards } from '@/components/x/radio-cards';
 import { XSwitch } from '@/components/x/switch';
 import PreviewChart from './PreviewChart.vue';
 import PreviewWall from './PreviewWall.vue';
+import { people as cast } from '../components/media';
 
 defineProps<{ loader: XLoaderVariant }>();
 
@@ -29,10 +30,10 @@ const month = shallowRef<DateValue>(new CalendarDate(2026, 12, 1));
 const stay = shallowRef<DateRange>({ start: new CalendarDate(2026, 12, 9), end: new CalendarDate(2026, 12, 12) });
 
 const email = ref('');
-const name = ref('Ada Lovelace');
+const name = ref('Ada Okafor');
 const phone = ref('+2348012345678');
 const alerts = ref({ email: true, text: false });
-const people = [{ name: 'Grace Hopper', text: 'Shared a file with you', action: 'Open' }, { name: 'Katherine Johnson', text: 'Joined your team', action: 'View' }];
+const people = [{ ...cast.grace, text: 'Shared a file with you', action: 'Open' }, { ...cast.chioma, text: 'Joined your team', action: 'View' }];
 
 const numberClass = 'text-[2.375rem] leading-tight font-semibold tracking-[-0.035em] [font-family:var(--heading-family,inherit)]';
 const fileClass = 'flex items-center gap-3 rounded-lg bg-muted p-3 text-sm [&>svg]:size-4.5 [&>svg]:shrink-0';
@@ -74,7 +75,7 @@ const fileClass = 'flex items-center gap-3 rounded-lg bg-muted p-3 text-sm [&>sv
             </XCard>
             <XCard>
                 <ul class="flex flex-col divide-y divide-border *:py-3.5 *:first:pt-0 *:last:pb-0">
-                    <li v-for="person in people" :key="person.name" class="flex items-center gap-3 text-sm"><XAvatar decorative :name="person.name" /><span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ person.name }}</span><span class="truncate text-[0.8125rem] text-muted-foreground">{{ person.text }}</span></span><XButton size="xs" severity="neutral">{{ person.action }}</XButton></li>
+                    <li v-for="person in people" :key="person.name" class="flex items-center gap-3 text-sm"><XAvatar decorative :name="person.name" :src="person.src" /><span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ person.name }}</span><span class="truncate text-[0.8125rem] text-muted-foreground">{{ person.text }}</span></span><XButton size="xs" severity="neutral">{{ person.action }}</XButton></li>
                 </ul>
             </XCard>
         </div>

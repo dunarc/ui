@@ -29,3 +29,7 @@ Years, codes and account numbers look like numbers, but nobody adds one to them,
 ```
 
 For prices, use XMoneyInput.
+
+## Motion
+
+While the + and − buttons change the value, its digits roll to the new number. Typing shows the field as usual at once. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one field still, put it inside an element with `data-motion="none"`.

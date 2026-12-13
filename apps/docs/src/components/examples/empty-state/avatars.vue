@@ -2,8 +2,9 @@
 import { UserPlus } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { XEmptyState } from '@/components/x/empty-state';
+import { people as cast } from '../../media';
 
-const people = ['Ada Obi', 'Tunde Bello', 'Zainab Musa', 'Chidi Eze', 'Grace Cole', 'Femi Ade', 'Ngozi Udo', 'Sam Hart', 'Lara King'].map((name) => ({ name }));
+const people = Object.values(cast).slice(0, 9);
 </script>
 
 <template>

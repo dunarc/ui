@@ -100,6 +100,122 @@
     --icon-tone-opacity: 0.25;
 }
 
+/*
+ * Motion. config.ts sets data-motion on <html>; any element can take its own data-motion too.
+ * Components read these instead of fixed numbers. Set --x-motion-scale to 2 to slow everything down to half speed.
+ */
+/* Registered, so scripts read a plain time, such as 0.2s, in place of the calc(). */
+@property --x-motion-duration-fast {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 120ms;
+}
+
+@property --x-motion-duration {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 200ms;
+}
+
+@property --x-motion-duration-slow {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 450ms;
+}
+
+@property --x-motion-fade {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 150ms;
+}
+
+@property --x-motion-spring-duration {
+    syntax: '<time>';
+    inherits: true;
+    initial-value: 500ms;
+}
+
+:root:root,
+[data-motion='subtle'] {
+    --x-motion: subtle;
+    --x-motion-duration-fast: calc(120ms * var(--x-motion-scale, 1));
+    --x-motion-duration: calc(200ms * var(--x-motion-scale, 1));
+    --x-motion-duration-slow: calc(450ms * var(--x-motion-scale, 1));
+    /* Fades stay, even with motion off, so a change is still seen. */
+    --x-motion-fade: calc(150ms * var(--x-motion-scale, 1));
+    --x-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+    /* A spring that settles with a 1.5% overshoot. Most of the move is done by half the duration. */
+    --x-motion-spring: linear(0, 0.043, 0.145, 0.275, 0.41, 0.538, 0.651, 0.747, 0.824, 0.885, 0.93, 0.963, 0.985, 1, 1.009, 1.013, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1);
+    --x-motion-spring-duration: calc(500ms * var(--x-motion-scale, 1));
+    --x-motion-bounce: 0.2;
+    /* How small a pressed button gets, and where panels grow from. */
+    --x-motion-press: 0.97;
+    --x-motion-pop: 0.97;
+    /* How far things travel as they come in. */
+    --x-motion-distance: 6px;
+    --x-motion-slide: initial;
+    --x-motion-slide-opacity: 1;
+}
+
+:root:root[data-motion='full'],
+[data-motion='full'] {
+    --x-motion: full;
+    --x-motion-duration-fast: calc(160ms * var(--x-motion-scale, 1));
+    --x-motion-duration: calc(300ms * var(--x-motion-scale, 1));
+    --x-motion-duration-slow: calc(700ms * var(--x-motion-scale, 1));
+    --x-motion-fade: calc(180ms * var(--x-motion-scale, 1));
+    --x-motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* A livelier spring, with a 6.7% overshoot. */
+    --x-motion-spring: linear(0, 0.064, 0.212, 0.394, 0.575, 0.734, 0.861, 0.954, 1.016, 1.051, 1.066, 1.067, 1.06, 1.049, 1.036, 1.024, 1.014, 1.007, 1.001, 0.998, 0.996, 0.995, 0.996, 0.996, 1);
+    --x-motion-spring-duration: calc(700ms * var(--x-motion-scale, 1));
+    --x-motion-bounce: 0.35;
+    --x-motion-press: 0.94;
+    --x-motion-pop: 0.92;
+    --x-motion-distance: 16px;
+    --x-motion-slide: initial;
+    --x-motion-slide-opacity: 1;
+}
+
+:root:root[data-motion='none'],
+[data-motion='none'] {
+    --x-motion: none;
+    --x-motion-duration-fast: 0ms;
+    --x-motion-duration: 0ms;
+    --x-motion-duration-slow: 0ms;
+    --x-motion-fade: calc(100ms * var(--x-motion-scale, 1));
+    --x-motion-ease: linear;
+    --x-motion-spring: linear;
+    --x-motion-spring-duration: 0ms;
+    --x-motion-bounce: 0;
+    --x-motion-press: 1;
+    --x-motion-pop: 1;
+    --x-motion-distance: 0px;
+    /* Panels that slide fade in place instead. */
+    --x-motion-slide: 0 0;
+    --x-motion-slide-opacity: 0;
+}
+
+/* The visitor's setting wins over the project's. */
+@media (prefers-reduced-motion: reduce) {
+    :root:root:root,
+    [data-motion][data-motion] {
+        --x-motion: none;
+        --x-motion-duration-fast: 0ms;
+        --x-motion-duration: 0ms;
+        --x-motion-duration-slow: 0ms;
+        --x-motion-fade: 100ms;
+        --x-motion-ease: linear;
+        --x-motion-spring: linear;
+        --x-motion-spring-duration: 0ms;
+        --x-motion-bounce: 0;
+        --x-motion-press: 1;
+        --x-motion-pop: 1;
+        --x-motion-distance: 0px;
+        --x-motion-slide: 0 0;
+        --x-motion-slide-opacity: 0;
+    }
+}
+
 @theme inline {
     --font-sans: var(--font-family);
 
@@ -121,29 +237,66 @@
 
     --shadow-menu: var(--elevation-menu);
 
-    --animate-pop-in: x-pop 120ms ease-out;
-    --animate-pop-out: x-pop-out 90ms ease-in forwards;
-    --animate-fade-in: x-fade 150ms ease-out;
-    --animate-fade-out: x-fade-out 120ms ease-in forwards;
+    /* Transitions that follow the motion setting, such as ease-spring duration-(--x-motion-spring-duration). */
+    --ease-motion: var(--x-motion-ease);
+    --ease-spring: var(--x-motion-spring);
+
+    /* Opening is never shorter than a fade, so it still shows with motion off. Closing is quicker than opening. */
+    --animate-pop-in: x-pop max(var(--x-motion-fade), var(--x-motion-duration-fast)) var(--x-motion-ease);
+    --animate-pop-out: x-pop-out calc(var(--x-motion-fade) * 0.6) ease-in forwards;
+    --animate-fade-in: x-fade var(--x-motion-fade) ease-out;
+    --animate-fade-out: x-fade-out calc(var(--x-motion-fade) * 0.8) ease-in forwards;
+    /* Dialogs and command palettes, which spring open when motion is full. */
+    --animate-dialog-in: x-pop max(var(--x-motion-fade), var(--x-motion-spring-duration) * 0.6) var(--x-motion-spring);
+    --animate-dialog-out: x-pop-out calc(var(--x-motion-fade) * 0.8) ease-in forwards;
 
     /* Set --x-slide to the edge it comes from, such as [--x-slide:100%_0]. */
-    --animate-slide-in: x-slide 220ms cubic-bezier(0.32, 0.72, 0, 1);
-    --animate-slide-out: x-slide-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
-    --animate-tip-in: x-pop 120ms ease-out, x-slide 120ms ease-out;
-    --animate-tip-out: x-fade-out 80ms ease-in forwards;
-    --animate-expand: x-expand 180ms ease-out;
-    --animate-collapse: x-collapse 140ms ease-in forwards;
+    --animate-slide-in: x-slide max(var(--x-motion-fade), var(--x-motion-duration) * 1.1) cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-slide-out: x-slide-out max(var(--x-motion-fade), var(--x-motion-duration)) cubic-bezier(0.4, 0, 1, 1) forwards;
+    --animate-tip-in: x-tip var(--x-motion-fade) ease-out;
+    --animate-tip-out: x-fade-out calc(var(--x-motion-fade) * 0.55) ease-in forwards;
+    --animate-expand: x-expand var(--x-motion-duration) var(--x-motion-ease);
+    --animate-collapse: x-collapse calc(var(--x-motion-duration) * 0.75) ease-in forwards;
+    /* The tick of a checkbox draws itself, and the dot of a radio grows in. */
+    --animate-draw: x-draw var(--x-motion-duration) var(--x-motion-ease);
+    --animate-grow: x-grow var(--x-motion-spring-duration) var(--x-motion-spring);
 
     /* Closing has keyframes of its own. The same ones in reverse would not play again, and the panel would just vanish. */
     @keyframes x-slide {
         from {
-            translate: var(--x-slide);
+            translate: var(--x-motion-slide, var(--x-slide));
+            opacity: var(--x-motion-slide-opacity);
         }
     }
 
     @keyframes x-slide-out {
         to {
-            translate: var(--x-slide);
+            translate: var(--x-motion-slide, var(--x-slide));
+            opacity: var(--x-motion-slide-opacity);
+        }
+    }
+
+    @keyframes x-tip {
+        from {
+            opacity: 0;
+            scale: var(--x-motion-pop);
+            translate: var(--x-motion-slide, var(--x-slide));
+        }
+    }
+
+    @keyframes x-grow {
+        from {
+            scale: 0;
+        }
+    }
+
+    /* Draws a line icon, such as the tick of a checkbox. */
+    @keyframes x-draw {
+        from {
+            stroke-dasharray: 0 26;
+        }
+        to {
+            stroke-dasharray: 26 0;
         }
     }
 
@@ -169,14 +322,14 @@
     @keyframes x-pop {
         from {
             opacity: 0;
-            scale: 0.97;
+            scale: var(--x-motion-pop);
         }
     }
 
     @keyframes x-pop-out {
         to {
             opacity: 0;
-            scale: 0.97;
+            scale: var(--x-motion-pop);
         }
     }
 
@@ -266,5 +419,18 @@
     button:not(:disabled),
     [role='button']:not([aria-disabled='true']) {
         cursor: pointer;
+    }
+}
+
+/* A springy press: down quickly, back with a spring on release. Holds the colour transitions too, so use it in place of transition-colors. */
+@utility x-press {
+    transition-property: color, background-color, border-color, opacity, scale;
+    transition-duration: 150ms, 150ms, 150ms, 150ms, var(--x-motion-spring-duration);
+    transition-timing-function: ease, ease, ease, ease, var(--x-motion-spring);
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+        scale: var(--x-motion-press);
+        transition-duration: 150ms, 150ms, 150ms, 150ms, var(--x-motion-duration-fast);
+        transition-timing-function: ease, ease, ease, ease, var(--x-motion-ease);
     }
 }

@@ -132,6 +132,17 @@ describe('preset codes', () => {
         expect(encodePreset({ ...custom, primary: '#ABC' })).toBe(encodePreset({ ...custom, primary: '#aabbcc' }));
     });
 
+    it('add the motion at the end, and leave it out when it is subtle', () => {
+        for (const motion of ['full', 'none'] as const) {
+            expect(encodePreset({ ...custom, motion })).toBe(`${encodePreset(custom)}${encodePreset({ ...custom, motion }).at(-1)}`);
+            expect(decodePreset(encodePreset({ ...custom, motion }))?.motion).toBe(motion);
+            expect(decodePreset(encodePreset({ ...defaultDesign, motion }))?.motion).toBe(motion);
+        }
+
+        // Codes saved before motion existed open as subtle.
+        expect(decodePreset('aMxWNLGAPntU4121111')?.motion).toBe('subtle');
+    });
+
     // Codes that people have saved must keep opening the same design.
     it('never change their meaning', () => {
         expect(encodePreset(defaultDesign)).toBe('a5hxZGs5B');
@@ -189,6 +200,7 @@ describe('init', () => {
             "@import 'tailwindcss';\n@import './x/base.css';\n@import './x/theme.css';\n\n.mine { color: red; }\n",
         );
         expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("loader: { variant: 'ring' }");
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("motion: 'subtle'");
         expect(text(cwd, 'AGENTS.md')).toContain('# Mine');
         expect(text(cwd, 'CLAUDE.md')).toContain('# Also mine');
 
@@ -224,8 +236,9 @@ describe('init', () => {
         await init(cwd, initOptions);
 
         await expect(init(cwd, initOptions)).rejects.toThrow('already set up');
-        await init(cwd, { ...initOptions, force: true });
+        await init(cwd, { ...initOptions, motion: 'full', force: true });
 
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("motion: 'full'");
         expect(text(cwd, 'resources/css/app.css').match(/base\.css/g)).toHaveLength(1);
         expect(text(cwd, 'AGENTS.md').match(/dunarc:start/g)).toHaveLength(1);
     });

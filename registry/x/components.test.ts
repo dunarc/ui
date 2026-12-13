@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { mount } from '@vue/test-utils';
 import axe from 'axe-core';
+import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 import { XButton } from './button';
@@ -19,6 +20,33 @@ async function violations(element: Element): Promise<string[]> {
 describe('cn', () => {
     it('lets a caller replace theme sizes', () => {
         expect(cn('h-control px-control-x rounded-card', 'h-10 px-2 rounded-none')).toBe('h-10 px-2 rounded-none');
+    });
+});
+
+describe('focus ring', () => {
+    /** The arguments of every cn() call in a file. */
+    function cnCalls(source: string): string[] {
+        return [...source.matchAll(/\bcn\(/g)].map((match) => {
+            let depth = 1;
+            let end = match.index + 3;
+
+            while (depth > 0 && end < source.length) {
+                depth += source[end] === '(' ? 1 : source[end] === ')' ? -1 : 0;
+                end += 1;
+            }
+
+            return source.slice(match.index + 3, end - 1);
+        });
+    }
+
+    it('is never cancelled by outline-none in the same classes', () => {
+        const clashes = globSync('registry/x/**/*.{vue,ts}').flatMap((file) =>
+            cnCalls(readFileSync(file, 'utf8'))
+                .filter((call) => /(^|[\s'"`])outline-none/.test(call) && /focusClass|focus-visible:outline-2/.test(call))
+                .map(() => file),
+        );
+
+        expect(clashes).toEqual([]);
     });
 });
 

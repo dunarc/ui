@@ -241,7 +241,7 @@ onUpdated(() => {
                     <XIcon :icon="stepIcon[step.status].icon" :class="cn('size-4 shrink-0', stepIcon[step.status].class)" aria-hidden="true" />
                     <span class="min-w-0 flex-1 truncate font-medium">{{ step.title }}<span class="sr-only">, {{ stepIcon[step.status].label }}</span></span>
                     <span class="shrink-0 text-xs text-muted-foreground">{{ step.duration !== undefined ? durationText(step.duration) : step.status === 'waiting' ? 'Waiting' : '' }}</span>
-                    <XIcon name="chevronRight" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+                    <XIcon name="chevronRight" class="size-4 shrink-0 text-muted-foreground transition-transform duration-(--x-motion-duration) ease-motion group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
                 </CollapsibleTrigger>
                 <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
                     <div role="log" :aria-label="`${step.title} output`" class="ps-[2.625rem] pe-4 pb-3.5 font-mono text-[0.8125rem] leading-[1.85] break-words whitespace-pre-wrap" dir="ltr">

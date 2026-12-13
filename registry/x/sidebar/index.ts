@@ -1,4 +1,4 @@
-export { activeHref } from './active';
+export { activeHref } from '@/components/x/nav-menu';
 export { useSidebar } from './context';
 export type { XNavGroup, XNavItem } from './types';
 export { default as XSidebar } from './XSidebar.vue';

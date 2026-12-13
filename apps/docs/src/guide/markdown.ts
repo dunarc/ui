@@ -29,7 +29,7 @@ function write(block: GuideBlock): string {
 
     switch (block.type) {
         case 'heading':
-            return `## ${block.text}`;
+            return `${block.level === 3 ? '###' : '##'} ${block.text}`;
         case 'text':
             return inline(block.parts);
         case 'list':

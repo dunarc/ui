@@ -107,6 +107,10 @@ Two levels are easy to follow. If you need more, consider giving that content it
 
 The page behind every dialog, drawer, bottom sheet and other panel is blurred. To only darken it, set `backdrop: { blur: false }` in `components/x/config.ts`.
 
+## Motion
+
+It slides in from its side. With `motion: 'none'` it fades in place instead. Panels open over the page, so they follow the page's setting. See [Project settings](/docs/settings#motion).
+
 ## Drawer, dialog or bottom sheet?
 
 A drawer suits longer content that people want next to the page. For a short question use XDialog. On phones, XBottomSheet is easier to reach with a thumb.

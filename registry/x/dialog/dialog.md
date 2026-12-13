@@ -49,3 +49,7 @@ Put the main action last, and set `persistent` while it's saving so the dialog c
     </template>
 </XDialog>
 ```
+
+## Motion
+
+It grows in from slightly smaller, with a spring when motion is `full`. With `motion: 'none'` it only fades. Panels open over the page, so they follow the page's setting. See [Project settings](/docs/settings#motion).

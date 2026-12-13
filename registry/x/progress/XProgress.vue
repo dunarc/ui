@@ -33,7 +33,7 @@ const toneClass = { primary: 'bg-primary-ink', success: 'bg-success', danger: 'b
         :class="cn('x-progress w-full overflow-hidden rounded-full bg-muted', size === 'sm' ? 'h-1.5' : 'h-2', props.class)"
     >
         <ProgressIndicator
-            :class="cn('relative block h-full overflow-hidden rounded-full transition-[width] motion-reduce:transition-none', toneClass[tone], active && 'x-progress--active')"
+            :class="cn('relative block h-full overflow-hidden rounded-full transition-[width] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', toneClass[tone], active && 'x-progress--active')"
             :style="{ width: `${(clamped / max) * 100}%` }"
         />
     </ProgressRoot>

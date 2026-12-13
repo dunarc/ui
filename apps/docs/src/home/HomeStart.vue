@@ -5,6 +5,7 @@ import { XButton } from '@/components/x/button';
 import { components } from '../site/catalog';
 import CommandLine from '../site/CommandLine.vue';
 import SiteGlow from '../site/SiteGlow.vue';
+import { people as cast } from '../components/media';
 
 const chipClass = 'absolute animate-bob rounded-lg border border-border bg-card/85 text-[0.8125rem] font-medium shadow-menu backdrop-blur-sm';
 </script>
@@ -23,7 +24,7 @@ const chipClass = 'absolute animate-bob rounded-lg border border-border bg-card/
                     <span class="flex items-center justify-between gap-4 text-xs text-muted-foreground">Invoice #1042<XBadge tone="success">Paid</XBadge></span><span class="text-[1.375rem] leading-tight font-semibold tracking-tight">$2,480.00</span>
                 </div>
                 <div :class="[chipClass, 'top-[18%] right-[7%] flex rotate-5 items-center gap-3 px-3.5 py-3 [animation-delay:-4s] [animation-duration:6.8s]']"><span class="flex h-6 w-10 justify-end rounded-pill bg-(--glow) p-0.75"><span class="size-4.5 rounded-pill bg-white" /></span>Dark mode</div>
-                <div :class="[chipClass, 'right-[10%] bottom-[18%] flex -rotate-4 items-center gap-2.5 py-2.5 ps-2.5 pe-3.5']"><XAvatarGroup size="xs" :people="[{ name: 'Ada Moore' }, { name: 'Jo Okafor' }, { name: 'Kemi Edet' }]" />3 editing</div>
+                <div :class="[chipClass, 'right-[10%] bottom-[18%] flex -rotate-4 items-center gap-2.5 py-2.5 ps-2.5 pe-3.5']"><XAvatarGroup size="xs" :people="[cast.ada, cast.tunde, cast.zainab]" />3 editing</div>
             </div>
 
             <p class="inline-flex min-h-8 items-center rounded-pill border border-border bg-card/70 px-3 text-[0.8125rem] text-foreground/80">{{ components.length }} components for Vue and Laravel</p>

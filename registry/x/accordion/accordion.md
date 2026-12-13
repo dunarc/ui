@@ -26,3 +26,7 @@ const faqs = [
 | `title-as` | Heading level: `h2`, `h3` or `h4` |
 
 Slots: `title` and `content`, each with `item`.
+
+## Motion
+
+Panels open and close smoothly, and the chevron turns with them. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one accordion still, put it inside an element with `data-motion="none"`.

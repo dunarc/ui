@@ -28,23 +28,33 @@ import {
     Code,
     Columns,
     Copy,
+    Crop,
     Download,
     Enter,
     Eye,
     EyeOff,
+    FileCode,
     FileIcon,
+    FileImage,
+    FileJson,
+    FilePdf,
     FileSheet,
     FileText,
     FileWarning,
     Filter,
+    FlipHorizontal,
+    FlipVertical,
     Folder,
+    FolderOpen,
     Globe,
     ImageIcon,
     ImagePlus,
     Images,
     Inbox,
     Info,
+    LayoutGrid,
     LayoutList,
+    Link,
     Loader,
     Lock,
     Mail,
@@ -54,6 +64,7 @@ import {
     Minus,
     Monitor,
     Moon,
+    MoreHorizontal,
     MoreVertical,
     Music,
     PanelLeft,
@@ -64,7 +75,9 @@ import {
     Plus,
     Redo,
     Refresh,
+    Replace,
     RotateBack,
+    RotateForward,
     Search,
     SearchX,
     Settings,
@@ -116,6 +129,7 @@ export const xDefaultIcons = {
     noResults: SearchX, // Table
     loading: Loader, // Input, Chat plan, Chat tool, Terminal
     more: MoreVertical, // Table row menu
+    moreHorizontal: MoreHorizontal, // Breadcrumb (folded levels)
     filter: Filter, // Table
     columns: Columns, // Table
     menu: Menu, // Sidebar (phone)
@@ -156,7 +170,12 @@ export const xDefaultIcons = {
     fileText: FileText, // Asset gallery, Chat attachments, File picker
     fileSheet: FileSheet, // Chat attachments
     fileError: FileWarning, // File picker
-    folder: Folder, // Empty state
+    folder: Folder, // Empty state, Tree view
+    folderOpen: FolderOpen, // Tree view
+    fileCode: FileCode, // Tree view
+    fileJson: FileJson, // Tree view
+    fileImage: FileImage, // Tree view
+    filePdf: FilePdf, // Tree view
     image: ImageIcon, // Empty state, File picker, Media picker, Avatar field
     images: Images, // Media picker
     addImage: ImagePlus, // Avatar field
@@ -168,6 +187,13 @@ export const xDefaultIcons = {
     empty: Inbox, // Empty state, Table
     calendar: Calendar, // Date picker
     time: Clock, // Date picker
+    grid: LayoutGrid, // Media library
+    link: Link, // Media library
+    replace: Replace, // Media library
+    crop: Crop, // Media library
+    rotate: RotateForward, // Media library
+    flipHorizontal: FlipHorizontal, // Media library
+    flipVertical: FlipVertical, // Media library
     // People and messages
     email: Mail, // Person preview, Notifications (mark unread)
     emailOpen: MailOpen, // Notifications (mark read)

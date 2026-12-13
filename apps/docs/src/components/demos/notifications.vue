@@ -3,6 +3,7 @@ import { BanknoteArrowDown, BellRing, FileSheet } from '@dunarc/icons';
 import { XButton } from '@/components/x/button';
 import { useXNotifications, XNotificationAlerts, XNotificationBell } from '@/components/x/notifications';
 import { useXToast } from '@/components/x/toast';
+import { people } from '../media';
 
 const notifications = useXNotifications();
 const toast = useXToast();
@@ -12,12 +13,12 @@ const yesterday = new Date(Date.now() - 86_400_000);
 yesterday.setHours(16, 20);
 
 notifications.set([
-    { id: 1, title: '**Tunde Bello** mentioned you on **Invoice 1042**', quote: 'Can we move the due date to Friday?', avatar: { name: 'Tunde Bello' }, category: 'mention', createdAt: ago(2) },
+    { id: 1, title: '**Tunde Bello** mentioned you on **Invoice 1042**', quote: 'Can we move the due date to Friday?', avatar: people.tunde, category: 'mention', createdAt: ago(2) },
     { id: 2, title: '**Acme Ltd** paid $1,250.00', icon: BanknoteArrowDown, tone: 'success', createdAt: ago(14) },
     {
         id: 3,
         title: '**Sara Lindqvist** invited you to **Finance**',
-        avatar: { name: 'Sara Lindqvist' },
+        avatar: people.sara,
         actions: [
             { label: 'Accept', name: 'accept', primary: true },
             { label: 'Decline', name: 'decline' },
@@ -31,7 +32,7 @@ function sendTest(): void {
     notifications.add({
         title: '**Noor Malik** commented on **Invoice 1042**',
         body: 'The new due date works for us.',
-        avatar: { name: 'Noor Malik' },
+        avatar: people.noor,
         category: 'mention',
         actions: [{ label: 'Reply', name: 'reply', primary: true }],
     });

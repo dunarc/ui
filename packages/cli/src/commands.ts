@@ -28,7 +28,7 @@ import {
 import { hasRegistryFile, items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
 import { fontPackages, themeFile, type ThemeOptions } from './theme';
 
-export type InitOptions = ThemeOptions & { loader: string; install: boolean; force?: boolean; version: string };
+export type InitOptions = ThemeOptions & { loader: string; motion?: string; install: boolean; force?: boolean; version: string };
 export type InitResult = { config: Config; /** Formatter and linter settings that now skip the components. */ protectedIn: string[]; warnings: string[] };
 
 /** Finds a library file as it was in an older version. */
@@ -265,7 +265,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     }
 
     write(cwd, relativeTo(config.css, 'theme.css'), themeFile(options));
-    write(cwd, `${config.components}/config.ts`, useRouter(cwd, localise(readRegistryFile('x', 'config.ts'), config).replace("variant: 'dots'", `variant: '${options.loader}'`)));
+    write(cwd, `${config.components}/config.ts`, useRouter(cwd, localise(readRegistryFile('x', 'config.ts'), config).replace("variant: 'dots'", `variant: '${options.loader}'`).replace("motion: 'subtle'", `motion: '${options.motion ?? 'subtle'}'`)));
     importStyles(cwd, config.css);
     useThemeFont(cwd, config.css);
 

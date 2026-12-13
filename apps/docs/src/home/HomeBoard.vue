@@ -11,6 +11,7 @@ import { XSwitch } from '@/components/x/switch';
 import HomeCard from './HomeCard.vue';
 import MiniCalendar from './MiniCalendar.vue';
 import MiniLine from './MiniLine.vue';
+import { people as cast } from '../components/media';
 
 /** Enough copies to fill the height, twice, for a loop without a gap. */
 const COPIES = 4;
@@ -22,7 +23,7 @@ const COPIES = 4;
             <div>
                 <div v-for="copy in COPIES" :key="copy" data-set>
                     <XButton>Save changes</XButton><XBadge tone="success">Paid</XBadge><XCheckbox :model-value="true" label="I agree" /><XButton severity="danger">Delete</XButton>
-                    <span class="flex items-center gap-2.5"><XAvatar size="sm" colorful decorative name="Ada Lovelace" />Ada Lovelace</span><XSwitch :model-value="true" aria-label="Example" /><XInput label="Name" model-value="Acme Ltd" autocomplete="off" />
+                    <span class="flex items-center gap-2.5"><XAvatar size="sm" colorful decorative name="Ada Okafor" :src="cast.ada.src" />Ada Okafor</span><XSwitch :model-value="true" aria-label="Example" /><XInput label="Name" model-value="Acme Ltd" autocomplete="off" />
                 </div>
             </div>
             <div>
@@ -32,7 +33,7 @@ const COPIES = 4;
             </div>
             <div>
                 <div v-for="copy in COPIES" :key="copy" data-set>
-                    <XInput label="Amount" model-value="$1,250.00" autocomplete="off" /><XBadge tone="info">Sent</XBadge><XButton severity="secondary">Next</XButton><span class="flex items-center gap-2.5"><XAvatar size="sm" colorful decorative name="Grace Hopper" />Grace Hopper</span>
+                    <XInput label="Amount" model-value="$1,250.00" autocomplete="off" /><XBadge tone="info">Sent</XBadge><XButton severity="secondary">Next</XButton><span class="flex items-center gap-2.5"><XAvatar size="sm" colorful decorative name="Grace Nwosu" :src="cast.grace.src" />Grace Nwosu</span>
                     <HomeCard class="w-full" title="Saved"><p class="text-[0.8125rem] text-muted-foreground">Invoice sent to Acme Ltd.</p></HomeCard><XInput label="Email" model-value="ada@example" autocomplete="off" error="Enter a valid email address." />
                 </div>
             </div>
@@ -44,7 +45,7 @@ const COPIES = 4;
             <div>
                 <div v-for="copy in COPIES" :key="copy" data-set>
                     <XButton severity="secondary">Export</XButton><XInput label="Search" placeholder="Search customers" autocomplete="off"><template #leading><Search :stroke-width="1.5" /></template></XInput><XBadge tone="success">Live</XBadge><XButton disabled>Publish</XButton>
-                    <HomeCard class="w-full" title="Storage"><XProgress label="Storage" :value="70" /></HomeCard><span class="flex items-center gap-2.5"><XAvatar size="sm" colorful decorative name="Katherine Johnson" />Katherine</span>
+                    <HomeCard class="w-full" title="Storage"><XProgress label="Storage" :value="70" /></HomeCard><span class="flex items-center gap-2.5"><XAvatar size="sm" colorful decorative name="Chioma Eze" :src="cast.chioma.src" />Chioma</span>
                 </div>
             </div>
         </div>

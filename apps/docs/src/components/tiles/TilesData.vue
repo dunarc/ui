@@ -5,10 +5,11 @@ import { XBadge } from '@/components/x/badge';
 import { XFlag } from '@/components/x/countries';
 import { XKbd, XKbdGroup } from '@/components/x/kbd';
 import MiniBars from '../../home/MiniBars.vue';
+import { people as cast, foodPhotos, homePhotos, placePhotos, shopPhotos } from '../media';
 
 defineProps<{ name: string }>();
 
-const people = [{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }, { name: 'Alan Turing' }];
+const people = [cast.ada, cast.grace, cast.tunde];
 const rows = [['Acme Ltd', 'Paid', 'success'], ['Northwind', 'Sent', 'info'], ['Blue Harbour', 'Overdue', 'danger']] as const;
 </script>
 
@@ -23,8 +24,9 @@ const rows = [['Acme Ltd', 'Paid', 'success'], ['Northwind', 'Sent', 'info'], ['
     <XKbdGroup v-else-if="name === 'kbd'"><XKbd>Ctrl</XKbd> + <XKbd>B</XKbd></XKbdGroup>
     <span v-else-if="name === 'kpi-period-tile'" class="text-start"><span class="flex items-center gap-1 text-muted-foreground">Sales today<ChevronDown class="size-3.5" :stroke-width="1.5" /></span><span class="text-[2rem] font-semibold tracking-tight">$420</span></span>
     <span v-else-if="name === 'kpi-tile'" class="rounded-card bg-primary px-5 py-4 text-start text-primary-foreground"><span class="block text-[0.8125rem]">Revenue</span><span class="text-2xl font-semibold tracking-tight">$12,480</span></span>
+    <span v-else-if="name === 'media-library'" class="grid grid-cols-3 gap-2 *:size-14 *:overflow-hidden *:rounded-lg"><img v-for="src in [homePhotos.livingRoom, shopPhotos.watch, foodPhotos.jollof, placePhotos.lagosIsland, homePhotos.kitchen]" :key="src" :src="src" alt="" class="object-cover" /><span class="flex items-center justify-center border border-dashed border-border-strong bg-card"><ImageIcon class="size-5" :stroke-width="1.5" /></span></span>
     <span v-else-if="name === 'money'" class="text-[1.75rem] font-semibold tracking-tight">$1,250.00</span>
-    <span v-else-if="name === 'person-preview'" class="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 text-start"><XAvatar decorative colorful size="sm" name="Grace Hopper" /><span>Grace Hopper<span class="block text-xs text-muted-foreground">Operations</span></span></span>
+    <span v-else-if="name === 'person-preview'" class="flex items-center gap-3 rounded-card border border-border bg-card p-3.5 text-start"><XAvatar decorative colorful size="sm" name="Grace Nwosu" :src="cast.grace.src" /><span>Grace Nwosu<span class="block text-xs text-muted-foreground">Operations</span></span></span>
     <span v-else-if="name === 'simple-table'" class="w-3/4 text-[0.8125rem]"><span v-for="[item, total] in [['Design', '$2,400'], ['Hosting', '$180'], ['Support', '$320']]" :key="item" class="flex justify-between border-b border-border py-2"><span>{{ item }}</span>{{ total }}</span></span>
     <span v-else-if="name === 'terminal'" class="w-4/5 rounded-lg border border-border bg-card px-4 py-3 text-start font-mono text-xs leading-relaxed"><span class="block"><span class="text-success-ink">$</span> npm run deploy</span><span class="block text-muted-foreground">Uploading 46 files</span><span class="block text-success-ink">✓ Live at example.com</span></span>
     <span v-else-if="name === 'table'" class="w-4/5 text-[0.8125rem]"><span v-for="[customer, status, tone] in rows" :key="customer" class="flex items-center justify-between border-b border-border py-2"><span>{{ customer }}</span><XBadge :tone="tone">{{ status }}</XBadge></span></span>

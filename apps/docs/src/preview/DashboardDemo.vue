@@ -21,6 +21,7 @@ import { XHeading } from '@/components/x/typography';
 import { defaultTheme, themeRules } from '../../../../packages/cli/src/theme';
 import { months } from './data';
 import InvoiceTable from './InvoiceTable.vue';
+import { people as cast } from '../components/media';
 
 document.head.appendChild(document.createElement('style')).textContent = themeRules({ ...defaultTheme, preset: location.search.includes('gold') ? 'gold' : location.search.includes('red') ? 'red' : 'neutral' });
 
@@ -43,7 +44,7 @@ const compact = (value: number) => formatMoney(value, 'USD', true);
             <XSearchTrigger class="ml-auto h-10 max-w-64" @click="searching = true" />
         </template>
         <template #footer="{ collapsed }">
-            <div class="flex flex-col gap-3"><XThemeToggle v-if="!collapsed" block /><div class="flex items-center gap-3 px-2"><XAvatar name="Ada Lovelace" size="sm" :decorative="!collapsed" /><span v-if="!collapsed" class="truncate text-sm font-medium">Ada Lovelace</span></div></div>
+            <div class="flex flex-col gap-3"><XThemeToggle v-if="!collapsed" block /><div class="flex items-center gap-3 px-2"><XAvatar name="Ada Okafor" :src="cast.ada.src" size="sm" :decorative="!collapsed" /><span v-if="!collapsed" class="truncate text-sm font-medium">Ada Okafor</span></div></div>
         </template>
 
         <div class="mx-auto flex max-w-7xl flex-col gap-6">

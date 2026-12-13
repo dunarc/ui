@@ -19,3 +19,7 @@ import { XChip } from '@/components/x/chip';
 | `tone`, `outline` | `neutral`, `primary`, `success`, `warning`, `danger` or `info` |
 | `removable`, `disabled` | Shows the remove button. Listen for `@remove` |
 | `image` | A small round picture. Or use the `icon` slot |
+
+## Motion
+
+The remove button springs a little when pressed. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.

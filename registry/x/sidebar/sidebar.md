@@ -1,6 +1,6 @@
 # XSidebar
 
-The whole dashboard frame: a sidebar that collapses to icons, a top bar, and a menu that slides in on phones. The example also uses `app-logo` and `breadcrumb`.
+The whole dashboard frame: a sidebar that collapses to icons, a top bar, and a menu that slides in on phones. The links inside are a `nav-menu`, so they work the same way. The example also uses `app-logo` and `breadcrumb`.
 
 ```vue
 <script setup lang="ts">
@@ -30,10 +30,12 @@ const groups: XNavGroup[] = [
 
 | Prop | Purpose |
 | --- | --- |
-| `groups` | `{ label?, items }`. Items: `{ label, href?, icon?, badge?, external?, children? }` |
+| `groups` | `{ label?, items }`. Items: `{ label, href?, icon?, badge?, badgeTone?, external?, children? }` |
 | `current` | The page address. Its link is highlighted, and the menu closes when it changes |
 | `v-model:open` | Wide or icons only. Saved in the `sidebar_state` cookie |
 | `label` | Names the navigation for screen readers |
+| `indicator` | How children show they belong to their parent: `line`, `dots`, `curve`, `arrow` or `hook`. See the nav menu |
+| `branches` | For curves and arrows: `all`, or `current` for only the path to the current page |
 
 XSidebar already pads the page, so pages inside it need no padding of their own. The `logo` slot shows on large screens, and the `footer` slot everywhere. In a Laravel starter kit this replaces the content of `layouts/app/AppSidebarLayout.vue`. `AccountMenu` is your own file, because every app signs out differently:
 
@@ -51,4 +53,8 @@ XSidebar already pads the page, so pages inside it need no padding of their own.
 </XDropdownMenu>
 ```
 
-Give every top-level item an icon, because it is all that shows when collapsed. `children` go one level deep. Use XSidebar once, in the layout. `useSidebar()` gives `open`, `mobileOpen` and `toggle`. For Laravel to render the saved width, share the cookie and pass it as `open`, as the starter kits do with `sidebarOpen`.
+Give every top-level item an icon, because it is all that shows when collapsed. `children` can have children of their own, and parents above the current page open by themselves. Use XSidebar once, in the layout. `useSidebar()` gives `open`, `mobileOpen` and `toggle`. For Laravel to render the saved width, share the cookie and pass it as `open`, as the starter kits do with `sidebarOpen`.
+
+## Motion
+
+The highlight glides to the current page when it changes, and groups open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one menu still, put it inside an element with `data-motion="none"`.

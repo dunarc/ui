@@ -21,3 +21,7 @@ import { XGauge } from '@/components/x/gauge';
 | `bands` | Picks the tone from the value |
 
 The slot replaces the percentage in the middle and receives `tone`.
+
+## Motion
+
+The arc sweeps in when it first shows and when the value changes, and the number rolls to its new value. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one gauge still, put it inside an element with `data-motion="none"`.

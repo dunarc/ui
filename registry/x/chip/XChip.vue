@@ -47,7 +47,7 @@ defineSlots<{ icon?: () => unknown; default?: () => unknown }>();
             type="button"
             :disabled="disabled"
             :aria-label="`Remove ${label}`"
-            :class="cn('inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-foreground/10', focusClass, 'focus-visible:-outline-offset-2')"
+            :class="cn('x-press inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-foreground/10', focusClass, 'focus-visible:-outline-offset-2')"
             @click="$emit('remove')"
         >
             <XIcon name="close" class="size-3.5" />

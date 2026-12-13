@@ -10,6 +10,7 @@ import { XLink } from '@/components/x/link';
 import { XLoader } from '@/components/x/loaders';
 import { useShortcut } from './keys';
 import type { XCommandItem } from './types';
+import XHighlight from '@/components/x/lib/XHighlight.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
 
 const open = defineModel<boolean>('open', { default: false });
@@ -71,7 +72,7 @@ watch(() => props.items, () => open.value && highlightFirst());
                 :aria-describedby="undefined"
                 :class="
                     cn(
-                        'x-command-palette fixed top-[max(1rem,10dvh)] left-1/2 z-50 flex max-h-[min(32rem,80dvh)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-card border border-border bg-card text-card-foreground outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in motion-reduce:animate-none',
+                        'x-command-palette fixed top-[max(1rem,10dvh)] left-1/2 z-50 flex max-h-[min(32rem,80dvh)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-card border border-border bg-card text-card-foreground outline-none data-[state=closed]:animate-dialog-out data-[state=open]:animate-dialog-in motion-reduce:animate-none',
                         props.class,
                     )
                 "
@@ -84,7 +85,8 @@ watch(() => props.items, () => open.value && highlightFirst());
                         <ListboxFilter v-model="query" auto-focus role="searchbox" :aria-label="placeholder" :aria-controls="listId" :placeholder="placeholder" class="h-14 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
                         <XLoader v-if="loading" size="sm" />
                     </div>
-                    <ListboxContent :id="listId" aria-label="Results" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 outline-none">
+                    <ListboxContent :id="listId" aria-label="Results" class="relative isolate min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 outline-none">
+                        <XHighlight selector="[data-highlighted]" class="rounded-lg" />
                         <ListboxGroup v-for="[group, groupItems] in groups" :key="group">
                             <ListboxGroupLabel v-if="group" class="px-3 pt-3 pb-1.5 text-xs font-medium text-muted-foreground">{{ group }}</ListboxGroupLabel>
                             <ListboxItem
@@ -98,7 +100,7 @@ watch(() => props.items, () => open.value && highlightFirst());
                                 <XLink
                                     as="div"
                                     :href="item.href"
-                                    class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-muted"
+                                    class="relative z-1 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-muted [[data-highlight]_&]:data-highlighted:bg-transparent"
                                 >
                                     <XIcon :icon="item.icon" v-if="item.icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                                     <span class="min-w-0 flex-1">

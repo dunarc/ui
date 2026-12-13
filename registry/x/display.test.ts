@@ -21,7 +21,7 @@ import { dayGroup, fromLaravel, shortTimeAgo, timeAgo, useXNotifications, XNotif
 import { isBetween } from './notifications/time';
 import { pageList } from './pagination';
 import { XSeparator } from './separator';
-import { activeHref } from './sidebar/active';
+import { activeHref } from './nav-menu/active';
 import { useXTable, XTable, type XTableOptions, type XTableState } from './table';
 import { presetRange } from './table/dates';
 import { XThemeToggle } from './theme-toggle';
@@ -653,6 +653,7 @@ describe('config', () => {
             region: { country: 'NG', currency: 'USD' },
             backdrop: { blur: true },
             icons: { style: 'line', strokeWidth: 1.5 },
+            motion: 'subtle',
             components: {},
         });
     });
@@ -676,7 +677,10 @@ describe('notifications', () => {
         { id: 3, title: 'Your export is ready', read: true, createdAt: new Date(2026, 11, 8, 16, 20) },
     ];
 
-    afterEach(() => store.clear());
+    afterEach(() => {
+        store.clear();
+        vi.useRealTimers();
+    });
 
     it('writes how long ago, by the calendar', () => {
         expect(timeAgo(new Date(2026, 11, 9, 9, 59, 40), now)).toBe('Just now');
@@ -744,11 +748,15 @@ describe('notifications', () => {
     });
 
     it('filters by tab, marks as read and groups by day', async () => {
+        // The list groups by the real date, so the test sets it to the day after the sample.
+        vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 10, 10, 0) });
         store.set(sample);
         const list = show(XNotificationList, { props: { categories: [{ value: 'mention', label: 'Mentions' }] } });
 
         expect(list.findAll('article')).toHaveLength(3);
         expect(list.find('h3').text()).toBe('Yesterday');
+        // Vue ignores events that seem older than their listener, so the clock runs again before any clicks.
+        vi.useRealTimers();
         expect(list.text()).toContain('Tunde Bello mentioned you, unread');
 
         await list.findAll('[role=tab]')[2]!.trigger('mousedown');

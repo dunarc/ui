@@ -47,7 +47,7 @@ const messageId = computed(() => `${controlId.value}-message`);
             "
         >
             <SwitchThumb
-                class="block size-5 rounded-full bg-background transition-transform data-[state=checked]:translate-x-5 data-[state=checked]:bg-primary-foreground motion-reduce:transition-none"
+                class="block size-5 rounded-full bg-background transition-[translate,background-color] duration-(--x-motion-spring-duration) ease-spring data-[state=checked]:translate-x-5 data-[state=checked]:bg-primary-foreground motion-reduce:transition-none"
             />
         </SwitchRoot>
         <div v-if="label || $slots.default || hint || error" class="flex min-w-0 flex-col gap-1">

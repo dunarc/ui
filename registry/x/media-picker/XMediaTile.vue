@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { XButton } from '@/components/x/button';
+import { XImageZoom } from '@/components/x/image-zoom';
 import type { XMediaItem } from './types';
 import XIcon from '@/components/x/lib/XIcon.vue';
 
-defineProps<{ item: XMediaItem; disabled?: boolean }>();
+/** `zoom` is how far the picture zooms on hover, or off. */
+defineProps<{ item: XMediaItem; disabled?: boolean; zoom?: number | false }>();
 
 const emit = defineEmits<{ primary: []; remove: [] }>();
 </script>
 
 <template>
     <figure class="group relative min-w-0 overflow-hidden rounded-lg bg-muted">
-        <img v-if="item.url" :src="item.url" :alt="item.name" class="size-full object-cover" />
+        <XImageZoom v-if="item.url" :src="item.url" :alt="item.name" area="figure" :zoom="zoom || 1" :disabled="!zoom" cursor="default" class="size-full" />
         <span v-else class="flex size-full items-center justify-center text-muted-foreground" role="img" :aria-label="item.name">
             <XIcon tone name="image" class="size-6" />
         </span>

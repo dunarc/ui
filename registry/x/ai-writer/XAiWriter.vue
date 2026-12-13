@@ -4,6 +4,7 @@ import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSub } from '@/components/x/dropdown-menu';
 import { XField } from '@/components/x/field';
+import { XShimmerText } from '@/components/x/shimmer-text';
 import { controlClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import type { XAiWriteAction, XAiWriteRequest } from './types';
@@ -104,7 +105,7 @@ function accept(): void {
                 <template #trigger>
                     <XButton size="sm" severity="secondary" scheme="ghost" :disabled="disabled || phase !== 'edit' || !model.trim()" class="-me-2 gap-1.5">
                         <XIcon name="ai" class="size-4" />
-                        <span :class="phase === 'working' && 'x-ai-shimmer'">{{ phase === 'working' ? 'Writing…' : buttonLabel }}</span>
+                        <XShimmerText :active="phase === 'working'">{{ phase === 'working' ? 'Writing…' : buttonLabel }}</XShimmerText>
                     </XButton>
                 </template>
                 <XDropdownMenuItem v-for="action in actions" :key="action.value" :icon="action.icon" @select="choose(action.value)">{{ action.label }}</XDropdownMenuItem>
@@ -143,29 +144,5 @@ function accept(): void {
 <style>
 .x-ai-writer[aria-busy] {
     cursor: progress;
-}
-
-.x-ai-shimmer {
-    background: linear-gradient(90deg, var(--muted-foreground) 30%, var(--foreground) 50%, var(--muted-foreground) 70%) 0 0 / 300% 100%;
-    background-clip: text;
-    color: transparent;
-    animation: x-ai-shimmer 2.2s linear infinite;
-}
-
-@keyframes x-ai-shimmer {
-    from {
-        background-position: 100% 0;
-    }
-    to {
-        background-position: 0 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .x-ai-shimmer {
-        animation: none;
-        background: none;
-        color: inherit;
-    }
 }
 </style>

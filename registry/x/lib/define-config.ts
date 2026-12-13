@@ -16,7 +16,7 @@ export type XComponentDefaults = {
     colorPicker?: { swatches?: string[]; placeholder?: string };
     confirm?: { confirmLabel?: string; cancelLabel?: string; position?: Position };
     confirmPopup?: { confirmLabel?: string; cancelLabel?: string; side?: Side; align?: Align };
-    datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number };
+    datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number; /** Months shown side by side for a range on wide screens. */ months?: 1 | 2 };
     dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
@@ -31,7 +31,23 @@ export type XComponentDefaults = {
     /** Also the spinner inside buttons. */
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
     maskInput?: { /** Stands for each character still to type. */ slotChar?: string; /** Empties a half-filled field. */ clearIncomplete?: boolean };
+    mediaLibrary?: {
+        /** Files per page, and per "Load more". */
+        perPage?: number;
+        /** Largest upload, in megabytes. */
+        maxSize?: number;
+        /** Ratios for cropping a picture, such as ['free', '1:1', '4:5']. */
+        ratios?: string[];
+        /** Grid columns on the library page: one number, or one from each screen size up, such as { base: 2, md: 4, xl: 8 }. */
+        columns?: number | { base?: number; sm?: number; md?: number; lg?: number; xl?: number };
+    };
     money?: { /** Shown when there is no amount. */ empty?: string };
+    navMenu?: {
+        /** How children show they belong to their parent: a line, dots, curves, arrows, or a hooked arrow to the current page. */
+        indicator?: 'line' | 'dots' | 'curve' | 'arrow' | 'hook';
+        /** For curves and arrows: a branch to every child, or only the path to the current page. */
+        branches?: 'all' | 'current';
+    };
     notifications?: {
         /** The sound for a new notification, until someone picks their own. */
         sound?: 'chime' | 'pop' | 'bell' | 'knock' | 'off';
@@ -55,6 +71,7 @@ export type XComponentDefaults = {
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
     textarea?: { rows?: number };
+    themeToggle?: { /** How the new colours arrive: spreading from the button, sliding in from the left, fading, or at once. */ reveal?: 'circle' | 'slide' | 'fade' | 'none' };
     toast?: {
         position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
         /** Always a list, without hovering. */
@@ -76,6 +93,9 @@ export type XIconConfig = XIconSet & {
     set?: XIconSet;
 };
 
+/** How much the components move. The visitor's reduced-motion setting always wins. */
+export type XMotion = 'none' | 'subtle' | 'full';
+
 export type XConfig = {
     app?: {
         name?: string;
@@ -93,16 +113,19 @@ export type XConfig = {
     /** The layer behind dialogs, drawers and other panels. */
     backdrop?: { blur?: boolean };
     icons?: XIconConfig;
+    /** 'subtle' is calm and quick, 'full' is livelier, 'none' keeps only short fades. */
+    motion?: XMotion;
     components?: XComponentDefaults;
 };
 
 /** Checks your settings, and fills in the ones you leave out. */
-export function defineXConfig({ app, region, backdrop, icons, components }: XConfig) {
+export function defineXConfig({ app, region, backdrop, icons, motion, components }: XConfig) {
     return {
         app: { name: 'Your app', linkComponent: 'a' as string | Component, ...app, logo: { lightMode: '', darkMode: '', ...app?.logo } },
         region: { country: 'US', currency: 'USD', ...region },
         backdrop: { blur: true, ...backdrop },
         icons: { style: 'line' as 'line' | 'duotone', strokeWidth: 1.5, ...icons },
+        motion: motion ?? ('subtle' as XMotion),
         components: { ...components },
     };
 }

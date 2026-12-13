@@ -56,7 +56,7 @@ export function parseGuide(markdown: string, { component = false, links = {} }: 
     for (const token of rest) {
         switch (token.type) {
             case 'heading':
-                blocks.push(heading(token.text));
+                blocks.push((token as Tokens.Heading).depth > 2 ? { type: 'heading', text: token.text, id: slug(token.text), level: 3 } : heading(token.text));
                 break;
             case 'paragraph':
                 blocks.push({ type: 'text', parts: inline(token.tokens, others) });

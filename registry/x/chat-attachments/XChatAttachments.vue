@@ -2,6 +2,7 @@
 import { onBeforeUnmount, shallowRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { formatFileSize } from '@/components/x/file-picker';
+import { XImageZoom } from '@/components/x/image-zoom';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { fileNameOf, fileTypeOf } from './files';
@@ -19,6 +20,8 @@ const props = defineProps<{
     openLabel?: string;
     /** Files that were marked up, which say so under their name. */
     marked?: XChatFile[];
+    /** Pictures that open zoom in a little on hover. A number sets how far, such as 1.6. Off unless you ask for it. */
+    zoom?: boolean | number;
     class?: HTMLAttributes['class'];
 }>();
 
@@ -62,7 +65,7 @@ const canOpen = (file: XChatFile) => props.openable && Boolean(imageOf(file));
                 :class="['flex min-w-0 items-center gap-2.5 text-start', canOpen(file) && cn('-m-1 cursor-zoom-in rounded-lg p-1', focusClass), !removable && 'pe-2']"
                 @click="canOpen(file) && $emit('open', index)"
             >
-                <img v-if="imageOf(file)" :src="imageOf(file)" alt="" class="size-9 shrink-0 rounded-lg object-cover" />
+                <XImageZoom v-if="imageOf(file)" :src="imageOf(file)" area="li" :zoom="typeof zoom === 'number' ? zoom : 1.4" :disabled="zoom === false || !canOpen(file)" class="size-9 shrink-0 rounded-lg" />
                 <span v-else class="flex size-9 shrink-0 items-center justify-center"><XIcon tone :icon="iconOf(file)" class="size-5" aria-hidden="true" /></span>
                 <span class="flex min-w-0 flex-col leading-tight">
                     <span class="truncate text-sm font-medium"><span v-if="canOpen(file)" class="sr-only">{{ `${openLabel ?? 'Open'} ` }}</span>{{ fileNameOf(file) }}</span>

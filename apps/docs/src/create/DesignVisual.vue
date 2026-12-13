@@ -19,6 +19,10 @@ const box = 'box-border border-[1.5px] border-current';
         <span v-else-if="setting === 'height'" :class="['w-4.5 rounded-[4px]', box]" :style="{ height: `${(Number(value) - 24) / 2}px` }" />
         <span v-else-if="setting === 'density'" :class="['flex flex-col', value === 'compact' ? 'gap-0.5' : 'gap-1']"><i v-for="line in 3" :key="line" class="h-[1.5px] w-4 bg-current" /></span>
         <XLoader v-else-if="setting === 'loader'" size="sm" :variant="value as XLoaderVariant" />
+        <!-- The path of a move: flat for none, a soft curve for subtle, and one that overshoots for full. -->
+        <svg v-else-if="setting === 'motion'" viewBox="0 0 20 20" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path :d="value === 'none' ? 'M3 10h14' : value === 'full' ? 'M3 16C7 16 8 3 12 3s3 4 5 4' : 'M3 16C8 16 9 6 17 6'" />
+        </svg>
         <span v-else :class="['h-3 w-5', box]" :style="{ borderRadius: `${Math.min(6, (props.radius ?? 0) * 0.4)}px` }" />
     </span>
 </template>

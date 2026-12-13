@@ -2,10 +2,11 @@
 import { XAvatar } from '@/components/x/avatar';
 import { XButton } from '@/components/x/button';
 import { XCard } from '@/components/x/card';
+import { people } from '../media';
 
 const team = [
-    { name: 'Ada Lovelace', role: 'Owner' },
-    { name: 'Grace Hopper', role: 'Admin' },
+    { ...people.ada, role: 'Owner' },
+    { ...people.tunde, role: 'Admin' },
 ];
 </script>
 
@@ -14,7 +15,7 @@ const team = [
         <template #actions><XButton size="sm" severity="secondary">Invite</XButton></template>
         <ul class="flex flex-col gap-4 text-sm">
             <li v-for="person in team" :key="person.name" class="flex items-center gap-3">
-                <XAvatar decorative size="sm" :name="person.name" />
+                <XAvatar decorative size="sm" :name="person.name" :src="person.src" />
                 <span class="flex-1">{{ person.name }}</span>
                 <span class="text-muted-foreground">{{ person.role }}</span>
             </li>

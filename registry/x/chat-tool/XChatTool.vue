@@ -60,7 +60,7 @@ const hasDetails = computed(() => input.value !== undefined || output.value !== 
             <span :class="['flex shrink-0 items-center gap-1.5', status.class]">
                 <XIcon name="loading" v-if="status.busy" class="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />{{ status.label }}
             </span>
-            <XIcon name="chevronRight" v-if="hasDetails" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+            <XIcon name="chevronRight" v-if="hasDetails" class="size-4 shrink-0 text-muted-foreground transition-transform duration-(--x-motion-duration) ease-motion group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
         </CollapsibleTrigger>
         <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
             <div class="flex flex-col gap-3 border-t border-border p-3.5 text-sm">

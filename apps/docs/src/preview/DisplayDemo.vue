@@ -51,6 +51,7 @@ import { XWizard, type XWizardStep } from '@/components/x/wizard';
 import CodeDemo from './CodeDemo.vue';
 import { invoices, statuses } from './data';
 import InvoiceTable from './InvoiceTable.vue';
+import { homePhotos, people as cast } from '../components/media';
 
 const toast = useXToast();
 const confirm = useXConfirm();
@@ -62,11 +63,10 @@ const columnsOn = ref(true);
 const searching = ref(false);
 const bottomSheet = ref(false);
 const wizard = reactive({ step: 'company', name: '', error: '' });
-const ada = { name: 'Ada Lovelace', role: 'Engineer', department: 'Product', email: 'ada@example.com', phone: '+234 801 234 5678', presence: 'online' as const };
+const ada = { ...cast.ada, role: 'Engineer', department: 'Product', email: 'ada@example.com', phone: '+234 801 234 5678', presence: 'online' as const };
 
-const picture = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><path fill="${color}" d="M0 0h800v500H0z"/><circle cx="400" cy="250" r="140" fill="white" opacity=".4"/></svg>`)}`;
 const files = ref<XAsset[]>([
-    { id: 1, name: 'Front of the building.svg', url: picture('#7c8a99'), size: '240 KB', downloadUrl: '#', removable: true, badge: 'Main' },
+    { id: 1, name: 'Front of the house.webp', url: homePhotos.front, size: '103 KB', downloadUrl: '#', removable: true, badge: 'Main' },
     { id: 2, name: 'Contract.pdf', url: '/sample.pdf', size: '1.2 MB', downloadUrl: '/sample.pdf' },
     { id: 3, name: 'Accounts.xlsx', url: '#', size: '18 KB', downloadUrl: '#' },
 ]);
@@ -111,7 +111,7 @@ async function removeCustomer(): Promise<void> {
         <h2 class="text-2xl font-semibold">Feedback and status</h2>
         <div class="flex flex-wrap gap-2"><XBadge v-for="tone in tones" :key="tone" :tone="tone">{{ tone }}</XBadge><XBadge v-for="tone in tones" :key="tone" :tone="tone" variant="solid">3</XBadge><XBadge tone="info" variant="outline">New</XBadge></div>
         <div class="flex flex-wrap items-center gap-2"><XStatusBadge v-for="status in statuses" :key="status.value" :status="status" /><XStatusBadge v-for="status in statuses" :key="status.value" scheme="solid" size="sm" :status="status" /><XStatusBadge scheme="outline" :status="{ label: 'Late', colour: 'warning' }" /><XStatusBadge scheme="dot" :status="statuses[1]!" /><XStatusBadge scheme="pulse" :status="{ label: 'Live', colour: 'success' }" /></div>
-        <div class="flex flex-wrap gap-2"><XChip v-for="tone in tones" :key="tone" :label="tone" :tone="tone" removable /><XChip label="Ada Lovelace" outline :image="files[0]?.url" /></div>
+        <div class="flex flex-wrap gap-2"><XChip v-for="tone in tones" :key="tone" :label="tone" :tone="tone" removable /><XChip label="Ada Okafor" outline :image="files[0]?.url" /></div>
         <XAlert v-for="tone in ['info', 'success', 'warning', 'danger'] as const" :key="tone" :tone="tone" :title="`This is ${tone}`" dismissible>Add a card to keep your data.<template v-if="tone === 'warning'" #actions><XButton size="sm">Add card</XButton></template></XAlert>
         <div class="grid items-center gap-5 sm:grid-cols-3"><XGauge :value="72" label="Storage used" :bands="[{ until: 50, tone: 'success' }, { until: 90, tone: 'warning' }]" /><div class="flex flex-col gap-3"><XSkeleton shape="circle" /><XSkeleton /><XSkeleton class="w-2/3" /></div><XProgress active :value="60" label="Importing" /></div>
         <XEmptyState variant="panel" :icon="Users" title="No customers yet" description="Add your first customer to start sending invoices."><template #action><XButton size="sm">Add customer</XButton></template></XEmptyState>
@@ -180,7 +180,7 @@ async function removeCustomer(): Promise<void> {
         <p class="text-sm text-muted-foreground">Charts, number tiles and the sidebar are on the <XLink underline external href="/preview.html?dashboard">sample dashboard</XLink>.</p>
         <div><XHeading size="h1" as="h3">Heading 1</XHeading><XSubHeading as="h4">Subheading</XSubHeading><XText tone="muted">Muted body text.</XText><XSpacer height="1rem" /><XSeparator label="or" /></div>
         <div class="flex flex-wrap items-center gap-6 text-sm"><span>Search <XKbdGroup><XKbd>⌘</XKbd><XKbd>K</XKbd></XKbdGroup></span><XKbdGroup><XKbd>Ctrl</XKbd> + <XKbd>B</XKbd></XKbdGroup><XButton size="sm">Send <XKbd>⏎</XKbd></XButton><XButton size="sm" severity="secondary">Cancel <XKbd>Esc</XKbd></XButton></div>
-        <div class="flex flex-wrap items-center gap-6"><XMoney :value="125000" /><XMoney compact :value="125000000" currency="NGN" /><XDateTime value="2026-12-06T09:30" /><XDateTime scheme="stack" value="2026-12-06T09:30" /><XPersonPreview :person="ada" href="#files" /><XAvatarGroup :people="[ada, { name: 'Grace Hopper' }, { name: 'Alan Turing' }, { name: 'Katherine Johnson' }, { name: 'Tim Cook' }, { name: 'Emmy Noether' }]" /></div>
+        <div class="flex flex-wrap items-center gap-6"><XMoney :value="125000" /><XMoney compact :value="125000000" currency="NGN" /><XDateTime value="2026-12-06T09:30" /><XDateTime scheme="stack" value="2026-12-06T09:30" /><XPersonPreview :person="ada" href="#files" /><XAvatarGroup :people="[ada, cast.grace, cast.tunde, cast.chioma, cast.david, cast.zainab]" /></div>
         <div class="grid gap-5 sm:grid-cols-2">
             <XAddressCard title="Billing address" :address="{ line1: '12 Marina Road', city: 'Lagos', state: 'Lagos', postal_code: '101001', country: 'NG' }" />
             <XCard title="Activity"><XScrollArea label="Activity" class="h-36"><p v-for="line in 12" :key="line" class="py-1.5 text-sm">Invoice {{ line }} was sent</p></XScrollArea></XCard>

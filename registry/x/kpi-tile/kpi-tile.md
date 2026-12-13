@@ -22,3 +22,7 @@ import { XKpiTile } from '@/components/x/kpi-tile';
 | `icon`, `loading`, `empty` | Icon, loading state, and text for no value |
 
 For a tile with its own period menu use XKpiPeriodTile.
+
+## Motion
+
+When the value changes, its digits roll to the new number with XNumberTicker. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one tile still, put it inside an element with `data-motion="none"`.

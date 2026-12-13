@@ -1,16 +1,16 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-/** Keyboard focus is a crisp outline, because a border change is invisible on a solid button. */
+/** Keyboard focus is a crisp outline, because a border change is invisible on a solid button. Pressing springs, except on links. */
 export const xButtonVariants = cva(
-    'x-button relative inline-flex shrink-0 items-center justify-center whitespace-nowrap border border-transparent font-medium transition-[color,background-color,border-color,scale] duration-150 active:not-aria-disabled:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:not-data-loading:opacity-50 aria-disabled:pointer-events-none aria-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    'x-button relative inline-flex shrink-0 items-center justify-center whitespace-nowrap border border-transparent font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:not-data-loading:opacity-50 aria-disabled:pointer-events-none aria-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
     {
         variants: {
             severity: { primary: '', secondary: '', danger: '', neutral: '' },
             scheme: {
-                solid: '',
-                outline: 'bg-transparent',
-                ghost: 'bg-transparent',
-                link: 'bg-transparent underline-offset-4 hover:underline active:scale-100',
+                solid: 'x-press',
+                outline: 'x-press bg-transparent',
+                ghost: 'x-press bg-transparent',
+                link: 'bg-transparent underline-offset-4 transition-colors hover:underline',
             },
             size: {
                 xs: 'h-control-xs gap-1.5 px-3 text-xs',

@@ -4,7 +4,7 @@
             "name": "core",
             "description": "Class merging, shared control styles, icons and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/media.ts", "lib/overlay.ts", "lib/tone.ts", "lib/icons.ts", "lib/XIcon.vue"],
+            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/highlight.ts", "lib/media.ts", "lib/motion.ts", "lib/overlay.ts", "lib/tone.ts", "lib/icons.ts", "lib/XHighlight.vue", "lib/XIcon.vue"],
             "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0", "@dunarc/icons": "^0.1.0"},
             "requires": []
         },
@@ -54,7 +54,7 @@
             "category": "AI",
             "files": ["ai-writer/XAiDiff.vue", "ai-writer/XAiWriter.vue", "ai-writer/diff.ts", "ai-writer/index.ts", "ai-writer/types.ts", "ai-writer/ai-writer.md"],
             "dependencies": {},
-            "requires": ["button", "dropdown-menu", "field"]
+            "requires": ["button", "dropdown-menu", "field", "shimmer-text"]
         },
         {
             "name": "alert",
@@ -78,7 +78,7 @@
             "category": "Data display",
             "files": ["asset-gallery/XAssetGallery.vue", "asset-gallery/XAssetViewer.vue", "asset-gallery/XPdfPage.vue", "asset-gallery/XPdfThumb.vue", "asset-gallery/assets.ts", "asset-gallery/index.ts", "asset-gallery/pdf.ts", "asset-gallery/asset-gallery.md"],
             "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
-            "requires": ["badge", "button", "empty-state", "loaders"]
+            "requires": ["badge", "button", "empty-state", "image-zoom", "loaders"]
         },
         {
             "name": "autocomplete",
@@ -113,6 +113,22 @@
             "requires": []
         },
         {
+            "name": "beam",
+            "description": "A line of light between two elements, for showing how things connect.",
+            "category": "Effects",
+            "files": ["beam/XBeam.vue", "beam/index.ts", "beam/beam.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "border-beam",
+            "description": "A short beam of light that travels round a border.",
+            "category": "Effects",
+            "files": ["border-beam/XBorderBeam.vue", "border-beam/index.ts", "border-beam/border-beam.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "bottom-sheet",
             "description": "Full-width panel from the bottom that can be dragged closed.",
             "category": "Overlays",
@@ -122,11 +138,11 @@
         },
         {
             "name": "breadcrumb",
-            "description": "Links back up from the current page.",
+            "description": "Links back up from the current page. Deep paths fold into a menu.",
             "category": "Navigation",
             "files": ["breadcrumb/XBreadcrumb.vue", "breadcrumb/index.ts", "breadcrumb/types.ts", "breadcrumb/breadcrumb.md"],
             "dependencies": {},
-            "requires": ["link"]
+            "requires": ["dropdown-menu", "link"]
         },
         {
             "name": "button",
@@ -174,7 +190,7 @@
             "category": "AI elements",
             "files": ["chat-attachments/XChatAttachments.vue", "chat-attachments/files.ts", "chat-attachments/index.ts", "chat-attachments/types.ts", "chat-attachments/chat-attachments.md"],
             "dependencies": {},
-            "requires": ["file-picker"]
+            "requires": ["file-picker", "image-zoom"]
         },
         {
             "name": "chat-confirmation",
@@ -222,7 +238,7 @@
             "category": "AI elements",
             "files": ["chat-reasoning/XChatReasoning.vue", "chat-reasoning/index.ts", "chat-reasoning/chat-reasoning.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
-            "requires": ["chat-response"]
+            "requires": ["chat-response", "shimmer-text"]
         },
         {
             "name": "chat-response",
@@ -273,6 +289,14 @@
             "requires": []
         },
         {
+            "name": "click-effect",
+            "description": "A ring or sparks where someone clicks or taps.",
+            "category": "Effects",
+            "files": ["click-effect/XClickEffect.vue", "click-effect/index.ts", "click-effect/click-effect.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "code-block",
             "description": "Code, terminal commands and file changes, with colours and a copy button.",
             "category": "Layout and type",
@@ -303,6 +327,14 @@
             "files": ["command/XCommandPalette.vue", "command/XSearchTrigger.vue", "command/index.ts", "command/keys.ts", "command/types.ts", "command/command.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["combobox", "kbd", "link", "loaders"]
+        },
+        {
+            "name": "confetti",
+            "description": "Confetti for a moment of success, from a button or the whole screen.",
+            "category": "Effects",
+            "files": ["confetti/useConfetti.ts", "confetti/index.ts", "confetti/confetti.md"],
+            "dependencies": {"canvas-confetti": "^1.9.4"},
+            "requires": []
         },
         {
             "name": "confirm",
@@ -348,9 +380,9 @@
             "name": "date-picker",
             "description": "Date, date and time, time, or date range.",
             "category": "Form fields",
-            "files": ["date-picker/XDateCalendar.vue", "date-picker/XDateJumper.vue", "date-picker/XDatePicker.vue", "date-picker/dates.ts", "date-picker/index.ts", "date-picker/date-picker.md"],
+            "files": ["date-picker/XDateCalendar.vue", "date-picker/XDateJumper.vue", "date-picker/XDatePicker.vue", "date-picker/dates.ts", "date-picker/index.ts", "date-picker/presets.ts", "date-picker/date-picker.md"],
             "dependencies": {"@internationalized/date": "^3.12.4", "reka-ui": "^2.12.0"},
-            "requires": ["button", "field"]
+            "requires": ["button", "field", "tooltip"]
         },
         {
             "name": "date-time",
@@ -431,6 +463,14 @@
             "category": "Feedback and status",
             "files": ["gauge/XGauge.vue", "gauge/index.ts", "gauge/types.ts", "gauge/gauge.md"],
             "dependencies": {},
+            "requires": ["number-ticker"]
+        },
+        {
+            "name": "glare",
+            "description": "A glare of light that sweeps across on hover.",
+            "category": "Effects",
+            "files": ["glare/XGlare.vue", "glare/index.ts", "glare/glare.md"],
+            "dependencies": {},
             "requires": []
         },
         {
@@ -439,6 +479,14 @@
             "category": "Layout and type",
             "files": ["grid-container/XGridContainer.vue", "grid-container/index.ts", "grid-container/grid-container.md"],
             "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "highlighter",
+            "description": "A hand-drawn mark on words: a marker, underline, circle, box, bracket or strike.",
+            "category": "Effects",
+            "files": ["highlighter/XHighlighter.vue", "highlighter/index.ts", "highlighter/highlighter.md"],
+            "dependencies": {"rough-notation": "^0.5.1"},
             "requires": []
         },
         {
@@ -456,6 +504,14 @@
             "files": ["image-markup/XImageMarkup.vue", "image-markup/draw.ts", "image-markup/index.ts", "image-markup/types.ts", "image-markup/image-markup.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["button"]
+        },
+        {
+            "name": "image-zoom",
+            "description": "A picture that zooms in where the pointer is.",
+            "category": "Effects",
+            "files": ["image-zoom/XImageZoom.vue", "image-zoom/index.ts", "image-zoom/image-zoom.md"],
+            "dependencies": {"motion-v": "^2.14.0"},
+            "requires": []
         },
         {
             "name": "input",
@@ -487,7 +543,7 @@
             "category": "Data display",
             "files": ["kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
             "dependencies": {},
-            "requires": ["skeleton"]
+            "requires": ["number-ticker", "skeleton"]
         },
         {
             "name": "link",
@@ -503,6 +559,14 @@
             "category": "Feedback and status",
             "files": ["loaders/XLoader.vue", "loaders/index.ts", "loaders/variants.ts", "loaders/loaders.md"],
             "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "magnetic",
+            "description": "Pulls an element gently toward a pointer that comes near.",
+            "category": "Effects",
+            "files": ["magnetic/XMagnetic.vue", "magnetic/index.ts", "magnetic/magnetic.md"],
+            "dependencies": {"motion-v": "^2.14.0"},
             "requires": []
         },
         {
@@ -522,12 +586,20 @@
             "requires": []
         },
         {
+            "name": "media-library",
+            "description": "A media library: the page, a details dialog with picture editing, a chooser and an upload queue.",
+            "category": "Data display",
+            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
+            "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
+            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
+        },
+        {
             "name": "media-picker",
             "description": "Image gallery, featured image or logo, filled from your media library.",
             "category": "Form fields",
             "files": ["media-picker/XMediaPicker.vue", "media-picker/XMediaTile.vue", "media-picker/index.ts", "media-picker/types.ts", "media-picker/media-picker.md"],
             "dependencies": {},
-            "requires": ["button", "field"]
+            "requires": ["button", "field", "image-zoom", "media-library"]
         },
         {
             "name": "media-query",
@@ -543,7 +615,7 @@
             "category": "Data display",
             "files": ["money/XMoney.vue", "money/format.ts", "money/index.ts", "money/money.md"],
             "dependencies": {},
-            "requires": [],
+            "requires": ["number-ticker"],
             "laravel": {"files": ["app/Support/MoneyDisplay.php"], "composer": {}}
         },
         {
@@ -553,6 +625,14 @@
             "files": ["money-input/XMoneyInput.vue", "money-input/index.ts", "money-input/money.ts", "money-input/money-input.md"],
             "dependencies": {},
             "requires": ["field"]
+        },
+        {
+            "name": "nav-menu",
+            "description": "Links with children as deep as you need, tied together by lines, dots, curves or arrows.",
+            "category": "Navigation",
+            "files": ["nav-menu/XNavMenu.vue", "nav-menu/XNavMenuFlyout.vue", "nav-menu/XNavMenuHook.vue", "nav-menu/XNavMenuList.vue", "nav-menu/active.ts", "nav-menu/context.ts", "nav-menu/index.ts", "nav-menu/types.ts", "nav-menu/nav-menu.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["badge", "dropdown-menu", "link", "tooltip"]
         },
         {
             "name": "notifications",
@@ -568,7 +648,15 @@
             "category": "Form fields",
             "files": ["number-field/XNumberField.vue", "number-field/index.ts", "number-field/number-field.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
-            "requires": ["field"]
+            "requires": ["field", "number-ticker"]
+        },
+        {
+            "name": "number-ticker",
+            "description": "Numbers whose digits roll to a new value.",
+            "category": "Effects",
+            "files": ["number-ticker/XNumberTicker.vue", "number-ticker/index.ts", "number-ticker/number-ticker.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "otp-input",
@@ -588,11 +676,11 @@
         },
         {
             "name": "pagination",
-            "description": "Moves through the pages of a list.",
+            "description": "Moves through the pages of a list, with rows per page or next and previous only.",
             "category": "Navigation",
             "files": ["pagination/XPagination.vue", "pagination/index.ts", "pagination/pages.ts", "pagination/pagination.md"],
             "dependencies": {},
-            "requires": ["button"]
+            "requires": ["button", "dropdown-menu"]
         },
         {
             "name": "password",
@@ -653,6 +741,14 @@
             "requires": ["field"]
         },
         {
+            "name": "reveal",
+            "description": "Content that fades, blurs or slides in as it scrolls into view.",
+            "category": "Effects",
+            "files": ["reveal/XReveal.vue", "reveal/index.ts", "reveal/reveal.md"],
+            "dependencies": {"motion-v": "^2.14.0"},
+            "requires": []
+        },
+        {
             "name": "scroll-area",
             "description": "Scrolling box with a slim scrollbar.",
             "category": "Layout and type",
@@ -693,12 +789,28 @@
             "requires": ["bottom-sheet", "link"]
         },
         {
+            "name": "shimmer-text",
+            "description": "Text with light or colour moving through it: a glint while something works, a shiny band or a gradient.",
+            "category": "Effects",
+            "files": ["shimmer-text/XShimmerText.vue", "shimmer-text/index.ts", "shimmer-text/shimmer-text.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "shine-border",
+            "description": "A light that runs slowly round a border.",
+            "category": "Effects",
+            "files": ["shine-border/XShineBorder.vue", "shine-border/index.ts", "shine-border/shine-border.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "sidebar",
             "description": "Dashboard frame with a collapsible sidebar and phone menu.",
             "category": "Navigation",
-            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/active.ts", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
-            "dependencies": {"reka-ui": "^2.12.0"},
-            "requires": ["badge", "button", "drawer", "dropdown-menu", "link", "tooltip"]
+            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
+            "dependencies": {},
+            "requires": ["button", "drawer", "nav-menu"]
         },
         {
             "name": "simple-table",
@@ -733,6 +845,14 @@
             "requires": []
         },
         {
+            "name": "spinning-text",
+            "description": "Words turning in a ring, around an icon or a button.",
+            "category": "Effects",
+            "files": ["spinning-text/XSpinningText.vue", "spinning-text/index.ts", "spinning-text/spinning-text.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "status-badge",
             "description": "Status of a record, with an icon and colour.",
             "category": "Feedback and status",
@@ -763,7 +883,7 @@
             "category": "Navigation",
             "files": ["tabs/XTabs.vue", "tabs/index.ts", "tabs/types.ts", "tabs/tabs.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
-            "requires": []
+            "requires": ["tooltip"]
         },
         {
             "name": "terminal",
@@ -785,8 +905,16 @@
             "name": "theme-toggle",
             "description": "Light, dark or device colour mode.",
             "category": "Navigation",
-            "files": ["theme-toggle/XThemeToggle.vue", "theme-toggle/index.ts", "theme-toggle/useTheme.ts", "theme-toggle/theme-toggle.md"],
+            "files": ["theme-toggle/XThemeToggle.vue", "theme-toggle/index.ts", "theme-toggle/reveal.ts", "theme-toggle/useTheme.ts", "theme-toggle/theme-toggle.md"],
             "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "tilt",
+            "description": "A card that leans in 3D toward the pointer.",
+            "category": "Effects",
+            "files": ["tilt/XTilt.vue", "tilt/index.ts", "tilt/tilt.md"],
+            "dependencies": {"motion-v": "^2.14.0"},
             "requires": []
         },
         {
@@ -803,6 +931,22 @@
             "category": "Overlays",
             "files": ["tooltip/XTooltip.vue", "tooltip/XTooltipAnchor.vue", "tooltip/XTooltipBubble.vue", "tooltip/XTooltipHost.vue", "tooltip/directive.ts", "tooltip/index.ts", "tooltip/types.ts", "tooltip/tooltip.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "tree-view",
+            "description": "Folders and files, or any rows inside other rows, that open and close in place.",
+            "category": "Data display",
+            "files": ["tree-view/XTreeView.vue", "tree-view/index.ts", "tree-view/types.ts", "tree-view/tree-view.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "typing-text",
+            "description": "Text that types itself out, with a cursor.",
+            "category": "Effects",
+            "files": ["typing-text/XTypingText.vue", "typing-text/index.ts", "typing-text/typing-text.md"],
+            "dependencies": {},
             "requires": []
         },
         {

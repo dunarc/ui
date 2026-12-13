@@ -29,6 +29,10 @@ const periods = [
 | `name` | Adds hidden inputs for native forms |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
+## Motion
+
+The background glides to the chosen option, and options spring a little when pressed. With `multiple`, each chosen option keeps its own background instead. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one group still, put it inside an element with `data-motion="none"`.
+
 ## Accessibility
 
 Use `label` for a visible name, or `aria-label` if there's no room for one:

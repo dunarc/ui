@@ -143,6 +143,10 @@ Give only the text when that is all you need.
 | `Esc` | Closes it. A dialog behind it stays open |
 | `Enter`, `Space` | Press the button, which also closes it |
 
+## Motion
+
+It nudges in from its side. With `motion: 'none'` it only fades. Panels open over the page, so they follow the page's setting. See [Project settings](/docs/settings#motion).
+
 ## Accessibility
 
 A tooltip describes a button, but it doesn't name it. Icon buttons still need an `aria-label`:

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ArrowRight, Close, Menu, Moon, Search, Sun } from '@dunarc/icons';
 import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { XButton } from '@/components/x/button';
 import { focusClass } from '@/components/x/lib/control';
 import { XLink } from '@/components/x/link';
-import { useTheme } from '@/components/x/theme-toggle';
+import { xConfig } from '@/components/x/config';
+import { revealTheme, useTheme } from '@/components/x/theme-toggle';
+import DocsMenu from '../docs/DocsMenu.vue';
 import { categories, components } from './catalog';
 import CommandLine from './CommandLine.vue';
 import { GITHUB } from './links';
@@ -31,6 +33,16 @@ const modes = [
 ] as const;
 
 watch(() => route.fullPath, () => (open.value = false));
+
+/** On a docs or component page the menu lists every docs page, as the side menu does on wider screens. */
+const inDocs = computed(() => route.path.startsWith('/docs') || /^\/components\/[^/]+/.test(route.path));
+
+/** Spreads the new colours from the button, as XThemeToggle does. */
+function choose(next: 'light' | 'dark', event: MouseEvent): void {
+    const same = document.documentElement.classList.contains('dark') === (next === 'dark');
+
+    revealTheme(() => setPreference(next), event.currentTarget as Element, same ? 'none' : (xConfig.components.themeToggle?.reveal ?? 'circle'));
+}
 
 function search(): void {
     open.value = false;
@@ -71,7 +83,11 @@ function search(): void {
                     </XLink>
                 </nav>
 
-                <div class="animate-rise px-5 pt-5 [animation-delay:250ms]">
+                <div v-if="inDocs" class="animate-rise px-6 pt-5 [animation-delay:250ms]">
+                    <p class="pb-4 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">In the docs</p>
+                    <DocsMenu />
+                </div>
+                <div v-else class="animate-rise px-5 pt-5 [animation-delay:250ms]">
                     <p class="px-1 pb-3 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">Browse by group</p>
                     <div class="grid grid-cols-2 gap-2.5">
                         <RouterLink v-for="category in categories" :key="category.title" :to="category.href" :class="['flex min-h-24 flex-col gap-3.5 rounded-[1.125rem] border border-border bg-card/75 p-3.5', focusClass]">
@@ -90,7 +106,7 @@ function search(): void {
                     <div class="flex items-center justify-between px-1 pt-2.5 text-sm text-muted-foreground">
                         Appearance
                         <div role="group" aria-label="Appearance" class="flex rounded-lg border border-border bg-card p-0.75">
-                            <button v-for="mode in modes" :key="mode.value" type="button" :aria-label="mode.label" :aria-pressed="preference === mode.value" :class="['flex h-9 w-11 items-center justify-center rounded-md aria-pressed:bg-border aria-pressed:text-foreground', focusClass]" @click="setPreference(mode.value)"><component :is="mode.icon" class="size-4.5" :stroke-width="1.5" /></button>
+                            <button v-for="mode in modes" :key="mode.value" type="button" :aria-label="mode.label" :aria-pressed="preference === mode.value" :class="['flex h-9 w-11 items-center justify-center rounded-md aria-pressed:bg-border aria-pressed:text-foreground', focusClass]" @click="choose(mode.value, $event)"><component :is="mode.icon" class="size-4.5" :stroke-width="1.5" /></button>
                         </div>
                     </div>
                 </div>

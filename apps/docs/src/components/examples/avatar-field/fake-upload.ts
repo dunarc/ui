@@ -1,7 +1,7 @@
 import { onBeforeUnmount, reactive } from 'vue';
 
 /** Pretends to send a photo to the server, shaped like Inertia's useForm, so the examples show every state. */
-export function useFakeUpload(name = 'Ada Lovelace') {
+export function useFakeUpload(name = 'Ada Okafor') {
     const user = reactive({ name, photo_url: null as string | null, cover_url: null as string | null });
     const form = reactive({ processing: false, progress: null as { percentage: number } | null, recentlySuccessful: false, errors: {} as { photo?: string } });
     let timer: ReturnType<typeof setInterval> | undefined;

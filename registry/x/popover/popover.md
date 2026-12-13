@@ -23,3 +23,7 @@ import { XPopover } from '@/components/x/popover';
 | `v-model:open` | Open or close it yourself |
 
 For a list of actions use XDropdownMenu. For a list to choose from use XSelect.
+
+## Motion
+
+It grows from its button. With `motion: 'none'` it only fades. Panels open over the page, so they follow the page's setting. See [Project settings](/docs/settings#motion).

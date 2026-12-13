@@ -1,16 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
 import { focusClass } from '@/components/x/lib/control';
+import { XImageZoom } from '@/components/x/image-zoom';
 import { cn } from '@/components/x/lib/utils';
 import { assetKind, type XAsset } from './assets';
 import XAssetViewer from './XAssetViewer.vue';
 import XPdfThumb from './XPdfThumb.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
 
-const props = withDefaults(defineProps<{ items: XAsset[]; size?: 'sm' | 'md' | 'lg'; class?: HTMLAttributes['class'] }>(), { size: 'md' });
+const props = withDefaults(
+    defineProps<{
+        items: XAsset[];
+        size?: 'sm' | 'md' | 'lg';
+        /** Pictures zoom in a little where the pointer is. A number sets how far, such as 1.5. Off unless you ask for it. */
+        zoom?: boolean | number;
+        class?: HTMLAttributes['class'];
+    }>(),
+    { size: 'md', zoom: false },
+);
+
+const zoomLevel = computed(() => (typeof props.zoom === 'number' ? props.zoom : 1.3));
 
 defineEmits<{ remove: [item: XAsset] }>();
 
@@ -36,7 +48,9 @@ function show(position: number): void {
             <!-- The button covers the tile, with download and remove above it. -->
             <button type="button" :aria-label="`Open ${item.name}`" :class="cn('absolute inset-0 z-1 rounded-[inherit]', focusClass, 'focus-visible:-outline-offset-2')" @click="show(position)" />
             <span class="relative flex aspect-square items-center justify-center overflow-hidden bg-muted">
-                <img v-if="assetKind(item) === 'image'" :src="item.url" alt="" loading="lazy" class="absolute inset-0 size-full object-cover" />
+                <XImageZoom v-if="assetKind(item) === 'image'" area="li" :zoom="zoomLevel" :disabled="zoom === false" class="absolute inset-0 size-full">
+                    <img :src="item.url" alt="" loading="lazy" class="size-full object-cover" />
+                </XImageZoom>
                 <XPdfThumb v-else-if="assetKind(item) === 'pdf'" :url="item.url" />
                 <XIcon tone name="file" v-else class="size-8 text-muted-foreground" />
                 <XBadge v-if="item.badge" class="absolute bottom-2 left-2 bg-card text-foreground">{{ item.badge }}</XBadge>

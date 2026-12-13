@@ -27,3 +27,7 @@ const plans = [
 ## Radio group, cards or select?
 
 Radio buttons work well for up to about six options. For a longer list, use XSelect. If each option needs some explanation, XRadioCards gives you more room.
+
+## Motion
+
+The dot grows in when an option is chosen. It does not play when the page loads. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one group still, put it inside an element with `data-motion="none"`.

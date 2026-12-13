@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
 import { XPersonPreview, type XPerson } from '@/components/x/person-preview';
+import { people } from '../../media';
 
-const person = ref<XPerson>({ name: 'Ada Lovelace', role: 'Engineer', presence: 'online' });
+const person = ref<XPerson>({ ...people.ada, role: 'Engineer', presence: 'online' });
 const loading = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 

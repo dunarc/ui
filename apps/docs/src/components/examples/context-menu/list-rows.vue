@@ -4,9 +4,9 @@ import { XContextMenu } from '@/components/x/context-menu';
 import { XDropdownMenuItem, XDropdownMenuSeparator } from '@/components/x/dropdown-menu';
 
 const people = [
-    { name: 'Ada Lovelace', role: 'Admin' },
-    { name: 'Alan Turing', role: 'Member' },
-    { name: 'Grace Hopper', role: 'Guest' },
+    { name: 'Ada Okafor', role: 'Admin' },
+    { name: 'Tunde Bello', role: 'Member' },
+    { name: 'Grace Nwosu', role: 'Guest' },
 ];
 const result = ref('Right-click a person');
 </script>

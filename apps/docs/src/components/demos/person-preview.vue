@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { XPersonPreview } from '@/components/x/person-preview';
+import { people } from '../media';
 
 const ada = {
-    name: 'Ada Lovelace',
+    ...people.ada,
     role: 'Engineer',
     department: 'Product',
     email: 'ada@example.com',

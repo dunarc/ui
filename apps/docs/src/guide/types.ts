@@ -1,7 +1,7 @@
 export type GuidePart = { type: 'text' | 'code' | 'strong' | 'link'; text: string; href?: string };
 
 export type GuideBlock =
-    | { type: 'heading'; text: string; id: string }
+    | { type: 'heading'; text: string; id: string; /** 3 for a sub-heading (###). */ level?: 3 }
     | { type: 'text'; parts: GuidePart[] }
     | { type: 'list'; items: GuidePart[][] }
     | { type: 'code'; code: string; lang: string }

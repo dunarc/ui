@@ -26,7 +26,8 @@ const exampleAt = computed(() => {
 <template>
     <template v-for="(block, index) in blocks" :key="index">
         <DemoStage v-if="exampleAt[index]" small><component :is="exampleAt[index]" /></DemoStage>
-        <h2 v-if="block.type === 'heading'" :id="block.id" class="mt-6 scroll-mt-6 text-2xl font-semibold tracking-tight">{{ block.text }}</h2>
+        <h3 v-if="block.type === 'heading' && block.level === 3" :id="block.id" class="mt-3 scroll-mt-6 text-lg font-semibold tracking-tight">{{ block.text }}</h3>
+        <h2 v-else-if="block.type === 'heading'" :id="block.id" class="mt-6 scroll-mt-6 text-2xl font-semibold tracking-tight">{{ block.text }}</h2>
         <p v-else-if="block.type === 'text'" class="leading-relaxed text-pretty text-muted-foreground"><GuideText :parts="block.parts" /></p>
         <ul v-else-if="block.type === 'list'" class="flex list-disc flex-col gap-2 ps-5 leading-relaxed text-muted-foreground marker:text-border-strong">
             <li v-for="(item, row) in block.items" :key="row" class="ps-1"><GuideText :parts="item" /></li>

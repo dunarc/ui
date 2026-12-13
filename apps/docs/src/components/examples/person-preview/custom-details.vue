@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { MapPin } from '@dunarc/icons';
 import { XPersonPreview } from '@/components/x/person-preview';
+import { people } from '../../media';
 
 const ada = {
-    name: 'Ada Lovelace',
+    ...people.ada,
     role: 'Engineer',
     department: 'Research',
     email: 'ada@example.com',
@@ -13,5 +14,5 @@ const ada = {
 </script>
 
 <template>
-    <XPersonPreview :person="ada" :details="[{ icon: MapPin, text: 'London, 14:20' }]" />
+    <XPersonPreview :person="ada" :details="[{ icon: MapPin, text: 'Lagos, 14:20' }]" />
 </template>

@@ -3,7 +3,7 @@ import { provide, ref, useId, watch } from 'vue';
 import { cn } from '@/components/x/lib/utils';
 import { XDrawer } from '@/components/x/drawer';
 import { sidebarKey } from './context';
-import type { XNavGroup } from './types';
+import type { XNavGroup, XNavIndicator } from '@/components/x/nav-menu';
 import XSidebarNav from './XSidebarNav.vue';
 import XSidebarTrigger from './XSidebarTrigger.vue';
 
@@ -16,6 +16,10 @@ const props = withDefaults(
         /** Address of the current page, which highlights its link. With Inertia: usePage().url. */
         current: string;
         label?: string;
+        /** How children show they belong to their parent. Defaults to the nav menu's setting. */
+        indicator?: XNavIndicator;
+        /** For curves and arrows: a branch to every child, or only the path to the current page. */
+        branches?: 'all' | 'current';
     }>(),
     { label: 'Main' },
 );
@@ -50,13 +54,13 @@ watch(() => props.current, () => (mobileOpen.value = false));
 
         <aside :class="cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
             <div v-if="$slots.logo" :class="cn('flex h-16 shrink-0 items-center overflow-hidden px-6', !open && 'justify-center px-0')"><slot name="logo" :collapsed="!open" /></div>
-            <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" /></div>
+            <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" :indicator="indicator" :branches="branches" /></div>
             <div v-if="$slots.footer" class="shrink-0 border-t border-border p-3"><slot name="footer" :collapsed="!open" /></div>
         </aside>
 
         <XDrawer v-model:open="mobileOpen" title="Menu" side="left" size="sm">
             <div class="-mx-2 flex min-h-full flex-col gap-6">
-                <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" @navigate="mobileOpen = false" />
+                <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" :indicator="indicator" :branches="branches" @navigate="mobileOpen = false" />
                 <div v-if="$slots.footer" class="border-t border-border pt-4"><slot name="footer" :collapsed="false" /></div>
             </div>
         </XDrawer>

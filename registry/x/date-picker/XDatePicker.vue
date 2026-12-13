@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { getLocalTimeZone, today, type DateValue } from '@internationalized/date';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger, type DateRange } from 'reka-ui';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
 import { xConfig } from '@/components/x/config';
 import { XField } from '@/components/x/field';
 import { focusClass, groupClass, menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
-import { currentTime, formatValue, isoDay, isoTime, toDay, toTime, type XDateMode, type XDateValue, type XHourCycle } from './dates';
+import { currentTime, formatValue, isoDay, isoTime, toDay, toTime, type XDateMode, type XDateRange, type XDateValue, type XHourCycle } from './dates';
+import { resolvePresets, type XDatePresetOption } from './presets';
 import XDateCalendar from './XDateCalendar.vue';
 import XDateJumper from './XDateJumper.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
@@ -26,6 +27,12 @@ const props = withDefaults(
         min?: string;
         /** Last day that can be picked. */
         max?: string;
+        /** Days that can't be picked, such as weekends: return true for 2026-12-25 to block it, or a reason such as 'Christmas Day' to block it and say why in a tooltip. A range can cross them, but can't start or end on one. */
+        disabledDates?: (day: string) => boolean | string;
+        /** For a range: quick choices beside the calendar. True shows Today, Last 7 days, Last 30 days, This month and Last month. */
+        presets?: boolean | XDatePresetOption[];
+        /** Months side by side. Phones always show one. */
+        months?: 1 | 2;
         hourCycle?: XHourCycle;
         minuteStep?: number;
         clearable?: boolean;
@@ -40,7 +47,7 @@ const props = withDefaults(
         name?: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { mode: 'date', hourCycle: '24', minuteStep: 1, ...xConfig.components.datePicker },
+    { mode: 'date', months: 1, hourCycle: '24', minuteStep: 1, ...xConfig.components.datePicker },
 );
 
 const placeholders = { date: 'Pick a date', datetime: 'Pick a date and time', time: 'Pick a time', range: 'Pick a date range' };
@@ -59,8 +66,54 @@ const time = computed(() => toTime(text.value));
 const todayBlocked = computed(() => {
     const day = today(getLocalTimeZone());
 
-    return props.mode !== 'time' && (allowed(day).compare(day) !== 0);
+    return props.mode !== 'time' && (allowed(day).compare(day) !== 0 || Boolean(props.disabledDates?.(isoDay(day))));
 });
+
+/** Reka asks with its own date type; the prop takes the same text the model uses. */
+const unavailable = computed(() => (props.disabledDates ? (day: DateValue) => Boolean(props.disabledDates!(isoDay(day))) : undefined));
+
+/** The text disabledDates gave for a blocked day, if it gave one. */
+function reason(day: DateValue): string | undefined {
+    const answer = props.disabledDates?.(isoDay(day));
+
+    return typeof answer === 'string' && answer ? answer : undefined;
+}
+
+/** Two months need room, so phones keep one. */
+const wide = ref(false);
+let media: MediaQueryList | undefined;
+const readWidth = () => (wide.value = media?.matches ?? false);
+
+onMounted(() => {
+    media = window.matchMedia?.('(min-width: 40rem)');
+    readWidth();
+    media?.addEventListener('change', readWidth);
+});
+
+onBeforeUnmount(() => media?.removeEventListener('change', readWidth));
+
+const shownMonths = computed(() => (props.months === 2 && wide.value ? 2 : 1));
+
+/** Worked out when the calendar opens, so Today is always today. */
+const presetList = shallowRef<{ label: string; range: XDateRange; outside: boolean }[]>([]);
+
+function readPresets(): void {
+    presetList.value =
+        props.mode === 'range'
+            ? resolvePresets(props.presets).map(({ label, range }) => ({
+                label,
+                range,
+                outside: Boolean((props.min && range.start < props.min) || (props.max && range.end > props.max)),
+            }))
+            : [];
+}
+
+const isPicked = (range: XDateRange) => typeof model.value === 'object' && model.value?.start === range.start && model.value?.end === range.end;
+
+function pickPreset(range: XDateRange): void {
+    model.value = { ...range };
+    open.value = false;
+}
 
 const hiddenInputs = computed((): [string, string][] => {
     if (!props.name) {
@@ -87,6 +140,8 @@ watch(open, (isOpen) => {
     if (!isOpen) {
         return;
     }
+
+    readPresets();
 
     const range = model.value && typeof model.value === 'object' ? model.value : undefined;
     const start = toDay(range?.start);
@@ -206,15 +261,38 @@ const minuteOptions = computed(() =>
                     :aria-label="label ?? placeholders[mode]"
                     :class="cn(menuClass, 'max-h-[calc(100dvh-1rem)] overflow-y-auto p-3')"
                 >
-                    <XDateCalendar
-                        v-if="mode !== 'time'"
-                        v-model:month="month"
-                        :value="mode === 'range' ? draft : (toDay(text) ?? null)"
-                        :range="mode === 'range'"
-                        :min="minDay"
-                        :max="maxDay"
-                        @pick="pick"
-                    />
+                    <div :class="cn(presetList.length && 'flex flex-col gap-3 sm:flex-row')">
+                        <div v-if="presetList.length" role="group" aria-label="Quick ranges" class="flex flex-wrap gap-1 border-border max-sm:border-b max-sm:pb-3 sm:w-36 sm:flex-col sm:border-e sm:pe-3">
+                            <button
+                                v-for="preset in presetList"
+                                :key="preset.label"
+                                type="button"
+                                :disabled="preset.outside"
+                                :aria-pressed="isPicked(preset.range)"
+                                :class="
+                                    cn(
+                                        'rounded-md px-2.5 py-1.5 text-start text-sm whitespace-nowrap hover:bg-muted disabled:pointer-events-none disabled:opacity-40 aria-pressed:bg-muted aria-pressed:font-medium',
+                                        focusClass,
+                                    )
+                                "
+                                @click="pickPreset(preset.range)"
+                            >
+                                {{ preset.label }}
+                            </button>
+                        </div>
+                        <XDateCalendar
+                            v-if="mode !== 'time'"
+                            v-model:month="month"
+                            :value="mode === 'range' ? draft : (toDay(text) ?? null)"
+                            :range="mode === 'range'"
+                            :min="minDay"
+                            :max="maxDay"
+                            :unavailable="unavailable"
+                            :reason="reason"
+                            :months="shownMonths"
+                            @pick="pick"
+                        />
+                    </div>
                     <div
                         v-if="mode === 'time' || mode === 'datetime'"
                         :class="cn('flex items-center justify-center gap-1.5', mode === 'datetime' && 'mt-2 border-t border-border pt-3')"
@@ -229,7 +307,8 @@ const minuteOptions = computed(() =>
                             :options="[{ value: 'AM', label: 'AM' }, { value: 'PM', label: 'PM' }]"
                         />
                     </div>
-                    <XButton block size="sm" severity="neutral" scheme="ghost" class="mt-2" :disabled="todayBlocked" @click="pickNow">
+                    <!-- Presets already offer Today. -->
+                    <XButton v-if="!presetList.length" block size="sm" severity="neutral" scheme="ghost" class="mt-2" :disabled="todayBlocked" @click="pickNow">
                         {{ mode === 'time' || mode === 'datetime' ? 'Now' : 'Today' }}
                     </XButton>
                 </PopoverContent>

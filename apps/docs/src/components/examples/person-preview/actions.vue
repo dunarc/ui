@@ -3,8 +3,9 @@ import { Message } from '@dunarc/icons';
 import { ref } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XPersonPreview, type XPerson } from '@/components/x/person-preview';
+import { people } from '../../media';
 
-const ada: XPerson = { name: 'Ada Lovelace', role: 'Engineer', department: 'Research', email: 'ada@example.com', presence: 'online' };
+const ada: XPerson = { ...people.ada, role: 'Engineer', department: 'Research', email: 'ada@example.com', presence: 'online' };
 const said = ref('');
 
 function message(person: XPerson) {

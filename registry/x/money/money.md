@@ -33,3 +33,7 @@ use App\Support\MoneyDisplay;
 ```
 
 It needs PHP's `intl` extension.
+
+## Motion
+
+When the amount changes, its digits roll to the new value with XNumberTicker. Amounts that never change cost nothing extra. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one amount still, put it inside an element with `data-motion="none"`.

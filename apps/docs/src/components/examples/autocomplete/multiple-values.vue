@@ -6,7 +6,7 @@ const people = ref(['ada@example.com', 'sara@example.com']);
 const team = [
     { value: 'tunde', label: 'tunde@example.com', description: 'Tunde Bello' },
     { value: 'noor', label: 'noor@example.com', description: 'Noor Malik' },
-    { value: 'ada', label: 'ada@example.com', description: 'Ada Lovelace' },
+    { value: 'ada', label: 'ada@example.com', description: 'Ada Okafor' },
     { value: 'sara', label: 'sara@example.com', description: 'Sara Lindqvist' },
 ];
 </script>

@@ -1,9 +1,9 @@
 import type { Template } from '../../../../packages/cli/src/create';
 import { colors, encodePreset, limits as allowed, type Design } from '../../../../packages/cli/src/preset';
-import { bases, bundledFonts, contrast, loaders, styles, textOn, type Base, type Style } from '../../../../packages/cli/src/theme';
+import { bases, bundledFonts, contrast, loaders, motions, styles, textOn, type Base, type Style } from '../../../../packages/cli/src/theme';
 
 /** The rows of the panel, in order. Each group is one card. */
-export const groups = [['style'], ['base', 'primary', 'primaryText', 'chart'], ['headingFont', 'font'], ['radius', 'height', 'density', 'loader']] as const;
+export const groups = [['style'], ['base', 'primary', 'primaryText', 'chart'], ['headingFont', 'font'], ['radius', 'height', 'density', 'loader', 'motion']] as const;
 
 export type Setting = (typeof groups)[number][number];
 
@@ -21,10 +21,11 @@ export const titles: Record<Setting, string> = {
     height: 'Control height',
     density: 'Spacing',
     loader: 'Loader',
+    motion: 'Motion',
 };
 
 /** How the page opens. */
-export const startDesign: Design = { style: 'dune', base: 'neutral', primaryText: 'auto', chart: colors.orange, font: 'geist', ...styles.dune, loader: 'dots' };
+export const startDesign: Design = { style: 'dune', base: 'neutral', primaryText: 'auto', chart: colors.orange, font: 'geist', ...styles.dune, loader: 'dots', motion: 'subtle' };
 
 /** Where the exact sliders end. Larger sizes look broken, so only the command line takes them. */
 export const limits = { radius: [allowed.radius[0], 28], height: [36, 60] } as const;
@@ -43,6 +44,12 @@ const styleText: Record<Style, string> = {
     ledger: 'Small and tight, for busy screens',
 };
 
+const motionText: Record<(typeof motions)[number], string> = {
+    subtle: 'Calm and quick',
+    full: 'Livelier, with springs',
+    none: 'Only short fades',
+};
+
 const fonts: Choice[] = [...Object.entries(bundledFonts).map(([value, label]) => ({ value, label })), { value: 'system', label: 'System' }].sort((a, b) => Number(b.value === 'geist') - Number(a.value === 'geist'));
 const swatches: Choice[] = Object.entries(colors).map(([name, value]) => ({ value, label: named(name) }));
 
@@ -59,6 +66,7 @@ export const choices: Record<Setting, Choice[]> = {
     height: sizes({ Small: 36, Medium: 44, Large: 48, 'Extra large': 56 }),
     density: names(['comfortable', 'compact']),
     loader: names(loaders),
+    motion: names(motions).map((choice) => ({ ...choice, text: motionText[choice.value as (typeof motions)[number]] })),
 };
 
 /** The current choice in words. */
@@ -100,6 +108,8 @@ export function shuffled(design: Design, locked: ReadonlySet<Setting>): Design {
         // Long text in a serif or code font is hard to read in an app.
         font: String(pick(fonts.filter(({ value }) => !['lora', 'playfair-display', 'geist-mono', 'system'].includes(String(value)))).value),
         loader: pick(loaders),
+        // How much things move is a choice about the app, not its look, so it stays.
+        motion: design.motion,
     };
 
     return checked({ ...random, ...Object.fromEntries([...locked].map((setting) => [setting, design[setting]])) });

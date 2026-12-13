@@ -14,6 +14,7 @@ import { XSelectButton } from '@/components/x/select-button';
 import { XSwitch } from '@/components/x/switch';
 import PreviewChart from './PreviewChart.vue';
 import PreviewWall from './PreviewWall.vue';
+import { people as cast } from '../components/media';
 
 defineProps<{ loader: XLoaderVariant }>();
 
@@ -22,9 +23,9 @@ const period = ref('month');
 const periods = [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }];
 
 const team = ref([
-    { name: 'Ada Lovelace', role: 'Finance', on: true },
-    { name: 'Grace Hopper', role: 'Operations', on: true },
-    { name: 'Katherine Johnson', role: 'Research', on: false },
+    { ...cast.ada, role: 'Finance', on: true },
+    { ...cast.grace, role: 'Operations', on: true },
+    { ...cast.chioma, role: 'Research', on: false },
 ]);
 
 const customer = ref('northwind');
@@ -40,7 +41,7 @@ const payments = [
     { name: 'Blue Harbour', when: '2 December', amount: '+$96.50', status: 'Pending', ink: 'text-warning-ink', icon: Package },
 ];
 const goals = [{ name: 'New office', saved: '$42,000', target: '$60,000', percent: 70 }, { name: 'Equipment', saved: '$8,500', target: '$25,000', percent: 34 }];
-const updates = [{ name: 'Grace Hopper', text: 'Approved your invoice', action: 'Open' }, { name: 'Ada Lovelace', text: 'Left a comment', action: 'Reply' }];
+const updates = [{ ...cast.grace, text: 'Approved your invoice', action: 'Open' }, { ...cast.ada, text: 'Left a comment', action: 'Reply' }];
 
 const numberClass = 'text-[2.375rem] leading-tight font-semibold tracking-[-0.035em] [font-family:var(--heading-family,inherit)]';
 </script>
@@ -60,7 +61,7 @@ const numberClass = 'text-[2.375rem] leading-tight font-semibold tracking-[-0.03
             <XCard title="Team access" description="Choose who can send invoices.">
                 <ul class="mb-5 flex flex-col gap-4">
                     <li v-for="person in team" :key="person.name" class="flex items-center gap-3 text-sm">
-                        <XAvatar decorative :name="person.name" /><span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ person.name }}</span><span class="text-[0.8125rem] text-muted-foreground">{{ person.role }}</span></span><XSwitch v-model="person.on" :aria-label="`${person.name} can send invoices`" />
+                        <XAvatar decorative :name="person.name" :src="person.src" /><span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ person.name }}</span><span class="text-[0.8125rem] text-muted-foreground">{{ person.role }}</span></span><XSwitch v-model="person.on" :aria-label="`${person.name} can send invoices`" />
                     </li>
                 </ul>
                 <XButton block severity="secondary"><template #leading><Plus class="size-4" :stroke-width="1.5" /></template>Invite someone</XButton>
@@ -85,7 +86,7 @@ const numberClass = 'text-[2.375rem] leading-tight font-semibold tracking-[-0.03
             </XCard>
             <XCard>
                 <ul class="flex flex-col divide-y divide-border *:py-3.5 *:first:pt-0 *:last:pb-0">
-                    <li v-for="update in updates" :key="update.name" class="flex items-center gap-3 text-sm"><XAvatar decorative :name="update.name" /><span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ update.name }}</span><span class="truncate text-[0.8125rem] text-muted-foreground">{{ update.text }}</span></span><XButton size="xs" severity="neutral">{{ update.action }}</XButton></li>
+                    <li v-for="update in updates" :key="update.name" class="flex items-center gap-3 text-sm"><XAvatar decorative :name="update.name" :src="update.src" /><span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ update.name }}</span><span class="truncate text-[0.8125rem] text-muted-foreground">{{ update.text }}</span></span><XButton size="xs" severity="neutral">{{ update.action }}</XButton></li>
                 </ul>
             </XCard>
         </div>

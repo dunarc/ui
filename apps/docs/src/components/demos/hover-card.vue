@@ -6,25 +6,30 @@ import { XHoverCard } from '@/components/x/hover-card';
 import { XLink } from '@/components/x/link';
 import { XMoney } from '@/components/x/money';
 import { XStatusBadge } from '@/components/x/status-badge';
+import { companyLogo, homePhotos, people } from '../media';
 
 const customer = {
     name: 'Acme Ltd',
     about: 'Office furniture supplier. Orders every month and pays by bank transfer.',
     city: 'Lagos, Nigeria',
     website: 'acme.example',
-    manager: 'Ada Lovelace',
+    logo: companyLogo,
+    cover: homePhotos.livingRoom,
+    manager: people.ada,
 };
 </script>
 
 <template>
     <p>
         Invoice sent to
-        <XHoverCard align="center" class="w-92 p-0">
+        <XHoverCard align="center" class="w-92 overflow-hidden p-0">
             <template #trigger><XLink underline href="#">{{ customer.name }}</XLink></template>
 
-            <div class="flex flex-col gap-4 p-5">
-                <div class="flex items-center gap-3.5">
-                    <span class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary text-xl font-semibold text-primary-foreground" aria-hidden="true">A</span>
+            <img :src="customer.cover" alt="" class="h-24 w-full object-cover" />
+
+            <div class="flex flex-col gap-4 px-5 pb-5">
+                <img :src="customer.logo" alt="" class="-mt-8 size-14 rounded-xl ring-4 ring-popover" />
+                <div class="-mt-1 flex items-start gap-3.5">
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-base font-semibold">{{ customer.name }}</p>
                         <p class="text-muted-foreground">Customer since 2024</p>
@@ -45,8 +50,8 @@ const customer = {
             </dl>
 
             <div class="flex items-center gap-2.5 px-5 py-3.5">
-                <XAvatar decorative colorful size="sm" :name="customer.manager" />
-                <p class="min-w-0 flex-1 truncate">{{ customer.manager }}<span class="block text-xs text-muted-foreground">Account manager</span></p>
+                <XAvatar decorative size="sm" :name="customer.manager.name" :src="customer.manager.src" />
+                <p class="min-w-0 flex-1 truncate">{{ customer.manager.name }}<span class="block text-xs text-muted-foreground">Account manager</span></p>
                 <XButton as-child size="sm" severity="secondary"><XLink href="#">View customer</XLink></XButton>
             </div>
         </XHoverCard>

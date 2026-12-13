@@ -9,10 +9,10 @@ import { publishedFile } from './merge';
 import { decodePreset, limits } from './preset';
 import { readConfig } from './project';
 import { items } from './registry';
-import { bases, bundledFonts, defaultTheme, densities, isHex, loaders, presets, primaryTexts, styles, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
+import { bases, bundledFonts, defaultTheme, densities, isHex, loaders, motions, presets, primaryTexts, styles, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
 
-type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string; loader?: string };
-type Answers = Partial<ThemeOptions> & { loader?: string };
+type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string; loader?: string; motion?: string };
+type Answers = Partial<ThemeOptions> & { loader?: string; motion?: string };
 
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 
@@ -96,20 +96,21 @@ function withTheme(command: Command): Command {
         .option('--height <px>', 'input and button height', pixels('height'))
         .option('--radius <px>', 'corner radius', pixels('radius'))
         .addOption(new Option('--density <name>', 'spacing').choices(Object.keys(densities)))
-        .addOption(new Option('--loader <name>', 'default button loader').choices(loaders));
+        .addOption(new Option('--loader <name>', 'default button loader').choices(loaders))
+        .addOption(new Option('--motion <name>', 'how much components move').choices(motions));
 }
 
 const set = <T extends object>(values: T): Partial<T> => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<T>;
 
 /** A code fills in everything. What you typed yourself wins over it. */
-function readTheme({ preset: look, style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader }: ThemeFlags): Answers {
+function readTheme({ preset: look, style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader, motion }: ThemeFlags): Answers {
     const design = look && decodePreset(look);
-    const typed = set({ style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader });
+    const typed = set({ style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader, motion });
 
     return { ...(design ? { preset: 'neutral', ...design } : set({ preset: look as Preset | undefined })), ...(style ? styles[style] : {}), ...typed };
 }
 
-const complete = (answers: Answers) => ({ ...defaultTheme, ...answers, loader: answers.loader ?? 'dots', version });
+const complete = (answers: Answers) => ({ ...defaultTheme, ...answers, loader: answers.loader ?? 'dots', motion: answers.motion ?? motions[0], version });
 
 async function askTheme(flags: Answers): Promise<Answers> {
     const answers = { ...flags };
@@ -151,6 +152,7 @@ async function askTheme(flags: Answers): Promise<Answers> {
         prompts.select({ message: 'Spacing', options: choices(Object.keys(densities)) }),
     )) as Density;
     answers.loader ??= await ask(prompts.select({ message: 'Button loader', options: choices(loaders) }));
+    answers.motion ??= await ask(prompts.select({ message: 'Motion (subtle is calm and quick, full is livelier, none keeps only short fades)', options: choices(motions) }));
 
     return answers;
 }

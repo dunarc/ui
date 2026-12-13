@@ -17,6 +17,7 @@ export const xConfig = defineXConfig({
         style: 'line',
         strokeWidth: 1.5,
     },
+    motion: 'subtle',
     components: {
         button: { size: 'md', shape: 'default' },
         confirm: { position: 'center' },
@@ -26,6 +27,7 @@ export const xConfig = defineXConfig({
         emptyState: { iconVariant: 'box', pattern: 'none' },
         loader: { variant: 'dots' },
         maskInput: { slotChar: '_' },
+        navMenu: { indicator: 'line', branches: 'all' },
         separator: { variant: 'solid' },
         slider: { showValue: true },
         toast: { position: 'bottom-center', duration: 4000 },

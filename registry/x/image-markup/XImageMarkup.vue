@@ -318,7 +318,7 @@ onBeforeUnmount(() => (draft = undefined));
                 :aria-describedby="undefined"
                 :class="
                     cn(
-                        'x-image-markup fixed z-50 flex flex-col overflow-hidden bg-card text-card-foreground outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in motion-reduce:animate-none',
+                        'x-image-markup fixed z-50 flex flex-col overflow-hidden bg-card text-card-foreground outline-none data-[state=closed]:animate-dialog-out data-[state=open]:animate-dialog-in motion-reduce:animate-none',
                         'max-sm:inset-0 sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:-translate-1/2 sm:rounded-card sm:border sm:border-border',
                         sizes[size].window,
                         props.class,

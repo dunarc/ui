@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import type { XTone } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
+import { XNumberTicker } from '@/components/x/number-ticker';
 import type { XGaugeBand } from './types';
 
 const props = withDefaults(
@@ -60,11 +61,11 @@ onMounted(() => requestAnimationFrame(() => (ready.value = true)));
                 pathLength="100"
                 stroke-dasharray="100 200"
                 :stroke-dashoffset="ready ? 100 - percent : 100"
-                :class="cn('transition-[stroke-dashoffset,stroke] duration-700 ease-out motion-reduce:transition-none', strokeClass[currentTone])"
+                :class="cn('transition-[stroke-dashoffset,stroke] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', strokeClass[currentTone])"
             />
         </svg>
         <div class="absolute inset-x-0 bottom-0 flex flex-col items-center text-center">
-            <slot :tone="currentTone"><span class="text-2xl font-semibold tabular-nums">{{ Math.round(percent) }}%</span></slot>
+            <slot :tone="currentTone"><XNumberTicker :value="`${Math.round(percent)}%`" class="text-2xl font-semibold" /></slot>
         </div>
     </div>
 </template>

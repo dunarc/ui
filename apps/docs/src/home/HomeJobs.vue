@@ -10,6 +10,7 @@ import JobCard from './JobCard.vue';
 import MiniBars from './MiniBars.vue';
 import MiniDonut from './MiniDonut.vue';
 import MiniLine from './MiniLine.vue';
+import { people as cast } from '../components/media';
 </script>
 
 <template>
@@ -35,7 +36,7 @@ import MiniLine from './MiniLine.vue';
             <span>Step 2 of 4</span><span><Menu class="size-6" :stroke-width="1.5" /></span><span><ArrowRight class="size-5.5" :stroke-width="1.5" /></span>
         </JobCard>
         <JobCard title="People and details" text="Avatars, statuses, money, dates and files." href="/components#data-display">
-            <span><XAvatar size="sm" colorful decorative name="Ada Lovelace" /></span><span class="gap-0.5!"><XAvatar size="sm" colorful decorative name="Grace Hopper" /><XAvatar size="sm" colorful decorative name="Katherine Johnson" /></span><span>$1,250.00</span>
+            <span><XAvatar size="sm" colorful decorative name="Ada Okafor" :src="cast.ada.src" /></span><span class="gap-0.5!"><XAvatar size="sm" colorful decorative name="Grace Nwosu" :src="cast.grace.src" /><XAvatar size="sm" colorful decorative name="Chioma Eze" :src="cast.chioma.src" /></span><span>$1,250.00</span>
             <span>6 Dec 2026</span><span><XBadge tone="success">Live</XBadge></span><span><FileText class="size-6" :stroke-width="1.5" /></span>
         </JobCard>
     </div>

@@ -40,3 +40,7 @@ In a table there's often no room for text. Add an `aria-label` so screen readers
 ## Checkbox or switch?
 
 A checkbox waits until the form is saved. If the setting should apply immediately, use XSwitch.
+
+## Motion
+
+The tick draws itself when the box is checked. It does not play when the page loads. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one checkbox still, put it inside an element with `data-motion="none"`.

@@ -6,7 +6,8 @@ import { XButton } from '@/components/x/button';
 import { useModifierKey } from '@/components/x/command';
 import { XKbd } from '@/components/x/kbd';
 import { focusClass } from '@/components/x/lib/control';
-import { useTheme } from '@/components/x/theme-toggle';
+import { xConfig } from '@/components/x/config';
+import { revealTheme, useTheme } from '@/components/x/theme-toggle';
 import { searching } from './search';
 import SiteLogo from './SiteLogo.vue';
 import SiteMenu from './SiteMenu.vue';
@@ -21,7 +22,12 @@ const itemClass = ['inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 
 /** Marks the part of the site this page is in. */
 const current = (path: string) => (route.path === path || route.path.startsWith(`${path}/`) ? '' : undefined);
 
-const toggleTheme = () => setPreference(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+/** Spreads the new colours from the button, as XThemeToggle does, with the reveal set in config.ts. */
+function toggleTheme(event: MouseEvent): void {
+    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+
+    revealTheme(() => setPreference(next), event.currentTarget as Element, xConfig.components.themeToggle?.reveal ?? 'circle');
+}
 </script>
 
 <!-- See-through and not sticky, so a page's own background shows behind it. -->

@@ -117,12 +117,12 @@ export const manualSteps: ManualStep[] = [
     {
         id: 'add-your-settings',
         title: 'Add your settings',
-        text: 'Your app name, country and currency. If you use Vue Router, import RouterLink and use it in place of “a”.',
+        text: 'Your app name, country and currency, and how much the components move. If you use Vue Router, import RouterLink and use it in place of “a”.',
         codes: [
             {
                 filename: 'src/components/x/config.ts',
                 lang: 'ts',
-                code: "import { defineXConfig } from '@/components/x/lib/define-config';\n\nexport const xConfig = defineXConfig({\n    app: { name: 'Your app', linkComponent: 'a' },\n    region: { country: 'US', currency: 'USD' },\n});",
+                code: "import { defineXConfig } from '@/components/x/lib/define-config';\n\nexport const xConfig = defineXConfig({\n    app: { name: 'Your app', linkComponent: 'a' },\n    region: { country: 'US', currency: 'USD' },\n    motion: 'subtle',\n});",
             },
         ],
     },

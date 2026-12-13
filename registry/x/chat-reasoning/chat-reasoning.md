@@ -47,6 +47,10 @@ An answer loaded from your database was not timed, so the row reads â€œThoughtsâ
 | `duration` | Seconds spent thinking, for answers that were not timed here | |
 | `v-model:open` | Whether the row is open | |
 
+## Motion
+
+"Thinking" shimmers with XShimmerText while the answer is on its way, and the thoughts open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
+
 ## Accessibility
 
 The row is a button that opens with Enter or Space and says whether it is open. The shimmer stands still for people who reduce motion.

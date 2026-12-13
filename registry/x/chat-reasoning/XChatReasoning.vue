@@ -5,6 +5,7 @@ import type { HTMLAttributes } from 'vue';
 import { focusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XChatResponse } from '@/components/x/chat-response';
+import { XShimmerText } from '@/components/x/shimmer-text';
 import XIcon from '@/components/x/lib/XIcon.vue';
 
 const props = defineProps<{
@@ -49,37 +50,11 @@ const label = computed(() => {
     <CollapsibleRoot v-model:open="open" :class="cn('x-chat-reasoning flex flex-col', props.class)">
         <CollapsibleTrigger :class="cn('group -mx-1 flex min-h-8 items-center gap-2 self-start rounded-md px-1 text-sm text-muted-foreground transition-colors hover:text-foreground', focusClass)">
             <XIcon name="reasoning" class="size-4" aria-hidden="true" />
-            <span :class="streaming && 'x-chat-shimmer font-medium'">{{ label }}</span>
-            <XIcon name="chevronRight" class="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+            <XShimmerText :active="streaming" :class="streaming && 'font-medium'">{{ label }}</XShimmerText>
+            <XIcon name="chevronRight" class="size-3.5 transition-transform duration-(--x-motion-duration) ease-motion group-data-[state=open]:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
         </CollapsibleTrigger>
         <CollapsibleContent class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">
             <XChatResponse :text="text" class="border-s border-border ms-2 mt-1.5 ps-4 text-sm leading-6 text-muted-foreground" />
         </CollapsibleContent>
     </CollapsibleRoot>
 </template>
-
-<style>
-.x-chat-shimmer {
-    background: linear-gradient(90deg, var(--muted-foreground) 30%, var(--foreground) 50%, var(--muted-foreground) 70%) 0 0 / 300% 100%;
-    background-clip: text;
-    color: transparent;
-    animation: x-chat-shimmer 2.2s linear infinite;
-}
-
-@keyframes x-chat-shimmer {
-    from {
-        background-position: 100% 0;
-    }
-    to {
-        background-position: 0 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .x-chat-shimmer {
-        animation: none;
-        background: none;
-        color: inherit;
-    }
-}
-</style>

@@ -29,3 +29,7 @@ import { XDropdownMenu, XDropdownMenuItem, XDropdownMenuSeparator } from '@/comp
 | `XDropdownMenuLabel`, `XDropdownMenuSeparator` | Headings and lines |
 
 Ask before deleting, with useXConfirm. To choose a form value use XSelect.
+
+## Motion
+
+The menu grows from its button, and the highlight glides between items as the pointer or the arrow keys move. Under a delete item it turns red. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. Panels open over the page, so they follow the page's setting. See [Project settings](/docs/settings#motion).

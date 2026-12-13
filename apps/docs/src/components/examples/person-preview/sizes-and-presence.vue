@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { XPersonPreview, type XPerson } from '@/components/x/person-preview';
+import { people } from '../../media';
 
-const ada: XPerson = { name: 'Ada Lovelace', role: 'Engineer', email: 'ada@example.com' };
+const ada: XPerson = { ...people.ada, role: 'Engineer', email: 'ada@example.com' };
 const team: XPerson[] = [
-    { name: 'Ada Lovelace', role: 'Engineer', presence: 'online' },
-    { name: 'Tim Berners-Lee', role: 'Designer', presence: 'away' },
-    { name: 'Sophie Wilson', role: 'Engineer', presence: 'busy' },
-    { name: 'Nnamdi Musa', role: 'Support', presence: 'offline' },
+    { ...people.ada, role: 'Engineer', presence: 'online' },
+    { ...people.kelechi, role: 'Designer', presence: 'away' },
+    { ...people.sara, role: 'Engineer', presence: 'busy' },
+    { ...people.nnamdi, role: 'Support', presence: 'offline' },
 ];
 </script>
 

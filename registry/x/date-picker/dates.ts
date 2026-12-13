@@ -11,6 +11,10 @@ const monthFormat = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'U
 
 export const monthNames = Array.from({ length: 12 }, (_, month) => monthFormat.format(Date.UTC(2026, month, 1)));
 
+const longMonthFormat = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+
+export const longMonthNames = Array.from({ length: 12 }, (_, month) => longMonthFormat.format(Date.UTC(2026, month, 1)));
+
 /** Reads the day from 2026-12-06 or 2026-12-06T09:30. Anything else gives undefined. */
 export function toDay(value: string | null | undefined): CalendarDate | undefined {
     try {

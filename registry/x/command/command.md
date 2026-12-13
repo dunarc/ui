@@ -27,3 +27,7 @@ const items: XCommandItem[] = [
 | `placeholder`, `empty-text` | Text |
 
 An item with `href` opens that page. For the rest, handle `@select`. Add one palette per app, in the layout.
+
+## Motion
+
+The palette opens with a spring when motion is `full`, and the highlight glides between results as the pointer or the arrow keys move. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. Panels open over the page, so they follow the page's setting. See [Project settings](/docs/settings#motion).

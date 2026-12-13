@@ -4,7 +4,7 @@ import { XButton } from '@/components/x/button';
 import { XInput } from '@/components/x/input';
 import { useFakeForm } from './fake-form';
 
-const name = ref('Ada Lovelace');
+const name = ref('Ada Okafor');
 const { form, save } = useFakeForm();
 </script>
 

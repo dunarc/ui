@@ -41,7 +41,7 @@ defineSlots<{
             <AccordionHeader :as="titleAs">
                 <AccordionTrigger :class="cn('group flex w-full items-center justify-between gap-4 rounded-sm py-4 text-left text-sm font-medium disabled:opacity-50', focusClass)">
                     <span class="min-w-0"><slot name="title" :item="item">{{ item.title }}</slot></span>
-                    <XIcon name="chevronDown" class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+                    <XIcon name="chevronDown" class="size-4 shrink-0 text-muted-foreground transition-transform duration-(--x-motion-duration) ease-motion group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
                 </AccordionTrigger>
             </AccordionHeader>
             <AccordionContent class="overflow-hidden text-sm text-muted-foreground data-[state=closed]:animate-collapse data-[state=open]:animate-expand motion-reduce:animate-none">

@@ -27,6 +27,7 @@ import { XSwitch } from '@/components/x/switch';
 import { XTextarea } from '@/components/x/textarea';
 import { XUserSelect } from '@/components/x/user-select';
 import { XValueStepper } from '@/components/x/value-stepper';
+import { homePhotos, people as cast } from '../components/media';
 
 const signup = useXForm(
     z.object({
@@ -81,15 +82,13 @@ const form = reactive({
     files: [] as File[],
 });
 
-const square = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path fill="${color}" d="M0 0h10v10H0z"/></svg>`)}`;
-
 const photo = ref<string | null>(null);
 const dialogOpen = ref(false);
 const month = ref(11);
 const media = ref<XMediaItem[]>([
-    { id: 1, name: 'Front', url: square('#7c8a99'), isPrimary: true },
-    { id: 2, name: 'Garden', url: square('#8fa389') },
-    { id: 3, name: 'Kitchen', url: square('#b59f84') },
+    { id: 1, name: 'Front', url: homePhotos.front, isPrimary: true },
+    { id: 2, name: 'Garden', url: homePhotos.garden },
+    { id: 3, name: 'Kitchen', url: homePhotos.kitchen },
 ]);
 
 const monthLabel = (index: number) => new Date(2026, index).toLocaleString('en', { month: 'long', year: 'numeric' });
@@ -109,9 +108,9 @@ const skills = [
 ];
 
 const people = [
-    { value: 1, label: 'Ada Lovelace', description: 'Engineering' },
-    { value: 2, label: 'Grace Hopper', description: 'Operations' },
-    { value: 3, label: 'Katherine Johnson', description: 'Research' },
+    { value: 1, label: 'Ada Okafor', description: 'Engineering', image: cast.ada.src },
+    { value: 2, label: 'Grace Nwosu', description: 'Operations', image: cast.grace.src },
+    { value: 3, label: 'Chioma Eze', description: 'Research', image: cast.chioma.src },
 ];
 
 function showPhoto(file: File): void {
@@ -119,7 +118,7 @@ function showPhoto(file: File): void {
 }
 
 function addMedia(): void {
-    media.value = [...media.value, { id: Date.now(), name: 'New image', url: square('#9a8c98') }];
+    media.value = [...media.value, { id: Date.now(), name: 'New image', url: homePhotos.livingRoom }];
 }
 
 function setMain(id: XMediaItem['id']): void {
@@ -210,7 +209,7 @@ const sectionClass = 'grid items-start gap-5 rounded-card border border-border b
         <h2 class="text-2xl font-semibold">Text, files and images</h2>
         <div :class="sectionClass">
             <XTextarea v-model="form.notes" label="Notes" placeholder="This box grows as you type." autosize :rows="3" />
-            <XAvatarField name="Ada Lovelace" :src="photo" @upload="showPhoto" @remove="photo = null" />
+            <XAvatarField name="Ada Okafor" :src="photo" @upload="showPhoto" @remove="photo = null" />
             <XFilePicker v-model="form.files" label="Documents" accept=".pdf,image/*" :max-size="5" description="PDF or photo, up to 5 MB" :existing="[{ id: 1, name: 'contract.pdf' }]" />
             <XMediaPicker label="Logo" variant="logo" pick-label="Choose a logo" />
             <div class="sm:col-span-2">
@@ -222,7 +221,7 @@ const sectionClass = 'grid items-start gap-5 rounded-card border border-border b
     <section class="flex flex-col gap-5">
         <h2 class="text-2xl font-semibold">Avatar, progress and dialog</h2>
         <div class="flex flex-wrap items-center gap-4">
-            <XAvatar v-for="size in (['xs', 'sm', 'md', 'lg', 'xl'] as const)" :key="size" name="Ada Lovelace" :size="size" />
+            <XAvatar v-for="size in (['xs', 'sm', 'md', 'lg', 'xl'] as const)" :key="size" name="Ada Okafor" :src="cast.ada.src" :size="size" />
             <XAvatar v-for="person in people" :key="person.value" :name="person.label" colorful />
         </div>
         <XProgress :value="64" label="Example progress" />

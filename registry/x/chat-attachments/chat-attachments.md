@@ -29,8 +29,13 @@ It takes files the person picked, and files that are already uploaded, such as t
 | `openable` | Pictures become buttons that send `@open` | `false` |
 | `open-label` | Read before a picture's name on its button | `Open` |
 | `marked` | Files that were marked up, which say so | |
+| `zoom` | Pictures that open zoom in a little on hover. A number sets how far | `false` |
 | `@remove` | Receives the index of the file to remove | |
 | `@open` | Receives the index of the picture | |
+
+## Motion
+
+With `zoom`, pictures that open zoom in a little under the pointer, with XImageZoom. Pictures stay still without it. The zoom follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
 
 ## Accessibility
 

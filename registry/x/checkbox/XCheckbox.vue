@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckboxIndicator, CheckboxRoot } from 'reka-ui';
-import { computed, useId } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XErrorTip, XFieldHint } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
@@ -24,6 +24,11 @@ const props = defineProps<{
 const fallbackId = useId();
 const controlId = computed(() => props.id ?? fallbackId);
 const messageId = computed(() => `${controlId.value}-message`);
+
+// The tick draws itself when it changes, not when the page loads.
+const changed = ref(false);
+
+watch(model, () => (changed.value = true));
 </script>
 
 <template>
@@ -45,7 +50,7 @@ const messageId = computed(() => `${controlId.value}-message`);
         >
             <CheckboxIndicator>
                 <XIcon name="minus" v-if="model === 'indeterminate'" class="size-3.5" :stroke-extra="1" />
-                <XIcon name="check" v-else class="size-3.5" :stroke-extra="1" />
+                <XIcon name="check" v-else :class="cn('size-3.5', changed && '[&_path]:animate-draw')" :stroke-extra="1" />
             </CheckboxIndicator>
         </CheckboxRoot>
         <div v-if="label || $slots.default || hint || error" class="flex min-w-0 flex-col gap-1">
