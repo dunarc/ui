@@ -286,6 +286,15 @@ async function saveStock(photo: XMediaStockPhoto): Promise<void> {
 }
 
 const localCount = (draft: XMediaQuery) => (source.local.value ? filterMedia(props.files ?? [], draft).length : null);
+
+// For the filters and details beside the dialog: some vue-tsc 3.3 releases misread `source` there.
+const { files: sourceFiles, total: sourceTotal, people } = source;
+const detailsActions = computed(() => ({
+    update: source.can.value.update ? source.update : undefined,
+    replace: source.can.value.replace ? source.replace : undefined,
+    restore: source.can.value.restore ? source.restore : undefined,
+    download: source.download,
+}));
 </script>
 
 <template>
@@ -445,22 +454,17 @@ const localCount = (draft: XMediaQuery) => (source.local.value ? filterMedia(pro
         </DialogPortal>
     </DialogRoot>
 
-    <XMediaFilters v-model:open="filtersOpen" v-model:query="query" :labels="words" :kinds="kinds" :people="source.people.value" :count="localCount">
+    <XMediaFilters v-model:open="filtersOpen" v-model:query="query" :labels="words" :kinds="kinds" :people="people" :count="localCount">
         <template v-if="$slots.filters" #default="{ query: draft }"><slot name="filters" :query="draft" /></template>
     </XMediaFilters>
     <XMediaDetails
         v-model:open="detailsOpen"
         v-model:id="detailsId"
-        :files="source.files.value"
-        :total="source.total.value"
+        :files="sourceFiles"
+        :total="sourceTotal"
         :labels="words"
         :ratios="ratios"
-        :actions="{
-            update: source.can.value.update ? source.update : undefined,
-            replace: source.can.value.replace ? source.replace : undefined,
-            restore: source.can.value.restore ? source.restore : undefined,
-            download: source.download,
-        }"
+        :actions="detailsActions"
     >
         <template v-if="$slots.fields" #fields="{ file }"><slot name="fields" :file="file" /></template>
     </XMediaDetails>

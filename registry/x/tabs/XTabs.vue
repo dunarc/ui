@@ -142,14 +142,14 @@ watch(active, () => nextTick(() => reveal(true)));
                         <TabsTrigger :value="item.value" :disabled="item.disabled" :aria-describedby="hintId(item)" :class="tabClass">
                             <XIcon :icon="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
                             {{ item.label }}
-                            <span v-if="item.count !== undefined" class="text-xs tabular-nums opacity-70">{{ item.count }}</span>
+                            <span v-if="item.count !== undefined" class="text-xs tabular-nums">{{ item.count }}</span>
                         </TabsTrigger>
                     </span>
                 </XTooltip>
                 <TabsTrigger v-else :value="item.value" :disabled="item.disabled" :class="tabClass">
                     <XIcon :icon="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
                     {{ item.label }}
-                    <span v-if="item.count !== undefined" class="text-xs tabular-nums opacity-70">{{ item.count }}</span>
+                    <span v-if="item.count !== undefined" class="text-xs tabular-nums">{{ item.count }}</span>
                 </TabsTrigger>
             </template>
         </TabsList>

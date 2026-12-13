@@ -333,7 +333,7 @@
             "description": "Confetti for a moment of success, from a button or the whole screen.",
             "category": "Effects",
             "files": ["confetti/useConfetti.ts", "confetti/index.ts", "confetti/confetti.md"],
-            "dependencies": {"canvas-confetti": "^1.9.4"},
+            "dependencies": {"canvas-confetti": "^1.9.4", "@types/canvas-confetti": "^1.9.0"},
             "requires": []
         },
         {

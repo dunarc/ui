@@ -93,7 +93,7 @@ const path = computed(() => opened.value.split('/'));
                     <span :class="index === path.length - 1 && 'text-foreground'">{{ part }}</span>
                 </template>
             </p>
-            <pre class="min-h-0 flex-1 overflow-auto px-4 py-2 font-mono text-xs leading-6 text-muted-foreground">Opened {{ opened }}
+            <pre class="min-h-0 flex-1 overflow-hidden px-4 py-2 whitespace-pre-wrap font-mono text-xs leading-6 text-muted-foreground">Opened {{ opened }}
 
 Click a file in the tree, or press Enter
 on it, to open it here.</pre>
