@@ -82,6 +82,18 @@ export type XComponentDefaults = {
         closeButton?: boolean;
     };
     tooltip?: { side?: Side; /** Milliseconds. */ delay?: number };
+    tour?: {
+        /** 'dim' darkens the page round the element. 'none' only draws a ring and leaves the page usable. */
+        spotlight?: 'dim' | 'none';
+        /** How the card counts the steps: "2 of 5", dots or a thin bar. */
+        progress?: 'text' | 'dots' | 'bar';
+        /** Width of a card beside an element: pixels, or a CSS width such as '22rem'. */
+        width?: number | string;
+        /** Width of a card in the middle of the screen, such as a welcome step. */
+        centerWidth?: number | string;
+        /** Blurs the dimmed page as well. true blurs by 8 pixels, or give the pixels. */
+        blur?: boolean | number;
+    };
 };
 
 /** The icons inside the components. Each name, such as close or success, is one meaning; lib/icons.ts lists them all. */

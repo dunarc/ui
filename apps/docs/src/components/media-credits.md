@@ -58,4 +58,5 @@ The names in our examples are made up. They are not the names of the people in t
 | --- | --- |
 | media/house-tour.mp4 | homes/front.webp, homes/living-room.webp, homes/kitchen.webp and homes/garden.webp |
 | media/shop-jingle.mp3 | A tune we made, free to use |
+| media/tour/glide, copy and hints (.av1.mp4, .mp4 and .jpg) | Clips we made from scenes drawn with the site's own look, free to use |
 | media/price-list-2027.pdf, media/delivery-terms.docx, media/price-list.csv | Made up for the examples |

@@ -8,6 +8,7 @@ import { XDropdownMenu, XDropdownMenuItem } from '@/components/x/dropdown-menu';
 import { vTooltip } from '@/components/x/tooltip';
 import { ChatGptIcon, ClaudeIcon } from '../site/productIcons';
 import { SITE } from '../site/links';
+import { pageMenuOpen } from './tour';
 
 type Page = { title: string; href: string };
 
@@ -54,8 +55,8 @@ async function copy(event: MouseEvent): Promise<void> {
 <template>
     <div class="flex items-center gap-2">
         <XButtonGroup aria-label="This page as Markdown">
-            <XButton size="xs" severity="secondary" @click="copy"><component :is="icon" class="size-4" :stroke-width="1.5" />{{ label }}</XButton>
-            <XDropdownMenu>
+            <XButton size="xs" severity="secondary" data-tour="copy-page" @click="copy"><component :is="icon" class="size-4" :stroke-width="1.5" />{{ label }}</XButton>
+            <XDropdownMenu v-model:open="pageMenuOpen">
                 <template #trigger>
                     <XButton icon size="xs" severity="secondary" aria-label="More ways to use this page"><ChevronDown class="size-4" :stroke-width="1.5" /></XButton>
                 </template>
@@ -65,7 +66,9 @@ async function copy(event: MouseEvent): Promise<void> {
             </XDropdownMenu>
         </XButtonGroup>
         <span role="status" class="sr-only">{{ result && label }}</span>
-        <XButton v-if="previous" v-tooltip="previous.title" as-child icon size="xs" severity="secondary"><RouterLink rel="prev" :to="previous.href" :aria-label="`Previous page: ${previous.title}`"><ArrowLeft class="size-4" :stroke-width="1.5" /></RouterLink></XButton>
-        <XButton v-if="next" v-tooltip="next.title" as-child icon size="xs" severity="secondary"><RouterLink rel="next" :to="next.href" :aria-label="`Next page: ${next.title}`"><ArrowRight class="size-4" :stroke-width="1.5" /></RouterLink></XButton>
+        <span v-if="previous || next" class="flex gap-2" data-tour="page-arrows">
+            <XButton v-if="previous" v-tooltip="previous.title" as-child icon size="xs" severity="secondary"><RouterLink rel="prev" :to="previous.href" :aria-label="`Previous page: ${previous.title}`"><ArrowLeft class="size-4" :stroke-width="1.5" /></RouterLink></XButton>
+            <XButton v-if="next" v-tooltip="next.title" as-child icon size="xs" severity="secondary"><RouterLink rel="next" :to="next.href" :aria-label="`Next page: ${next.title}`"><ArrowRight class="size-4" :stroke-width="1.5" /></RouterLink></XButton>
+        </span>
     </div>
 </template>

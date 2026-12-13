@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue';
+import { useRouter } from 'vue-router';
+import { XButton } from '@/components/x/button';
+import { useXTour, XTour } from '@/components/x/tour';
 import DocsMenu from './DocsMenu.vue';
+import { docsTour } from './tour';
 
 const side = useTemplateRef<HTMLElement>('side');
+const router = useRouter();
+const { start } = useXTour();
 
 /** Shows the current page in the menu, without moving the page itself. */
 onMounted(() => {
@@ -26,5 +32,13 @@ onMounted(() => {
             <DocsMenu />
         </nav>
         <RouterView />
+        <!-- Here, so the tour on the Tour page carries on to the Popover page and back. -->
+        <XTour id="docs" :steps="docsTour" :navigate="router.push">
+            <template #step-goodbye="{ step }">
+                <h2 class="pe-8 text-[0.9375rem]/snug font-semibold">{{ step.title }}</h2>
+                <p class="mt-1 text-muted-foreground">{{ step.text }}</p>
+                <XButton size="xs" severity="secondary" class="mt-3" @click="start('docs')">Replay</XButton>
+            </template>
+        </XTour>
     </div>
 </template>

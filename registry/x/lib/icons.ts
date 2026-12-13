@@ -68,6 +68,7 @@ import {
     MoreVertical,
     Music,
     PanelLeft,
+    Pause,
     PenLine,
     Phone,
     Pipette,
@@ -181,6 +182,8 @@ export const xDefaultIcons = {
     addImage: ImagePlus, // Avatar field
     camera: Camera, // Avatar field
     video: Play, // Empty state
+    play: Play, // Tour (clips)
+    pause: Pause, // Tour (clips)
     audio: Music, // Empty state
     code: Code, // Empty state
     terminal: Terminal, // Code block, Terminal

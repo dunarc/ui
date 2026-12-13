@@ -81,6 +81,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `themeToggle` | `reveal`, which is `circle`, `slide`, `fade` or `none` |
 | `toast` | `position`, `expand`, `visibleToasts`, `duration`, `closeButton` |
 | `tooltip` | `side`, `delay` |
+| `tour` | `spotlight`, which is `dim` or `none`. `progress`, which is `text`, `dots` or `bar`. `width` and `centerWidth`, the card beside an element and in the middle. `blur`, `true` or pixels |
 
 ## App, region and backdrop
 

@@ -79,5 +79,25 @@ export const mediaFiles = {
 };
 
 /** Logos of made-up businesses: a shop, and a customer that sells office furniture. */
+/** Clips we made for the Tour page from scenes drawn with the site's own look. Each has an AV1 file, an H.264 file for other browsers, and a poster. */
+function clip(name: string) {
+    return {
+        video: [
+            { src: `/media/tour/${name}.av1.mp4`, type: 'video/mp4; codecs=av01.0.08M.08' },
+            { src: `/media/tour/${name}.mp4`, type: 'video/mp4' },
+        ],
+        poster: `/media/tour/${name}.jpg`,
+    };
+}
+
+export const tourClips = {
+    /** A tour gliding through three steps on an invoices screen. */
+    glide: clip('glide'),
+    /** Copy page pressed, then its menu, then Open in Claude. */
+    copy: clip('copy'),
+    /** Hints pulsing on an orders table, one tip opened. */
+    hints: clip('hints'),
+};
+
 export const shopLogo = '/images/kola-logo.svg';
 export const companyLogo = '/images/acme-logo.svg';

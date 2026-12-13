@@ -58,6 +58,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', follow));
                 <PageActions :path="path" :previous="previous" :next="next" />
             </div>
             <p class="text-lg leading-[1.55] text-pretty text-muted-foreground"><slot name="intro" /></p>
+            <slot name="below-intro" />
             <slot />
             <nav aria-label="More pages" class="mt-6 flex flex-wrap justify-between gap-3">
                 <XButton v-if="previous" as-child size="sm" severity="secondary"><RouterLink rel="prev" :to="previous.href"><ArrowLeft class="size-4" :stroke-width="1.5" /><span class="sr-only">Previous page: </span>{{ previous.title }}</RouterLink></XButton>

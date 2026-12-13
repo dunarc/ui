@@ -934,6 +934,14 @@
             "requires": []
         },
         {
+            "name": "tour",
+            "description": "Walks people through a page one element at a time, with a dimmed page, a cutout and a card, plus hint dots.",
+            "category": "Overlays",
+            "files": ["tour/XTour.vue", "tour/XTourCard.vue", "tour/XTourHint.vue", "tour/XTourSpotlight.vue", "tour/index.ts", "tour/labels.ts", "tour/place.ts", "tour/state.ts", "tour/types.ts", "tour/tour.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["button", "popover"]
+        },
+        {
             "name": "tree-view",
             "description": "Folders and files, or any rows inside other rows, that open and close in place.",
             "category": "Data display",

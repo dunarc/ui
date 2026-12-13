@@ -11,6 +11,7 @@ import CommandLine from '../site/CommandLine.vue';
 import { usePageHead } from '../site/head';
 import { SITE } from '../site/links';
 import DemoStage from './DemoStage.vue';
+import TourStart from './TourStart.vue';
 
 const props = defineProps<{ name: string; guide: Guide; demo: Component; /** The demo's own code. */ source: string; /** More live examples, by the id of their heading. */ examples: Record<string, Component> }>();
 
@@ -32,6 +33,7 @@ usePageHead({
 <template>
     <DocsPage :title="component.title" :trail="trail" :contents="contents">
         <template #intro><GuideText :parts="guide.intro" /></template>
+        <template v-if="name === 'tour'" #below-intro><TourStart /></template>
 
         <XTabs id="preview" class="scroll-mt-6" variant="ghost" :label="component.title" :items="views">
             <template #preview><DemoStage :name="name"><component :is="demo" /></DemoStage></template>
