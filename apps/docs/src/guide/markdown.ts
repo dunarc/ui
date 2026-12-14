@@ -1,4 +1,4 @@
-import { SITE } from '../site/links';
+import { SITE } from '../site/links.ts';
 import type { Guide, GuideBlock, GuidePart } from './types';
 
 /** Pages that have a Markdown version: the docs and every component. */

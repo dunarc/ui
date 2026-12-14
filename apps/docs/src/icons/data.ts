@@ -1,4 +1,4 @@
-import meta from '@dunarc/icons/meta.json';
+import meta from '@dunarc/icons/meta.json' with { type: 'json' };
 import { reactive } from 'vue';
 
 export type IconInfo = { name: string; file: string; group: string; tags: string[]; line: string; tone?: string };

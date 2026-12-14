@@ -1,5 +1,5 @@
-import { components, menu } from './catalog';
-import { SITE } from './links';
+import { components, menu } from './catalog.ts';
+import { SITE } from './links.ts';
 
 /** Files for search engines and AI tools. The build writes them. */
 export const robots = (): string => `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;

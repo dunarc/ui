@@ -1,8 +1,8 @@
 import { Bell, BookOpen, Compass, InputCursor, Layers, LayoutGrid, Messages, PanelRight, Rocket, Rows, Sparkles, Wand } from '@dunarc/icons';
 import type { Component } from 'vue';
-import registry from '../../../../registry/registry.json';
-import { installNames, installPath, installs } from '../docs/installs';
-import { titleOf } from './title';
+import registry from '../../../../registry/registry.json' with { type: 'json' };
+import { installNames, installPath, installs } from '../docs/installs.ts';
+import { titleOf } from './title.ts';
 
 const icons: Record<string, Component> = {
     'Form fields': InputCursor,

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
-import { suffix, symbol, word } from './logo';
+import { suffix, symbol, word } from './logo.ts';
 
 /** The picture that chat apps and social networks show with a link. Runs in the build only. */
 export type Share = { title: string; text: string; command: string };

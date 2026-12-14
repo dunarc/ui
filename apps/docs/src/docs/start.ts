@@ -1,7 +1,7 @@
 import type { Template } from '../../../../packages/cli/src/create';
-import { defaultTheme, themeFile } from '../../../../packages/cli/src/theme';
-import { SITE } from '../site/links';
-import { installNames, installPath, installTitle, type Install } from './installs';
+import { defaultTheme, themeFile } from '../../../../packages/cli/src/theme.ts';
+import { SITE } from '../site/links.ts';
+import { installNames, installPath, installTitle, type Install } from './installs.ts';
 
 /** The text of "Get started", for the page and its Markdown version. */
 export const intro = 'From a new or existing project to your first page.';
