@@ -57,7 +57,8 @@ const groups = computed(() => {
     const byDay = new Map<string, XNotification[]>();
 
     for (const item of shown.value) {
-        const day = dayGroup(item.createdAt, now.value);
+        // Until the list is in the browser the day is not known, so everything sits under no heading.
+        const day = now.value ? dayGroup(item.createdAt, now.value) : 'Today';
 
         byDay.set(day, [...(byDay.get(day) ?? []), item]);
     }
@@ -73,11 +74,15 @@ const empty = computed(() =>
             : { title: 'Nothing here yet', description: `${tabs.value.find((item) => item.value === tab.value)?.label} will appear here.` },
 );
 
-// The times move on while the list is open.
-const now = ref(new Date());
+// The times come from the visitor's clock, so they are worked out only in the browser: a page rendered on the server
+// then matches, near midnight and in another time zone too. They move on while the list is open.
+const now = ref<Date | null>(null);
 let timer: ReturnType<typeof setInterval> | undefined;
 
-onMounted(() => (timer = setInterval(() => (now.value = new Date()), 60_000)));
+onMounted(() => {
+    now.value = new Date();
+    timer = setInterval(() => (now.value = new Date()), 60_000);
+});
 onBeforeUnmount(() => clearInterval(timer));
 
 function select(notification: XNotification): void {

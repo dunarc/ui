@@ -48,6 +48,9 @@ npx dunarc init --style arc --primary "#0a5cff" --font inter --heading-font outf
 | `--density` | `comfortable` or `compact` spacing |
 | `--loader` | `dots`, `ring`, `spokes`, `bars`, `pulse` or `bounce` |
 | `--motion` | How much the components move: `subtle`, `full` or `none`. See [Motion](/docs/settings#motion) |
+| `--icon-style` | `line`, or `duotone` for a soft fill in the bigger icons, such as alerts and empty states |
+| `--nav-indicator` | How the nav menu and sidebar tie children to their parent: `line`, `dots`, `curve`, `arrow` or `hook` |
+| `--theme-reveal` | How the theme toggle brings in the new colours: `circle`, `slide`, `fade` or `none` |
 | `--yes` | Only for `init`. Uses the normal value for anything you left out, without asking |
 
 From your one colour it works out the hover colour, the text colour on buttons, and a version that is easy to read as text. It does this for light and dark.

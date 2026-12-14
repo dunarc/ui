@@ -30,6 +30,7 @@ export const xConfig = defineXConfig({
         navMenu: { indicator: 'line', branches: 'all' },
         separator: { variant: 'solid' },
         slider: { showValue: true },
+        themeToggle: { reveal: 'circle' },
         toast: { position: 'bottom-center', duration: 4000 },
         tooltip: { side: 'top', delay: 0 },
     },

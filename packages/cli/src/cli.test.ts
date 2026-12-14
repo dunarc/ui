@@ -143,6 +143,21 @@ describe('preset codes', () => {
         expect(decodePreset('aMxWNLGAPntU4121111')?.motion).toBe('subtle');
     });
 
+    it('keep the icon style, menu lines and theme reveal after the colours', () => {
+        const extras = { iconStyle: 'duotone', navIndicator: 'hook', themeReveal: 'none', motion: 'full' } as const;
+
+        for (const design of [{ ...custom, ...extras }, { ...defaultDesign, ...extras }, { ...custom, navIndicator: 'dots' as const }, { ...defaultDesign, iconStyle: 'duotone' as const }]) {
+            expect(decodePreset(encodePreset(design))).toMatchObject(design);
+        }
+
+        // Every pick at its last choice still fits in two letters.
+        expect(encodePreset({ ...custom, ...extras }).length - encodePreset(custom).length).toBe(2);
+        // Codes from before open with the defaults, and a motion letter keeps its meaning.
+        expect(decodePreset('aMxWNLGAPntU4121111')).toMatchObject({ iconStyle: 'line', navIndicator: 'line', themeReveal: 'circle' });
+        expect(decodePreset(encodePreset({ ...custom, motion: 'none' }))).toMatchObject({ motion: 'none', iconStyle: 'line', navIndicator: 'line', themeReveal: 'circle' });
+        expect(decodePreset(`${encodePreset(custom)}zz`)).toBeUndefined();
+    });
+
     // Codes that people have saved must keep opening the same design.
     it('never change their meaning', () => {
         expect(encodePreset(defaultDesign)).toBe('a5hxZGs5B');
@@ -236,9 +251,10 @@ describe('init', () => {
         await init(cwd, initOptions);
 
         await expect(init(cwd, initOptions)).rejects.toThrow('already set up');
-        await init(cwd, { ...initOptions, motion: 'full', force: true });
+        await init(cwd, { ...initOptions, motion: 'full', iconStyle: 'duotone', navIndicator: 'curve', themeReveal: 'fade', force: true });
 
         expect(text(cwd, 'resources/js/components/x/config.ts')).toContain("motion: 'full'");
+        expect(text(cwd, 'resources/js/components/x/config.ts')).toMatch(/style: 'duotone'[^]*indicator: 'curve'[^]*themeToggle: \{ reveal: 'fade' \}/);
         expect(text(cwd, 'resources/css/app.css').match(/base\.css/g)).toHaveLength(1);
         expect(text(cwd, 'AGENTS.md').match(/dunarc:start/g)).toHaveLength(1);
     });

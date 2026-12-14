@@ -2,7 +2,7 @@
 import { CalendarDate, type DateValue } from '@internationalized/date';
 import { FileText, Inbox, Send } from '@dunarc/icons';
 import type { DateRange } from 'reka-ui';
-import { ref, shallowRef } from 'vue';
+import { computed, h, ref, shallowRef, type Component, type FunctionalComponent } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
@@ -16,11 +16,18 @@ import { XPhoneInput } from '@/components/x/phone-input';
 import { XProgress } from '@/components/x/progress';
 import { XRadioCards } from '@/components/x/radio-cards';
 import { XSwitch } from '@/components/x/switch';
+import type { XNavIndicator } from '@/components/x/nav-menu';
+import type { XThemeReveal } from '@/components/x/theme-toggle';
 import PreviewChart from './PreviewChart.vue';
+import PreviewMenu from './PreviewMenu.vue';
 import PreviewWall from './PreviewWall.vue';
 import { people as cast } from '../components/media';
 
-defineProps<{ loader: XLoaderVariant }>();
+const props = defineProps<{ loader: XLoaderVariant; iconStyle: 'line' | 'duotone'; navIndicator: XNavIndicator; themeReveal: XThemeReveal }>();
+
+/** The empty state reads the icon style from config.ts, so the preview hands it an icon that is already duotone. */
+const duotoneInbox: FunctionalComponent = (_, { attrs }) => h(Inbox, { ...attrs, duotone: true });
+const inbox = computed<Component>(() => (props.iconStyle === 'duotone' ? duotoneInbox : Inbox));
 
 const otp = ref('482');
 const plan = ref('yearly');
@@ -56,7 +63,7 @@ const fileClass = 'flex items-center gap-3 rounded-lg bg-muted p-3 text-sm [&>sv
                 <div class="flex justify-center"><div><XDateCalendar v-model:month="month" range :value="stay" @pick="stay = $event as DateRange" /></div></div>
                 <XButton block class="mt-4">Book</XButton>
             </XCard>
-            <XCard><XEmptyState variant="compact" :icon="Inbox" title="No messages yet" description="When a customer writes to you, the message shows here."><template #action><XButton severity="secondary"><template #leading><Send class="size-4" :stroke-width="1.5" /></template>Write a message</XButton></template></XEmptyState></XCard>
+            <XCard><XEmptyState variant="compact" :icon="inbox" title="No messages yet" description="When a customer writes to you, the message shows here."><template #action><XButton severity="secondary"><template #leading><Send class="size-4" :stroke-width="1.5" /></template>Write a message</XButton></template></XEmptyState></XCard>
             <XCard title="Invite a teammate" description="They get an email with a link."><XInput v-model="email" type="email" aria-label="Email address" placeholder="Email address" autocomplete="off" class="mb-3" /><XButton block>Send invite</XButton></XCard>
         </div>
 
@@ -69,8 +76,8 @@ const fileClass = 'flex items-center gap-3 rounded-lg bg-muted p-3 text-sm [&>sv
             </XCard>
             <XCard title="Upload files">
                 <div class="flex flex-col gap-3">
-                    <div :class="fileClass"><FileText :stroke-width="1.5" aria-hidden="true" /><div class="flex flex-1 flex-col gap-2"><p class="flex justify-between font-medium">contract.pdf<span class="font-normal text-muted-foreground">72%</span></p><XProgress size="sm" class="bg-border" label="Uploading contract.pdf" :value="72" /></div></div>
-                    <div :class="fileClass"><FileText :stroke-width="1.5" aria-hidden="true" /><p class="flex flex-1 flex-col font-medium">logo.svg<span class="text-[0.8125rem] font-normal text-muted-foreground">24 KB</span></p><XBadge tone="success">Done</XBadge></div>
+                    <div :class="fileClass"><FileText :stroke-width="1.5" :duotone="iconStyle === 'duotone'" aria-hidden="true" /><div class="flex flex-1 flex-col gap-2"><p class="flex justify-between font-medium">contract.pdf<span class="font-normal text-muted-foreground">72%</span></p><XProgress size="sm" class="bg-border" label="Uploading contract.pdf" :value="72" /></div></div>
+                    <div :class="fileClass"><FileText :stroke-width="1.5" :duotone="iconStyle === 'duotone'" aria-hidden="true" /><p class="flex flex-1 flex-col font-medium">logo.svg<span class="text-[0.8125rem] font-normal text-muted-foreground">24 KB</span></p><XBadge tone="success">Done</XBadge></div>
                 </div>
             </XCard>
             <XCard>
@@ -83,6 +90,7 @@ const fileClass = 'flex items-center gap-3 rounded-lg bg-muted p-3 text-sm [&>sv
         <div>
             <XCard title="Your profile"><div class="flex flex-col gap-4"><XInput v-model="name" label="Full name" autocomplete="off" /><XPhoneInput v-model="phone" label="Phone" /><XButton block>Save changes</XButton></div></XCard>
             <XCard title="Alerts"><div class="flex flex-col gap-4"><XSwitch v-model="alerts.email" reverse label="Email" /><XSwitch v-model="alerts.text" reverse label="Text message" /></div></XCard>
+            <PreviewMenu :indicator="navIndicator" :reveal="themeReveal" />
         </div>
     </PreviewWall>
 </template>

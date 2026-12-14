@@ -12,11 +12,14 @@ import { XProgress } from '@/components/x/progress';
 import { XSelect } from '@/components/x/select';
 import { XSelectButton } from '@/components/x/select-button';
 import { XSwitch } from '@/components/x/switch';
+import type { XNavIndicator } from '@/components/x/nav-menu';
+import type { XThemeReveal } from '@/components/x/theme-toggle';
 import PreviewChart from './PreviewChart.vue';
+import PreviewMenu from './PreviewMenu.vue';
 import PreviewWall from './PreviewWall.vue';
 import { people as cast } from '../components/media';
 
-defineProps<{ loader: XLoaderVariant }>();
+defineProps<{ loader: XLoaderVariant; iconStyle: 'line' | 'duotone'; navIndicator: XNavIndicator; themeReveal: XThemeReveal }>();
 
 const months = { Jul: 50, Aug: 69, Sep: 59, Oct: 83, Nov: 73, Dec: 100 };
 const period = ref('month');
@@ -101,7 +104,7 @@ const numberClass = 'text-[2.375rem] leading-tight font-semibold tracking-[-0.03
             <XCard title="Recent payments">
                 <ul class="flex flex-col divide-y divide-border *:py-3 *:first:pt-0 *:last:pb-0">
                     <li v-for="payment in payments" :key="payment.name" class="flex items-center gap-3 text-sm">
-                        <span class="flex size-9.5 shrink-0 items-center justify-center rounded-md bg-muted"><component :is="payment.icon" class="size-4.5" :stroke-width="1.5" aria-hidden="true" /></span>
+                        <span class="flex size-9.5 shrink-0 items-center justify-center rounded-md bg-muted"><component :is="payment.icon" class="size-4.5" :stroke-width="1.5" :duotone="iconStyle === 'duotone'" aria-hidden="true" /></span>
                         <span class="flex min-w-0 flex-1 flex-col"><span class="truncate font-medium">{{ payment.name }}</span><span class="text-[0.8125rem] text-muted-foreground">{{ payment.when }}</span></span>
                         <span class="flex flex-col items-end"><span class="font-medium tabular-nums">{{ payment.amount }}</span><span :class="['text-xs', payment.ink]">{{ payment.status }}</span></span>
                     </li>
@@ -118,6 +121,7 @@ const numberClass = 'text-[2.375rem] leading-tight font-semibold tracking-[-0.03
                 </div>
             </XCard>
             <XCard title="Growth"><PreviewChart class="h-38" /></XCard>
+            <PreviewMenu :indicator="navIndicator" :reveal="themeReveal" />
         </div>
     </PreviewWall>
 </template>

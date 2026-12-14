@@ -9,10 +9,12 @@ import { publishedFile } from './merge';
 import { decodePreset, limits } from './preset';
 import { readConfig } from './project';
 import { items } from './registry';
-import { bases, bundledFonts, defaultTheme, densities, isHex, loaders, motions, presets, primaryTexts, styles, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
+import { bases, bundledFonts, defaultTheme, densities, iconStyles, isHex, loaders, motions, navIndicators, presets, primaryTexts, styles, themeReveals, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
 
-type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string; loader?: string; motion?: string };
-type Answers = Partial<ThemeOptions> & { loader?: string; motion?: string };
+type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string } & Extras;
+/** Settings for config.ts, not the theme. */
+type Extras = { loader?: string; motion?: string; iconStyle?: string; navIndicator?: string; themeReveal?: string };
+type Answers = Partial<ThemeOptions> & Extras;
 
 const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
 
@@ -97,20 +99,23 @@ function withTheme(command: Command): Command {
         .option('--radius <px>', 'corner radius', pixels('radius'))
         .addOption(new Option('--density <name>', 'spacing').choices(Object.keys(densities)))
         .addOption(new Option('--loader <name>', 'default button loader').choices(loaders))
-        .addOption(new Option('--motion <name>', 'how much components move').choices(motions));
+        .addOption(new Option('--motion <name>', 'how much components move').choices(motions))
+        .addOption(new Option('--icon-style <name>', 'bigger icons with lines only, or a soft fill').choices(iconStyles))
+        .addOption(new Option('--nav-indicator <name>', 'how the nav menu ties children to their parent').choices(navIndicators))
+        .addOption(new Option('--theme-reveal <name>', 'how the theme toggle brings in the new colours').choices(themeReveals));
 }
 
 const set = <T extends object>(values: T): Partial<T> => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<T>;
 
 /** A code fills in everything. What you typed yourself wins over it. */
-function readTheme({ preset: look, style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader, motion }: ThemeFlags): Answers {
+function readTheme({ preset: look, style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader, motion, iconStyle, navIndicator, themeReveal }: ThemeFlags): Answers {
     const design = look && decodePreset(look);
-    const typed = set({ style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader, motion });
+    const typed = set({ style, base, primary, primaryText, chart, font, headingFont, height, radius, density, loader, motion, iconStyle, navIndicator, themeReveal });
 
     return { ...(design ? { preset: 'neutral', ...design } : set({ preset: look as Preset | undefined })), ...(style ? styles[style] : {}), ...typed };
 }
 
-const complete = (answers: Answers) => ({ ...defaultTheme, ...answers, loader: answers.loader ?? 'dots', motion: answers.motion ?? motions[0], version });
+const complete = (answers: Answers) => ({ ...defaultTheme, ...answers, loader: answers.loader ?? 'dots', motion: answers.motion ?? motions[0], iconStyle: answers.iconStyle ?? iconStyles[0], navIndicator: answers.navIndicator ?? navIndicators[0], themeReveal: answers.themeReveal ?? themeReveals[0], version });
 
 async function askTheme(flags: Answers): Promise<Answers> {
     const answers = { ...flags };
@@ -153,6 +158,9 @@ async function askTheme(flags: Answers): Promise<Answers> {
     )) as Density;
     answers.loader ??= await ask(prompts.select({ message: 'Button loader', options: choices(loaders) }));
     answers.motion ??= await ask(prompts.select({ message: 'Motion (subtle is calm and quick, full is livelier, none keeps only short fades)', options: choices(motions) }));
+    answers.iconStyle ??= await ask(prompts.select({ message: 'Icon style (duotone adds a soft fill to the bigger icons)', options: choices(iconStyles) }));
+    answers.navIndicator ??= await ask(prompts.select({ message: 'Menu lines (how the nav menu ties children to their parent)', options: choices(navIndicators) }));
+    answers.themeReveal ??= await ask(prompts.select({ message: 'Theme reveal (how the theme toggle brings in the new colours)', options: choices(themeReveals) }));
 
     return answers;
 }

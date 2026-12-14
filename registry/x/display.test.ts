@@ -2,7 +2,8 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import axe from 'axe-core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, reactive, withDirectives } from 'vue';
+import { createSSRApp, defineComponent, h, reactive, withDirectives } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import type { Component } from 'vue';
 import { foldItems, labelTicks, niceTicks, seriesColors } from './chart/scale';
 import { xConfig } from './config';
@@ -753,6 +754,8 @@ describe('notifications', () => {
         store.set(sample);
         const list = show(XNotificationList, { props: { categories: [{ value: 'mention', label: 'Mentions' }] } });
 
+        // The times and day headings arrive once the list is in the browser.
+        await flushPromises();
         expect(list.findAll('article')).toHaveLength(3);
         expect(list.find('h3').text()).toBe('Yesterday');
         // Vue ignores events that seem older than their listener, so the clock runs again before any clicks.
@@ -771,6 +774,15 @@ describe('notifications', () => {
         await flushPromises();
         expect(list.emitted('readAll')).toHaveLength(1);
         expect(list.text()).not.toContain('Mark all as read');
+    });
+
+    it('leaves the times and day headings out on the server, so the page matches in any time zone', async () => {
+        store.set(sample);
+        const html = await renderToString(createSSRApp({ render: () => h(XNotificationList) }));
+
+        expect(html).toContain('Tunde Bello');
+        expect(html).not.toMatch(/ago|Yesterday|<h3/);
+        expect(html).toMatch(/<time datetime="2026-12-\d\dT[^"]+"><\/time>/);
     });
 
     it('has a compact list with a read button on each row, and a sound button', async () => {

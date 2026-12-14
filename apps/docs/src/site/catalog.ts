@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Compass, InputCursor, LayoutGrid, Messages, PanelRight, Rocket, Rows, Sparkles, Wand } from '@dunarc/icons';
+import { Bell, BookOpen, Compass, InputCursor, Layers, LayoutGrid, Messages, PanelRight, Rocket, Rows, Sparkles, Wand } from '@dunarc/icons';
 import type { Component } from 'vue';
 import registry from '../../../../registry/registry.json';
 import { installNames, installPath, installs } from '../docs/installs';
@@ -14,6 +14,7 @@ const icons: Record<string, Component> = {
     AI: Sparkles,
     'AI elements': Messages,
     Effects: Wand,
+    Backgrounds: Layers,
 };
 
 export const components = registry.items
@@ -44,7 +45,7 @@ export const guidePages = [
 export const menu = [
     { title: 'Start', icon: Rocket, pages: [{ title: 'Get started', href: '/docs' }, ...installNames.map((name) => ({ title: installs[name], href: installPath(name) }))] },
     { title: 'Guides', icon: BookOpen, pages: guidePages },
-    ...['Overlays', 'Navigation', 'Form fields', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Effects', 'Layout and type'].map((title) => ({
+    ...['Overlays', 'Navigation', 'Form fields', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Effects', 'Backgrounds', 'Layout and type'].map((title) => ({
         title,
         icon: icons[title]!,
         pages: inGroup(title).map((component) => ({ title: component.title, href: component.href })),
@@ -52,4 +53,4 @@ export const menu = [
 ];
 
 /** The groups as they appear on the components page. */
-export const sections = ['Overlays', 'Form fields', 'Navigation', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Effects', 'Layout and type'].map((title) => ({ ...categories.find((category) => category.title === title)!, components: inGroup(title) }));
+export const sections = ['Overlays', 'Form fields', 'Navigation', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Effects', 'Backgrounds', 'Layout and type'].map((title) => ({ ...categories.find((category) => category.title === title)!, components: inGroup(title) }));

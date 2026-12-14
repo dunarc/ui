@@ -58,12 +58,18 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `confirmPopup` | `confirmLabel`, `cancelLabel`, `side`, `align` |
 | `datePicker` | `hourCycle`, `minuteStep` |
 | `dialog` | `size` |
+| `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
 | `emptyState` | `iconVariant`, `pattern` |
 | `filePicker` | `title`, `maxSize` |
+| `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade` |
+| `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade` |
+| `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade` |
 | `hoverCard` | `side`, `align`, `delay` |
+| `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade` |
 | `imageMarkup` | `size` |
+| `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
 | `mediaLibrary` | `perPage`, `maxSize`, `ratios`, also for the chooser, and `columns` for the page's grid |
@@ -72,10 +78,14 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `password` | `requirements`, which is `list`, `popover` or `none` |
 | `popover` | `side`, `align` |
 | `progress` | `size` |
+| `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade` |
 | `select` | `placeholder` |
 | `separator` | `variant` |
 | `slider` | `showValue` |
+| `starfield` | `speed`, `parallax`, `opacity`, `fade` |
+| `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade` |
 | `statusBadge` | `scheme`, `size` |
+| `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade` |
 | `tabs` | `variant` |
 | `textarea` | `rows` |
 | `themeToggle` | `reveal`, which is `circle`, `slide`, `fade` or `none` |

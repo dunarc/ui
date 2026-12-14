@@ -57,3 +57,32 @@ test('the theme toggle ends on the chosen theme after its reveal', async ({ page
     await expect(html).toHaveClass(dark ? /^(?!.*\bdark\b)/ : /\bdark\b/);
     await expect(html).not.toHaveAttribute('data-theme-reveal');
 });
+
+test('a canvas background moves, and stands still with reduced motion', async ({ page }) => {
+    const picture = () => page.locator('article .x-flicker-grid canvas').first().evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+
+    await openMoving(page, 'flicker-grid');
+    const first = await picture();
+
+    await expect.poll(picture).not.toBe(first);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload({ waitUntil: 'networkidle' });
+    const still = await picture();
+
+    await page.waitForTimeout(600);
+    expect(await picture()).toBe(still);
+});
+
+test('a hover grid lights the square under the pointer, even over the heading on top', async ({ page }) => {
+    await openMoving(page, 'hover-grid');
+
+    const heading = page.locator('article section h2').first();
+
+    await heading.scrollIntoViewIfNeeded();
+    const box = (await heading.boundingBox())!;
+
+    await page.mouse.move(box.x + 4, box.y + box.height / 2);
+    await page.mouse.move(box.x + 10, box.y + box.height / 2, { steps: 3 });
+    await expect(page.locator('article .x-hover-grid .x-hover-grid-lit').first()).toBeAttached();
+});

@@ -4,6 +4,12 @@ export const densities = { comfortable: 1, compact: 0.75 } as const;
 export const loaders = ['dots', 'ring', 'spokes', 'bars', 'pulse', 'bounce'] as const;
 /** How much the components move. The first is the default. */
 export const motions = ['subtle', 'full', 'none'] as const;
+/** The bigger icons: lines only, or with a soft fill. The first is the default. */
+export const iconStyles = ['line', 'duotone'] as const;
+/** How the nav menu ties children to their parent. The first is the default. */
+export const navIndicators = ['line', 'dots', 'curve', 'arrow', 'hook'] as const;
+/** How the theme toggle brings in the new colours. The first is the default. */
+export const themeReveals = ['circle', 'slide', 'fade', 'none'] as const;
 
 /** Fonts installed for you. Any other name is used as-is, and the project loads it. */
 export const bundledFonts = {

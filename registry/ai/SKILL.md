@@ -27,7 +27,7 @@ import { XButton } from '@/components/x/button';
 - **Sizes follow the theme.** Use `h-control`, `h-control-sm`, `px-control-x`, `size-control-icon` for an icon inside a control, `rounded-lg` and `rounded-card`. Never hard-code a control height such as `h-12`.
 - **Brand changes** go in `{{theme}}`, never in a component. The app name, logo, country, currency and backdrop blur are in `{{components}}/config.ts`. So are default props for a whole project, such as `components: { drawer: { floating: false } }`. `{{components}}/lib/define-config.ts` lists them all.
 - **Mobile first.** Every screen works at 360px wide, then grows with `sm:`, `md:` and `lg:`.
-- **Motion** follows `motion` in `{{components}}/config.ts`: `subtle`, `full` or `none`. For your own transitions, use its properties instead of fixed numbers, such as `duration-(--x-motion-duration) ease-motion` or `ease-spring duration-(--x-motion-spring-duration)`, so they turn down with the setting and with reduced motion. Effects such as `reveal`, `shine-border` or `confetti` are opt-in: add them only where the user asks for them, never across a whole app.
+- **Motion** follows `motion` in `{{components}}/config.ts`: `subtle`, `full` or `none`. For your own transitions, use its properties instead of fixed numbers, such as `duration-(--x-motion-duration) ease-motion` or `ease-spring duration-(--x-motion-spring-duration)`, so they turn down with the setting and with reduced motion. Effects such as `reveal`, `shine-border` or `confetti`, and backgrounds such as `dot-grid` or `starfield`, are opt-in: add them only where the user asks for them, never across a whole app.
 - **Dark mode** comes from the tokens. If you need a `dark:` class, you are probably missing a token.
 - **Icons** are from `@dunarc/icons`, the project's own pack, for example `import { Bell } from '@dunarc/icons'` and `<Bell class="size-5" />`. Leave the colour alone so it follows the text colour. The stroke width is 1.5; if `icons.strokeWidth` in `{{components}}/config.ts` sets another width, pass the same value with `:stroke-width` so page icons match the components. If config.ts has `icons: { set: lucide }`, the project uses Lucide instead: import page icons from `@lucide/vue` then. Inside components, never import an icon directly: use `<XIcon name="close" />` from `{{components}}/lib/XIcon.vue`, which follows the icon map in config.ts.
 
@@ -67,6 +67,11 @@ import { XButton } from '@/components/x/button';
 | Drawing on a screenshot or photo before sending it | `image-markup`. The chat prompt already opens pictures with it |
 | What a command prints while it runs, such as a deploy, a backup or tests | `terminal`, with Laravel's `response()->stream` and `useStream`. For commands people copy, `code-block` with `terminal` |
 | Several steps in order | `wizard` |
+| Links in a side menu, as deep as needed | `nav-menu`. The `sidebar` already uses it |
+| Folders and files, or rows inside other rows | `tree-view` |
+| Every file the app keeps, with uploads, details and cropping | `media-library`. Its `XMediaChooser` opens the same library in a dialog for picking files |
+| Showing people around a page step by step, or a tip beside one element | `tour`, with `XTourHint` for tips |
+| A pattern or moving layer behind a section of a landing page | A background: `dot-grid`, `line-grid`, `stripes`, `pulse-grid`, `horizon-grid`, `hover-grid`, `flicker-grid`, `star-swarm`, `starfield` or `glyph-field`. Put it inside a `relative isolate overflow-hidden` section, and keep text on top readable |
 | A few words on hover | `v-tooltip` from `tooltip`, never `title` |
 | Amounts, dates and statuses | `money`, `date-time`, `status-badge` |
 

@@ -1,7 +1,13 @@
-import { bases, bundledFonts, defaultTheme, loaders, motions, primaryTexts, styles, type Base, type Style, type ThemeOptions } from './theme';
+import { bases, bundledFonts, defaultTheme, iconStyles, loaders, motions, navIndicators, primaryTexts, styles, themeReveals, type Base, type Style, type ThemeOptions } from './theme';
 
 /** Everything the Create page can set. */
-export type Design = Omit<ThemeOptions, 'preset'> & { loader: (typeof loaders)[number]; motion: (typeof motions)[number] };
+export type Design = Omit<ThemeOptions, 'preset'> & {
+    loader: (typeof loaders)[number];
+    motion: (typeof motions)[number];
+    iconStyle: (typeof iconStyles)[number];
+    navIndicator: (typeof navIndicators)[number];
+    themeReveal: (typeof themeReveals)[number];
+};
 
 /** The ready colours. A code holds their place in this list, so add new ones at the end. */
 export const colors = {
@@ -24,7 +30,7 @@ export const colors = {
     rose: '#e11d48',
 } as const;
 
-// A code stores places in these lists too. Adding at the end of `styles`, `bases`, `loaders`, `primaryTexts`, `motions` and `bundledFonts` keeps old codes working.
+// A code stores places in these lists too. Adding at the end of `styles`, `bases`, `loaders`, `primaryTexts`, `motions`, `iconStyles`, `navIndicators`, `themeReveals` and `bundledFonts` keeps old codes working.
 const styleNames = Object.keys(styles) as Style[];
 const baseNames = Object.keys(bases) as Base[];
 const fontNames = ['system', ...Object.keys(bundledFonts)];
@@ -42,10 +48,12 @@ const DESIGN_LENGTH = 8;
 const COLOR_LENGTH = 5;
 
 /**
- * Motion came later and the design number is full, so it is one letter after the colours, left out for the default.
- * Colours are 5 letters each, so a length that is one over tells the letter is there, and older codes stay the same.
+ * Motion, icon style, menu lines and theme reveal came later and the design number is full, so they share a number after the colours.
+ * It is left out when all four are the defaults, one letter while it fits and two after that. Colours are 5 letters each,
+ * so the length past them tells how many letters it has. A code from before keeps its meaning: one letter was the motion alone.
  */
-const hasMotionLetter = (rest: string): boolean => rest.length % COLOR_LENGTH === 1;
+const extras = [motions, iconStyles, themeReveals, navIndicators] as const;
+const extrasLength = (rest: string): number => rest.length % COLOR_LENGTH;
 
 function write(value: number, length: number): string {
     return Array.from({ length }, (_, index) => letters[Math.floor(value / letters.length ** index) % letters.length]).join('');
@@ -62,7 +70,7 @@ function fullHex(color: string): string {
 }
 
 /** The whole design as one short code, such as a5kQ2mXbT. */
-export function encodePreset({ primary, chart, motion, ...design }: Design): string {
+export function encodePreset({ primary, chart, motion, iconStyle, navIndicator, themeReveal, ...design }: Design): string {
     const picked = [primary, chart].map((color) => color && fullHex(color));
     const values = [
         design.height - limits.height[0],
@@ -78,9 +86,11 @@ export function encodePreset({ primary, chart, motion, ...design }: Design): str
     ];
     const own = picked.filter((color) => placeOf(color) === OWN).map((color) => write(Number.parseInt(color!.slice(1), 16), COLOR_LENGTH));
 
-    const motionLetter = motion && motion !== motions[0] ? letters[motions.indexOf(motion)] : '';
+    const picks = [motion, iconStyle, themeReveal, navIndicator];
+    const extra = extras.reduceRight((total, list, index) => total * list.length + Math.max(0, (list as readonly string[]).indexOf(picks[index] ?? list[0])), 0);
+    const tail = extra === 0 ? '' : write(extra, extra < letters.length ? 1 : 2);
 
-    return VERSION + write(values.reduce((total, value, index) => total * sizes[index]! + value, 0), DESIGN_LENGTH) + own.join('') + motionLetter;
+    return VERSION + write(values.reduce((total, value, index) => total * sizes[index]! + value, 0), DESIGN_LENGTH) + own.join('') + tail;
 }
 
 /** Undefined when the code is wrong. */
@@ -99,9 +109,18 @@ export function decodePreset(code: string): Design | undefined {
 
     const [height, radius, style, base, primary, chart, font, headingFont, compact, loader, primaryText] = values as [number, number, number, number, number, number, number, number, number, number, number];
     let own = code.slice(1 + DESIGN_LENGTH);
-    const motion = hasMotionLetter(own) ? motions[letters.indexOf(own.at(-1)!)] : motions[0];
+    const tail = extrasLength(own);
+    let extra = tail ? read(own.slice(-tail)) : 0;
 
-    own = hasMotionLetter(own) ? own.slice(0, -1) : own;
+    own = tail ? own.slice(0, -tail) : own;
+
+    const [motion, iconStyle, themeReveal, navIndicator] = extras.map((list) => {
+        const value = list[extra % list.length];
+
+        extra = Math.floor(extra / list.length);
+
+        return value;
+    }) as [Design['motion'], Design['iconStyle'], Design['themeReveal'], Design['navIndicator']];
 
     const colorAt = (place: number): string | undefined => {
         if (place !== OWN) {
@@ -127,13 +146,16 @@ export function decodePreset(code: string): Design | undefined {
         density: compact ? 'compact' : 'comfortable',
         loader: loaders[loader],
         motion,
+        iconStyle,
+        navIndicator,
+        themeReveal,
     } as Design;
 
     // Writing it again catches a wrong length, and a place past the end of a list.
-    return design.style && design.base && design.font && design.loader && design.motion && design.primaryText && radius <= limits.radius[1] && design.height <= limits.height[1] && encodePreset(design) === code ? design : undefined;
+    return design.style && design.base && design.font && design.loader && tail < 3 && extra === 0 && design.primaryText && radius <= limits.radius[1] && design.height <= limits.height[1] && encodePreset(design) === code ? design : undefined;
 }
 
 /** Smallest and largest, in pixels. */
 export const limits = { height: [28, 72], radius: [0, 32] } as const;
 
-export const defaultDesign: Design = { style: defaultTheme.style, base: defaultTheme.base, primaryText: defaultTheme.primaryText, font: defaultTheme.font, ...styles[defaultTheme.style], loader: 'dots', motion: 'subtle' };
+export const defaultDesign: Design = { style: defaultTheme.style, base: defaultTheme.base, primaryText: defaultTheme.primaryText, font: defaultTheme.font, ...styles[defaultTheme.style], loader: 'dots', motion: 'subtle', iconStyle: 'line', navIndicator: 'line', themeReveal: 'circle' };

@@ -20,8 +20,11 @@ const props = withDefaults(
          * Detailed is also the card alert.
          */
         variant?: 'detailed' | 'compact' | 'minimal' | 'pill' | 'accent';
-        /** Updated by the list every minute, so the times move on. */
-        now?: Date;
+        /**
+         * Updated by the list every minute, so the times move on. null leaves the time out until the list is in the browser,
+         * so a page rendered on the server matches, whatever the time and time zone there.
+         */
+        now?: Date | null;
         /** Shows a close button in place of the unread dot, as on a live alert. */
         dismissible?: boolean;
         class?: HTMLAttributes['class'];
@@ -42,7 +45,7 @@ const emit = defineEmits<{
 const titleParts = computed(() => props.notification.title.split('**').map((text, index) => ({ text, bold: index % 2 === 1 })));
 
 const isoTime = computed(() => toDate(props.notification.createdAt).toISOString());
-const time = computed(() => (props.variant === 'detailed' ? timeAgo : shortTimeAgo)(props.notification.createdAt, props.now));
+const time = computed(() => (props.now === null ? '' : (props.variant === 'detailed' ? timeAgo : shortTimeAgo)(props.notification.createdAt, props.now)));
 
 /** Only the first primary action stands out, so one choice is clear. */
 const firstPrimary = computed(() => props.notification.actions?.findIndex((action) => action.primary) ?? -1);

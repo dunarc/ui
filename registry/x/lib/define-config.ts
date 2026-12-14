@@ -1,4 +1,5 @@
 import type { Component } from 'vue';
+import type { XBackgroundFade } from './background';
 import type { XIconSet } from './icons';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
@@ -18,6 +19,18 @@ export type XComponentDefaults = {
     confirmPopup?: { confirmLabel?: string; cancelLabel?: string; side?: Side; align?: Align };
     datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number; /** Months shown side by side for a range on wide screens. */ months?: 1 | 2 };
     dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' };
+    dotGrid?: {
+        /** Space between the dots, in pixels. */
+        gap?: number;
+        /** Radius of each dot, in pixels. */
+        size?: number;
+        /** How strong the dots are, from 0 to 1. */
+        opacity?: number;
+        /** Some dots near the middle glow and slowly breathe. */
+        glow?: boolean;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
     emptyState?: {
@@ -26,8 +39,70 @@ export type XComponentDefaults = {
         pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
     };
     filePicker?: { title?: string; /** Largest file, in megabytes. */ maxSize?: number };
+    flickerGrid?: {
+        /** The width and height of each square, in pixels. */
+        size?: number;
+        /** Space between the squares, in pixels. */
+        gap?: number;
+        /** The share of squares that change each second, from 0 to 1. */
+        chance?: number;
+        /** The brightest a square gets, from 0 to 1. */
+        opacity?: number;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
+    glyphField?: {
+        /** The size of the characters, in pixels. */
+        fontSize?: number;
+        /** The characters to pick from. */
+        characters?: string;
+        /** The colour of the characters, any CSS colour such as 'var(--primary)'. By default the text colour. */
+        glow?: string;
+        /** How much of the field shows where no light falls, from 0 to 1. */
+        dim?: number;
+        /** The pointer leaves a trail of light, and a click sends a ring out. */
+        interactive?: boolean;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
+    horizonGrid?: {
+        /** How far the grid is tilted back, in degrees. Higher lies flatter. */
+        angle?: number;
+        /** The width and height of each square, in pixels, before the tilt. */
+        size?: number;
+        /** How strong the lines are, from 0 to 1. */
+        opacity?: number;
+        /** Seconds for the grid to roll one square towards you. */
+        speed?: number;
+        /** Where it stays visible, besides the fade into the horizon it always has. */
+        fade?: XBackgroundFade;
+    };
     hoverCard?: { side?: Side; align?: Align; /** Milliseconds. */ delay?: number };
+    hoverGrid?: {
+        /** The width and height of each square, in pixels. */
+        size?: number;
+        /** Milliseconds a square takes to fade after the pointer leaves it. */
+        trail?: number;
+        /** How strong the lines are, from 0 to 1. */
+        opacity?: number;
+        /** How strong the square under the pointer is, from 0 to 1. */
+        squareOpacity?: number;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
+    lineGrid?: {
+        /** The width and height of each square, in pixels. */
+        size?: number;
+        /** Squares to fill in, as [column, row] counted from 0 at the top left. */
+        squares?: [number, number][];
+        /** Dashed lines. true gives short dashes, or pass your own, such as '4 2'. */
+        dashed?: boolean | string;
+        /** How strong the lines are, from 0 to 1. Filled squares are half as strong. */
+        opacity?: number;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
     /** Also the spinner inside buttons. */
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
     maskInput?: { /** Stands for each character still to type. */ slotChar?: string; /** Empties a half-filled field. */ clearIncomplete?: boolean };
@@ -65,10 +140,74 @@ export type XComponentDefaults = {
     password?: { /** Where the rules for a new password show. */ requirements?: 'list' | 'popover' | 'none' };
     popover?: { side?: Side; align?: Align };
     progress?: { size?: 'sm' | 'md' };
+    pulseGrid?: {
+        /** The width and height of each square, in pixels. */
+        size?: number;
+        /** How many squares are lit at a time. */
+        count?: number;
+        /** Seconds a square takes to light up and fade again. */
+        duration?: number;
+        /** Seconds before a square lights up again somewhere else. */
+        pause?: number;
+        /** How strong the lines are, from 0 to 1. */
+        opacity?: number;
+        /** How strong a lit square gets, from 0 to 1. */
+        squareOpacity?: number;
+        /** Dashed lines. true gives short dashes, or pass your own, such as '4 2'. */
+        dashed?: boolean | string;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
     select?: { placeholder?: string };
     separator?: { variant?: 'solid' | 'dashed' | 'dotted' };
     slider?: { /** Writes the value opposite the label. */ showValue?: boolean };
+    starfield?: {
+        /** Seconds for the nearest stars to rise across the sky once. The others take two and three times as long. */
+        speed?: number;
+        /** How far the sky shifts away from the pointer, per pixel the pointer moves. 0 turns it off. */
+        parallax?: number;
+        /** How strong the stars are, from 0 to 1. */
+        opacity?: number;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
+    starSwarm?: {
+        /** How many stars. */
+        count?: number;
+        /** The largest star's extra radius, in pixels. Each is 1 pixel plus up to this. */
+        size?: number;
+        /** How strong the stars are, from 0 to 1. */
+        opacity?: number;
+        /** How far a star's glow spreads near the pointer, in pixels. */
+        glow?: number;
+        /** How fast the stars drift, in pixels per sixtieth of a second. */
+        speed?: number;
+        /** How close to the pointer a star feels it, in pixels. */
+        reach?: number;
+        /** attract pulls stars to the pointer, repel pushes them away. */
+        pull?: 'attract' | 'repel';
+        /** How strongly the pointer pulls or pushes. */
+        strength?: number;
+        /** What stars do when they touch: pass through, bounce apart, or merge into a bigger star. */
+        collide?: 'none' | 'bounce' | 'merge';
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
+    stripes?: {
+        /** Space between the lines, in pixels. */
+        gap?: number;
+        /** left leans the lines like \, right like /. */
+        direction?: 'left' | 'right';
+        /** Dashed lines. true gives long dashes, or pass your own, such as '8 4'. */
+        dashed?: boolean | string;
+        /** How strong the lines are, from 0 to 1. */
+        opacity?: number;
+        /** Line thickness, in pixels. */
+        width?: number;
+        /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
+        fade?: XBackgroundFade;
+    };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
     textarea?: { rows?: number };
     themeToggle?: { /** How the new colours arrive: spreading from the button, sliding in from the left, fading, or at once. */ reveal?: 'circle' | 'slide' | 'fade' | 'none' };

@@ -39,7 +39,7 @@ const own = computed({ get: () => String(value.value), set: (color) => (value.va
 
         <RadioGroupRoot v-else v-model="value" :disabled="needsBrand" :aria-label="titles[setting]" class="flex min-h-0 flex-col overflow-y-auto overscroll-contain">
             <RadioGroupItem v-for="choice in choices[setting]" :key="choice.label" v-slot="{ checked }" :value="choice.value" :class="cn('flex min-h-10 shrink-0 items-center gap-3 rounded-[0.875rem] px-2.5 py-1 text-start text-sm transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 data-[state=checked]:bg-muted max-md:min-h-11', focusClass, 'focus-visible:-outline-offset-2')">
-                <DesignVisual v-if="!isFont" :setting="setting" :value="choice.value" :brand="design.primary" :radius="setting === 'style' ? styles[choice.value as Style].radius : undefined" />
+                <DesignVisual v-if="!isFont" :setting="setting" :value="choice.value" :brand="design.primary" :radius="setting === 'style' ? styles[choice.value as Style].radius : undefined" :large="setting === 'navIndicator'" />
                 <span class="flex min-w-0 flex-1 flex-col">
                     <span class="font-medium" :style="isFont && choice.value ? { fontFamily: fontFamily(String(choice.value)), fontSize: '0.9375rem' } : {}">{{ choice.label }}</span>
                     <span v-if="choice.text" class="text-xs text-muted-foreground">{{ choice.text }}</span>

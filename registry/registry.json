@@ -4,7 +4,7 @@
             "name": "core",
             "description": "Class merging, shared control styles, icons and project defaults. Added by init.",
             "category": "Core",
-            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/highlight.ts", "lib/media.ts", "lib/motion.ts", "lib/overlay.ts", "lib/tone.ts", "lib/icons.ts", "lib/XHighlight.vue", "lib/XIcon.vue"],
+            "files": ["lib/utils.ts", "lib/confirm.ts", "lib/control.ts", "lib/define-config.ts", "lib/format-input.ts", "lib/highlight.ts", "lib/media.ts", "lib/motion.ts", "lib/overlay.ts", "lib/tone.ts", "lib/background.ts", "lib/icons.ts", "lib/XHighlight.vue", "lib/XIcon.vue"],
             "dependencies": {"clsx": "^2.1.1", "tailwind-merge": "^3.2.0", "@dunarc/icons": "^0.1.0"},
             "requires": []
         },
@@ -402,6 +402,14 @@
             "requires": ["button"]
         },
         {
+            "name": "dot-grid",
+            "description": "Dots in an even grid behind a section, with an optional soft glow.",
+            "category": "Backgrounds",
+            "files": ["dot-grid/XDotGrid.vue", "dot-grid/index.ts", "dot-grid/dot-grid.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "drawer",
             "description": "Panel that slides in from the side.",
             "category": "Overlays",
@@ -450,6 +458,14 @@
             "requires": ["button", "field", "loaders", "progress"]
         },
         {
+            "name": "flicker-grid",
+            "description": "Small squares that flicker on and off, drawn on a canvas.",
+            "category": "Backgrounds",
+            "files": ["flicker-grid/XFlickerGrid.vue", "flicker-grid/index.ts", "flicker-grid/flicker-grid.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "form",
             "description": "Forms with Zod validation, with or without Inertia.",
             "category": "Form fields",
@@ -474,6 +490,14 @@
             "requires": []
         },
         {
+            "name": "glyph-field",
+            "description": "A field of characters lit by drifting glows and the pointer.",
+            "category": "Backgrounds",
+            "files": ["glyph-field/XGlyphField.vue", "glyph-field/index.ts", "glyph-field/glyph-field.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "grid-container",
             "description": "Equal columns that stack on phones.",
             "category": "Layout and type",
@@ -490,11 +514,27 @@
             "requires": []
         },
         {
+            "name": "horizon-grid",
+            "description": "A grid floor that runs off to the horizon and moves toward you.",
+            "category": "Backgrounds",
+            "files": ["horizon-grid/XHorizonGrid.vue", "horizon-grid/index.ts", "horizon-grid/horizon-grid.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "hover-card",
             "description": "Preview that appears on hover.",
             "category": "Overlays",
             "files": ["hover-card/XHoverCard.vue", "hover-card/index.ts", "hover-card/hover-card.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": []
+        },
+        {
+            "name": "hover-grid",
+            "description": "Grid squares that light up under the pointer and fade behind it.",
+            "category": "Backgrounds",
+            "files": ["hover-grid/XHoverGrid.vue", "hover-grid/index.ts", "hover-grid/hover-grid.md"],
+            "dependencies": {},
             "requires": []
         },
         {
@@ -544,6 +584,14 @@
             "files": ["kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
             "dependencies": {},
             "requires": ["number-ticker", "skeleton"]
+        },
+        {
+            "name": "line-grid",
+            "description": "Square grid lines behind a section, with squares you can fill.",
+            "category": "Backgrounds",
+            "files": ["line-grid/XLineGrid.vue", "line-grid/index.ts", "line-grid/line-grid.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "link",
@@ -725,6 +773,14 @@
             "requires": []
         },
         {
+            "name": "pulse-grid",
+            "description": "Grid lines with squares that light up and fade in turn.",
+            "category": "Backgrounds",
+            "files": ["pulse-grid/XPulseGrid.vue", "pulse-grid/index.ts", "pulse-grid/pulse-grid.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "radio-cards",
             "description": "Radio options as cards with descriptions and icons.",
             "category": "Form fields",
@@ -853,6 +909,22 @@
             "requires": []
         },
         {
+            "name": "star-swarm",
+            "description": "Glowing specks that drift and gather around the pointer.",
+            "category": "Backgrounds",
+            "files": ["star-swarm/XStarSwarm.vue", "star-swarm/index.ts", "star-swarm/star-swarm.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "starfield",
+            "description": "Layers of stars that rise slowly and shift with the pointer.",
+            "category": "Backgrounds",
+            "files": ["starfield/XStarfield.vue", "starfield/index.ts", "starfield/starfield.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
             "name": "status-badge",
             "description": "Status of a record, with an icon and colour.",
             "category": "Feedback and status",
@@ -860,6 +932,14 @@
             "dependencies": {},
             "requires": [],
             "laravel": {"files": ["app/Enums/Concerns/DisplaysStatus.php", "app/Enums/StatusColour.php"], "composer": {}}
+        },
+        {
+            "name": "stripes",
+            "description": "Thin diagonal stripes behind a section.",
+            "category": "Backgrounds",
+            "files": ["stripes/XStripes.vue", "stripes/index.ts", "stripes/stripes.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "switch",

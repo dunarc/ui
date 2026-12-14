@@ -1,9 +1,9 @@
 import type { Template } from '../../../../packages/cli/src/create';
 import { colors, encodePreset, limits as allowed, type Design } from '../../../../packages/cli/src/preset';
-import { bases, bundledFonts, contrast, loaders, motions, styles, textOn, type Base, type Style } from '../../../../packages/cli/src/theme';
+import { bases, bundledFonts, contrast, iconStyles, loaders, motions, navIndicators, styles, textOn, themeReveals, type Base, type Style } from '../../../../packages/cli/src/theme';
 
 /** The rows of the panel, in order. Each group is one card. */
-export const groups = [['style'], ['base', 'primary', 'primaryText', 'chart'], ['headingFont', 'font'], ['radius', 'height', 'density', 'loader', 'motion']] as const;
+export const groups = [['style'], ['base', 'primary', 'primaryText', 'chart'], ['headingFont', 'font'], ['radius', 'height', 'density', 'loader', 'iconStyle'], ['navIndicator', 'motion', 'themeReveal']] as const;
 
 export type Setting = (typeof groups)[number][number];
 
@@ -21,11 +21,14 @@ export const titles: Record<Setting, string> = {
     height: 'Control height',
     density: 'Spacing',
     loader: 'Loader',
+    iconStyle: 'Icons',
+    navIndicator: 'Menu lines',
     motion: 'Motion',
+    themeReveal: 'Theme reveal',
 };
 
 /** How the page opens. */
-export const startDesign: Design = { style: 'dune', base: 'neutral', primaryText: 'auto', chart: colors.orange, font: 'geist', ...styles.dune, loader: 'dots', motion: 'subtle' };
+export const startDesign: Design = { style: 'dune', base: 'neutral', primaryText: 'auto', chart: colors.orange, font: 'geist', ...styles.dune, loader: 'dots', motion: 'subtle', iconStyle: 'line', navIndicator: 'line', themeReveal: 'circle' };
 
 /** Where the exact sliders end. Larger sizes look broken, so only the command line takes them. */
 export const limits = { radius: [allowed.radius[0], 28], height: [36, 60] } as const;
@@ -50,6 +53,26 @@ const motionText: Record<(typeof motions)[number], string> = {
     none: 'Only short fades',
 };
 
+const iconText: Record<(typeof iconStyles)[number], string> = {
+    line: 'Lines only',
+    duotone: 'A soft fill in the bigger icons',
+};
+
+const indicatorText: Record<(typeof navIndicators)[number], string> = {
+    line: 'A line beside the children',
+    dots: 'A dot beside each child',
+    curve: 'A curved branch to each child',
+    arrow: 'An arrow to each child',
+    hook: 'A hooked arrow to this page',
+};
+
+const revealText: Record<(typeof themeReveals)[number], string> = {
+    circle: 'Spreads from the toggle',
+    slide: 'Slides in from the left',
+    fade: 'Fades in',
+    none: 'Changes at once',
+};
+
 const fonts: Choice[] = [...Object.entries(bundledFonts).map(([value, label]) => ({ value, label })), { value: 'system', label: 'System' }].sort((a, b) => Number(b.value === 'geist') - Number(a.value === 'geist'));
 const swatches: Choice[] = Object.entries(colors).map(([name, value]) => ({ value, label: named(name) }));
 
@@ -66,7 +89,10 @@ export const choices: Record<Setting, Choice[]> = {
     height: sizes({ Small: 36, Medium: 44, Large: 48, 'Extra large': 56 }),
     density: names(['comfortable', 'compact']),
     loader: names(loaders),
+    iconStyle: names(iconStyles).map((choice) => ({ ...choice, text: iconText[choice.value as (typeof iconStyles)[number]] })),
+    navIndicator: names(navIndicators).map((choice) => ({ ...choice, text: indicatorText[choice.value as (typeof navIndicators)[number]] })),
     motion: names(motions).map((choice) => ({ ...choice, text: motionText[choice.value as (typeof motions)[number]] })),
+    themeReveal: names(themeReveals).map((choice) => ({ ...choice, text: revealText[choice.value as (typeof themeReveals)[number]] })),
 };
 
 /** The current choice in words. */
@@ -108,8 +134,11 @@ export function shuffled(design: Design, locked: ReadonlySet<Setting>): Design {
         // Long text in a serif or code font is hard to read in an app.
         font: String(pick(fonts.filter(({ value }) => !['lora', 'playfair-display', 'geist-mono', 'system'].includes(String(value)))).value),
         loader: pick(loaders),
-        // How much things move is a choice about the app, not its look, so it stays.
+        iconStyle: pick(iconStyles),
+        navIndicator: pick(navIndicators),
+        // How much things move is a choice about the app, not its look, so it stays, and so does the theme reveal.
         motion: design.motion,
+        themeReveal: design.themeReveal,
     };
 
     return checked({ ...random, ...Object.fromEntries([...locked].map((setting) => [setting, design[setting]])) });
