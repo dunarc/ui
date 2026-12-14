@@ -2,9 +2,9 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
-## Unreleased
+## 0.4.0
 
-The components move now, and how much is one setting.
+The components move now, and how much is one setting. Also new: Nav menu, Tree view, Media library, Tour and ten backgrounds for landing pages.
 
 ### New
 
