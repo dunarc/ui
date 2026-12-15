@@ -2,7 +2,7 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
-## Unreleased
+## 0.5.0
 
 Coding agents can now look up the components while they work, through an MCP server.
 
