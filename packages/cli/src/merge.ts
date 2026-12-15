@@ -35,7 +35,8 @@ const downloads = new Map<string, string | undefined>();
 /** Downloads a published version once. Undefined when that is not possible, such as offline. */
 function download(spec: string): string | undefined {
     const cwd = mkdtempSync(join(tmpdir(), `${NAME}-`));
-    const options = { cwd, encoding: 'utf8', shell: process.platform === 'win32' } as const;
+    // The time limit keeps a slow network from hanging the command, or the MCP server.
+    const options = { cwd, encoding: 'utf8', shell: process.platform === 'win32', timeout: 60_000 } as const;
 
     process.on('exit', () => rmSync(cwd, { recursive: true, force: true }));
 

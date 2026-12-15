@@ -49,6 +49,14 @@ Some tools look for a file of their own first. If your project already has a `CL
 | Claude Code | Through `AGENTS.md`, or `CLAUDE.md` if you have one |
 | Any other tool | Through `AGENTS.md` |
 
+## MCP server
+
+The skill tells your AI tool how to use the components once they're in your project. The [MCP server](/docs/mcp) also lets it search every component, read the guide of one you haven't added yet, and find icons.
+
+```bash
+npx dunarc@latest mcp init
+```
+
 ## Add your own rules
 
 Write rules for your project in `AGENTS.md`, above or below the DunarcUI note. Updates only touch the note itself.

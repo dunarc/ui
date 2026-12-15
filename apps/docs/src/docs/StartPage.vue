@@ -93,6 +93,6 @@ usePageHead({
             <h2 id="what-you-now-have" :class="sectionTitle">What you now have</h2>
             <XCode filename="Your project" lang="bash" :line-numbers="false" :code="projectFiles(template)" />
         </template>
-        <p class="leading-relaxed text-muted-foreground">Every file it adds is yours to edit. See <XLink underline href="/components" class="text-foreground">every component</XLink>, or read about <XLink underline href="/docs/themes" class="text-foreground">themes</XLink>.</p>
+        <p class="leading-relaxed text-muted-foreground">Every file it adds is yours to edit. See <XLink underline href="/components" class="text-foreground">every component</XLink>, or read about <XLink underline href="/docs/themes" class="text-foreground">themes</XLink>. If you work with a coding agent, set up the <XLink underline href="/docs/mcp" class="text-foreground">MCP server</XLink> too.</p>
     </DocsPage>
 </template>

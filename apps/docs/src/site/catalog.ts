@@ -38,6 +38,7 @@ export const guidePages = [
     { title: 'Icons', href: '/docs/icons' },
     { title: 'Forms and validation', href: '/docs/forms' },
     { title: 'AI skills', href: '/docs/skills' },
+    { title: 'MCP server', href: '/docs/mcp' },
     { title: 'Updating', href: '/docs/updating' },
 ];
 

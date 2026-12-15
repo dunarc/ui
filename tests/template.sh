@@ -12,6 +12,10 @@ cd "$folder"
 node "$cli" create demo "--$template" --all </dev/null
 cd demo
 
+# Coding agents can be set up, and the MCP server starts and offers its tools.
+node "$cli" mcp init --client claude cursor vscode codex </dev/null
+(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"template","version":"1"}}}' '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'; sleep 3) | node "$cli" mcp | grep search_components >/dev/null
+
 # A page only includes the components it uses, so this one uses them all.
 use_all() {
     echo "const all = import.meta.glob('$1/components/x/*/index.ts', { eager: true }); if (Object.keys(all).length < 50) throw new Error('Components are missing.');"

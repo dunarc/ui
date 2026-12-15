@@ -1,6 +1,6 @@
 // Built JavaScript comes out of esbuild with 2 spaces. This re-indents it with 4, the project's rule,
 // using ESLint's indent rule, so text inside strings, such as the files the CLI writes, stays exactly as it was.
-// node scripts/indent-built.mjs dist/index.js
+// node scripts/indent-built.mjs 'dist/*.js'
 import stylistic from '@stylistic/eslint-plugin';
 import { ESLint } from 'eslint';
 

@@ -2,6 +2,26 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
+## Unreleased
+
+Coding agents can now look up the components while they work, through an MCP server.
+
+### New
+
+- **MCP server.** `npx dunarc@latest mcp init` sets it up for Claude Code, Cursor, VS Code or Codex, and `init` and `create` offer to do it. Your agent can then search the components, read their guides and examples, check what your project has installed and what you have changed, look up icons and settings, and check a page against the design rules. It reads the guides from your project, so it needs no network. See [MCP server](https://ui.dunarc.com/docs/mcp).
+- **Adding from the agent.** With `mcp init --allow-add`, the agent can add components itself. Files you edited are never replaced.
+- **Your changes, in the agent.** The agent can show what you changed in a component's files, and what the library has changed since.
+- **Monorepos.** Open the repository's root, and the server finds your apps in the folders below.
+
+### Changed
+
+- The AI skill in each project now mentions the MCP server. Run `npx dunarc@latest update` to get it.
+- The AI prompt on the Create page also asks your tool to set up the MCP server.
+
+### Fixed
+
+- In a monorepo, an app without its own lock file now installs packages with the workspace's package manager, not npm.
+
 ## 0.4.0
 
 The components move now, and how much is one setting. Also new: Nav menu, Tree view, Media library, Tour and ten backgrounds for landing pages.

@@ -14,6 +14,7 @@ Components live in `{{components}}`, one folder each. The project owns this code
 3. Read the guide beside each component you will use: `{{components}}/<name>/<name>.md`.
 4. If you need something that is not there, run `{{cli}} list`. If it is listed, run `{{cli}} add <name>`. This also installs the packages it needs.
 5. If the library does not have it, build it in the project. See "Building a new component".
+6. If the DunarcUI MCP server is connected, use its tools to find components, read guides and look up icons.
 
 ```ts
 import { XButton } from '@/components/x/button';

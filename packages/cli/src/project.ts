@@ -239,7 +239,7 @@ export function writeSection(cwd: string, path: string, body: string): void {
     write(cwd, path, content.trim() ? `${content.trimEnd()}\n\n${section}\n` : `${section}\n`);
 }
 
-const managers = { 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'bun.lock': 'bun', 'bun.lockb': 'bun' } as const;
+const managers = { 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'bun.lock': 'bun', 'bun.lockb': 'bun', 'package-lock.json': 'npm' } as const;
 
 /** The first version in a range such as ^2.12.0. Undefined for others, such as latest. */
 function lowest(range: string): [number, number, number] | undefined {
@@ -274,6 +274,41 @@ export function packageWarnings(cwd: string, dependencies: Record<string, string
     });
 }
 
+type Manager = 'npm' | 'pnpm' | 'yarn' | 'bun';
+
+function lockedBy(folder: string): Manager | undefined {
+    const lockfile = (Object.keys(managers) as (keyof typeof managers)[]).find((file) => existsSync(join(folder, file)));
+
+    return lockfile && managers[lockfile];
+}
+
+/** The folder that holds the other packages of a monorepo. */
+function isWorkspaceRoot(folder: string): boolean {
+    return existsSync(join(folder, 'pnpm-workspace.yaml')) || Boolean((JSON.parse(read(folder, 'package.json') ?? '{}') as { workspaces?: unknown }).workspaces);
+}
+
+/** An app in a monorepo has its lock file at the workspace's root. */
+export function manager(cwd: string): Manager {
+    const own = lockedBy(cwd);
+
+    if (own) {
+        return own;
+    }
+
+    for (let folder = dirname(cwd); folder !== dirname(folder); folder = dirname(folder)) {
+        if (isWorkspaceRoot(folder)) {
+            return lockedBy(folder) ?? (existsSync(join(folder, 'pnpm-workspace.yaml')) ? 'pnpm' : 'npm');
+        }
+
+        // Nothing above the repository is part of the project.
+        if (existsSync(join(folder, '.git'))) {
+            break;
+        }
+    }
+
+    return 'npm';
+}
+
 export function installCommand(cwd: string, dependencies: Record<string, string>): string[] | undefined {
     const present = packages(cwd);
     const missing = Object.entries(dependencies).filter(([name, wanted]) => !present[name] || tooOld(present[name], wanted));
@@ -282,10 +317,9 @@ export function installCommand(cwd: string, dependencies: Record<string, string>
         return undefined;
     }
 
-    const lockfile = (Object.keys(managers) as (keyof typeof managers)[]).find((file) => existsSync(join(cwd, file)));
-    const manager = lockfile ? managers[lockfile] : 'npm';
+    const tool = manager(cwd);
 
-    return [manager, manager === 'npm' ? 'install' : 'add', ...missing.map(([name, range]) => `${name}@${range}`)];
+    return [tool, tool === 'npm' ? 'install' : 'add', ...missing.map(([name, range]) => `${name}@${range}`)];
 }
 
 export function composerCommand(cwd: string, dependencies: Record<string, string>): string[] | undefined {

@@ -38,6 +38,14 @@ npx dunarc diff
 
 `update` brings in the latest version of your components and keeps your edits. `diff` shows library changes that your edited files do not have yet.
 
+## Coding agents
+
+```bash
+npx dunarc mcp init
+```
+
+This adds the DunarcUI MCP server to Claude Code, Cursor, VS Code or Codex, so your agent can search the components and read their guides. See [MCP server](https://ui.dunarc.com/docs/mcp).
+
 ## Documentation
 
 Every component, with live examples, is at [ui.dunarc.com](https://ui.dunarc.com).

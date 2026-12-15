@@ -63,7 +63,7 @@ export type AddOptions = Omit<SyncOptions, 'reset'> & { install: boolean };
 export type AddResult = Changes & { added: string[]; warnings: string[] };
 
 /** Points the library's own import path and folder at the project's. */
-function localise(content: string, config: Config): string {
+export function localise(content: string, config: Pick<Config, 'css' | 'components' | 'importPath'>): string {
     return content
         .replaceAll('@/components/x', config.importPath)
         .replaceAll('{{components}}', config.components)
@@ -72,19 +72,20 @@ function localise(content: string, config: Config): string {
         .replaceAll('{{skill}}', SKILL);
 }
 
-function install(cwd: string, config: Config, selected: RegistryItem[], extra: Record<string, string> = {}): void {
+/** The npm and Composer commands that bring in what these items need and the project does not have. */
+export function commandsFor(cwd: string, config: Config, selected: RegistryItem[], extra: Record<string, string> = {}): string[][] {
     const dependencies = Object.assign({}, ...selected.map((item) => item.dependencies), extra) as Record<string, string>;
     const composer = Object.assign({}, ...selected.map((item) => (config.laravel ? item.laravel?.composer : {}))) as Record<string, string>;
 
-    for (const command of [installCommand(cwd, dependencies), composerCommand(cwd, composer)]) {
-        if (command) {
-            runInstall(cwd, command);
-        }
-    }
+    return [installCommand(cwd, dependencies), composerCommand(cwd, composer)].filter((command) => command !== undefined);
+}
+
+function install(cwd: string, config: Config, selected: RegistryItem[], extra: Record<string, string> = {}): void {
+    commandsFor(cwd, config, selected, extra).forEach((command) => runInstall(cwd, command));
 }
 
 /** The names dunarc.config.json tracks files under. Core includes the tokens and the AI guidelines. */
-function fileKeys(config: Config, item: RegistryItem): string[] {
+export function fileKeys(config: Config, item: RegistryItem): string[] {
     return [
         ...item.files,
         ...(config.laravel ? (item.laravel?.files ?? []) : []).map((file) => `laravel/${file}`),
@@ -92,7 +93,7 @@ function fileKeys(config: Config, item: RegistryItem): string[] {
     ];
 }
 
-function sourceOf(cwd: string, key: string): string {
+export function sourceOf(cwd: string, key: string): string {
     if (key.startsWith('ai/')) {
         return 'ai/SKILL.md';
     }
@@ -112,7 +113,7 @@ function protect(cwd: string, config: Config): string[] {
     return protectFiles(cwd, config, ['css/base.css', 'ai/agents'].map((key) => pathOf(config, key)));
 }
 
-function pathOf(config: Config, key: string): string {
+export function pathOf(config: Config, key: string): string {
     const [folder, ...rest] = key.split('/');
 
     switch (folder) {
@@ -344,6 +345,60 @@ export function diff(cwd: string, names: string[], original?: Original): Differe
             const libraryOnly = before !== undefined && hash(before) === known;
 
             found.push({ path, libraryOnly, text: difference(libraryOnly ? before : mine, library) });
+        }
+    }
+
+    return found;
+}
+
+export type Edit = {
+    name: string;
+    path: string;
+    /** From the version you started with to your file. Missing when you deleted it. */
+    yours?: string;
+    /** What the library has changed since you started with it. */
+    theirs?: string;
+    /** True when your starting version could not be fetched, so \`yours\` compares with the current library. */
+    againstCurrent: boolean;
+};
+
+/** What you changed in the files the library wrote. */
+export function edits(cwd: string, names: string[], original?: Original): Edit[] {
+    const config = openProject(cwd, names);
+    const found: Edit[] = [];
+
+    for (const item of items.filter(({ name }) => config.installed[name] && (names.length === 0 || names.includes(name)))) {
+        for (const key of fileKeys(config, item)) {
+            const path = pathOf(config, key);
+            const library = localise(readRegistryFile(sourceOf(cwd, key)), config);
+            const mine = read(cwd, path);
+            const [known, since] = config.installed[item.name]![key]?.split('@') ?? [];
+
+            if (mine === undefined) {
+                // A skill you deleted stays deleted, so it is not worth reporting.
+                if (known && !key.startsWith('ai/')) {
+                    found.push({ name: item.name, path, againstCurrent: false });
+                }
+
+                continue;
+            }
+
+            if ([known, hash(library)].includes(hash(mine))) {
+                continue;
+            }
+
+            const hasNews = known !== hash(library);
+            const source = hasNews && since ? original?.(sourceOf(cwd, key), since) : undefined;
+            const published = source === undefined ? undefined : localise(source, config);
+            const before = !hasNews ? library : published !== undefined && hash(published) === known ? published : undefined;
+
+            found.push({
+                name: item.name,
+                path,
+                yours: difference(before ?? library, mine),
+                theirs: hasNews && before !== undefined ? difference(before, library) : undefined,
+                againstCurrent: before === undefined,
+            });
         }
     }
 

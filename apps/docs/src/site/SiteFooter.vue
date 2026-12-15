@@ -6,7 +6,7 @@ import SiteLogo from './SiteLogo.vue';
 
 const columns = [
     { title: 'Library', links: [{ label: 'Components', href: '/components' }, { label: 'Icons', href: '/icons' }, { label: 'Create', href: '/create' }, { label: 'Forms and validation', href: '/docs/forms' }] },
-    { title: 'Learn', links: [{ label: 'Get started', href: '/docs' }, { label: 'AI skills', href: '/docs/skills' }, { label: 'Updating', href: '/docs/updating' }] },
+    { title: 'Learn', links: [{ label: 'Get started', href: '/docs' }, { label: 'AI skills', href: '/docs/skills' }, { label: 'MCP server', href: '/docs/mcp' }, { label: 'Updating', href: '/docs/updating' }] },
     { title: 'Dunarc', links: [{ label: 'GitHub', href: GITHUB }, { label: 'npm', href: NPM }, { label: 'Licence (MIT)', href: `${GITHUB}/blob/main/LICENSE` }] },
 ];
 </script>

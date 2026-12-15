@@ -1,13 +1,16 @@
 #!/usr/bin/env node
+import { existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import * as prompts from '@clack/prompts';
 import { Command, InvalidArgumentError, Option } from 'commander';
 import { version } from '../package.json';
 import { NAME, TITLE } from './brand';
+import { clientNames, clients, setUpClient, type Client } from './clients';
 import { add, diff, init, markMerged, update, type AddResult, type Original } from './commands';
 import { createProject, isProjectName, packageManager, templates, type Template } from './create';
 import { publishedFile } from './merge';
 import { decodePreset, limits } from './preset';
-import { readConfig } from './project';
+import { gitIgnored, readConfig } from './project';
 import { items } from './registry';
 import { bases, bundledFonts, defaultTheme, densities, iconStyles, isHex, loaders, motions, navIndicators, presets, primaryTexts, styles, themeReveals, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
 
@@ -185,6 +188,64 @@ function report(result: AddResult): void {
     result.warnings.forEach((warning) => prompts.log.warn(warning));
 }
 
+const clientChoices = clients.map((value) => ({ value, label: clientNames[value] }));
+
+/** Empty when you skip the question. */
+const askClients = (message: string): Promise<Client[]> => ask(prompts.multiselect<Client>({ message, options: clientChoices, required: false }));
+
+const mcpQuestion = 'Set up the MCP server for your coding agent? (space picks one, enter alone skips)';
+
+/** The repository a folder sits in, when the folder is not its root. */
+function repositoryAbove(cwd: string): string | undefined {
+    if (existsSync(join(cwd, '.git'))) {
+        return undefined;
+    }
+
+    for (let folder = dirname(cwd); folder !== dirname(folder); folder = dirname(folder)) {
+        if (existsSync(join(folder, '.git'))) {
+            return folder;
+        }
+    }
+
+    return undefined;
+}
+
+function setUpClients(cwd: string, chosen: Client[], allowAdd = false): void {
+    const written: string[] = [];
+
+    for (const client of chosen) {
+        const { path, status, text } = setUpClient(cwd, client, allowAdd);
+
+        if (status === 'paste') {
+            prompts.log.info(`${clientNames[client]}: add this to ${path}`);
+            console.log(`\n${text}\n`);
+        } else {
+            prompts.log.success(`${clientNames[client]}: ${status === 'written' ? `added the MCP server to ${path}` : `${path} already has the MCP server`}`);
+            written.push(path);
+        }
+    }
+
+    const ignored = written.length > 0 ? gitIgnored(cwd, written) : [];
+
+    if (ignored.length > 0) {
+        prompts.log.warn(`Git ignores these, so they stay on this computer: ${ignored.join(', ')}. Edit .gitignore to share them.`);
+    }
+
+    const above = written.length > 0 ? repositoryAbove(cwd) : undefined;
+
+    if (above) {
+        prompts.log.info(`Agents read these files from the folder you open. If you open ${above} instead of this folder, run mcp init there. The server finds this app from there.`);
+    }
+
+    if (chosen.length > 0) {
+        if (allowAdd) {
+            prompts.log.info(`Your agent can add components itself. To stop that, run: npx ${NAME} mcp init again without --allow-add`);
+        }
+
+        prompts.log.info('Restart your coding agent, and allow the server if it asks.');
+    }
+}
+
 const program = new Command(NAME).description(`${TITLE}: components you add to your project and own.`).version(version);
 
 withTheme(program.command('create'))
@@ -211,6 +272,7 @@ withTheme(program.command('create'))
         }
 
         const template = chosen ?? ((await ask(prompts.select({ message: 'What are you building with?', options: kinds.map((value) => ({ value, label: templates[value] })) }))) as Template);
+        const agents = interactive ? await askClients(mcpQuestion) : [];
         const cwd = createProject(process.cwd(), name, template);
         const { warnings } = await init(cwd, { ...complete(readTheme(flags)), install: true });
         // Core items, such as the Lucide icon map, are added by name only.
@@ -218,6 +280,7 @@ withTheme(program.command('create'))
 
         warnings.push(...(await add(cwd, names, { install: true, version, replace: () => false })).warnings);
         warnings.forEach((warning) => prompts.log.warn(warning));
+        setUpClients(cwd, agents);
         prompts.log.success(`${name} is ready.`);
         prompts.log.info(`Next:\ncd ${name}\n${template === 'laravel' ? 'composer run dev' : `${packageManager()} run dev`}`);
     });
@@ -229,12 +292,15 @@ withTheme(program.command('init'))
     .option('--no-install', 'skip installing packages')
     .action(async (flags: ThemeFlags & { install: boolean; yes?: boolean; force?: boolean }) => {
         const theme = readTheme(flags);
-        const asking = interactive && !flags.yes && !decodePreset(flags.preset ?? '') && (flags.force || !readConfig(process.cwd()));
-        const answers = asking ? await askTheme(theme) : theme;
+        const fresh = interactive && !flags.yes && (flags.force || !readConfig(process.cwd()));
+        // A code from the Create page already answers the theme questions.
+        const answers = fresh && !decodePreset(flags.preset ?? '') ? await askTheme(theme) : theme;
+        const agents = fresh ? await askClients(mcpQuestion) : [];
         const { config, protectedIn, warnings } = await init(process.cwd(), { ...complete(answers), install: flags.install, force: flags.force });
 
         reportProtection(protectedIn);
         warnings.forEach((warning) => prompts.log.warn(warning));
+        setUpClients(process.cwd(), agents);
         prompts.log.success(`${TITLE} is ready. Components go in ${config.components}.`);
         prompts.log.info(`Next: npx ${NAME} add button input`);
     });
@@ -349,6 +415,34 @@ program
                 console.log(`  ${installed[item.name] ? '✓' : ' '} ${item.name.padEnd(16)} ${item.description}`);
             }
         }
+    });
+
+const mcp = program
+    .command('mcp')
+    .description('Start the MCP server, so coding agents can find and read the components')
+    .option('--cwd <folder>', 'root of the project, when the agent starts the server somewhere else', process.env.CLAUDE_PROJECT_DIR ?? process.cwd())
+    .option('--allow-add', 'let the agent add components itself')
+    .action(async ({ cwd, allowAdd }: { cwd: string; allowAdd?: boolean }) => {
+        // Loaded only here, so other commands start quickly.
+        const { serve } = await import('./mcp');
+
+        serve(resolve(cwd), version, { allowAdd });
+    });
+
+mcp.command('init')
+    .description('Add the MCP server to your coding agent')
+    .addOption(new Option('--client <names...>', 'which coding agents').choices(clients))
+    .option('--allow-add', 'let the agent add components itself')
+    .action(async ({ client }: { client?: Client[] }, command: Command) => {
+        // The "mcp" command has this option too, and takes it first.
+        const { allowAdd } = command.optsWithGlobals<{ allowAdd?: boolean }>();
+        const chosen = client ?? (interactive ? await askClients('Which coding agents? (space picks one)') : undefined);
+
+        if (!chosen) {
+            throw new Error(`Name your coding agent, such as: npx ${NAME} mcp init --client claude`);
+        }
+
+        setUpClients(process.cwd(), chosen, allowAdd);
     });
 
 program.parseAsync().catch((error: unknown) => {
