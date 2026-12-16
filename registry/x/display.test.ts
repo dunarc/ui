@@ -452,6 +452,19 @@ describe('XTable', () => {
         expect(again.state.visibleColumns.map((column) => column.key)).toEqual(['name', 'status', 'joined']);
     });
 
+    it('shows bulk actions in the selection bar when asked', async () => {
+        const { state, wrapper } = table({ selectable: true }, { selectionBar: true });
+        expect(wrapper.find('[role="toolbar"]').exists()).toBe(false);
+
+        await wrapper.get('[aria-label="Select all on this page"]').trigger('click');
+        expect(state.selectedIds).toEqual([1, 2, 3]);
+        expect(wrapper.get('[role="toolbar"]').attributes('aria-label')).toBe('Selected customers');
+        expect(wrapper.text()).not.toContain('Clear');
+
+        await wrapper.get('[aria-label="Clear the selection"]').trigger('click');
+        expect(state.selectedIds).toEqual([]);
+    });
+
     it('works out date ranges', () => {
         const now = new Date(2026, 2, 1);
 

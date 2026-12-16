@@ -25,6 +25,14 @@
             "requires": []
         },
         {
+            "name": "activity-feed",
+            "description": "A timeline of what happened and who said what, with mentions in comments.",
+            "category": "Data display",
+            "files": ["activity-feed/XActivityFeed.vue", "activity-feed/index.ts", "activity-feed/time.ts", "activity-feed/types.ts", "activity-feed/activity-feed.md"],
+            "dependencies": {},
+            "requires": ["avatar", "comment-box"]
+        },
+        {
             "name": "address-card",
             "description": "Postal address with its country flag.",
             "category": "Data display",
@@ -329,6 +337,14 @@
             "requires": ["combobox", "kbd", "link", "loaders"]
         },
         {
+            "name": "comment-box",
+            "description": "A box for comments where typing @ lists people to mention, with files and a Comment button.",
+            "category": "Form fields",
+            "files": ["comment-box/XCommentBox.vue", "comment-box/XMentionText.vue", "comment-box/index.ts", "comment-box/mentions.ts", "comment-box/comment-box.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["avatar", "button", "chat-attachments", "field", "kbd"]
+        },
+        {
             "name": "confetti",
             "description": "Confetti for a moment of success, from a button or the whole screen.",
             "category": "Effects",
@@ -458,6 +474,14 @@
             "requires": ["button", "field", "loaders", "progress"]
         },
         {
+            "name": "filter-chips",
+            "description": "Filters as chips that say what they hold, with a menu to change each and one to add more.",
+            "category": "Form fields",
+            "files": ["filter-chips/XFilterChip.vue", "filter-chips/XFilterChips.vue", "filter-chips/XFilterMenu.vue", "filter-chips/classes.ts", "filter-chips/index.ts", "filter-chips/types.ts", "filter-chips/values.ts", "filter-chips/filter-chips.md"],
+            "dependencies": {"@internationalized/date": "^3.12.4", "reka-ui": "^2.12.0"},
+            "requires": ["button", "date-picker"]
+        },
+        {
             "name": "flicker-grid",
             "description": "Small squares that flicker on and off, drawn on a canvas.",
             "category": "Backgrounds",
@@ -560,6 +584,14 @@
             "files": ["input/XInput.vue", "input/index.ts", "input/input.md"],
             "dependencies": {},
             "requires": ["button", "field"]
+        },
+        {
+            "name": "kanban",
+            "description": "Cards in columns that people drag from one column to another, or move with the keyboard.",
+            "category": "Data display",
+            "files": ["kanban/XKanban.vue", "kanban/index.ts", "kanban/move.ts", "kanban/types.ts", "kanban/kanban.md"],
+            "dependencies": {},
+            "requires": ["button"]
         },
         {
             "name": "kbd",
@@ -765,6 +797,14 @@
             "requires": []
         },
         {
+            "name": "pricing",
+            "description": "Plan cards with a monthly or yearly switch, seats and the current plan, and a table to compare plans.",
+            "category": "Data display",
+            "files": ["pricing/XPlanCards.vue", "pricing/XPlanCompare.vue", "pricing/XPlanPeriod.vue", "pricing/index.ts", "pricing/price.ts", "pricing/types.ts", "pricing/pricing.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["badge", "button", "link"]
+        },
+        {
             "name": "progress",
             "description": "Progress bar.",
             "category": "Feedback and status",
@@ -805,6 +845,14 @@
             "requires": []
         },
         {
+            "name": "save-bar",
+            "description": "A bar that floats under a form while it has unsaved changes, with Discard and Save.",
+            "category": "Form fields",
+            "files": ["save-bar/XSaveBar.vue", "save-bar/classes.ts", "save-bar/index.ts", "save-bar/save-bar.md"],
+            "dependencies": {},
+            "requires": ["button", "kbd"]
+        },
+        {
             "name": "scroll-area",
             "description": "Scrolling box with a slim scrollbar.",
             "category": "Layout and type",
@@ -829,12 +877,28 @@
             "requires": ["field"]
         },
         {
+            "name": "selection-bar",
+            "description": "A floating bar with actions for the items someone has selected, such as rows of a table.",
+            "category": "Data display",
+            "files": ["selection-bar/XSelectionBar.vue", "selection-bar/XSelectionBarAction.vue", "selection-bar/classes.ts", "selection-bar/index.ts", "selection-bar/selection-bar.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["button"]
+        },
+        {
             "name": "separator",
             "description": "Solid, dashed or dotted line, with optional text such as \"or\".",
             "category": "Layout and type",
             "files": ["separator/XSeparator.vue", "separator/index.ts", "separator/separator.md"],
             "dependencies": {},
             "requires": []
+        },
+        {
+            "name": "settings-dialog",
+            "description": "Large settings dialog with a searchable side menu, a section for each item, and a footer for saving. Fills the screen on phones.",
+            "category": "Overlays",
+            "files": ["settings-dialog/XSettingsDialog.vue", "settings-dialog/XSettingsSection.vue", "settings-dialog/index.ts", "settings-dialog/types.ts", "settings-dialog/settings-dialog.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["badge", "button", "input", "kbd"]
         },
         {
             "name": "sheet-nav",
@@ -955,7 +1019,7 @@
             "category": "Data display",
             "files": ["table/XTable.vue", "table/XTableFilterField.vue", "table/XTableFilters.vue", "table/XTableRow.vue", "table/XTableRowMenu.vue", "table/dates.ts", "table/filters.ts", "table/index.ts", "table/rows.ts", "table/types.ts", "table/useXTable.ts", "table/table.md"],
             "dependencies": {},
-            "requires": ["badge", "button", "checkbox", "chip", "date-picker", "drawer", "dropdown-menu", "empty-state", "field", "input", "link", "pagination", "select", "skeleton"]
+            "requires": ["badge", "button", "checkbox", "chip", "date-picker", "drawer", "dropdown-menu", "empty-state", "field", "filter-chips", "input", "link", "pagination", "select", "selection-bar", "skeleton"]
         },
         {
             "name": "tabs",

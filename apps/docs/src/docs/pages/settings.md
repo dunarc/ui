@@ -48,12 +48,14 @@ Your editor lists every setting as you type, and underlines a name or value that
 | Component | Settings |
 | --- | --- |
 | `accordion` | `variant` |
+| `activityFeed` | `emptyText` |
 | `avatar` | `size` |
 | `badge` | `variant` |
 | `bottomSheet` | `size` |
 | `button` | `size`, `shape` |
 | `code` | `lineNumbers`, `collapse` |
 | `colorPicker` | `swatches`, `placeholder` |
+| `commentBox` | `placeholder`, `submitText`, `attach` |
 | `confirm` | `confirmLabel`, `cancelLabel`, `position` |
 | `confirmPopup` | `confirmLabel`, `cancelLabel`, `side`, `align` |
 | `datePicker` | `hourCycle`, `minuteStep` |
@@ -63,12 +65,14 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `dropdownMenu` | `side`, `align` |
 | `emptyState` | `iconVariant`, `pattern` |
 | `filePicker` | `title`, `maxSize` |
+| `filterChips` | `addText`, `clearText`, `searchFrom` |
 | `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade` |
 | `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade` |
 | `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade` |
 | `hoverCard` | `side`, `align`, `delay` |
 | `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade` |
 | `imageMarkup` | `size` |
+| `kanban` | `columnWidth`, `counts`, `addable` |
 | `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
@@ -77,15 +81,20 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `notifications` | `sound`, the starting sound until someone picks their own. `position` and `alert`, where live alerts appear and how they look. `list`, the look of the list. `icon` and `mutedIcon`, the bell's icons |
 | `password` | `requirements`, which is `list`, `popover` or `none` |
 | `popover` | `side`, `align` |
+| `pricing` | `currency` and `labels` for the cards; `monthlyText`, `yearlyText` and `saveText` for the switch; `featureText`, `includedText` and `excludedText` for the table |
 | `progress` | `size` |
 | `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade` |
+| `saveBar` | `position`, which is `sticky`, `fixed` or `inline`; `shortcut`, ⌘S to save; `guard`, the browser asks before leaving with changes |
 | `select` | `placeholder` |
+| `selectionBar` | `position`, which is `fixed` or `sticky` |
 | `separator` | `variant` |
+| `settingsDialog` | `title`; `search`, whether the menu has a search box; `searchText`, `emptyText`, `closeText` and `backText` |
 | `slider` | `showValue` |
 | `starfield` | `speed`, `parallax`, `opacity`, `fade` |
 | `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade` |
 | `statusBadge` | `scheme`, `size` |
 | `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade` |
+| `table` | `selectionBar`, bulk actions in a floating bar instead of the strip; `filterChips`, filters as chips beside the search |
 | `tabs` | `variant` |
 | `textarea` | `rows` |
 | `themeToggle` | `reveal`, which is `circle`, `slide`, `fade` or `none` |

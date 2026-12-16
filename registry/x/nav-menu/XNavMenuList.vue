@@ -2,7 +2,7 @@
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 import { computed } from 'vue';
 import { XBadge } from '@/components/x/badge';
-import { focusClass } from '@/components/x/lib/control';
+import { navRowClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
 import { RenderAction, useNavMenu } from './context';
@@ -22,9 +22,8 @@ const branched = computed(() => kind.value === 'curve' || kind.value === 'arrow'
 const currentOnly = computed(() => kind.value === 'hook' || (branched.value && menu.currentOnly()));
 
 const rowClass = cn(
-    'relative z-1 flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
-    focusClass,
-    'focus-visible:-outline-offset-2',
+    navRowClass,
+    'relative z-1 h-9 gap-2 px-3 aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
 );
 
 /**

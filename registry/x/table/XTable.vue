@@ -5,12 +5,15 @@ import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
 import { XCheckbox } from '@/components/x/checkbox';
 import { XChip } from '@/components/x/chip';
+import { xConfig } from '@/components/x/config';
 import { XDropdownMenu, XDropdownMenuCheckbox, XDropdownMenuLabel, XDropdownMenuRadio } from '@/components/x/dropdown-menu';
 import { XEmptyState } from '@/components/x/empty-state';
+import { XFilterChips } from '@/components/x/filter-chips';
 import { XInput } from '@/components/x/input';
 import { focusClass, scrollFocusClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XPagination } from '@/components/x/pagination';
+import { XSelectionBar } from '@/components/x/selection-bar';
 import { XSkeleton } from '@/components/x/skeleton';
 import { filterRows, groupRows, searchRows, sortRows } from './rows';
 import type { XTableFilterValues, XTableMeta } from './types';
@@ -36,9 +39,13 @@ const props = withDefaults(
         emptyTitle?: string;
         emptyDescription?: string;
         emptyIcon?: Component;
+        /** Bulk actions in a floating XSelectionBar instead of the strip above the rows. Use XSelectionBarAction in the bulk-actions slot. */
+        selectionBar?: boolean;
+        /** Filters as XFilterChips beside the search, changed in place, instead of the Filters button and its panel. */
+        filterChips?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { itemLabel: 'results', emptyIcon: () => xIcons.empty },
+    { itemLabel: 'results', emptyIcon: () => xIcons.empty, selectionBar: false, filterChips: false, ...xConfig.components.table },
 );
 
 const emit = defineEmits<{ 'row-click': [row: T] }>();
@@ -173,8 +180,9 @@ watch(lastPage, leaveEmptyPage);
             <div v-if="searchOptions" class="min-w-0 flex-1 lg:max-w-md">
                 <XInput :model-value="typed" type="search" class="h-control-sm min-h-10" :aria-label="searchOptions.placeholder ?? 'Search'" :placeholder="searchOptions.placeholder ?? 'Search'" @update:model-value="onSearch"><template #leading><XIcon name="search" /></template></XInput>
             </div>
+            <XFilterChips v-if="filterChips && table.filters.length" :filters="table.filters" :model-value="table.filterValues" class="min-w-0" @update:model-value="table.setFilters" />
             <div class="flex flex-wrap items-center gap-2 lg:ml-auto">
-                <XButton v-if="table.filters.length" size="sm" severity="secondary" class="min-h-10" aria-haspopup="dialog" @click="filtersOpen = true">
+                <XButton v-if="table.filters.length && !filterChips" size="sm" severity="secondary" class="min-h-10" aria-haspopup="dialog" @click="filtersOpen = true">
                     <template #leading><XIcon name="filter" class="size-4" /></template>Filters<template v-if="table.active.length" #trailing><XBadge tone="primary" variant="solid">{{ table.active.length }}</XBadge></template>
                 </XButton>
                 <XDropdownMenu v-if="hideable.length">
@@ -193,17 +201,17 @@ watch(lastPage, leaveEmptyPage);
         </div>
 
         <!-- One strip with two jobs: bulk actions while rows are selected, otherwise the active filters. -->
-        <div v-if="table.selectedIds.length" class="flex flex-wrap items-center gap-3 border-b border-border bg-muted px-5 py-3 text-sm">
+        <div v-if="table.selectedIds.length && !selectionBar" class="flex flex-wrap items-center gap-3 border-b border-border bg-muted px-5 py-3 text-sm">
             <span class="font-medium" role="status">{{ table.selectedIds.length }} selected</span>
             <slot name="bulk-actions" :ids="table.selectedIds" :clear="table.clearSelection" />
             <XButton size="sm" severity="neutral" scheme="ghost" class="ml-auto" @click="table.clearSelection">Clear</XButton>
         </div>
-        <div v-else-if="table.active.length" class="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+        <div v-else-if="table.active.length && !filterChips" class="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
             <XChip v-for="filter in table.active" :key="filter.label" :label="filter.label" removable @remove="table.setFilters({ ...table.filterValues, [filter.key]: filter.without })" />
             <XButton size="xs" severity="neutral" scheme="ghost" @click="table.setFilters({})">Clear all</XButton>
         </div>
 
-        <XTableFilters v-if="table.filters.length" v-model:open="filtersOpen" :table="table" :item-label="itemLabel" :count="(values) => matching(values).length" />
+        <XTableFilters v-if="table.filters.length && !filterChips" v-model:open="filtersOpen" :table="table" :item-label="itemLabel" :count="(values) => matching(values).length" />
 
         <div v-if="loading" class="flex flex-col" aria-hidden="true">
             <div v-for="row in 5" :key="row" class="flex items-center gap-6 border-b border-border px-5 py-4 last:border-b-0"><XSkeleton class="flex-2" /><XSkeleton v-for="cell in Math.min(4, Math.max(0, table.visibleColumns.length - 1))" :key="cell" class="hidden flex-1 lg:block" /></div>
@@ -265,5 +273,9 @@ watch(lastPage, leaveEmptyPage);
             </template>
         </div>
         <div v-if="$slots.footer" class="border-t border-border px-5 py-4"><slot name="footer" /></div>
+
+        <XSelectionBar v-if="selectionBar && options.selectable" :count="table.selectedIds.length" :label="`Selected ${itemLabel}`" @clear="table.clearSelection">
+            <slot name="bulk-actions" :ids="table.selectedIds" :clear="table.clearSelection" />
+        </XSelectionBar>
     </section>
 </template>

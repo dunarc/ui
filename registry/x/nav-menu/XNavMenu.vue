@@ -5,7 +5,7 @@ import type { HTMLAttributes } from 'vue';
 import { XBadge } from '@/components/x/badge';
 import { xConfig } from '@/components/x/config';
 import { XDropdownMenu, XDropdownMenuLabel } from '@/components/x/dropdown-menu';
-import { focusClass } from '@/components/x/lib/control';
+import { navRowClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
 import { XTooltip } from '@/components/x/tooltip';
@@ -82,9 +82,8 @@ provide(navMenuKey, {
 });
 
 const rowClass = cn(
-    'relative z-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
-    focusClass,
-    'focus-visible:-outline-offset-2',
+    navRowClass,
+    'relative z-1 min-h-10 gap-3 px-3 font-medium aria-[current=page]:bg-muted aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
 );
 
 /** Arrow keys move between the rows that show; right and left open and close parents. */

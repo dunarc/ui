@@ -46,6 +46,13 @@ import { XButton } from '@/components/x/button';
 | --- | --- |
 | The frame of a dashboard, with menu and header | `sidebar` |
 | A list with search, filters, sorting or pages | `table` |
+| What happened on a record, such as changes and comments, newest first | `activity-feed` with `items`. Comments are saved with mentions as `@[Name](id)` |
+| Writing a comment, with @ to mention people and optional files | `comment-box` with `v-model`, `people` and `@submit`. Notify the ids in `mentions` on the server |
+| Filters above a list that say what they hold, changed in place, with a menu to add more | `filter-chips` with `v-model` and `filters`. In a table, give XTable `filter-chips` |
+| Plans and prices, a monthly or yearly switch, and a table comparing plans | `pricing`: `XPlanPeriod`, `XPlanCards` with `current` and `seats` on a billing page, `XPlanCompare`. Prices are minor units per payment |
+| Discard and Save for a form with unsaved changes, with ⌘S and a warning before leaving | `save-bar`, last in the form, with `:dirty="form.isDirty"` and `:saving="form.processing"` |
+| Settings in a large dialog with a side menu, one section at a time | `settings-dialog`: `XSettingsDialog` with `v-model:section` kept in the address, a slot per section `id`, `XSettingsSection` for each part, and an inline `XSaveBar` in the `footer` slot with `:dirty` and `@blocked="bar.nudge()"` |
+| Actions for several selected items at once, in a bar that floats at the bottom | `selection-bar`. In a table, give XTable `selection-bar` and use `XSelectionBarAction` in `bulk-actions` |
 | A short, fixed list | `simple-table` |
 | Headline numbers | `kpi-tile`, `kpi-period-tile` |
 | Change over time, comparison, share of a total | `chart` |
@@ -70,6 +77,7 @@ import { XButton } from '@/components/x/button';
 | Several steps in order | `wizard` |
 | Links in a side menu, as deep as needed | `nav-menu`. The `sidebar` already uses it |
 | Folders and files, or rows inside other rows | `tree-view` |
+| Cards that move between columns, such as tasks by status | `kanban`. Save the move in its `move` event |
 | Every file the app keeps, with uploads, details and cropping | `media-library`. Its `XMediaChooser` opens the same library in a dialog for picking files |
 | Showing people around a page step by step, or a tip beside one element | `tour`, with `XTourHint` for tips |
 | A pattern or moving layer behind a section of a landing page | A background: `dot-grid`, `line-grid`, `stripes`, `pulse-grid`, `horizon-grid`, `hover-grid`, `flicker-grid`, `star-swarm`, `starfield` or `glyph-field`. Put it inside a `relative isolate overflow-hidden` section, and keep text on top readable |

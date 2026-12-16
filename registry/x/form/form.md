@@ -46,6 +46,8 @@ const save = () =>
     });
 ```
 
+`isDirty` is true while a field differs from where the form started, as with Inertia. When your function finishes without throwing or setting errors, what it sent becomes the new start, so `isDirty` goes back to false. [XSaveBar](/components/save-bar) shows Discard and Save while it is true.
+
 ## Common rules
 
 Write your own message for every rule, because Zod's built-in ones are quite technical. If a field starts as `null`, put the message in the type itself, as with `plan` here:

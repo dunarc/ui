@@ -1,4 +1,4 @@
-import { reactive } from 'vue';
+import { reactive, shallowRef } from 'vue';
 import { addValidation, type XFormChecks, type XFormFields, type XFormSchema } from './validation';
 
 type Errors = Record<string, string | string[]>;
@@ -8,6 +8,8 @@ export type XForm<Fields extends object, Values = Fields> = Fields &
     XFormChecks & {
         errors: Record<string, string>;
         readonly hasErrors: boolean;
+        /** True when a field differs from where the form started, or from the last save. */
+        readonly isDirty: boolean;
         processing: boolean;
         data: () => Fields;
         /** Changes what reset goes back to. */
@@ -30,25 +32,49 @@ function copy<T>(value: T): T {
         : value;
 }
 
+function same(a: unknown, b: unknown): boolean {
+    if (a instanceof Date && b instanceof Date) {
+        return a.getTime() === b.getTime();
+    }
+
+    if (Array.isArray(a) && Array.isArray(b)) {
+        return a.length === b.length && a.every((item, index) => same(item, b[index]));
+    }
+
+    const plain = (value: unknown): value is Record<string, unknown> => Object.prototype.toString.call(value) === '[object Object]';
+
+    if (plain(a) && plain(b)) {
+        const keys = Object.keys(a);
+
+        return keys.length === Object.keys(b).length && keys.every((key) => same(a[key], b[key]));
+    }
+
+    return Object.is(a, b);
+}
+
 /** A form with a schema, which has to pass before your submit function runs. */
 export function useXForm<Schema extends XFormSchema, Fields extends object>(schema: Schema, fields: Fields & XFormFields<Schema>): XForm<Fields, Output<Schema>> {
-    let initial: Fields = copy(fields);
+    // A ref, so isDirty updates when defaults change after a save.
+    const initial = shallowRef<Fields>(copy(fields));
 
     const form = reactive({
-        ...copy(initial),
+        ...copy(initial.value),
         errors: {} as Record<string, string>,
         processing: false,
         get hasErrors(): boolean {
             return Object.keys(this.errors).length > 0;
         },
-        data: () => Object.fromEntries(Object.keys(initial).map((key) => [key, form[key as keyof Fields]])) as Fields,
+        get isDirty(): boolean {
+            return !same(form.data(), initial.value);
+        },
+        data: () => Object.fromEntries(Object.keys(initial.value).map((key) => [key, form[key as keyof Fields]])) as Fields,
         defaults(changes: Partial<Fields> = form.data()) {
-            initial = { ...initial, ...copy(changes) };
+            initial.value = { ...initial.value, ...copy(changes) };
 
             return form;
         },
         reset(...names: (keyof Fields)[]) {
-            const values = copy(initial);
+            const values = copy(initial.value);
 
             Object.assign(form, names.length > 0 ? Object.fromEntries(names.map((name) => [name, values[name]])) : values);
 
@@ -82,6 +108,11 @@ export function useXForm<Schema extends XFormSchema, Fields extends object>(sche
 
                 try {
                     await action(values);
+
+                    // As with Inertia, what was sent becomes the starting point, unless the server refused it.
+                    if (!form.hasErrors) {
+                        form.defaults();
+                    }
                 } finally {
                     form.processing = false;
                 }

@@ -165,3 +165,185 @@ test('a confirm dialog answers no to Escape', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(page.getByText('Nothing was deleted.')).toBeVisible();
 });
+
+test('a kanban card moves to another column with Space and the arrow keys', async ({ page }) => {
+    await open(page, 'kanban');
+
+    const board = page.locator('.x-kanban').first();
+    const card = board.locator('[data-kanban-card="HAL-151"]');
+
+    await card.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await expect(card).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(board.getByRole('status')).toHaveText('Write the pricing page FAQ dropped in In progress, place 2 of 4.');
+    await expect(board.locator('[data-kanban-column]').nth(1).locator('[data-kanban-card]')).toHaveCount(4);
+    await expect(card).toBeFocused();
+});
+
+test('the selection bar moves with the arrow keys and Escape gives focus back', async ({ page }) => {
+    await open(page, 'selection-bar');
+
+    const row = page.getByRole('checkbox', { name: 'Select Q1 hiring plan' });
+    const bar = page.getByRole('toolbar', { name: 'Selected projects' });
+
+    await row.focus();
+    await page.keyboard.press('Tab');
+    await expect(bar.getByRole('button', { name: 'Status' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(bar.getByRole('button', { name: 'Owner' })).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(bar.getByRole('button', { name: 'Clear the selection' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(bar).toBeHidden();
+    await expect(row).toBeFocused();
+});
+
+test('the save bar saves on the shortcut, waits on an error and gives focus back after Discard', async ({ page }) => {
+    await open(page, 'save-bar');
+
+    const demo = page.getByRole('tabpanel', { name: 'Preview' }).first();
+    const name = demo.getByRole('textbox', { name: 'Name' });
+    const bar = page.getByRole('region', { name: 'Unsaved changes' });
+
+    await name.fill('Brand refresh 2027');
+    await expect(bar).toContainText('Name.');
+    // The start moves a month on, past the due date, then back.
+    const start = demo.getByRole('button', { name: /^Start date/ });
+    await start.press('Enter');
+    await expect(page.getByRole('dialog').locator('[data-value="2027-01-05"]')).toBeFocused();
+    await page.keyboard.press('PageDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(start).toHaveAccessibleName(/19 Feb, 2027/);
+    await expect(bar.getByRole('button', { name: /Save changes/ })).toBeDisabled();
+    await expect(bar).toContainText('Fix 1 error to save.');
+
+    await start.press('Enter');
+    await expect(page.getByRole('dialog').locator('[data-value="2027-02-19"]')).toBeFocused();
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('Enter');
+    await expect(start).toHaveAccessibleName(/19 Jan, 2027/);
+    await name.focus();
+    await page.keyboard.press('ControlOrMeta+s');
+    await expect(bar).toContainText('Changes saved');
+    await expect(bar).toBeHidden();
+    await expect(name).toBeFocused();
+
+    await name.fill('Something else');
+    await bar.getByRole('button', { name: 'Discard' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(bar).toBeHidden();
+    await expect(name).toHaveValue('Brand refresh 2027');
+    await expect(name).toBeFocused();
+});
+
+test('filter chips add a filter, tick its options and remove it by keyboard', async ({ page }) => {
+    await open(page, 'filter-chips');
+
+    const demo = page.getByRole('tabpanel', { name: 'Preview' }).first();
+    const count = demo.getByText(/of 9 projects/);
+    await expect(count).toHaveText('7 of 9 projects');
+
+    await demo.getByRole('button', { name: 'Filter', exact: true }).press('Enter');
+    await expect(page.getByRole('option', { name: 'Owner' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    // The new filter opens its own menu, and stays open while options are ticked.
+    await expect(page.getByRole('option', { name: /Ada Okafor/ })).toBeFocused();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Escape');
+
+    const owner = demo.getByRole('button', { name: 'Owner is any of Ada Okafor, Kelechi Obi. Change' });
+    await expect(owner).toBeFocused();
+    await expect(count).toHaveText('4 of 9 projects');
+
+    await demo.getByRole('button', { name: 'Remove the status filter' }).press('Enter');
+    await expect(owner).toBeFocused();
+    await expect(count).toHaveText('4 of 9 projects');
+
+    await demo.getByRole('button', { name: 'Remove the owner filter' }).press('Enter');
+    await expect(demo.getByRole('button', { name: 'Filter', exact: true })).toBeFocused();
+    await expect(count).toHaveText('9 of 9 projects');
+});
+
+test('the comment box mentions someone and posts to the activity feed by keyboard', async ({ page }) => {
+    await open(page, 'activity-feed');
+
+    const demo = page.getByRole('tabpanel', { name: 'Preview' }).first();
+    const field = demo.getByRole('textbox', { name: 'Comment' });
+    await field.focus();
+    await page.keyboard.type('Over to @gr');
+
+    // Focus stays in the text while the arrow keys move through the list.
+    const grace = page.getByRole('option', { name: /Grace Nwosu/ });
+    await expect(grace).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(field).toHaveValue('Over to @Grace Nwosu ');
+
+    await page.keyboard.type('please check.');
+    await page.keyboard.press('ControlOrMeta+Enter');
+
+    const first = demo.getByRole('listitem').first();
+    await expect(first).toContainText('Ada Okafor commented Just now');
+    await expect(first.locator('.x-mention')).toHaveText('@Grace Nwosu');
+    await expect(field).toHaveValue('');
+});
+
+test('the plan switch moves with the arrow keys and the cards follow it', async ({ page }) => {
+    await open(page, 'pricing');
+
+    const demo = page.getByRole('tabpanel', { name: 'Preview' }).first();
+    const pro = demo.getByRole('region', { name: 'Pro' });
+    await expect(pro.getByRole('button')).toHaveText('Your plan');
+    await expect(pro.getByRole('button')).toBeDisabled();
+
+    await demo.getByRole('radio', { name: /Yearly/ }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(demo.getByRole('radio', { name: 'Monthly' })).toBeFocused();
+    await expect(demo.getByRole('radio', { name: 'Monthly' })).toHaveAttribute('aria-checked', 'true');
+
+    await expect(pro).toContainText('$29 per seat a month');
+    await pro.getByRole('button', { name: 'Switch to monthly' }).press('Enter');
+    await expect(demo.getByRole('status')).toHaveText('Next comes checkout for Pro, paid monthly.');
+});
+
+test('the settings dialog moves between sections by keyboard and holds unsaved changes', async ({ page }) => {
+    await open(page, 'settings-dialog');
+
+    const demo = page.getByRole('tabpanel', { name: 'Preview' }).first();
+    await demo.getByRole('button', { name: 'Open settings' }).press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Settings' });
+    const menu = dialog.getByRole('navigation', { name: 'Settings' });
+    await expect(menu.getByRole('link', { name: 'Profile' })).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('link', { name: 'Security' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('region', { name: 'Security' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
+
+    await dialog.getByRole('searchbox', { name: 'Search settings' }).fill('theme');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('region', { name: 'Appearance' })).toBeVisible();
+    await dialog.getByRole('searchbox', { name: 'Search settings' }).press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('searchbox', { name: 'Search settings' })).toHaveValue('');
+
+    await menu.getByRole('link', { name: 'Profile' }).press('Enter');
+    await dialog.getByLabel('Job title').fill('Founder and designer');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
+
+    await page.keyboard.press('ControlOrMeta+s');
+    await expect(dialog.getByRole('status').filter({ hasText: 'Changes saved' })).toBeAttached();
+    await expect(dialog.getByText('Saved to your account')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+});

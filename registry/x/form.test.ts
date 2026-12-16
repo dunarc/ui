@@ -158,6 +158,24 @@ describe('useXForm', () => {
         form.defaults({ name: 'Ada' }).reset('name');
         expect(form.name).toBe('Ada');
     });
+
+    it('knows when it has changes, and starts again from a save the server took', async () => {
+        const form = use(() => useXForm(schema, { ...empty, tags: [{ label: 'Old' }] }));
+
+        expect(form.isDirty).toBe(false);
+        form.tags[0]!.label = 'New';
+        expect(form.isDirty).toBe(true);
+        form.tags[0]!.label = 'Old';
+        expect(form.isDirty).toBe(false);
+
+        Object.assign(form, good);
+        await form.submit(() => form.setError({ email: 'Already taken.' }));
+        expect(form.isDirty).toBe(true);
+
+        await form.submit(() => {});
+        expect(form.isDirty).toBe(false);
+        expect(form.reset().name).toBe(' Ada ');
+    });
 });
 
 describe('useXForm with Inertia', () => {

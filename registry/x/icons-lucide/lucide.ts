@@ -4,6 +4,7 @@ import {
     ArrowLeft,
     ArrowUp,
     ArrowUpDown,
+    AtSign,
     Ban,
     Bell,
     BellOff,
@@ -67,6 +68,7 @@ import {
     MoveUpRight,
     Music,
     PanelLeft,
+    Paperclip,
     Pause,
     PenLine,
     Phone,
@@ -229,4 +231,6 @@ export const lucide = {
     box: Square,
     circle: Circle,
     text: Type,
+    mention: AtSign,
+    attachFile: Paperclip,
 } satisfies Record<XIconName, Component>;

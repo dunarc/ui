@@ -9,12 +9,14 @@ type Position = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 't
 /** Default props for every use of a component. A prop on the component itself still wins. */
 export type XComponentDefaults = {
     accordion?: { variant?: 'lines' | 'boxes' };
+    activityFeed?: { emptyText?: string };
     avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' };
     badge?: { variant?: 'soft' | 'solid' | 'outline' };
     bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
     code?: { lineNumbers?: boolean; /** Lines to show before a "Show all" button. */ collapse?: number };
     colorPicker?: { swatches?: string[]; placeholder?: string };
+    commentBox?: { placeholder?: string; submitText?: string; /** Shows the paperclip for files. */ attach?: boolean };
     confirm?: { confirmLabel?: string; cancelLabel?: string; position?: Position };
     confirmPopup?: { confirmLabel?: string; cancelLabel?: string; side?: Side; align?: Align };
     datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number; /** Months shown side by side for a range on wide screens. */ months?: 1 | 2 };
@@ -39,6 +41,7 @@ export type XComponentDefaults = {
         pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
     };
     filePicker?: { title?: string; /** Largest file, in megabytes. */ maxSize?: number };
+    filterChips?: { addText?: string; clearText?: string; /** A filter's menu gets a search box from this many options. */ searchFrom?: number };
     flickerGrid?: {
         /** The width and height of each square, in pixels. */
         size?: number;
@@ -91,6 +94,14 @@ export type XComponentDefaults = {
         fade?: XBackgroundFade;
     };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
+    kanban?: {
+        /** The narrowest a column gets, in pixels. */
+        columnWidth?: number;
+        /** The number of cards beside each column's label. */
+        counts?: boolean;
+        /** A plus button on each column. */
+        addable?: boolean;
+    };
     lineGrid?: {
         /** The width and height of each square, in pixels. */
         size?: number;
@@ -139,6 +150,39 @@ export type XComponentDefaults = {
     };
     password?: { /** Where the rules for a new password show. */ requirements?: 'list' | 'popover' | 'none' };
     popover?: { side?: Side; align?: Align };
+    pricing?: {
+        /** Three letters, such as NGN, in place of the region's currency. */
+        currency?: string;
+        /** The words on the plan cards, such as `{ upgrade: 'Go to {plan}' }`. See XPlanLabels. */
+        labels?: Partial<
+            Record<
+                | 'current'
+                | 'yours'
+                | 'choose'
+                | 'upgrade'
+                | 'downgrade'
+                | 'toMonthly'
+                | 'toYearly'
+                | 'perMonth'
+                | 'perSeatMonth'
+                | 'paidYearly'
+                | 'free'
+                | 'yearTotal'
+                | 'monthTotal'
+                | 'seatsYearTotal'
+                | 'seatsMonthTotal',
+                string
+            >
+        >;
+        monthlyText?: string;
+        yearlyText?: string;
+        /** Beside Yearly. `{percent}` is filled in. */
+        saveText?: string;
+        /** The heading of the compare table's first column. */
+        featureText?: string;
+        includedText?: string;
+        excludedText?: string;
+    };
     progress?: { size?: 'sm' | 'md' };
     pulseGrid?: {
         /** The width and height of each square, in pixels. */
@@ -158,8 +202,30 @@ export type XComponentDefaults = {
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
     };
+    saveBar?: {
+        /** `sticky` floats at the bottom of the form it ends. `fixed` floats at the bottom of the window. `inline` is a plain row, such as a dialog footer. */
+        position?: 'sticky' | 'fixed' | 'inline';
+        /** ⌘S or Ctrl+S saves while there are changes. */
+        shortcut?: boolean;
+        /** The browser asks before leaving the page while there are changes. */
+        guard?: boolean;
+    };
     select?: { placeholder?: string };
+    selectionBar?: {
+        /** `fixed` floats at the bottom of the window. `sticky` floats at the bottom of the list it follows. */
+        position?: 'fixed' | 'sticky';
+    };
     separator?: { variant?: 'solid' | 'dashed' | 'dotted' };
+    settingsDialog?: {
+        title?: string;
+        /** A search box above the menu. */
+        search?: boolean;
+        searchText?: string;
+        emptyText?: string;
+        closeText?: string;
+        /** Names the button that goes back to the menu on phones. */
+        backText?: string;
+    };
     slider?: { /** Writes the value opposite the label. */ showValue?: boolean };
     starfield?: {
         /** Seconds for the nearest stars to rise across the sky once. The others take two and three times as long. */
@@ -207,6 +273,12 @@ export type XComponentDefaults = {
         width?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+    };
+    table?: {
+        /** Bulk actions in a floating XSelectionBar instead of the strip above the rows. */
+        selectionBar?: boolean;
+        /** Filters as chips beside the search instead of the Filters button and its panel. */
+        filterChips?: boolean;
     };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
     textarea?: { rows?: number };

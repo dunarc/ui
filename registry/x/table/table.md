@@ -47,7 +47,7 @@ const table = useXTable<Invoice>({
 | `columns` | `{ key, label, width?, align?, sortable?, hideable?, mobile?, accessor?, format? }` |
 | `accessor`, `format` | `(row) => value` when it is not at `row[key]`, and `(value, row) => text` to write it |
 | `hideable`, `mobile` | `false` keeps the column out of the show and hide menu, or out of the details on phones |
-| `filters` | `{ key, label, type, options }`. One choice: `select`, `pills`. Several: `multiselect`, `checkbox`, `swatch`. Dates: `date`, with `presets` from `today`, `last-7-days`, `last-30-days`, `this-week`, `last-week`, `this-month`, `last-month`, `this-year`, `last-year`, `custom` |
+| `filters` | `{ key, label, type, options, icon }`. Options are `{ value, label, count, color }`. One choice: `select`, `pills`. Several: `multiselect`, `checkbox`, `swatch`. Dates: `date`, with `presets` from `today`, `last-7-days`, `last-30-days`, `this-week`, `last-week`, `this-month`, `last-month`, `this-year`, `last-year`, `custom` |
 | `search` | `{ placeholder, keys }`, or `false` |
 | `sort` | Starting order: `{ key, direction }`. Phones get a Sort menu, because they have no column headings |
 | `pagination` | `{ perPage, perPageOptions, style }`, or `false`. Styles: `pages`, `simple`, `load-more` |
@@ -56,7 +56,11 @@ const table = useXTable<Invoice>({
 | `groupBy` | `{ by, label?, order? }` |
 | `mobileKey` | Main column on phones. Default is the first |
 
-Component props: `table`, `rows`, `meta`, `title`, `item-label`, `loading`, `empty-title`, `empty-description`, `empty-icon`. Slots: `cell-<key>` (`row`, `value`, `text`), `row-actions`, `row-detail`, `bulk-actions`, `mobile-card`, `empty`, `group-footer`, `toolbar`, `footer`.
+Component props: `table`, `rows`, `meta`, `title`, `item-label`, `loading`, `empty-title`, `empty-description`, `empty-icon`, `selection-bar`, `filter-chips`. Slots: `cell-<key>` (`row`, `value`, `text`), `row-actions`, `row-detail`, `bulk-actions`, `mobile-card`, `empty`, `group-footer`, `toolbar`, `footer`.
+
+With `selection-bar`, the bulk actions float at the bottom of the window in an [XSelectionBar](/components/selection-bar) instead of the strip above the rows. Use XSelectionBarAction for them there. `table.selectionBar` in `config.ts` turns it on for every table.
+
+With `filter-chips`, the filters show as [XFilterChips](/components/filter-chips) beside the search and change as they are picked, instead of the Filters button and its panel. A filter's `icon`, and an option's `color`, show in the chips. `table.filterChips` in `config.ts` turns it on for every table.
 
 Put an "Add" button in the page heading, not in the table. Use `toolbar` for extra controls beside the filters.
 

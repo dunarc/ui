@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 export type XTableColumn<T> = {
     /** Property to show. Also names the slot: cell-<key>. */
     key: string;
@@ -23,12 +25,14 @@ export type XTableDatePreset = 'today' | 'last-7-days' | 'last-30-days' | 'this-
 /** Days as 2026-12-06. */
 export type XTableDateValue = { preset: XTableDatePreset; start: string; end: string };
 
-export type XTableFilterOption = { value: string | number; label: string; /** How many rows match. */ count?: number };
+export type XTableFilterOption = { value: string | number; label: string; /** How many rows match. */ count?: number; /** A dot before the label in filter chips, such as a status colour. */ color?: string };
 
 type FilterBase<T> = {
     /** Property to filter, and the query parameter in server mode. */
     key: string;
     label: string;
+    /** Shown in filter chips. */
+    icon?: Component;
     /** Client mode, when the value is not at row[key]. */
     accessor?: (row: T) => unknown;
 };

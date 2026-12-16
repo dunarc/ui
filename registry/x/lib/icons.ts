@@ -4,6 +4,7 @@ import {
     ArrowUp,
     ArrowUpRight,
     ArrowsUpDown,
+    AtSign,
     Ban,
     Bell,
     BellOff,
@@ -68,6 +69,7 @@ import {
     MoreVertical,
     Music,
     PanelLeft,
+    Paperclip,
     Pause,
     PenLine,
     Phone,
@@ -230,6 +232,8 @@ export const xDefaultIcons = {
     box: Square, // Image markup
     circle: Circle, // Image markup
     text: Type, // Image markup
+    mention: AtSign, // Comment box
+    attachFile: Paperclip, // Comment box
 } satisfies Record<string, Component>;
 
 export type XIconName = keyof typeof xDefaultIcons;

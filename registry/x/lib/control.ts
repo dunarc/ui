@@ -16,6 +16,9 @@ export const bareInputClass =
 /** Keyboard focus for small parts that have no border to change. */
 export const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
+/** A row in a menu of links or sections, such as the side menu or the settings menu. Each menu adds its height, padding and how the current row looks. */
+export const navRowClass = `flex w-full items-center rounded-lg text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${focusClass} focus-visible:-outline-offset-2`;
+
 /** For a rounded box around a part that scrolls. Mark that part with data-scroll, and the ring follows the corners of the box. */
 export const scrollFocusClass = 'has-[>[data-scroll]:focus-visible]:outline-2 has-[>[data-scroll]:focus-visible]:-outline-offset-1 has-[>[data-scroll]:focus-visible]:outline-ring';
 
