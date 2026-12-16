@@ -2,6 +2,23 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
+## Unreleased
+
+Your code, in your indentation, and a code style your AI tool follows.
+
+### New
+
+- **Indentation.** `create` asks for 4 spaces, 2 spaces or tabs, or takes `--indent`. The components, the template and your settings all follow it, and updates still merge with your edits. `init` finds the indentation your project already uses. PHP keeps 4 spaces.
+- **`npx dunarc indent`.** Re-indents a whole project later: the components, `.editorconfig`, your formatter's settings and, with Prettier or Vite+, your own files.
+- **Code style skill.** `create` and `init` write `.agents/skills/coding-style/SKILL.md`, so your AI tool writes code the way your project does. For Laravel it covers controllers, Actions, Form Requests, enums, models and commands, and `create` asks whether new models use auto-incrementing IDs or UUIDv7. It is written once and then belongs to you. See [Code style](https://ui.dunarc.com/docs/skills#code-style).
+- New Laravel projects get Pint rules that match the code style, such as imports sorted by length.
+
+### Changed
+
+- Pint now skips the PHP files that come with components, as other formatters already skip the components, so they keep updating.
+- The Create page has an Indentation choice for new projects, and its AI prompt mentions the code style.
+- The MCP server's project summary includes the indentation.
+
 ## 0.5.0
 
 Coding agents can now look up the components while they work, through an MCP server.

@@ -9,10 +9,11 @@ import { cn } from '@/components/x/lib/utils';
 import { XSwitch } from '@/components/x/switch';
 import type { Design } from '../../../../packages/cli/src/preset';
 import type { Template } from '../../../../packages/cli/src/create';
+import type { Indent } from '../../../../packages/cli/src/indent';
 import { frameworks } from '../docs/start';
 import FrameworkTiles from '../site/FrameworkTiles.vue';
 import SiteGlow from '../site/SiteGlow.vue';
-import { managers, projectCommands, projectPrompt, shown, type Manager } from './design';
+import { indentChoices, managers, projectCommands, projectPrompt, shown, type Manager } from './design';
 
 const open = defineModel<boolean>('open', { required: true });
 const props = defineProps<{ design: Design }>();
@@ -20,6 +21,7 @@ const props = defineProps<{ design: Design }>();
 const isNew = ref(true);
 const template = ref<Template>('laravel');
 const all = ref(false);
+const indent = ref<Indent>(4);
 const tab = ref<Manager | 'prompt'>('npm');
 
 const kinds = [
@@ -28,7 +30,7 @@ const kinds = [
 ];
 const tabs = [...managers.map((value) => ({ value, label: value as string })), { value: 'prompt' as const, label: 'AI prompt' }];
 
-const project = computed(() => ({ isNew: isNew.value, template: template.value, all: all.value }));
+const project = computed(() => ({ isNew: isNew.value, template: template.value, all: all.value, indent: indent.value }));
 const lines = computed(() => (tab.value === 'prompt' ? [projectPrompt(props.design, project.value)] : projectCommands(props.design, project.value, tab.value)));
 
 const tabClass = cn('rounded-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground', focusClass, 'focus-visible:-outline-offset-2');
@@ -62,6 +64,12 @@ onBeforeUnmount(() => clearTimeout(timer));
             <div v-if="isNew" class="flex flex-col gap-3">
                 <FrameworkTiles v-model="template" class="*:h-24 max-sm:*:h-20 max-sm:*:gap-2" />
                 <p class="text-sm text-muted-foreground">{{ frameworks[template].about }}</p>
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <span id="create-indent" class="text-sm font-medium">Indentation</span>
+                    <div role="group" aria-labelledby="create-indent" class="flex gap-0.5 rounded-[0.8125rem] border border-border p-0.5">
+                        <button v-for="choice in indentChoices" :key="choice.value" type="button" :aria-pressed="indent === choice.value" :class="['h-8 px-3 text-[0.8125rem]', tabClass]" @click="indent = choice.value">{{ choice.label }}</button>
+                    </div>
+                </div>
             </div>
             <p v-else class="text-sm text-muted-foreground">Run this in the main folder of a Laravel, Vite, Nuxt or Astro project that has Vue 3 and Tailwind 4. The command finds out which one it is.</p>
             <XSwitch v-model="all" reverse label="Add every component" hint="Leave this off to add them one at a time." />

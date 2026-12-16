@@ -6,12 +6,14 @@ import { Command, InvalidArgumentError, Option } from 'commander';
 import { version } from '../package.json';
 import { NAME, TITLE } from './brand';
 import { clientNames, clients, setUpClient, type Client } from './clients';
-import { add, diff, init, markMerged, update, type AddResult, type Original } from './commands';
-import { createProject, isProjectName, packageManager, templates, type Template } from './create';
+import { add, changeIndent, diff, init, markMerged, update, type AddResult, type Original } from './commands';
+import { createProject, formatProject, isProjectName, packageManager, templates, type Template } from './create';
+import { formatCommand, indentNames, indents, parseIndent, writeIndentSettings, type Indent } from './indent';
 import { publishedFile } from './merge';
 import { decodePreset, limits } from './preset';
-import { gitIgnored, readConfig } from './project';
+import { gitIgnored, packages, readConfig, run } from './project';
 import { items } from './registry';
+import { idChoices, idNames, styleFile, updateCodingStyle, type Ids } from './style';
 import { bases, bundledFonts, defaultTheme, densities, iconStyles, isHex, loaders, motions, navIndicators, presets, primaryTexts, styles, themeReveals, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
 
 type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string } & Extras;
@@ -78,6 +80,21 @@ async function ask<T>(answer: Promise<T>): Promise<Exclude<T, symbol>> {
 }
 
 const choices = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
+
+function indent(value: string): Indent {
+    const parsed = parseIndent(value);
+
+    if (parsed === undefined) {
+        throw new InvalidArgumentError('Use 4, 2 or tabs.');
+    }
+
+    return parsed;
+}
+
+const indentOption = () => new Option('--indent <4|2|tabs>', 'indentation of the code: 4 spaces, 2 spaces or tabs').argParser(indent);
+const idsOption = () => new Option('--ids <kind>', 'Laravel only: keys of new models, in the code style').choices(idChoices);
+
+type StyleFlags = { indent?: Indent; ids?: Ids };
 
 function preset(value: string): string {
     if (!presets.includes(value as Preset) && !decodePreset(value)) {
@@ -256,7 +273,9 @@ withTheme(program.command('create'))
     .option('--nuxt', templates.nuxt)
     .option('--astro', templates.astro)
     .option('--all', 'add every component')
-    .action(async (given: string | undefined, flags: ThemeFlags & Partial<Record<Template | 'all', boolean>>) => {
+    .addOption(indentOption())
+    .addOption(idsOption())
+    .action(async (given: string | undefined, flags: ThemeFlags & StyleFlags & Partial<Record<Template | 'all', boolean>>) => {
         const wrongName = 'Use small letters, numbers and dashes, such as my-app.';
         const name = given ?? (interactive ? (await ask(prompts.text({ message: 'Project name', placeholder: 'my-app', defaultValue: 'my-app', validate: (value) => (value && !isProjectName(value) ? wrongName : undefined) }))) : 'my-app');
 
@@ -272,13 +291,18 @@ withTheme(program.command('create'))
         }
 
         const template = chosen ?? ((await ask(prompts.select({ message: 'What are you building with?', options: kinds.map((value) => ({ value, label: templates[value] })) }))) as Template);
+        const style = {
+            indent: flags.indent ?? (interactive ? await ask(prompts.select({ message: 'Indentation', options: indents.map((value) => ({ value, label: indentNames[value]! })) })) : 4),
+            ids: flags.ids ?? (interactive && template === 'laravel' ? await ask(prompts.select({ message: 'IDs for new models', options: idChoices.map((value) => ({ value, label: idNames[value] })) })) : 'increments'),
+        };
         const agents = interactive ? await askClients(mcpQuestion) : [];
-        const cwd = createProject(process.cwd(), name, template);
-        const { warnings } = await init(cwd, { ...complete(readTheme(flags)), install: true });
+        const cwd = createProject(process.cwd(), name, template, run, style);
+        const { warnings } = await init(cwd, { ...complete(readTheme(flags)), ...style, install: true });
         // Core items, such as the Lucide icon map, are added by name only.
         const names = flags.all ? items.filter((item) => item.category !== 'Core').map((item) => item.name) : ['button', 'theme-toggle'];
 
         warnings.push(...(await add(cwd, names, { install: true, version, replace: () => false })).warnings);
+        formatProject(cwd);
         warnings.forEach((warning) => prompts.log.warn(warning));
         setUpClients(cwd, agents);
         prompts.log.success(`${name} is ready.`);
@@ -290,15 +314,22 @@ withTheme(program.command('init'))
     .option('-y, --yes', 'use defaults for anything not set')
     .option('--force', 'set up again, replacing the theme and defaults')
     .option('--no-install', 'skip installing packages')
-    .action(async (flags: ThemeFlags & { install: boolean; yes?: boolean; force?: boolean }) => {
+    .addOption(indentOption())
+    .addOption(idsOption())
+    .action(async (flags: ThemeFlags & StyleFlags & { install: boolean; yes?: boolean; force?: boolean }) => {
         const theme = readTheme(flags);
         const fresh = interactive && !flags.yes && (flags.force || !readConfig(process.cwd()));
         // A code from the Create page already answers the theme questions.
         const answers = fresh && !decodePreset(flags.preset ?? '') ? await askTheme(theme) : theme;
         const agents = fresh ? await askClients(mcpQuestion) : [];
-        const { config, protectedIn, warnings } = await init(process.cwd(), { ...complete(answers), install: flags.install, force: flags.force });
+        const { config, protectedIn, styleWritten, warnings } = await init(process.cwd(), { ...complete(answers), indent: flags.indent, ids: flags.ids, install: flags.install, force: flags.force });
 
         reportProtection(protectedIn);
+
+        if (styleWritten) {
+            prompts.log.info(`Wrote this project's code style for people and agents, with ${indentNames[config.indent ?? 4]}: ${styleFile}. Edit it as you like.`);
+        }
+
         warnings.forEach((warning) => prompts.log.warn(warning));
         setUpClients(process.cwd(), agents);
         prompts.log.success(`${TITLE} is ready. Components go in ${config.components}.`);
@@ -414,6 +445,46 @@ program
             for (const item of items.filter((candidate) => candidate.category === category)) {
                 console.log(`  ${installed[item.name] ? '✓' : ' '} ${item.name.padEnd(16)} ${item.description}`);
             }
+        }
+    });
+
+program
+    .command('indent')
+    .description('Re-indent the whole project: components, settings and, with a formatter, your own code')
+    .argument('<style>', '4, 2 or tabs', indent)
+    .action((chosen: Indent) => {
+        const cwd = process.cwd();
+        const result = changeIndent(cwd, chosen, original);
+        const config = readConfig(cwd)!;
+        const { changed, manual } = writeIndentSettings(cwd, chosen, { create: true });
+
+        if (updateCodingStyle(cwd, chosen, config)) {
+            changed.push(styleFile);
+        }
+
+        prompts.log.success(`Re-indented ${result.converted.length} DunarcUI files with ${indentNames[chosen]}.`);
+
+        if (changed.length > 0) {
+            prompts.log.info(`Changed: ${changed.join(', ')}`);
+        }
+
+        manual.forEach((path) => prompts.log.warn(`Set the indentation in ${path} yourself.`));
+
+        if (result.unknown.length > 0) {
+            prompts.log.warn(`You edited these, and their first version could not be downloaded, so the next update asks before replacing them:\n${result.unknown.join('\n')}`);
+        }
+
+        const format = formatCommand(packages(cwd));
+
+        if (format) {
+            run(cwd, format, 'Your own files could not be re-indented.');
+            prompts.log.success('Your own files were re-indented by your formatter. Review everything with git diff.');
+        } else {
+            prompts.log.info(`This project has no formatter, so your own files keep their indentation. Your editor uses ${indentNames[chosen]} from now on.`);
+        }
+
+        if (config.laravel) {
+            prompts.log.info('PHP keeps 4 spaces, as PSR-12 and Pint require.');
         }
     });
 

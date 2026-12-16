@@ -1,4 +1,5 @@
 import type { Template } from '../../../../packages/cli/src/create';
+import type { Indent } from '../../../../packages/cli/src/indent';
 import { colors, encodePreset, limits as allowed, type Design } from '../../../../packages/cli/src/preset';
 import { bases, bundledFonts, contrast, iconStyles, loaders, motions, navIndicators, styles, textOn, themeReveals, type Base, type Style } from '../../../../packages/cli/src/theme';
 
@@ -149,18 +150,25 @@ const runners = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' };
 export type Manager = keyof typeof runners;
 export const managers = Object.keys(runners) as Manager[];
 
-export type Project = { isNew: boolean; template: Template; all: boolean };
+/** An existing project keeps the indentation it has, which init finds itself. */
+export type Project = { isNew: boolean; template: Template; all: boolean; indent?: Indent };
+
+export const indentChoices: { value: Indent; label: string }[] = [
+    { value: 4, label: '4 spaces' },
+    { value: 2, label: '2 spaces' },
+    { value: 'tabs', label: 'Tabs' },
+];
 
 /** One command for a new project. An existing one is set up first, then gets its components. */
-export function projectCommands(design: Design, { isNew, template, all }: Project, manager: Manager = 'npm'): string[] {
+export function projectCommands(design: Design, { isNew, template, all, indent = 4 }: Project, manager: Manager = 'npm'): string[] {
     const run = `${runners[manager]} dunarc`;
     const preset = `--preset ${encodePreset(design)}`;
 
-    return isNew ? [`${run} create my-app --${template} ${preset}${all ? ' --all' : ''}`] : [`${run} init ${preset}`, ...(all ? [`${run} add --all`] : [])];
+    return isNew ? [`${run} create my-app --${template} ${preset}${indent === 4 ? '' : ` --indent ${indent}`}${all ? ' --all' : ''}`] : [`${run} init ${preset}`, ...(all ? [`${run} add --all`] : [])];
 }
 
 export function projectPrompt(design: Design, project: Project): string {
     const commands = projectCommands(design, project).map((command) => `\`${command}\``).join(', then ');
 
-    return `Set up DunarcUI. Run ${commands}. Then read .agents/skills/dunarc-ui/SKILL.md${project.isNew ? ' in the new project' : ''} and use those components for every page you build. If I use Claude Code, Cursor, VS Code or Codex, also run \`npx dunarc mcp init --client\` with claude, cursor, vscode or codex.`;
+    return `Set up DunarcUI. Run ${commands}. Then read .agents/skills/dunarc-ui/SKILL.md and .agents/skills/coding-style/SKILL.md${project.isNew ? ' in the new project' : ''}. Use those components for every page you build, and write all code in that style. If I use Claude Code, Cursor, VS Code or Codex, also run \`npx dunarc mcp init --client\` with claude, cursor, vscode or codex.`;
 }

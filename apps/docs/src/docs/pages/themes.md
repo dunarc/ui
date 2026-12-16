@@ -51,6 +51,8 @@ npx dunarc init --style arc --primary "#0a5cff" --font inter --heading-font outf
 | `--icon-style` | `line`, or `duotone` for a soft fill in the bigger icons, such as alerts and empty states |
 | `--nav-indicator` | How the nav menu and sidebar tie children to their parent: `line`, `dots`, `curve`, `arrow` or `hook` |
 | `--theme-reveal` | How the theme toggle brings in the new colours: `circle`, `slide`, `fade` or `none` |
+| `--indent` | `4`, `2` or `tabs`. The indentation of your code and the components. `init` finds it from your project when you leave it out. See [Code style](/docs/skills#code-style) |
+| `--ids` | Only for Laravel. How the code style tells your AI tool to key new models: `increments` or `uuid` |
 | `--yes` | Only for `init`. Uses the normal value for anything you left out, without asking |
 
 From your one colour it works out the hover colour, the text colour on buttons, and a version that is easy to read as text. It does this for light and dark.

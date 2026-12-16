@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { CONFIG_FILE, NAME } from './brand';
+import type { Indent } from './indent';
 
 export type Config = {
     /** Library version that last wrote to this project. */
@@ -16,6 +17,8 @@ export type Config = {
     importPath: string;
     /** Each file as <hash>@<version it came from>, so updates can tell which ones you edited. */
     installed: Record<string, Record<string, string>>;
+    /** The indentation of the library's files in this project. 4 spaces when missing. */
+    indent?: Indent;
 };
 
 type PackageJson = { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
@@ -48,8 +51,11 @@ export function readConfig(cwd: string): Config | undefined {
     return content === undefined ? undefined : (JSON.parse(content) as Config);
 }
 
+/** What JSON.stringify takes for an indentation. */
+export const jsonIndent = (indent: Indent = 4): string | number => (indent === 'tabs' ? '\t' : indent);
+
 export function writeConfig(cwd: string, config: Config): void {
-    write(cwd, CONFIG_FILE, `${JSON.stringify(config, null, 4)}\n`);
+    write(cwd, CONFIG_FILE, `${JSON.stringify(config, null, jsonIndent(config.indent))}\n`);
 }
 
 export function packages(cwd: string): Record<string, string> {
@@ -157,9 +163,9 @@ export function useRouter(cwd: string, config: string): string {
 }
 
 /** Starter kits hard-code their own font in @theme, and the last @theme wins. */
-export function useThemeFont(cwd: string, css: string): void {
+export function useThemeFont(cwd: string, css: string, indent: Indent = 4): void {
     const content = read(cwd, css) ?? '';
-    const override = '@theme inline {\n    --font-sans: var(--font-family);\n}\n';
+    const override = `@theme inline {\n${indent === 'tabs' ? '\t' : ' '.repeat(indent)}--font-sans: var(--font-family);\n}\n`;
 
     if (/^\s*--font-sans:/m.test(content) && !content.includes(override)) {
         write(cwd, css, `${content.trimEnd()}\n\n/* Use the font from x/theme.css. */\n${override}`);
@@ -182,9 +188,20 @@ export function hasSection(cwd: string, path: string): boolean {
  * Keeps the project's formatter and linter away from the library's files. A reformatted file looks
  * edited, which would stop it from updating. Returns the files it changed.
  */
-export function protectFiles(cwd: string, config: Config, others: string[]): string[] {
+export function protectFiles(cwd: string, config: Config, others: string[], php: string[] = []): string[] {
     const installed = packages(cwd);
     const changed: string[] = [];
+    const pint = read(cwd, 'pint.json');
+
+    if (pint !== undefined && php.length > 0) {
+        const json = JSON.parse(pint) as { notPath?: string[] };
+        const missing = php.filter((path) => !json.notPath?.includes(path));
+
+        if (missing.length > 0) {
+            write(cwd, 'pint.json', `${JSON.stringify({ ...json, notPath: [...(json.notPath ?? []), ...missing] }, null, /^([ \t]+)"/m.exec(pint)?.[1] ?? 4)}\n`);
+            changed.push('pint.json');
+        }
+    }
 
     if (['prettier', 'oxfmt', 'vite-plus'].some((name) => installed[name])) {
         const content = read(cwd, '.prettierignore') ?? '';

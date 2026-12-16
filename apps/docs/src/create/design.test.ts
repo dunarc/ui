@@ -35,6 +35,8 @@ it('writes commands that work when pasted', () => {
 
     expect(projectCommands(startDesign, { isNew: true, template: 'vite', all: true }, 'pnpm')).toEqual([`pnpm dlx dunarc create my-app --vite --preset ${code} --all`]);
     expect(projectCommands(startDesign, { isNew: false, template: 'vite', all: true })).toEqual([`npx dunarc init --preset ${code}`, 'npx dunarc add --all']);
+    expect(projectCommands(startDesign, { isNew: true, template: 'laravel', all: false, indent: 2 })).toEqual([`npx dunarc create my-app --laravel --preset ${code} --indent 2`]);
+    expect(projectCommands(startDesign, { isNew: true, template: 'nuxt', all: true, indent: 'tabs' })).toEqual([`npx dunarc create my-app --nuxt --preset ${code} --indent tabs --all`]);
     expect(projectPrompt(startDesign, { isNew: false, template: 'vite', all: false })).toContain(`\`npx dunarc init --preset ${code}\``);
 });
 

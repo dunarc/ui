@@ -1,4 +1,5 @@
 import { NAME, SKILL } from './brand';
+import { convertIndent, detectIndent, indentNames, reindent, type Indent } from './indent';
 import { difference, merge } from './merge';
 import {
     composerCommand,
@@ -26,10 +27,31 @@ import {
     type Config,
 } from './project';
 import { hasRegistryFile, items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
+import { detectIds, styleFile, writeCodingStyle, type Ids } from './style';
 import { fontPackages, themeFile, type ThemeOptions } from './theme';
 
-export type InitOptions = ThemeOptions & { loader: string; motion?: string; iconStyle?: string; navIndicator?: string; themeReveal?: string; install: boolean; force?: boolean; version: string };
-export type InitResult = { config: Config; /** Formatter and linter settings that now skip the components. */ protectedIn: string[]; warnings: string[] };
+export type InitOptions = ThemeOptions & {
+    loader: string;
+    motion?: string;
+    iconStyle?: string;
+    navIndicator?: string;
+    themeReveal?: string;
+    /** Found from the project's settings when missing. */
+    indent?: Indent;
+    /** How new Laravel models are keyed. Found from the models when missing. */
+    ids?: Ids;
+    install: boolean;
+    force?: boolean;
+    version: string;
+};
+export type InitResult = {
+    config: Config;
+    /** Formatter and linter settings that now skip the components. */
+    protectedIn: string[];
+    /** True when the project had no coding-style skill, so init wrote one. */
+    styleWritten: boolean;
+    warnings: string[];
+};
 
 /** Finds a library file as it was in an older version. */
 export type Original = (source: string, version: string) => string | undefined;
@@ -62,14 +84,24 @@ export type Changes = {
 export type AddOptions = Omit<SyncOptions, 'reset'> & { install: boolean };
 export type AddResult = Changes & { added: string[]; warnings: string[] };
 
-/** Points the library's own import path and folder at the project's. */
-export function localise(content: string, config: Pick<Config, 'css' | 'components' | 'importPath'>): string {
-    return content
-        .replaceAll('@/components/x', config.importPath)
-        .replaceAll('{{components}}', config.components)
-        .replaceAll('{{theme}}', relativeTo(config.css, 'theme.css'))
-        .replaceAll('{{cli}}', `npx ${NAME}`)
-        .replaceAll('{{skill}}', SKILL);
+/** Points the library's own import path and folder at the project's, in the project's indentation. */
+export function localise(content: string, config: Pick<Config, 'css' | 'components' | 'importPath' | 'indent'>): string {
+    return reindent(
+        content
+            .replaceAll('@/components/x', config.importPath)
+            .replaceAll('{{components}}', config.components)
+            .replaceAll('{{theme}}', relativeTo(config.css, 'theme.css'))
+            .replaceAll('{{cli}}', `npx ${NAME}`)
+            .replaceAll('{{skill}}', SKILL),
+        config.indent,
+    );
+}
+
+/** The note in AGENTS.md, which also points at the coding-style skill when the project has one. */
+function agentsNote(cwd: string, config: Config): string {
+    const style = read(cwd, styleFile) === undefined ? '' : `\nWrite code in this project's style. Read \`${styleFile}\` before writing or reviewing any code.`;
+
+    return `${localise(readRegistryFile('ai', 'AGENTS.md'), config).trimEnd()}${style}`;
 }
 
 /** The npm and Composer commands that bring in what these items need and the project does not have. */
@@ -110,7 +142,9 @@ export function sourceOf(cwd: string, key: string): string {
 
 /** Tells formatters and linters to leave the library's files alone. */
 function protect(cwd: string, config: Config): string[] {
-    return protectFiles(cwd, config, ['css/base.css', 'ai/agents'].map((key) => pathOf(config, key)));
+    const php = config.laravel ? [...new Set(items.flatMap((item) => item.laravel?.files ?? []))].sort() : [];
+
+    return protectFiles(cwd, config, ['css/base.css', 'ai/agents'].map((key) => pathOf(config, key)), php);
 }
 
 export function pathOf(config: Config, key: string): string {
@@ -250,8 +284,14 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     }
 
     const project = detectProject(cwd);
-    const config: Config = { version: options.version, ...project, installed: existing?.installed ?? {} };
+    // Files already here keep their indentation. The indent command changes it.
+    const indent = existing ? (existing.indent ?? 4) : (options.indent ?? detectIndent(cwd) ?? 4);
+    const config: Config = { version: options.version, ...project, installed: existing?.installed ?? {}, indent };
     const warnings: string[] = [];
+
+    if (options.indent !== undefined && options.indent !== indent) {
+        warnings.push(`This project's components use ${indentNames[indent]}. To change that, run: npx ${NAME} indent ${options.indent}`);
+    }
 
     if (/^\s*--primary:/m.test(read(cwd, config.css) ?? '')) {
         warnings.push(
@@ -265,22 +305,23 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
         warnings.push('The text colour on the brand colour was left out, because there is no brand colour. Add --primary too.');
     }
 
-    write(cwd, relativeTo(config.css, 'theme.css'), themeFile(options));
+    write(cwd, relativeTo(config.css, 'theme.css'), reindent(themeFile(options), indent));
     write(cwd, `${config.components}/config.ts`, useRouter(cwd, localise(readRegistryFile('x', 'config.ts'), config).replace("variant: 'dots'", `variant: '${options.loader}'`).replace("motion: 'subtle'", `motion: '${options.motion ?? 'subtle'}'`).replace("style: 'line'", `style: '${options.iconStyle ?? 'line'}'`).replace("indicator: 'line'", `indicator: '${options.navIndicator ?? 'line'}'`).replace("reveal: 'circle'", `reveal: '${options.themeReveal ?? 'circle'}'`)));
     importStyles(cwd, config.css);
-    useThemeFont(cwd, config.css);
+    useThemeFont(cwd, config.css, indent);
 
     const [core] = resolveItems(['core']);
     await syncItem(cwd, config, core!, { version: options.version, reset: true, replace: () => options.force === true });
 
-    const agents = localise(readRegistryFile('ai', 'AGENTS.md'), config);
+    const styleWritten = writeCodingStyle(cwd, config, packages(cwd), { indent, ids: options.ids ?? (config.laravel ? detectIds(cwd) : 'increments') });
+    const agents = agentsNote(cwd, config);
     writeSection(cwd, 'AGENTS.md', agents);
 
     // A file that imports AGENTS.md already has the note.
     otherNotes.filter((path) => !(read(cwd, path) ?? '@AGENTS.md').includes('@AGENTS.md')).forEach((path) => writeSection(cwd, path, agents));
 
     const protectedIn = protect(cwd, config);
-    const ignored = gitIgnored(cwd, ['AGENTS.md', skillFile]);
+    const ignored = gitIgnored(cwd, ['AGENTS.md', skillFile, styleFile]);
 
     if (ignored.length > 0) {
         warnings.push(`Git ignores these AI guidelines, so they stay on this computer: ${ignored.join(', ')}. Edit .gitignore to share them.`);
@@ -292,7 +333,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
         install(cwd, config, [core!], Object.fromEntries(fontPackages(options).map((font) => [font, '^5.0.0'])));
     }
 
-    return { config, protectedIn, warnings };
+    return { config, protectedIn, styleWritten, warnings };
 }
 
 /** Adds components. What they need is brought up to date too, without touching your edits to it. */
@@ -315,7 +356,7 @@ export async function update(cwd: string, names: string[], options: AddOptions):
 
     const selected = (names.length > 0 ? names : Object.keys(config.installed)).filter((name) => config.installed[name] && items.some((item) => item.name === name));
     const result = await sync(cwd, config, resolveItems(['core', ...selected]), options, () => options);
-    const agents = localise(readRegistryFile('ai/AGENTS.md'), config);
+    const agents = agentsNote(cwd, config);
 
     ['AGENTS.md', ...otherNotes].filter((path) => hasSection(cwd, path)).forEach((path) => writeSection(cwd, path, agents));
 
@@ -422,4 +463,72 @@ export function markMerged(cwd: string, names: string[], version: string): void 
     }
 
     writeConfig(cwd, config);
+}
+
+export type IndentResult = {
+    /** The library's files, now in the new indentation. */
+    converted: string[];
+    /** Edited files whose starting version could not be fetched. Their next update asks before replacing them. */
+    unknown: string[];
+};
+
+/**
+ * Moves the library's files to another indentation, and keeps track of which ones you edited. An
+ * edited file's starting version is fetched, so its next update can still merge.
+ */
+export function changeIndent(cwd: string, indent: Indent, original?: Original): IndentResult {
+    const config = openProject(cwd);
+    const from = config.indent ?? 4;
+    const next = { ...config, indent };
+    const result: IndentResult = { converted: [], unknown: [] };
+
+    for (const [name, tracked] of Object.entries(config.installed)) {
+        for (const [key, entry] of Object.entries(tracked)) {
+            const path = pathOf(config, key);
+            const mine = read(cwd, path);
+            const [known, since] = entry.split('@');
+
+            // PHP keeps 4 spaces.
+            if (mine === undefined || mine.startsWith('<?php')) {
+                continue;
+            }
+
+            const converted = convertIndent(mine, from, indent);
+
+            if (converted !== mine) {
+                write(cwd, path, converted);
+                result.converted.push(path);
+            }
+
+            if (hash(mine) === known) {
+                tracked[key] = `${hash(converted)}@${since}`;
+                continue;
+            }
+
+            const source = since ? original?.(sourceOf(cwd, key), since) : undefined;
+
+            if (source !== undefined && hash(localise(source, config)) === known) {
+                tracked[key] = `${hash(localise(source, next))}@${since}`;
+            } else {
+                result.unknown.push(path);
+            }
+        }
+
+        config.installed[name] = tracked;
+    }
+
+    // The settings init wrote, which belong to the project.
+    for (const path of [`${config.components}/config.ts`, relativeTo(config.css, 'theme.css')]) {
+        const mine = read(cwd, path);
+        const converted = mine === undefined ? undefined : convertIndent(mine, from, indent);
+
+        if (converted !== undefined && converted !== mine) {
+            write(cwd, path, converted);
+            result.converted.push(path);
+        }
+    }
+
+    writeConfig(cwd, { ...config, indent });
+
+    return result;
 }

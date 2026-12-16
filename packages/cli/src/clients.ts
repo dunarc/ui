@@ -1,5 +1,5 @@
 import { NAME } from './brand';
-import { read, write } from './project';
+import { jsonIndent, read, readConfig, write } from './project';
 
 export const clients = ['claude', 'cursor', 'vscode', 'codex'] as const;
 
@@ -62,7 +62,7 @@ export function setUpClient(cwd: string, client: Client, allowAdd = false): Setu
         return { client, path, status: 'unchanged' };
     }
 
-    const indent = /^([ \t]+)"/m.exec(content ?? '')?.[1] ?? 4;
+    const indent = /^([ \t]+)"/m.exec(content ?? '')?.[1] ?? jsonIndent(readConfig(cwd)?.indent);
 
     write(cwd, path, `${JSON.stringify({ ...json, [key]: { ...servers, [NAME]: entry } }, null, indent)}\n`);
 

@@ -1,16 +1,19 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { findApps } from './apps';
 import { CONFIG_FILE, NAME, SKILL, TITLE } from './brand';
 import { edits, fileKeys, localise, pathOf, sourceOf, type Original } from './commands';
 import { installedIcons, searchIcons } from './icons';
+import { indentNames } from './indent';
 import { addComponents, runQuietly, type Runner } from './mcp-add';
 import { publishedFile } from './merge';
 import { composerCommand, hash, installCommand, manager, packages, read, readConfig, type Config } from './project';
 import { items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
 import { search } from './search';
+import { styleFile } from './style';
 
 /** Settings whose name in config.ts is not the component's name in camel case. */
 export const settingNames: Record<string, string> = { loaders: 'loader', 'code-block': 'code' };
@@ -149,6 +152,7 @@ function describeProject(cwd: string, version: string): string {
         `Framework: ${framework}`,
         `Components folder: ${config.components} (import from ${config.importPath})`,
         `Settings: ${config.components}/config.ts`,
+        `Indentation: ${indentNames[config.indent ?? 4]}${config.laravel ? ' (PHP keeps 4 spaces)' : ''}${existsSync(join(cwd, styleFile)) ? `. Code style: ${styleFile}` : ''}`,
         `Installed (${installed.length}): ${installed.map((item) => item.name).join(', ') || 'none yet'}`,
         `Last written by ${NAME} ${config.version}. This server is ${version}.`,
         outdated.length > 0 ? `Newer versions are available for: ${outdated.join(', ')}. To get them: ${command(cwd, 'update')}` : 'Everything installed is up to date.',

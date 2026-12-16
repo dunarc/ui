@@ -39,7 +39,8 @@ The skill is a single file. Everything else is a short note that points to it:
 | File | Purpose |
 | --- | --- |
 | `.agents/skills/dunarc-ui/SKILL.md` | The skill itself |
-| `AGENTS.md` | Tells your AI tool to read the skill before any UI work |
+| `.agents/skills/coding-style/SKILL.md` | Your project's [code style](#code-style) |
+| `AGENTS.md` | Tells your AI tool to read the skill before any UI work, and the code style before any code |
 
 Some tools look for a file of their own first. If your project already has a `CLAUDE.md`, `GEMINI.md` or `.github/copilot-instructions.md`, the same note is added there. Your own text in those files stays as it is.
 
@@ -48,6 +49,28 @@ Some tools look for a file of their own first. If your project already has a `CL
 | Codex, Cursor, GitHub Copilot, Gemini CLI | Directly, in `.agents/skills` |
 | Claude Code | Through `AGENTS.md`, or `CLAUDE.md` if you have one |
 | Any other tool | Through `AGENTS.md` |
+
+## Code style
+
+DunarcUI also writes a second skill, `.agents/skills/coding-style/SKILL.md`, so your AI tool writes code the way your project does. It covers indentation, formatting, and Vue and TypeScript files. In a Laravel project it also covers controllers, Actions, Form Requests, enums, models and Artisan commands. It is written once, when you run `create` or `init`, and then it's yours. Add your own rules to it, and remove any you don't want.
+
+`create` asks how you indent your code: 4 spaces, 2 spaces or tabs. Everything follows that choice, including the components. `init` finds the indentation from your `.editorconfig` or your formatter's settings. PHP always keeps 4 spaces, because PSR-12 and Pint require them.
+
+```bash
+npx dunarc create my-app --laravel --indent 2
+```
+
+For Laravel, `create` also asks how new models get their IDs: Laravel's auto-incrementing numbers or UUIDv7. A new Laravel project gets matching rules in `pint.json`, such as imports sorted by length.
+
+### Change the indentation
+
+This command re-indents the whole project. It changes the components, your `.editorconfig` and your formatter's settings, and the indentation section of the code style. If your project has a formatter, such as Prettier or Vite+, it also re-indents your own files:
+
+```bash
+npx dunarc indent 2
+```
+
+Expect a large `git diff`, and review it before you commit. Updates keep working afterwards, and the edits you made to the components are kept.
 
 ## MCP server
 
