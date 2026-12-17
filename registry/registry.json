@@ -106,11 +106,11 @@
         },
         {
             "name": "avatar-field",
-            "description": "Photo, logo or cover upload with cropping and removal, in six looks, or a preset to pick.",
+            "description": "Photo, logo or cover upload with cropping and removal, in seven looks and two crop styles, or a preset to pick.",
             "category": "Form fields",
-            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarField.vue", "avatar-field/XAvatarFieldCamera.vue", "avatar-field/XAvatarFieldPicture.vue", "avatar-field/index.ts", "avatar-field/presets.ts", "avatar-field/avatar-field.md"],
+            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarCropperStudio.vue", "avatar-field/XAvatarField.vue", "avatar-field/XAvatarFieldCamera.vue", "avatar-field/XAvatarFieldPicture.vue", "avatar-field/index.ts", "avatar-field/presets.ts", "avatar-field/avatar-field.md"],
             "dependencies": {"vue-advanced-cropper": "^2.8.9"},
-            "requires": ["avatar", "button", "dialog", "dropdown-menu", "field"]
+            "requires": ["avatar", "button", "dialog", "dropdown-menu", "field", "slider"]
         },
         {
             "name": "badge",

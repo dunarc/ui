@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import { XAvatarField, xAvatarPresets } from './avatar-field';
@@ -13,11 +13,11 @@ async function violations(): Promise<string[]> {
 const show = (props: Record<string, unknown>) => mount(XAvatarField, { props: { name: 'Ada Lovelace', ...props }, attachTo: document.body });
 
 describe('XAvatarField', () => {
-    it.each(['row', 'centered', 'drop-zone', 'logo', 'cover', 'presets'])('%s has no accessibility errors, with and without a photo', async (variant) => {
+    it.each(['row', 'setting', 'centered', 'drop-zone', 'logo', 'cover', 'presets'])('%s has no accessibility errors, with and without a photo', async (variant) => {
         for (const src of [null, '/ada.jpg']) {
             const wrapper = show({ variant, src, cover: '/cover.jpg', error: src ? 'Choose one under 5 MB.' : undefined });
 
-            expect(wrapper.get('[role="group"]').attributes()).toMatchObject(variant === 'centered' || variant === 'cover' ? { 'aria-label': 'Photo' } : {});
+            expect(wrapper.get('[role="group"]').attributes()).toMatchObject(['setting', 'centered', 'cover'].includes(variant) ? { 'aria-label': 'Photo' } : {});
             expect(await violations()).toEqual([]);
             wrapper.unmount();
         }
@@ -31,6 +31,41 @@ describe('XAvatarField', () => {
 
         expect(wrapper.text()).toContain('Choose a photo smaller than 1 MB.');
         expect(wrapper.emitted('upload')).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it('turns away a picture narrower than min-pixels', async () => {
+        const original = globalThis.createImageBitmap;
+        globalThis.createImageBitmap = (async () => ({ width: 200, height: 900, close: () => undefined })) as unknown as typeof createImageBitmap;
+        const wrapper = show({ variant: 'drop-zone', minPixels: 256 });
+        const file = new File([new Uint8Array(10)], 'small.png', { type: 'image/png' });
+
+        await wrapper.get('[role="group"]').trigger('drop', { dataTransfer: { files: [file] } });
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Choose a photo at least 256 pixels across.');
+        globalThis.createImageBitmap = original;
+        wrapper.unmount();
+    });
+
+    it('shows the label and hint beside the photo in the setting look', () => {
+        const wrapper = show({ variant: 'setting', label: 'Profile photo', hint: 'Shown next to your name.', src: '/ada.jpg' });
+
+        expect(wrapper.text()).toContain('Profile photo');
+        expect(wrapper.text()).toContain('Shown next to your name.');
+        expect(wrapper.get('[aria-label="Change photo"]').text()).toBe('Change');
+        expect(wrapper.get('[aria-label="Remove photo"]').text()).toBe('Remove');
+        wrapper.unmount();
+    });
+
+    it('opens the studio crop window, with a way to choose another picture', async () => {
+        const wrapper = show({ cropStyle: 'studio' });
+        const file = new File([new Uint8Array(10)], 'ada.png', { type: 'image/png' });
+
+        await wrapper.get('[role="group"]').trigger('drop', { dataTransfer: { files: [file] } });
+        await flushPromises();
+
+        expect(document.body.textContent).toContain('Choose another');
         wrapper.unmount();
     });
 

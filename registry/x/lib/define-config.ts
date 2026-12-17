@@ -11,6 +11,15 @@ export type XComponentDefaults = {
     accordion?: { variant?: 'lines' | 'boxes' };
     activityFeed?: { emptyText?: string };
     avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' };
+    avatarField?: {
+        variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
+        /** `studio` adds the picture at three sizes, a zoom slider and a quarter turn to the crop window. */
+        cropStyle?: 'simple' | 'studio';
+        /** Largest picture, in megabytes. */
+        maxSize?: number;
+        /** Smallest picture, in pixels across. */
+        minPixels?: number;
+    };
     badge?: { variant?: 'soft' | 'solid' | 'outline' };
     bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };

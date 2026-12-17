@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, ref, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { XButton } from '@/components/x/button';
+import { xConfig } from '@/components/x/config';
 import { XDialog } from '@/components/x/dialog';
 import { XField } from '@/components/x/field';
 import { focusClass } from '@/components/x/lib/control';
@@ -14,6 +15,7 @@ import { xIcons } from '@/components/x/lib/icons';
 
 // Loaded when a photo is picked, so the cropper does not slow the page down.
 const XAvatarCropper = defineAsyncComponent(() => import('./XAvatarCropper.vue'));
+const XAvatarCropperStudio = defineAsyncComponent(() => import('./XAvatarCropperStudio.vue'));
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -22,8 +24,12 @@ const props = withDefaults(
         name: string;
         /** The current photo. */
         src?: string | null;
-        /** `row`, `centered`, `drop-zone`, `logo`, `cover` or `presets`. */
-        variant?: 'row' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
+        /** `row`, `setting`, `centered`, `drop-zone`, `logo`, `cover` or `presets`. */
+        variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
+        /** `simple` crops in a small window; `studio` adds the picture at three sizes, a zoom slider and a quarter turn. Covers always use `simple`. */
+        cropStyle?: 'simple' | 'studio';
+        /** The smallest picture, in pixels across. Smaller ones are turned away, and zooming in stops there. */
+        minPixels?: number;
         /** The current cover, for the `cover` variant. */
         cover?: string | null;
         /** Pictures to pick from, for the `presets` variant. Seven faces by default. */
@@ -44,7 +50,7 @@ const props = withDefaults(
         disabled?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { variant: 'row', maxSize: 5, label: 'Photo', presets: () => xAvatarPresets },
+    { variant: 'row', cropStyle: 'simple', maxSize: 5, minPixels: 0, label: 'Photo', presets: () => xAvatarPresets, ...xConfig.components.avatarField },
 );
 
 const emit = defineEmits<{
@@ -75,10 +81,10 @@ const message = computed(() => problem.value || props.error);
 const uploading = computed(() => props.progress !== undefined && props.progress !== null);
 const busy = computed(() => props.disabled || props.loading || uploading.value);
 
-/** Centered, cover and logo show their hint beside the picture instead of under it. */
-const hintBeside = computed(() => ['centered', 'cover', 'logo'].includes(props.variant));
+/** Setting, centered, cover and logo show their hint beside the picture instead of under it. */
+const hintBeside = computed(() => ['setting', 'centered', 'cover', 'logo'].includes(props.variant));
 const defaultHint = computed(() => {
-    if (props.variant === 'centered') {
+    if (props.variant === 'centered' || props.variant === 'setting') {
         return `JPG, PNG or WebP, up to ${props.maxSize} MB`;
     }
 
@@ -88,23 +94,45 @@ const status = computed(() => (uploading.value ? `Uploading ${Math.round(props.p
 const hintText = computed(() => status.value || props.hint || defaultHint.value);
 /** Said once when an upload starts and once when it is saved, not at every percent. */
 const announcement = computed(() => (uploading.value ? `Uploading the ${thing.value}` : props.saved ? `The ${thing.value} is saved` : ''));
-/** Centered and cover write the name beside the photo, so the label is only read, not shown. */
-const labelShown = computed(() => !['centered', 'cover'].includes(props.variant));
+/** Setting writes the label beside the photo, and centered and cover the name, so the label above is only read, not shown. */
+const labelShown = computed(() => !['setting', 'centered', 'cover'].includes(props.variant));
 
 function pick(kind: 'photo' | 'cover'): void {
     target.value = kind;
     input.value?.click();
 }
 
-function accept(file: File | undefined): void {
+/** The narrower side of a picture, in pixels, or undefined where the browser cannot tell. */
+async function narrowSide(file: File): Promise<number | undefined> {
+    if (typeof createImageBitmap !== 'function') {
+        return undefined;
+    }
+
+    try {
+        const bitmap = await createImageBitmap(file);
+        const side = Math.min(bitmap.width, bitmap.height);
+
+        bitmap.close();
+
+        return side;
+    } catch {
+        return undefined;
+    }
+}
+
+async function accept(file: File | undefined): Promise<void> {
     if (!file) {
         return;
     }
 
+    const what = target.value === 'cover' ? 'picture' : thing.value;
+
     if (!ACCEPT.includes(file.type)) {
-        problem.value = `Choose a JPG, PNG or WebP ${target.value === 'cover' ? 'picture' : thing.value}.`;
+        problem.value = `Choose a JPG, PNG or WebP ${what}.`;
     } else if (file.size > props.maxSize * 1024 * 1024) {
-        problem.value = `Choose a ${target.value === 'cover' ? 'picture' : thing.value} smaller than ${props.maxSize} MB.`;
+        problem.value = `Choose a ${what} smaller than ${props.maxSize} MB.`;
+    } else if (props.minPixels && target.value === 'photo' && ((await narrowSide(file)) ?? Infinity) < props.minPixels) {
+        problem.value = `Choose a ${what} at least ${props.minPixels} pixels across.`;
     } else {
         problem.value = '';
         picked.value = file;
@@ -113,7 +141,7 @@ function accept(file: File | undefined): void {
 }
 
 function onChange(): void {
-    accept(input.value?.files?.[0]);
+    void accept(input.value?.files?.[0]);
     input.value!.value = '';
 }
 
@@ -122,7 +150,7 @@ function onDrop(event: DragEvent): void {
 
     if (!busy.value) {
         target.value = 'photo';
-        accept(event.dataTransfer?.files[0]);
+        void accept(event.dataTransfer?.files[0]);
     }
 }
 
@@ -185,6 +213,8 @@ function afterRemoveQuestion(event: Event): void {
 }
 
 const cropTitle = computed(() => `Position your ${target.value === 'cover' ? 'cover' : thing.value}`);
+/** Covers are wide, so they always crop in the simple window. */
+const studio = computed(() => props.cropStyle === 'studio' && target.value !== 'cover');
 const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as const;
 </script>
 
@@ -209,6 +239,23 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
                 <div class="flex flex-wrap gap-2">
                     <XButton v-bind="smallButton" data-pick :loading="loading" :disabled="disabled || uploading" @click="pick('photo')">{{ src ? 'Change photo' : 'Upload photo' }}</XButton>
                     <XButton v-if="src" size="sm" severity="danger" scheme="ghost" :disabled="busy" @click="removing = true">Remove</XButton>
+                </div>
+            </div>
+
+            <!-- Setting: the photo with a camera mark, the label and hint beside it, and the buttons at the end, for a settings page. -->
+            <div v-else-if="variant === 'setting'" class="flex flex-wrap items-center gap-4.5">
+                <XAvatarFieldPicture :name="name" :src="src" :progress="progress" :saved="saved" :invalid="Boolean(message)" decorative class="size-19 text-2xl">
+                    <span v-if="!saved && progress == null" class="absolute -end-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full bg-foreground text-background ring-3 ring-[color:var(--x-avatar-surface,var(--background))]" aria-hidden="true">
+                        <XIcon name="camera" class="size-3.5" />
+                    </span>
+                </XAvatarFieldPicture>
+                <div class="flex min-w-48 flex-1 flex-col gap-1">
+                    <span class="font-semibold">{{ label }}</span>
+                    <span v-if="hintText" :id="hintId" class="text-sm text-muted-foreground">{{ hintText }}</span>
+                </div>
+                <div class="flex gap-2">
+                    <XButton severity="neutral" scheme="outline" data-pick :loading="loading" :disabled="disabled || uploading" :aria-label="src ? `Change ${thing}` : `Upload a ${thing}`" @click="pick('photo')">{{ src ? 'Change' : 'Upload' }}</XButton>
+                    <XButton v-if="src" severity="neutral" scheme="ghost" :disabled="busy" :aria-label="`Remove ${thing}`" @click="removing = true">Remove</XButton>
                 </div>
             </div>
 
@@ -321,9 +368,11 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
         <input ref="input" type="file" hidden :accept="ACCEPT.join(',')" @change="onChange" />
         <span role="status" class="sr-only">{{ announcement }}</span>
 
-        <XDialog v-model:open="cropping" :title="cropTitle" description="Drag or zoom until it looks right.">
-            <XAvatarCropper v-if="picked" :key="target" ref="cropper" :file="picked" :shape="target === 'cover' ? 'wide' : isLogo ? 'square' : 'circle'" :file-name="target === 'cover' ? 'cover' : thing === 'logo' ? 'logo' : 'avatar'" />
+        <XDialog v-model:open="cropping" :size="studio ? 'lg' : undefined" :title="cropTitle" description="Drag or zoom until it looks right." :class="studio && 'sm:max-w-[40rem]'">
+            <XAvatarCropperStudio v-if="picked && studio" :key="picked.name + picked.lastModified" ref="cropper" :file="picked" :shape="isLogo ? 'square' : 'circle'" :file-name="thing === 'logo' ? 'logo' : 'avatar'" :min-pixels="minPixels" />
+            <XAvatarCropper v-else-if="picked" :key="target" ref="cropper" :file="picked" :shape="target === 'cover' ? 'wide' : isLogo ? 'square' : 'circle'" :file-name="target === 'cover' ? 'cover' : thing === 'logo' ? 'logo' : 'avatar'" />
             <template #footer>
+                <XButton v-if="studio" severity="neutral" scheme="ghost" class="sm:me-auto" @click="pick('photo')"><XIcon name="image" class="size-4" />Choose another</XButton>
                 <XButton severity="neutral" scheme="outline" @click="cropping = false">Cancel</XButton>
                 <XButton @click="save">Save {{ target === 'cover' ? 'cover' : thing }}</XButton>
             </template>
