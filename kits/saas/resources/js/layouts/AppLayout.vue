@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import { Home, LogOut, Moon, Search, Sun } from '@dunarc/icons';
+import { Home, Search } from '@dunarc/icons';
 import { router, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import AccountMenu from '@/components/AccountMenu.vue';
 import AppBrand from '@/components/AppBrand.vue';
 import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XButton } from '@/components/x/button';
-import {
-    XCommandPalette,
-    XSearchTrigger,
-    type XCommandItem,
-} from '@/components/x/command';
+import { XCommandPalette, XSearchTrigger } from '@/components/x/command';
+import { XConfirmPopupHost } from '@/components/x/confirm-popup';
 import {
     fromLaravel,
     useXNotifications,
@@ -18,9 +15,10 @@ import {
     XNotificationBell,
 } from '@/components/x/notifications';
 import { XSidebar, type XNavGroup } from '@/components/x/sidebar';
-import { useTheme } from '@/components/x/theme-toggle';
 import { useXToast, XToaster } from '@/components/x/toast';
-import { logout, overview } from '@/routes';
+import { useAppCommands } from '@/composables/useAppCommands';
+import { useAppShortcuts } from '@/composables/useAppShortcuts';
+import { overview } from '@/routes';
 import { read } from '@/routes/notifications';
 
 /* Every page after sign-in sits in this frame. A page names itself with defineOptions({ layout: { title } }). */
@@ -29,7 +27,14 @@ defineProps<{ title?: string }>();
 const page = usePage();
 const toast = useXToast();
 const notifications = useXNotifications();
-const { setPreference } = useTheme();
+const { commands, run } = useAppCommands();
+
+useAppShortcuts();
+
+// Fetched the first time settings open, so other pages load without it.
+const SettingsDialog = defineAsyncComponent(
+    () => import('@/components/settings/SettingsDialog.vue'),
+);
 
 const sidebarOpen = ref(page.props.sidebarOpen);
 const searching = ref(false);
@@ -40,29 +45,6 @@ const groups = computed<XNavGroup[]>(() => [
         items: [{ label: 'Overview', href: overview().url, icon: Home }],
     },
 ]);
-
-const commands: XCommandItem[] = [
-    {
-        value: 'overview',
-        label: 'Overview',
-        group: 'Pages',
-        icon: Home,
-        href: overview().url,
-    },
-    { value: 'light', label: 'Use the light theme', group: 'Theme', icon: Sun },
-    { value: 'dark', label: 'Use the dark theme', group: 'Theme', icon: Moon },
-    { value: 'sign-out', label: 'Sign out', group: 'Account', icon: LogOut },
-];
-
-function run(item: XCommandItem): void {
-    if (item.value === 'light' || item.value === 'dark') {
-        setPreference(item.value);
-    }
-
-    if (item.value === 'sign-out') {
-        router.post(logout().url);
-    }
-}
 
 // Notifications that come with the page fill the bell without a sound.
 watch(
@@ -135,6 +117,11 @@ watch(
         placeholder="Search or jump to…"
         @select="run"
     />
+    <SettingsDialog
+        v-if="page.props.settings"
+        :settings="page.props.settings"
+    />
+    <XConfirmPopupHost />
     <XNotificationAlerts />
     <XToaster />
 </template>

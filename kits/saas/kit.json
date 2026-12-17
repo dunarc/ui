@@ -10,14 +10,18 @@
         "alert",
         "app-logo",
         "avatar",
+        "avatar-field",
         "breadcrumb",
         "button",
         "checkbox",
+        "color-picker",
         "command",
+        "confirm-popup",
         "dot-grid",
         "dropdown-menu",
         "flicker-grid",
         "form",
+        "horizon-grid",
         "input",
         "kbd",
         "line-grid",
@@ -25,7 +29,14 @@
         "notifications",
         "otp-input",
         "password",
+        "phone-input",
+        "save-bar",
+        "select",
+        "settings-dialog",
         "sidebar",
+        "slider",
+        "starfield",
+        "stripes",
         "theme-toggle",
         "toast"
     ],
@@ -66,7 +77,9 @@
         "dunarc.config.json",
         "AGENTS.md",
         ".agents",
-        "app/Support/PasswordRules.php"
+        "app/Support/PasswordRules.php",
+        "app/Actions/Phone/NormalizePhoneNumber.php",
+        "app/Rules/PhoneNumber.php"
     ],
     "uuid": [
         "database/migrations/**",
@@ -89,20 +102,28 @@
             "description": "Google and GitHub",
             "files": [
                 "app/Actions/Auth/SignInWithProvider.php",
+                "app/Actions/Auth/UnlinkSocialAccount.php",
                 "app/Enums/SocialProvider.php",
+                "app/Http/Controllers/Auth/LinkedAccountController.php",
                 "app/Http/Controllers/Auth/SocialAccountController.php",
+                "app/Support/LinkedAccounts.php",
                 "app/Models/SocialAccount.php",
+                "routes/social.php",
+                "database/factories/SocialAccountFactory.php",
                 "database/migrations/*_create_social_accounts_table.php",
                 "resources/js/components/auth/ProviderIcon.vue",
                 "resources/js/components/auth/SocialButtons.vue",
+                "resources/js/components/settings/sections/LinkedAccounts.vue",
                 "resources/js/pages/auth/ConnectAccount.vue",
-                "tests/Feature/Auth/SocialSignInTest.php"
+                "tests/Feature/Auth/SocialSignInTest.php",
+                "tests/Feature/Settings/LinkedAccountsTest.php"
             ],
             "routes": [
                 "social.redirect",
                 "social.callback",
                 "social.connect",
-                "social.connect.store"
+                "social.connect.store",
+                "settings.linked-accounts.destroy"
             ],
             "composer": {
                 "laravel/socialite": "^5.33"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogOut, Monitor } from '@dunarc/icons';
+import { LogOut, Monitor, Settings } from '@dunarc/icons';
 import { router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
@@ -12,7 +12,10 @@ import {
     XDropdownMenuSeparator,
     XDropdownMenuSub,
 } from '@/components/x/dropdown-menu';
-import { useTheme, type XThemePreference } from '@/components/x/theme-toggle';
+import { useModifierKey } from '@/components/x/command';
+import type { XThemePreference } from '@/components/x/theme-toggle';
+import { useAppearance } from '@/composables/useAppearance';
+import { useSettings } from '@/composables/useSettings';
 import { logout } from '@/routes';
 
 /* The signed-in person at the foot of the sidebar, with their menu. */
@@ -20,11 +23,14 @@ defineProps<{ collapsed: boolean }>();
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-const { preference, setPreference } = useTheme();
+const { appearance, set } = useAppearance();
+const settings = useSettings();
+const mod = useModifierKey();
 
+// Saved on the account, like Settings › Appearance.
 const theme = computed({
-    get: () => preference.value ?? 'system',
-    set: (next: XThemePreference) => setPreference(next),
+    get: () => appearance.theme,
+    set: (next: XThemePreference) => void set({ theme: next }),
 });
 
 const themes: { value: XThemePreference; label: string }[] = [
@@ -45,7 +51,13 @@ const themes: { value: XThemePreference; label: string }[] = [
                 :class="!collapsed && 'h-auto px-2 py-2'"
                 :aria-label="`Account menu for ${user.name}`"
             >
-                <XAvatar :name="user.name" size="sm" colorful decorative />
+                <XAvatar
+                    :name="user.name"
+                    :src="user.avatar"
+                    size="sm"
+                    colorful
+                    decorative
+                />
                 <span
                     v-if="!collapsed"
                     class="flex min-w-0 flex-1 flex-col text-left"
@@ -61,6 +73,13 @@ const themes: { value: XThemePreference; label: string }[] = [
             </XButton>
         </template>
         <XDropdownMenuLabel>{{ user.email }}</XDropdownMenuLabel>
+        <XDropdownMenuItem
+            :icon="Settings"
+            :shortcut="`${mod},`"
+            @select="settings.open()"
+        >
+            Settings
+        </XDropdownMenuItem>
         <XDropdownMenuSub label="Theme" :icon="Monitor">
             <XDropdownMenuRadio
                 v-model="theme"

@@ -11,3 +11,29 @@
 @theme {
     --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
 }
+
+/*
+ * Settings › Appearance. An accent sits on <body>, so --brand on <html> keeps the app's own colour for the swatch that goes back to it.
+ * resources/views/app.blade.php sets these before the page shows, and useAppearance.ts as they change.
+ */
+:root {
+    --brand: var(--primary);
+}
+
+body[data-accent] {
+    --primary: var(--chosen-accent);
+    --primary-foreground: var(--chosen-accent-foreground, #ffffff);
+    --primary-hover: color-mix(in oklab, var(--chosen-accent) 84%, black);
+    --primary-ink: color-mix(in oklab, var(--chosen-accent) 88%, black);
+    --ring: var(--primary-ink);
+}
+
+.dark body[data-accent] {
+    --primary-ink: color-mix(in oklab, var(--chosen-accent) 62%, white);
+}
+
+/* Compact fits more rows in lists and tables. */
+:root:root[data-density='compact'] {
+    --density: 0.8;
+    --control-height: 2.5rem;
+}

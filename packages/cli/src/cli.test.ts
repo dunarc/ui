@@ -210,6 +210,7 @@ describe('create', () => {
             `${packageManager()} install`,
             'php artisan key:generate',
             'php artisan migrate',
+            'php artisan storage:link',
             'php artisan wayfinder:generate',
             'php artisan acme:demo:load',
             'php vendor/bin/pint --parallel',

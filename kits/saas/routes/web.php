@@ -2,10 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificationController;
-// @kit social
-use App\Http\Controllers\Auth\SocialAccountController;
-
-// @end
+use App\Http\Controllers\MaintenanceSubscriberController;
 
 // There is no public page yet, so the address of the app opens the overview, or sign-in first.
 Route::redirect('/', '/overview');
@@ -17,11 +14,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
 });
 
+// The maintenance page's "Email me when it's back". bootstrap/app.php keeps it open while the app is down.
+Route::post('maintenance/notify', [MaintenanceSubscriberController::class, 'store'])->middleware('throttle:5,1')->name('maintenance.notify');
+
+require __DIR__.'/settings.php';
+
 // @kit social
-Route::middleware('guest')->group(function () {
-    Route::get('auth/{provider}/redirect', [SocialAccountController::class, 'redirect'])->name('social.redirect');
-    Route::get('auth/{provider}/callback', [SocialAccountController::class, 'callback'])->name('social.callback');
-    Route::get('auth/connect', [SocialAccountController::class, 'show'])->name('social.connect');
-    Route::post('auth/connect', [SocialAccountController::class, 'store'])->middleware('throttle:6,1')->name('social.connect.store');
-});
+require __DIR__.'/social.php';
 // @end
+
+// An address the app does not have. Going through here, not Laravel's own 404, means the page knows who is signed in.
+Route::fallback(fn () => abort(404));

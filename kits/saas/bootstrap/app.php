@@ -1,7 +1,10 @@
 <?php
 
+use Illuminate\Http\Request;
+use App\Exceptions\ErrorPage;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\HandleInertiaRequests;
+use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
@@ -16,11 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
         // The theme toggle keeps light or dark in this cookie, so the page starts in the right mode.
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // "Email me when it's back" works while the app is down. The page has no session then, so no CSRF token either.
+        $middleware->preventRequestsDuringMaintenance(except: ['maintenance/notify']);
+        $middleware->validateCsrfTokens(except: ['maintenance/notify']);
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // The log entry carries the reference the 500 page shows.
+        $exceptions->context(fn () => ['reference' => ErrorPage::reference()]);
+
+        // 403, 404, 419, 429, 500 and 503 show the app's own pages, from resources/js/pages/errors.
+        $exceptions->respond(fn (Response $response, Throwable $exception, Request $request) => ErrorPage::render($response, $exception, $request));
     })->create();

@@ -102,6 +102,8 @@ export function createKitProject(parent: string, name: string, kitName: string, 
     execute(cwd, [packageManager(), 'install'], 'The packages could not be installed.');
     execute(cwd, ['php', 'artisan', 'key:generate', '--ansi'], 'The app key could not be made.');
     execute(cwd, ['php', 'artisan', 'migrate', '--force', '--ansi'], 'The database could not be set up.');
+    // Profile photos are kept on the public disk.
+    execute(cwd, ['php', 'artisan', 'storage:link', '--ansi'], 'The storage folder could not be linked.');
     // Typed routes for the pages, which the build also makes.
     execute(cwd, ['php', 'artisan', 'wayfinder:generate', '--with-form'], 'The typed routes could not be made.');
 

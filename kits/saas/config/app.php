@@ -56,6 +56,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Help links
+    |--------------------------------------------------------------------------
+    |
+    | The error pages link to these when they are set: a status page, a help
+    | centre and an address for reports, such as a broken link.
+    |
+    */
+
+    'links' => [
+        'status'  => env('APP_STATUS_URL'),
+        'help'    => env('APP_HELP_URL'),
+        'support' => env('APP_SUPPORT_EMAIL'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

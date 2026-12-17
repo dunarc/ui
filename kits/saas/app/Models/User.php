@@ -2,21 +2,129 @@
 
 namespace App\Models;
 
+use App\Enums\Theme;
+use App\Enums\Motion;
+use App\Enums\Density;
+use App\Enums\DailySummary;
+use Illuminate\Support\Carbon;
+use App\Enums\NotificationTopic;
 use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
+/**
+ * @property string|null $avatar_path
+ * @property string|null $job_title
+ * @property string|null $phone
+ * @property string|null $timezone
+ * @property string|null $pending_email
+ * @property Carbon|null $password_changed_at
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property array<string, array<string, mixed>>|null $preferences
+ * @property-read string|null $avatar_url
+ */
 #[Guarded(['id'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * Whether they chose a password. Someone who only signed in with Google or GitHub has a random one they cannot use.
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password_changed_at !== null;
+    }
+
+    /**
+     * Whether two-factor sign-in is on. Fortify keeps a secret from the moment setup starts, so the confirmation is what counts.
+     */
+    public function hasTwoFactor(): bool
+    {
+        return filled($this->two_factor_secret) && $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
+     * Theme, accent, motion and density, with the defaults filled in.
+     *
+     * @return array{theme: string, accent: string|null, motion: string, density: string}
+     */
+    public function appearance(): array
+    {
+        $saved = $this->preferences['appearance'] ?? [];
+
+        return [
+            'theme'   => (Theme::tryFrom($saved['theme'] ?? '') ?? Theme::System)->value,
+            'accent'  => is_string($saved['accent'] ?? null) ? $saved['accent'] : null,
+            'motion'  => (Motion::tryFrom($saved['motion'] ?? '') ?? Motion::Subtle)->value,
+            'density' => (Density::tryFrom($saved['density'] ?? '') ?? Density::Comfortable)->value,
+        ];
+    }
+
+    /**
+     * What reaches them, and where, with the defaults filled in.
+     *
+     * @return array{topics: array<string, array{email: bool, app: bool}>, summary: string, quiet: bool}
+     */
+    public function notificationChoices(): array
+    {
+        $saved = $this->preferences['notifications'] ?? [];
+        $topics = [];
+
+        foreach (NotificationTopic::cases() as $topic) {
+            $choice = $saved['topics'][$topic->value] ?? [];
+            $defaults = $topic->defaults();
+
+            $topics[$topic->value] = [
+                'email' => (bool) ($choice['email'] ?? $defaults['email']),
+                'app'   => (bool) ($choice['app'] ?? $defaults['app']),
+            ];
+        }
+
+        return [
+            'topics'  => $topics,
+            'summary' => (DailySummary::tryFrom($saved['summary'] ?? '') ?? DailySummary::Off)->value,
+            'quiet'   => (bool) ($saved['quiet'] ?? false),
+        ];
+    }
+
+    /**
+     * Whether they want this topic by email, or in the app.
+     */
+    public function wantsNotification(NotificationTopic $topic, string $channel): bool
+    {
+        return $this->notificationChoices()['topics'][$topic->value][$channel] ?? false;
+    }
+
+    /**
+     * The profile photo's address, or null for initials.
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if (! $this->avatar_path) {
+                return null;
+            }
+
+            $url = Storage::disk('public')->url($this->avatar_path);
+            $app = rtrim((string) config('app.url'), '/');
+
+            // A photo on this app's own disk keeps only its path, so it shows at any address the app is opened at,
+            // such as 127.0.0.1 while APP_URL says localhost. A photo on S3 or a CDN keeps its full address.
+            return $app !== '' && str_starts_with($url, $app.'/') ? substr($url, strlen($app)) : $url;
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -28,7 +136,9 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at'       => 'datetime',
             'password'                => 'hashed',
+            'password_changed_at'     => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
+            'preferences'             => 'array',
         ];
     }
 }

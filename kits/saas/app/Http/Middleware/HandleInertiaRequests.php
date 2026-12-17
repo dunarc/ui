@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Inertia\Middleware;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        /** @var User|null $user */
         $user = $request->user();
 
         return [
@@ -28,9 +30,12 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $user ? [
-                    'id'    => $user->id,
-                    'name'  => $user->name,
-                    'email' => $user->email,
+                    'id'     => $user->id,
+                    'name'   => $user->name,
+                    'email'  => $user->email,
+                    'avatar' => $user->avatar_url,
+                    // Settings › Appearance. The page applies it before it shows, in app.blade.php.
+                    'appearance' => $user->appearance(),
                 ] : null,
             ],
             // The sidebar opens as it was left. XSidebar saves this cookie.
