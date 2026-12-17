@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ActivityEvent;
+use App\Enums\ProjectStatus;
+use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * One line of a project's history: who did what, and when.
+ *
+ * @property int $project_id
+ * @property int|null $user_id
+ * @property ActivityEvent $event
+ * @property array<string, string>|null $properties
+ * @property Carbon $created_at
+ */
+#[Guarded(['id'])]
+class Activity extends Model
+{
+    /**
+     * Activity is written once and never changed.
+     */
+    public const UPDATED_AT = null;
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * Who did it.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * What happened, after the person's name, with names in **bold** for XActivityFeed.
+     */
+    public function sentence(): string
+    {
+        $project = '**'.$this->project->name.'**';
+
+        return match ($this->event) {
+            ActivityEvent::Created            => "created {$project}",
+            ActivityEvent::Completed          => "completed {$project}",
+            ActivityEvent::MilestoneCompleted => 'finished **'.($this->properties['milestone'] ?? 'a milestone')."** in {$project}",
+            ActivityEvent::StatusChanged      => "marked {$project} ".mb_strtolower(
+                ProjectStatus::tryFrom($this->properties['to'] ?? '')?->label() ?? 'changed'
+            ),
+        };
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'event'      => ActivityEvent::class,
+            'properties' => 'array',
+            'created_at' => 'datetime',
+        ];
+    }
+}

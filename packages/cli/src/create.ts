@@ -86,7 +86,7 @@ export function kitSource(name: string) {
  * Makes a working Laravel app from a starter kit, with only the features that were picked, then installs it and
  * sets up its database. DunarcUI's own files are added afterwards by init and add, like any project.
  */
-export function createKitProject(parent: string, name: string, kitName: string, picks: KitPicks, { demo = false }: { demo?: boolean } = {}, execute = run): { cwd: string; kit: Kit; components: string[] } {
+export function createKitProject(parent: string, name: string, kitName: string, picks: KitPicks, execute = run): { cwd: string; kit: Kit; components: string[] } {
     const cwd = emptyFolder(parent, name);
     const source = kitSource(kitName);
     const built = buildKit(source, picks, name);
@@ -107,13 +107,14 @@ export function createKitProject(parent: string, name: string, kitName: string, 
     // Typed routes for the pages, which the build also makes.
     execute(cwd, ['php', 'artisan', 'wayfinder:generate', '--with-form'], 'The typed routes could not be made.');
 
-    if (demo) {
-        execute(cwd, ['php', 'artisan', `${prefixOf(name)}:demo:load`], 'The demo data could not be loaded.');
-    }
-
     execute(cwd, ['php', 'vendor/bin/pint', '--parallel', '--quiet'], 'The PHP files could not be formatted.');
 
     return { cwd, kit: source.kit, components: built.components };
+}
+
+/** Fills a new kit app with its sample data. It runs after `add`, because the kit's code uses DunarcUI's own files. */
+export function loadKitDemo(cwd: string, name: string, execute = run): void {
+    execute(cwd, ['php', 'artisan', `${prefixOf(name)}:demo:load`], 'The demo data could not be loaded.');
 }
 
 /** Runs the project's formatter once everything is written, so the new project passes its own checks. */

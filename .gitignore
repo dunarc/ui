@@ -15,3 +15,5 @@ playwright-report
 /kits/*/AGENTS.md
 /kits/*/.agents/
 /kits/saas/app/Support/PasswordRules.php
+/kits/saas/app/Enums/Concerns/DisplaysStatus.php
+/kits/saas/app/Enums/StatusColour.php

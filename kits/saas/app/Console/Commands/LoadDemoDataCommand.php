@@ -2,14 +2,18 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use Illuminate\Console\Command;
+use Database\Seeders\DemoSeeder;
 use App\Actions\Demo\LoadDemoData;
 use Illuminate\Console\ConfirmableTrait;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Attributes\Description;
 
-#[Signature('app:demo:load {--force : Load it in production too}')]
-#[Description('Fill the app with sample people and data, to see it working')]
+#[Signature('app:demo:load
+    {--user= : The email of the account to fill. Leave it out for the sample account}
+    {--force : Load it in production too}')]
+#[Description('Fill an account with sample projects, to see the app working')]
 class LoadDemoDataCommand extends Command
 {
     use ConfirmableTrait;
@@ -20,9 +24,27 @@ class LoadDemoDataCommand extends Command
             return self::FAILURE;
         }
 
-        $loadDemoData->handle();
+        $email = $this->option('user');
+        $user = is_string($email) ? User::query()->where('email', $email)->first() : DemoSeeder::account();
 
-        $this->components->info('Demo data loaded. Sign in as amara@halcyon.studio with the password "password".');
+        if (! $user) {
+            $this->components->error("There is no account with the email {$email}.");
+
+            return self::FAILURE;
+        }
+
+        $bar = $this->output->createProgressBar(count(DemoSeeder::PROJECTS) * 2);
+
+        foreach ($loadDemoData->handle($user) as $progress) {
+            $bar->setProgress($progress['step'] === 'activity' ? $progress['total'] + $progress['done'] : $progress['done']);
+        }
+
+        $bar->finish();
+        $this->newLine(2);
+
+        $this->components->info(is_string($email)
+            ? "Demo data loaded into {$user->email}. Remove it with php artisan app:demo:clear."
+            : 'Demo data loaded. Sign in as '.DemoSeeder::ACCOUNT['email'].' with the password "password".');
 
         return self::SUCCESS;
     }

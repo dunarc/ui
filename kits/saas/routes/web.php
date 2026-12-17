@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DemoDataController;
+use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\MaintenanceSubscriberController;
 
@@ -8,7 +10,12 @@ use App\Http\Controllers\MaintenanceSubscriberController;
 Route::redirect('/', '/overview');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('overview', 'Overview')->name('overview');
+    Route::get('overview', OverviewController::class)->name('overview');
+
+    // The overview's "Load demo data" card. Closed unless config/demo.php turns it on.
+    Route::post('demo', [DemoDataController::class, 'store'])->name('demo.store');
+    Route::delete('demo', [DemoDataController::class, 'destroy'])->name('demo.destroy');
+    Route::post('demo/dismiss', [DemoDataController::class, 'dismiss'])->name('demo.dismiss');
 
     Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');

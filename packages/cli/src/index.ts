@@ -7,7 +7,7 @@ import { version } from '../package.json';
 import { NAME, TITLE } from './brand';
 import { clientNames, clients, setUpClient, type Client } from './clients';
 import { add, changeIndent, diff, init, markMerged, update, type AddResult, type Original } from './commands';
-import { createKitProject, createProject, formatProject, isProjectName, kitSource, packageManager, templates, type Template } from './create';
+import { createKitProject, createProject, formatProject, isProjectName, kitSource, loadKitDemo, packageManager, templates, type Template } from './create';
 import { formatCommand, indentNames, indents, parseIndent, writeIndentSettings, type Indent } from './indent';
 import { completePicks, kitNames, type Kit, type KitPicks } from './kit';
 import { publishedFile } from './merge';
@@ -357,13 +357,18 @@ withTheme(program.command('create'))
             ids: flags.ids ?? (interactive && template === 'laravel' ? await ask(prompts.select({ message: 'IDs for new models', options: idChoices.map((value) => ({ value, label: idNames[value] })) })) : 'increments'),
         };
         const agents = interactive ? await askClients(mcpQuestion) : [];
-        const made = kit && kitAnswers ? createKitProject(process.cwd(), name, kitName, { ...kitAnswers.picks, ...style }, { demo: kitAnswers.demo }) : undefined;
+        const made = kit && kitAnswers ? createKitProject(process.cwd(), name, kitName, { ...kitAnswers.picks, ...style }) : undefined;
         const cwd = made?.cwd ?? createProject(process.cwd(), name, template, run, style);
         const { warnings } = await init(cwd, { ...complete({ ...kit?.theme, ...readTheme(flags) } as Answers), ...style, install: true });
         // Core items, such as the Lucide icon map, are added by name only.
         const names = flags.all ? items.filter((item) => item.category !== 'Core').map((item) => item.name) : (made?.components ?? ['button', 'theme-toggle']);
 
         warnings.push(...(await add(cwd, names, { install: true, version, replace: () => false })).warnings);
+
+        if (made && kitAnswers?.demo) {
+            loadKitDemo(cwd, name);
+        }
+
         formatProject(cwd);
         warnings.forEach((warning) => prompts.log.warn(warning));
         setUpClients(cwd, agents);
@@ -371,7 +376,7 @@ withTheme(program.command('create'))
         prompts.log.info(`Next:\ncd ${name}\n${template === 'laravel' ? 'composer run dev' : `${packageManager()} run dev`}`);
 
         if (kit && !kitAnswers?.demo) {
-            prompts.log.info(`To see it with sample people, run: php artisan ${prefixOf(name)}:demo:load`);
+            prompts.log.info(`To see it with sample projects, run: php artisan ${prefixOf(name)}:demo:load`);
         } else if (kit) {
             prompts.log.info('Sign in as amara@halcyon.studio with the password "password".');
         }

@@ -1,3 +1,6 @@
+/** The key of a record such as a project: a number, or a UUID when the app was made with UUIDs. */
+export type Id = number;
+
 /** Settings › Appearance, saved on the account. */
 export type Appearance = {
     theme: 'light' | 'dark' | 'system';

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { xLoaderVariants } from '../../../registry/x/loaders/variants';
 import { add, diff, init, markMerged, update } from './commands';
-import { createKitProject, createProject, isProjectName, packageManager } from './create';
+import { createKitProject, createProject, isProjectName, loadKitDemo, packageManager } from './create';
 import { completePicks } from './kit';
 import { publishedFile } from './merge';
 import { colors, decodePreset, defaultDesign, encodePreset } from './preset';
@@ -201,7 +201,7 @@ describe('create', () => {
     it('makes a working app from a starter kit, with only what was picked', () => {
         const commands: string[][] = [];
         const parent = mkdtempSync(join(tmpdir(), 'dunarc-'));
-        const { kit } = createKitProject(parent, 'acme', 'saas', completePicks(JSON.parse(text(join(registryDir, '..', 'kits', 'saas'), 'kit.json')), { indent: 2 }), { demo: true }, (_, command) => commands.push(command));
+        const { kit } = createKitProject(parent, 'acme', 'saas', completePicks(JSON.parse(text(join(registryDir, '..', 'kits', 'saas'), 'kit.json')), { indent: 2 }), (_, command) => commands.push(command));
         const cwd = join(parent, 'acme');
 
         expect(kit.name).toBe('saas');
@@ -212,9 +212,13 @@ describe('create', () => {
             'php artisan migrate',
             'php artisan storage:link',
             'php artisan wayfinder:generate',
-            'php artisan acme:demo:load',
             'php vendor/bin/pint --parallel',
         ]);
+
+        // The demo data is loaded later, once `add` has written the files the kit's code uses.
+        const later: string[][] = [];
+        loadKitDemo(cwd, 'acme', (_, command) => later.push(command));
+        expect(later).toEqual([['php', 'artisan', 'acme:demo:load']]);
         expect(text(cwd, '.env')).toBe(text(cwd, '.env.example'));
         expect(text(cwd, '.env')).not.toContain('STRIPE_KEY');
         expect(text(cwd, 'package.json')).toMatch(/^\{\n {2}"name": "acme"/);
