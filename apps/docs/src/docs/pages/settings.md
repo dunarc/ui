@@ -49,7 +49,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | --- | --- |
 | `accordion` | `variant` |
 | `activityFeed` | `emptyText` |
-| `avatar` | `size` |
+| `avatar` | `size`, `shape` |
 | `avatarField` | `variant`, `cropStyle`, `maxSize`, `minPixels` |
 | `badge` | `variant` |
 | `bottomSheet` | `size` |

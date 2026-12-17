@@ -10,7 +10,7 @@ type Position = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 't
 export type XComponentDefaults = {
     accordion?: { variant?: 'lines' | 'boxes' };
     activityFeed?: { emptyText?: string };
-    avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' };
+    avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; shape?: 'circle' | 'square' };
     avatarField?: {
         variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
         /** `studio` adds the picture at three sizes, a zoom slider and a quarter turn to the crop window. */

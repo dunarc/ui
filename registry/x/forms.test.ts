@@ -634,6 +634,22 @@ describe('XAvatar', () => {
     it.each([['Ada Lovelace', 'AL'], ['Ada', 'AD'], ['  ', '?'], ['Ada King Lovelace', 'AL']])('shows initials for "%s"', (name, initials) => {
         expect(mount(XAvatar, { props: { name } }).text()).toBe(initials);
     });
+
+    it('is round by default, and square for things that are not people', () => {
+        expect(mount(XAvatar, { props: { name: 'Ada Lovelace' } }).classes()).toContain('rounded-full');
+
+        const square = mount(XAvatar, { props: { name: 'Brand refresh', shape: 'square', size: 'sm' } });
+
+        expect(square.classes()).toContain('rounded-md');
+        expect(square.classes()).not.toContain('rounded-full');
+    });
+
+    it('takes a colour for its initials, which wins over colorful', () => {
+        const style = (mount(XAvatar, { props: { name: 'Brand refresh', color: '#1F6FCF', colorful: true } }).element as HTMLElement).style;
+
+        expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(style.color);
+        expect(style.color).not.toBe('rgb(255, 255, 255)');
+    });
 });
 
 describe('XPassword', () => {
