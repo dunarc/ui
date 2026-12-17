@@ -16,6 +16,7 @@
         "@fontsource-variable/geist-mono": "^5.3.1",
         "@inertiajs/vite": "^3.11.0",
         "@inertiajs/vue3": "^3.11.0",
+        "@internationalized/date": "^3.12.4",
         "@unovis/ts": "^1.8.1",
         "@unovis/vue": "^1.8.1",
         "class-variance-authority": "^0.7.1",

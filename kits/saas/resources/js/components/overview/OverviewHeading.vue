@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { CircleAlert, Clock, Refresh } from '@dunarc/icons';
-import { router } from '@inertiajs/vue3';
+import { CircleAlert, Clock, Plus, Refresh } from '@dunarc/icons';
+import { Link, router } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { XButton } from '@/components/x/button';
+import { useNewProject } from '@/composables/useNewProject';
+import { index as projects } from '@/routes/projects';
 
 /* The date, the greeting and, once there are projects, a few chips about what needs looking at. */
 const props = defineProps<{
@@ -11,6 +14,14 @@ const props = defineProps<{
     /** Shows the chips. A new account has nothing to report. */
     live: boolean;
 }>();
+
+const newProject = useNewProject();
+
+// Open projects with the earliest due date first, so the overdue ones lead.
+const overdueUrl = projects({
+    query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
+}).url;
+const thisWeekUrl = projects({ query: { view: 'due-this-week' } }).url;
 
 // "Updated just now" moves on each minute; pressing it loads fresh figures.
 const loadedAt = ref(0);
@@ -73,9 +84,10 @@ const plural = (count: number, one: string, many: string) =>
                     <span v-else class="size-1.75 rounded-full bg-success" />
                     {{ updated }}
                 </button>
-                <span
+                <Link
                     v-if="counts.overdue"
-                    class="inline-flex h-8 items-center gap-2 rounded-full border border-card-border bg-card pr-3 pl-1.5 text-[0.8125rem]"
+                    :href="overdueUrl"
+                    class="inline-flex h-8 items-center gap-2 rounded-full border border-card-border bg-card pr-3 pl-1.5 text-[0.8125rem] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                     <span
                         class="grid size-5 place-items-center rounded-full bg-destructive/10 text-destructive-ink"
@@ -89,10 +101,11 @@ const plural = (count: number, one: string, many: string) =>
                             'projects overdue',
                         )
                     }}
-                </span>
-                <span
+                </Link>
+                <Link
                     v-if="counts.dueThisWeek"
-                    class="inline-flex h-8 items-center gap-2 rounded-full border border-card-border bg-card pr-3 pl-1.5 text-[0.8125rem]"
+                    :href="thisWeekUrl"
+                    class="inline-flex h-8 items-center gap-2 rounded-full border border-card-border bg-card pr-3 pl-1.5 text-[0.8125rem] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                     <span
                         class="grid size-5 place-items-center rounded-full bg-warning/15 text-warning-ink"
@@ -100,8 +113,12 @@ const plural = (count: number, one: string, many: string) =>
                         <Clock class="size-3" />
                     </span>
                     {{ counts.dueThisWeek }} due this week
-                </span>
+                </Link>
             </div>
         </div>
+        <XButton @click="newProject.start()">
+            <Plus class="size-4" />
+            New project
+        </XButton>
     </section>
 </template>

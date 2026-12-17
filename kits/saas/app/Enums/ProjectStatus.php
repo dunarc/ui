@@ -26,6 +26,19 @@ enum ProjectStatus: string
         };
     }
 
+    /**
+     * What it means, under its name on the edit page.
+     */
+    public function note(): string
+    {
+        return match ($this) {
+            self::Planned => 'Not started yet',
+            self::OnTrack => 'Moving as planned',
+            self::AtRisk  => 'Needs attention',
+            self::Done    => 'Finished and closed',
+        };
+    }
+
     public function colour(): StatusColour
     {
         return match ($this) {

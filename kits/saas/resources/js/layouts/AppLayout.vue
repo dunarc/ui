@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Home, Search } from '@dunarc/icons';
+import { Folder, Home, Plus, Search } from '@dunarc/icons';
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import AccountMenu from '@/components/AccountMenu.vue';
 import AppBrand from '@/components/AppBrand.vue';
+import NewProjectDialog from '@/components/projects/NewProjectDialog.vue';
 import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XButton } from '@/components/x/button';
 import { XCommandPalette, XSearchTrigger } from '@/components/x/command';
@@ -14,20 +15,38 @@ import {
     XNotificationAlerts,
     XNotificationBell,
 } from '@/components/x/notifications';
-import { XSidebar, type XNavGroup } from '@/components/x/sidebar';
+import {
+    XSidebar,
+    type XNavGroup,
+    type XSidebarTab,
+} from '@/components/x/sidebar';
 import { useXToast, XToaster } from '@/components/x/toast';
 import { useAppCommands } from '@/composables/useAppCommands';
 import { useAppShortcuts } from '@/composables/useAppShortcuts';
+import { useNewProject } from '@/composables/useNewProject';
 import { overview } from '@/routes';
 import { read } from '@/routes/notifications';
+import { index as projects, show as project } from '@/routes/projects';
+import type { Flash } from '@/types';
 
-/* Every page after sign-in sits in this frame. A page names itself with defineOptions({ layout: { title } }). */
-defineProps<{ title?: string }>();
+/*
+ * Every page after sign-in sits in this frame. A page names itself with defineOptions({ layout: { title } }),
+ * or with setLayoutProps({ title, trail }) when the name comes from its props, such as a project's.
+ */
+withDefaults(
+    defineProps<{
+        title?: string;
+        /** Links between the workspace and the title, such as Projects on a project's page. */
+        trail?: { title: string; href: string }[];
+    }>(),
+    { title: undefined, trail: () => [] },
+);
 
 const page = usePage();
 const toast = useXToast();
 const notifications = useXNotifications();
 const { commands, run } = useAppCommands();
+const newProject = useNewProject();
 
 useAppShortcuts();
 
@@ -39,12 +58,55 @@ const SettingsDialog = defineAsyncComponent(
 const sidebarOpen = ref(page.props.sidebarOpen);
 const searching = ref(false);
 
-const groups = computed<XNavGroup[]>(() => [
-    {
+const groups = computed<XNavGroup[]>(() => {
+    const menu = page.props.menu;
+    const pinned = menu?.pinned ?? [];
+    const workspace: XNavGroup = {
         label: 'Workspace',
-        items: [{ label: 'Overview', href: overview().url, icon: Home }],
+        items: [
+            { label: 'Overview', href: overview().url, icon: Home },
+            {
+                label: 'Projects',
+                href: projects().url,
+                icon: Folder,
+                badge: menu?.projects || undefined,
+            },
+        ],
+    };
+
+    // Pinned projects, each with a square in its own colour.
+    const pins: XNavGroup = {
+        label: 'Pinned',
+        items: pinned.map((item) => ({
+            label: item.name,
+            href: project(item.key).url,
+            color: item.colour,
+        })),
+    };
+
+    return pinned.length ? [workspace, pins] : [workspace];
+});
+
+// Along the bottom of phones. The plus opens the New project dialog, and You opens the menu with the account.
+const tabs = computed<XSidebarTab[]>(() => [
+    { label: 'Overview', href: overview().url, icon: Home },
+    { label: 'Projects', href: projects().url, icon: Folder },
+    { label: 'New project', icon: Plus, primary: true },
+    {
+        label: 'You',
+        menu: true,
+        avatar: {
+            name: page.props.auth.user?.name ?? 'You',
+            src: page.props.auth.user?.avatar,
+        },
     },
 ]);
+
+function onTab(tab: XSidebarTab): void {
+    if (tab.primary) {
+        newProject.start();
+    }
+}
 
 // Notifications that come with the page fill the bell without a sound.
 watch(
@@ -57,6 +119,22 @@ function markAllRead(): void {
     router.post(read().url, {}, { preserveScroll: true });
 }
 
+/** "Brand refresh was deleted", with Undo for a few seconds. */
+function undoToast(undo: NonNullable<Flash['undo']>): void {
+    toast.success(undo.message, {
+        countdown: true,
+        action: {
+            label: 'Undo',
+            onClick: () =>
+                router.visit(undo.url, {
+                    method: undo.method,
+                    data: undo.data ?? {},
+                    preserveScroll: true,
+                }),
+        },
+    });
+}
+
 // A message sent with a redirect shows once, as a toast.
 watch(
     () => page.props.flash,
@@ -65,13 +143,20 @@ watch(
         if (flash.error) toast.error(flash.error);
         if (flash.warning) toast.warning(flash.warning);
         if (flash.info) toast.info(flash.info);
+        if (flash.undo) undoToast(flash.undo);
     },
     { immediate: true },
 );
 </script>
 
 <template>
-    <XSidebar v-model:open="sidebarOpen" :groups :current="page.url">
+    <XSidebar
+        v-model:open="sidebarOpen"
+        :groups
+        :tabs
+        :current="page.url"
+        @tab="onTab"
+    >
         <template #logo="{ collapsed }">
             <AppBrand :href="overview().url" :mark-only="collapsed" />
         </template>
@@ -81,6 +166,7 @@ watch(
                 class="min-w-0"
                 :items="[
                     { title: page.props.name, href: overview().url },
+                    ...trail,
                     { title: title ?? '' },
                 ]"
             />
@@ -121,6 +207,7 @@ watch(
         v-if="page.props.settings"
         :settings="page.props.settings"
     />
+    <NewProjectDialog />
     <XConfirmPopupHost />
     <XNotificationAlerts />
     <XToaster />

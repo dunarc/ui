@@ -1,3 +1,5 @@
+import type { ProjectMenu } from '@/types/projects';
+
 /** The key of a record such as a project: a number, or a UUID when the app was made with UUIDs. */
 export type Id = number;
 
@@ -111,6 +113,13 @@ export type Flash = {
     error: string | null;
     warning: string | null;
     info: string | null;
+    /** "Brand refresh was deleted", with the request that puts it back for the toast's Undo. */
+    undo: {
+        message: string;
+        url: string;
+        method: 'post' | 'delete';
+        data?: Record<string, string | number | boolean | (string | number)[]>;
+    } | null;
 };
 
 /** A row of Laravel's notifications table. Its fields for the bell are in `data`. */
@@ -130,6 +139,8 @@ export type SharedProps = {
     sidebarOpen: boolean;
     notifications: DatabaseNotification[];
     flash: Flash;
+    /** The side menu's projects. Null before sign-in. */
+    menu: ProjectMenu | null;
     /** Only at a /settings address, where the settings dialog opens over the page. */
     settings?: SettingsProps;
 };

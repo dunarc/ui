@@ -24,6 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // The maintenance page's "Email me when it's back". bootstrap/app.php keeps it open while the app is down.
 Route::post('maintenance/notify', [MaintenanceSubscriberController::class, 'store'])->middleware('throttle:5,1')->name('maintenance.notify');
 
+require __DIR__.'/projects.php';
 require __DIR__.'/settings.php';
 
 // @kit social

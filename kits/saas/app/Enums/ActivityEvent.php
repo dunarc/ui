@@ -11,4 +11,9 @@ enum ActivityEvent: string
     case StatusChanged = 'status_changed';
     case MilestoneCompleted = 'milestone_completed';
     case Completed = 'completed';
+    case Updated = 'updated';
+    case MilestoneAdded = 'milestone_added';
+    case Archived = 'archived';
+    case Unarchived = 'unarchived';
+    case Restored = 'restored';
 }

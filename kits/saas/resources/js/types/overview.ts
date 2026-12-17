@@ -37,6 +37,8 @@ export type Throughput = {
 
 export type WaitingItem = {
     id: Id;
+    /** Such as HAL-142, for the link. */
+    key: string;
     title: string;
     meta: string;
     badge: 'overdue' | 'today' | 'later';

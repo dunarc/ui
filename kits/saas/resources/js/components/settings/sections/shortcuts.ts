@@ -21,7 +21,19 @@ export const shortcutGroups: { group: string; items: Shortcut[] }[] = [
     },
     {
         group: 'Go to',
-        items: [{ label: 'Overview', keys: ['G', 'O'], sequence: true }],
+        items: [
+            { label: 'Overview', keys: ['G', 'O'], sequence: true },
+            { label: 'Projects', keys: ['G', 'P'], sequence: true },
+        ],
+    },
+    {
+        group: 'Projects',
+        items: [
+            { label: 'New project', keys: ['C'] },
+            { label: 'Edit the open project', keys: ['E'] },
+            { label: 'Duplicate the open project', keys: ['mod', 'D'] },
+            { label: 'Create the new project', keys: ['mod', '↵'] },
+        ],
     },
     {
         group: 'Forms',

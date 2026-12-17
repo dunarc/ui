@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Models\Project;
 use Inertia\Middleware;
 use Illuminate\Http\Request;
 
@@ -40,6 +41,13 @@ class HandleInertiaRequests extends Middleware
             ],
             // The sidebar opens as it was left. XSidebar saves this cookie.
             'sidebarOpen' => $request->cookie('sidebar_state', 'true') === 'true',
+            // The side menu's count beside Projects, and the projects pinned under it.
+            'menu' => fn () => $user ? [
+                'projects' => Project::query()->visibleTo($user)->notArchived()->count(),
+                'pinned'   => $user->pinnedProjects()->notArchived()->limit(8)->get(['projects.id', 'number', 'name', 'colour'])
+                    ->map(fn (Project $project): array => ['key' => $project->key, 'name' => $project->name, 'colour' => $project->colour])
+                    ->all(),
+            ] : null,
             // The bell's latest notifications. Only loaded for someone signed in.
             'notifications' => fn () => $user
                 ? $user->notifications()->latest()->limit(20)->get(['id', 'data', 'read_at', 'created_at'])
@@ -49,6 +57,8 @@ class HandleInertiaRequests extends Middleware
                 'error'   => $request->session()->get('error'),
                 'warning' => $request->session()->get('warning'),
                 'info'    => $request->session()->get('info'),
+                // A toast with Undo, such as after deleting a project: its message, and the request that takes it back.
+                'undo' => $request->session()->get('undo'),
             ],
         ];
     }

@@ -28,7 +28,8 @@ class LoadDemoDataCommand extends Command
         $user = is_string($email) ? User::query()->where('email', $email)->first() : DemoSeeder::account();
 
         if (! $user) {
-            $this->components->error("There is no account with the email {$email}.");
+            $this->components->error("There is no account with the email {$email}. Sign up with it first, then run this again.");
+            $this->components->info('Or leave out --user to load it into a sample account, '.DemoSeeder::ACCOUNT['email'].', with the password "password".');
 
             return self::FAILURE;
         }

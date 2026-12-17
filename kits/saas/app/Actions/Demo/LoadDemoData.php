@@ -73,6 +73,7 @@ class LoadDemoData
             'owner_id'     => $user->id,
             'name'         => $sample['name'],
             'area'         => $sample['area'],
+            'description'  => DemoSeeder::DESCRIPTIONS[$sample['area']],
             'colour'       => $sample['colour'],
             'status'       => $status,
             'starts_on'    => $starts->toDateString(),

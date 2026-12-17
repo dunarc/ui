@@ -15,9 +15,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * @property string|null $avatar_path
@@ -36,6 +38,26 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * The projects they pinned to the side menu, latest first.
+     *
+     * @return BelongsToMany<Project, $this>
+     */
+    public function pinnedProjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'pinned_projects')->withTimestamps()->latest('pinned_projects.created_at');
+    }
+
+    /**
+     * The views of the projects list they saved.
+     *
+     * @return HasMany<ProjectView, $this>
+     */
+    public function projectViews(): HasMany
+    {
+        return $this->hasMany(ProjectView::class)->oldest('id');
+    }
 
     /**
      * Whether they chose a password. Someone who only signed in with Google or GitHub has a random one they cannot use.

@@ -24,10 +24,14 @@ return new class extends Migration
             $table->date('starts_on')->nullable();
             $table->date('due_on')->nullable();
             $table->timestamp('completed_at')->nullable();
+            // Archived projects leave the lists and the overview until they are brought back.
+            $table->timestamp('archived_at')->nullable();
             // Rows that `php artisan app:demo:load` added, so they can be removed again.
             $table->boolean('is_demo')->default(false);
             $table->timestamps();
             $table->softDeletes();
+            // Who deleted it, for the page that offers to restore it. config/projects.php sets how long it is kept.
+            $table->foreignIdFor(User::class, 'deleted_by')->nullable()->constrained('users')->nullOnDelete();
 
             $table->unique(['owner_id', 'number']);
             $table->index(['owner_id', 'status']);

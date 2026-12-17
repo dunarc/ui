@@ -1,11 +1,24 @@
 <script setup lang="ts">
-import { CircleAlert, Clock, Hourglass, Inbox } from '@dunarc/icons';
+import {
+    ArrowRight,
+    CircleAlert,
+    Clock,
+    Hourglass,
+    Inbox,
+} from '@dunarc/icons';
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { XEmptyState } from '@/components/x/empty-state';
+import { index as projects, show } from '@/routes/projects';
 import type { WaitingItem } from '@/types/overview';
 
 /* Projects that need you soon: late ones first, then today's, then the rest of the week. */
 const props = defineProps<{ items: WaitingItem[] }>();
+
+// Open projects with the earliest due date first: the same ones, and the rest after them.
+const queue = projects({
+    query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
+}).url;
 
 const kinds = {
     overdue: {
@@ -84,64 +97,75 @@ const counts = computed(() =>
                 </div>
             </div>
             <ul class="flex flex-col px-2.5 py-1.5 pb-3" role="list">
-                <li
-                    v-for="item in items"
-                    :key="item.id"
-                    class="flex items-center gap-3.25 rounded-lg px-3 py-2.75"
-                >
-                    <span
-                        class="relative grid size-9.5 shrink-0 place-items-center text-muted-foreground"
-                        aria-hidden="true"
+                <li v-for="item in items" :key="item.id">
+                    <Link
+                        :href="show(item.key).url"
+                        class="flex items-center gap-3.25 rounded-lg px-3 py-2.75 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     >
-                        <svg
-                            viewBox="0 0 38 38"
-                            class="absolute inset-0 -rotate-90"
+                        <span
+                            class="relative grid size-9.5 shrink-0 place-items-center text-muted-foreground"
+                            aria-hidden="true"
                         >
-                            <circle
-                                cx="19"
-                                cy="19"
-                                r="16"
-                                fill="none"
-                                stroke="var(--color-border)"
-                                stroke-width="2.5"
+                            <svg
+                                viewBox="0 0 38 38"
+                                class="absolute inset-0 -rotate-90"
+                            >
+                                <circle
+                                    cx="19"
+                                    cy="19"
+                                    r="16"
+                                    fill="none"
+                                    stroke="var(--color-border)"
+                                    stroke-width="2.5"
+                                />
+                                <circle
+                                    cx="19"
+                                    cy="19"
+                                    r="16"
+                                    fill="none"
+                                    :stroke="kinds[item.badge].ring"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    pathLength="100"
+                                    :stroke-dasharray="`${item.urgency} 100`"
+                                />
+                            </svg>
+                            <component
+                                :is="kinds[item.badge].icon"
+                                class="size-4"
                             />
-                            <circle
-                                cx="19"
-                                cy="19"
-                                r="16"
-                                fill="none"
-                                :stroke="kinds[item.badge].ring"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                                pathLength="100"
-                                :stroke-dasharray="`${item.urgency} 100`"
-                            />
-                        </svg>
-                        <component
-                            :is="kinds[item.badge].icon"
-                            class="size-4"
-                        />
-                    </span>
-                    <span class="flex min-w-0 flex-1 flex-col gap-0.75">
-                        <span class="text-sm leading-snug font-medium">{{
-                            item.title
-                        }}</span>
-                        <span class="font-mono text-xs text-muted-foreground">{{
-                            item.meta
-                        }}</span>
-                    </span>
-                    <span
-                        :class="[
-                            'inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.25 text-xs font-medium',
-                            kinds[item.badge].badge,
-                        ]"
-                    >
-                        <span class="size-1.5 rounded-full bg-current" />
-                        {{ kinds[item.badge].label }}
-                    </span>
+                        </span>
+                        <span class="flex min-w-0 flex-1 flex-col gap-0.75">
+                            <span class="text-sm leading-snug font-medium">{{
+                                item.title
+                            }}</span>
+                            <span
+                                class="font-mono text-xs text-muted-foreground"
+                                >{{ item.meta }}</span
+                            >
+                        </span>
+                        <span
+                            :class="[
+                                'inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.25 text-xs font-medium',
+                                kinds[item.badge].badge,
+                            ]"
+                        >
+                            <span class="size-1.5 rounded-full bg-current" />
+                            {{ kinds[item.badge].label }}
+                        </span>
+                    </Link>
                 </li>
             </ul>
         </template>
+
+        <Link
+            v-if="items.length"
+            :href="queue"
+            class="mt-auto flex items-center justify-between border-t border-border px-5 py-3.75 text-[0.8125rem] font-medium hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        >
+            Open my queue
+            <ArrowRight class="size-4 text-muted-foreground" />
+        </Link>
 
         <div v-else class="flex flex-1 px-5 pb-5 sm:px-6">
             <XEmptyState

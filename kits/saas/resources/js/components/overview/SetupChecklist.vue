@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { Camera, Check } from '@dunarc/icons';
+import { Camera, Check, Plus } from '@dunarc/icons';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XProgress } from '@/components/x/progress';
+import { useNewProject } from '@/composables/useNewProject';
 import { show as settings } from '@/routes/settings';
 import type { SetupStep } from '@/types/overview';
 
 /* A new account's first steps. It goes once the first project is made. */
 const props = defineProps<{ steps: SetupStep[] }>();
+
+const newProject = useNewProject();
 
 const done = computed(() => props.steps.filter((step) => step.done).length);
 
@@ -75,7 +78,15 @@ const actions: Partial<
                     }}</span>
                 </span>
                 <XButton
-                    v-if="!step.done && actions[step.key]"
+                    v-if="!step.done && step.key === 'project'"
+                    size="sm"
+                    @click="newProject.start()"
+                >
+                    <Plus class="size-4" />
+                    New project
+                </XButton>
+                <XButton
+                    v-else-if="!step.done && actions[step.key]"
                     as-child
                     severity="secondary"
                     size="sm"

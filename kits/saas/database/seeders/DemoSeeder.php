@@ -71,6 +71,24 @@ class DemoSeeder extends Seeder
     ];
 
     /**
+     * What each kind of project is for, in Markdown, as the edit page saves it.
+     *
+     * @var array<string, string>
+     */
+    public const array DESCRIPTIONS = [
+        'Design'      => "New looks for what people see first, with a handoff kit the product team can use without asking design for every screen.\n\n- Works at 16 px and on a billboard\n- Passes contrast checks in light and dark\n- A one-page guide, plus files for Figma and the web",
+        'Product'     => "The next slice of the product, tested with real customers before it reaches everyone.\n\n- A clear brief and the flows on one page\n- Five customer tests before we build\n- A beta for 50 people first",
+        'Marketing'   => "One message, told everywhere at once: the launch page, the press, partners and social posts.\n\n- A launch page that answers the top questions\n- Partners briefed a week before\n- A short report on what worked",
+        'Support'     => 'Answers people can find on their own, so the team spends its time on the hard questions.',
+        'Operations'  => 'Everything the team needs on the first day in the new space, from the lease to the internet.',
+        'People'      => 'The roles we need next quarter, and a fair, quick way to fill them.',
+        'Growth'      => 'Emails and nudges that help new sign-ups get to their first win sooner.',
+        'Research'    => "What customers told us, written up so every team can act on it.\n\n- Ten interviews across three markets\n- One page of findings, with quotes",
+        'Finance'     => 'The numbers, checked twice and sent on time.',
+        'Engineering' => "A change that keeps the app fast and safe as it grows, behind a flag until it is proven.\n\n- A written plan first\n- Load tests before it goes on for everyone",
+    ];
+
+    /**
      * Fills the sample account, made if it is missing.
      */
     public function run(LoadDemoData $loadDemoData): void

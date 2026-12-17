@@ -92,7 +92,7 @@ final class Overview
      */
     private function projects(): Builder
     {
-        return Project::query()->visibleTo($this->user);
+        return Project::query()->visibleTo($this->user)->notArchived();
     }
 
     private function partOfDay(): string
@@ -247,6 +247,7 @@ final class Overview
 
                 return [
                     'id'      => $project->id,
+                    'key'     => $project->key,
                     'title'   => $title,
                     'meta'    => $project->key.' · '.($left > 0 ? $left.' '.($left === 1 ? 'milestone' : 'milestones').' left' : $project->progress().'% done'),
                     'badge'   => $badge,
@@ -293,7 +294,7 @@ final class Overview
     private function activity(): array
     {
         $query = fn (): Builder => Activity::query()
-            ->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user))
+            ->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user)->notArchived())
             ->with(['project', 'user'])
             ->latest('created_at')
             ->latest('id')

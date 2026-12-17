@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, Check, Laptop, Sparkles } from '@dunarc/icons';
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
@@ -8,6 +8,7 @@ import { XButton } from '@/components/x/button';
 import { XProgress } from '@/components/x/progress';
 import { XStatusBadge, type XStatus } from '@/components/x/status-badge';
 import type { DemoState } from '@/composables/useDemoData';
+import { index as projects } from '@/routes/projects';
 import type { DemoData } from '@/types/overview';
 
 /* The overview's "Load demo data" card, while the app runs on your computer: ready, loading, then done. */
@@ -207,10 +208,15 @@ function stepState(
                         them all.
                     </p>
                 </div>
-                <div>
+                <div class="flex flex-wrap gap-2">
+                    <XButton as-child>
+                        <Link :href="projects().url">
+                            Open projects
+                            <ArrowRight class="size-4" />
+                        </Link>
+                    </XButton>
                     <XButton severity="secondary" @click="$emit('close')">
-                        See the overview
-                        <ArrowRight class="size-4" />
+                        Close
                     </XButton>
                 </div>
             </template>

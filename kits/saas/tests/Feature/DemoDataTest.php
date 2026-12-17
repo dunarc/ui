@@ -29,7 +29,10 @@ test('the demo command can fill an account by its email', function () {
 });
 
 test('the demo command stops at an email nobody has', function () {
-    $this->artisan('app:demo:load', ['--user' => 'nobody@example.com'])->assertFailed();
+    $this->artisan('app:demo:load', ['--user' => 'nobody@example.com'])
+        ->expectsOutputToContain('Sign up with it first, then run this again.')
+        ->expectsOutputToContain('Or leave out --user to load it into a sample account')
+        ->assertFailed();
 
     expect(Project::query()->count())->toBe(0);
 });

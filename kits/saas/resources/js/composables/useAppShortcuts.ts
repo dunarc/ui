@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted } from 'vue';
 import { useAppearance } from '@/composables/useAppearance';
+import { useNewProject } from '@/composables/useNewProject';
 import { useSettings } from '@/composables/useSettings';
 import { overview } from '@/routes';
+import { index as projects } from '@/routes/projects';
 
 /**
  * The keys Settings › Shortcuts lists, on every page after sign-in. ⌘K is XCommandPalette's own, and ⌘S the save bar's.
@@ -11,12 +13,14 @@ import { overview } from '@/routes';
 export function useAppShortcuts(): void {
     const settings = useSettings();
     const { appearance, set } = useAppearance();
+    const newProject = useNewProject();
 
     /** G, waiting for the second key of "G then O". */
     let goTo = 0;
 
     const pages: Record<string, () => string> = {
         o: () => overview().url,
+        p: () => projects().url,
     };
 
     function typing(target: EventTarget | null): boolean {
@@ -70,6 +74,13 @@ export function useAppShortcuts(): void {
         if (event.key === '?') {
             event.preventDefault();
             settings.open('shortcuts');
+
+            return;
+        }
+
+        if (key === 'c' && !event.shiftKey && !goTo) {
+            event.preventDefault();
+            newProject.start();
 
             return;
         }

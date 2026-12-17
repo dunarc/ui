@@ -45,19 +45,26 @@ class Activity extends Model
     }
 
     /**
-     * What happened, after the person's name, with names in **bold** for XActivityFeed.
+     * What happened, after the person's name, with names in **bold** for XActivityFeed. On the project's own
+     * page the project is "the project", since its name is in the heading.
      */
-    public function sentence(): string
+    public function sentence(bool $named = true): string
     {
-        $project = '**'.$this->project->name.'**';
+        $project = $named ? '**'.$this->project->name.'**' : 'the project';
+        $milestone = '**'.($this->properties['milestone'] ?? 'a milestone').'**';
 
         return match ($this->event) {
             ActivityEvent::Created            => "created {$project}",
             ActivityEvent::Completed          => "completed {$project}",
-            ActivityEvent::MilestoneCompleted => 'finished **'.($this->properties['milestone'] ?? 'a milestone')."** in {$project}",
+            ActivityEvent::MilestoneCompleted => $named ? "finished {$milestone} in {$project}" : "finished {$milestone}",
+            ActivityEvent::MilestoneAdded     => $named ? "added {$milestone} to {$project}" : "added the milestone {$milestone}",
             ActivityEvent::StatusChanged      => "marked {$project} ".mb_strtolower(
                 ProjectStatus::tryFrom($this->properties['to'] ?? '')?->label() ?? 'changed'
             ),
+            ActivityEvent::Updated    => 'changed '.($this->properties['changes'] ?? 'the details').' of '.$project,
+            ActivityEvent::Archived   => "archived {$project}",
+            ActivityEvent::Unarchived => "brought {$project} back from the archive",
+            ActivityEvent::Restored   => "restored {$project}",
         };
     }
 

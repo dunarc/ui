@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
+import { XButton } from '@/components/x/button';
 import { XProgress } from '@/components/x/progress';
 import { XSimpleTable } from '@/components/x/simple-table';
 import { XStatusBadge } from '@/components/x/status-badge';
+import { index as projects, show } from '@/routes/projects';
 import type { RecentProject } from '@/types/overview';
 
 /* The projects changed most lately. */
@@ -23,16 +26,21 @@ const columns = [
         class="flex min-w-0 flex-col overflow-hidden rounded-card border border-card-border bg-card"
     >
         <div
-            class="flex flex-col gap-0.75 border-b border-border px-5 py-4.5 sm:px-6"
+            class="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4.5 sm:px-6"
         >
-            <h2 class="text-base font-semibold">Recent projects</h2>
-            <p class="text-[0.8125rem] text-muted-foreground">
-                {{
-                    recentOnly
-                        ? 'Changed in the last 7 days'
-                        : 'The ones changed most lately'
-                }}
-            </p>
+            <div class="flex flex-1 flex-col gap-0.75">
+                <h2 class="text-base font-semibold">Recent projects</h2>
+                <p class="text-[0.8125rem] text-muted-foreground">
+                    {{
+                        recentOnly
+                            ? 'Changed in the last 7 days'
+                            : 'The ones changed most lately'
+                    }}
+                </p>
+            </div>
+            <XButton as-child size="sm" severity="secondary" scheme="outline">
+                <Link :href="projects().url">All projects</Link>
+            </XButton>
         </div>
         <XSimpleTable
             :columns
@@ -50,7 +58,11 @@ const columns = [
                         decorative
                     />
                     <span class="flex min-w-0 flex-col gap-0.5">
-                        <span class="truncate font-medium">{{ row.name }}</span>
+                        <Link
+                            :href="show(row.key).url"
+                            class="truncate font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >{{ row.name }}</Link
+                        >
                         <span
                             class="flex items-center gap-1.5 font-mono text-xs text-muted-foreground"
                         >
