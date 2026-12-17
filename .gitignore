@@ -8,3 +8,10 @@ playwright-report
 .notes
 /docs/
 .env
+# The starter kit's DunarcUI files come from `npm run kit:setup`, so the registry stays the only copy.
+/kits/*/resources/js/components/x/
+/kits/*/resources/css/x/
+/kits/*/dunarc.config.json
+/kits/*/AGENTS.md
+/kits/*/.agents/
+/kits/saas/app/Support/PasswordRules.php

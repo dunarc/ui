@@ -23,12 +23,18 @@ export function detectIds(cwd: string): Ids {
     return models.some((path) => /\bHasUuids\b/.test(read(folder, path) ?? '')) ? 'uuid' : 'increments';
 }
 
+/** Turns a project name into the start of its Artisan commands. */
+export function prefixOf(name: string): string {
+    const prefix = name.replace(/^@[^/]+\//, '').toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '');
+
+    return prefix || 'app';
+}
+
 /** Artisan commands start with this, such as my-app:orders:close-stale. */
 export function commandPrefix(cwd: string): string {
     const { name } = JSON.parse(read(cwd, 'package.json') ?? '{}') as { name?: string };
-    const prefix = (name ?? basename(cwd)).replace(/^@[^/]+\//, '').toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '');
 
-    return prefix || 'app';
+    return prefixOf(name ?? basename(cwd));
 }
 
 function formatting(cwd: string, config: Pick<Config, 'laravel'>, installed: Record<string, string>): string {

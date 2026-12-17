@@ -1,0 +1,79 @@
+name: Starter kits
+
+# Also runs every Monday, because new versions of Laravel and the packages a kit uses can break a new app.
+on:
+  pull_request:
+    paths: [kits/**, registry/**, packages/**, scripts/kit-setup.mjs, tests/kit.sh, tests/kit-routes.mjs, .github/workflows/kits.yml]
+  push:
+    branches: [main]
+    paths: [kits/**, registry/**, packages/**, scripts/kit-setup.mjs, tests/kit.sh, tests/kit-routes.mjs, .github/workflows/kits.yml]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kits-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The kit as it sits in the repo, with every feature on.
+  kit:
+    name: SaaS kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install the kit
+        working-directory: kits/saas
+        run: |
+          composer install --no-interaction --no-progress
+          npm ci
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Add DunarcUI with this repo's CLI
+        run: npm run kit:setup
+
+      - name: Check and build
+        working-directory: kits/saas
+        run: |
+          php artisan wayfinder:generate --with-form
+          composer ci:check
+          npm run build
+
+  # Apps made with the real CLI. A marker left in any file fails the job.
+  variant:
+    name: ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [off, teams-stripe, teams-paddle-social-admin, lemon-centered]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Make the app and check it
+        run: npm run test:kit ${{ matrix.variant }}

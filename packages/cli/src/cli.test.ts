@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { xLoaderVariants } from '../../../registry/x/loaders/variants';
 import { add, diff, init, markMerged, update } from './commands';
-import { createProject, isProjectName, packageManager } from './create';
+import { createKitProject, createProject, isProjectName, packageManager } from './create';
+import { completePicks } from './kit';
 import { publishedFile } from './merge';
 import { colors, decodePreset, defaultDesign, encodePreset } from './preset';
 import { composerCommand, hash, installCommand, packageWarnings, readConfig, remove, write, writeConfig } from './project';
@@ -195,6 +196,32 @@ describe('create', () => {
         createProject(mkdtempSync(join(tmpdir(), 'dunarc-')), 'my-app', 'laravel', (_, command) => commands.push(command));
 
         expect(commands[0]).toEqual(expect.arrayContaining(['composer', 'create-project', 'laravel/vue-starter-kit', 'my-app']));
+    });
+
+    it('makes a working app from a starter kit, with only what was picked', () => {
+        const commands: string[][] = [];
+        const parent = mkdtempSync(join(tmpdir(), 'dunarc-'));
+        const { kit } = createKitProject(parent, 'acme', 'saas', completePicks(JSON.parse(text(join(registryDir, '..', 'kits', 'saas'), 'kit.json')), { indent: 2 }), { demo: true }, (_, command) => commands.push(command));
+        const cwd = join(parent, 'acme');
+
+        expect(kit.name).toBe('saas');
+        expect(commands.map((command) => command.slice(0, 3).join(' '))).toEqual([
+            'composer install --no-interaction',
+            `${packageManager()} install`,
+            'php artisan key:generate',
+            'php artisan migrate',
+            'php artisan wayfinder:generate',
+            'php artisan acme:demo:load',
+            'php vendor/bin/pint --parallel',
+        ]);
+        expect(text(cwd, '.env')).toBe(text(cwd, '.env.example'));
+        expect(text(cwd, '.env')).not.toContain('STRIPE_KEY');
+        expect(text(cwd, 'package.json')).toMatch(/^\{\n {2}"name": "acme"/);
+        expect(text(cwd, 'resources/js/layouts/AuthLayout.vue')).toContain('lg:w-[44%]');
+        expect(existsSync(join(cwd, 'kit.json'))).toBe(false);
+        expect(existsSync(join(cwd, 'database/database.sqlite'))).toBe(true);
+        expect(() => createKitProject(parent, 'acme', 'saas', completePicks(kit, {}))).toThrow('already has files');
+        expect(() => createKitProject(parent, 'other', 'shop', completePicks(kit, {}))).toThrow('There is no starter kit called "shop".');
     });
 
     it('uses the package manager that started it', () => {

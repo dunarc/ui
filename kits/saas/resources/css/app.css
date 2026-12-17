@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import './x/base.css';
+@import './x/theme.css';
+@import '@fontsource-variable/geist-mono';
+
+@source '../js/components/x';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Figures, dates and codes use Geist Mono, beside Geist. */
+@theme {
+    --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
+}

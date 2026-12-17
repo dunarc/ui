@@ -6,7 +6,8 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-    { ignores: ['**/dist', 'test-results', 'playwright-report'] },
+    // The starter kits are Laravel apps with their own linter and formatter, checked in their own job.
+    { ignores: ['**/dist', 'test-results', 'playwright-report', 'kits'] },
     js.configs.recommended,
     ts.configs.recommended,
     vue.configs['flat/recommended'],

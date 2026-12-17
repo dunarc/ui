@@ -1,0 +1,206 @@
+{
+    "name": "saas",
+    "title": "SaaS app",
+    "laravel": "13.11.0",
+    "theme": {
+        "font": "Geist",
+        "primary": "#5B5BD6"
+    },
+    "components": [
+        "alert",
+        "app-logo",
+        "avatar",
+        "breadcrumb",
+        "button",
+        "checkbox",
+        "command",
+        "dot-grid",
+        "dropdown-menu",
+        "flicker-grid",
+        "form",
+        "input",
+        "kbd",
+        "line-grid",
+        "link",
+        "notifications",
+        "otp-input",
+        "password",
+        "sidebar",
+        "theme-toggle",
+        "toast"
+    ],
+    "exclude": [
+        "**/.DS_Store",
+        "vendor",
+        "node_modules",
+        ".env",
+        ".env.backup",
+        ".env.production",
+        "composer.lock",
+        "package-lock.json",
+        ".phpunit.cache",
+        ".phpunit.result.cache",
+        "database/*.sqlite",
+        "public/build",
+        "public/hot",
+        "public/storage",
+        "bootstrap/cache/*.php",
+        "bootstrap/ssr",
+        "storage/*.key",
+        "storage/pail",
+        "storage/inertia-devtools",
+        "storage/logs/*",
+        "storage/app/private/*",
+        "storage/app/public/*",
+        "storage/framework/cache/data/*",
+        "storage/framework/cache/phpstan",
+        "storage/framework/sessions/*",
+        "storage/framework/testing/*",
+        "storage/framework/views/*",
+        "!**/.gitignore",
+        "resources/js/actions",
+        "resources/js/routes",
+        "resources/js/wayfinder",
+        "resources/js/components/x",
+        "resources/css/x",
+        "dunarc.config.json",
+        "AGENTS.md",
+        ".agents",
+        "app/Support/PasswordRules.php"
+    ],
+    "uuid": [
+        "database/migrations/**",
+        "!database/migrations/0001_01_01_*",
+        "!database/migrations/*_create_notifications_table.php",
+        "app/Models/**",
+        "!app/Models/User.php"
+    ],
+    "features": {
+        "teams": {
+            "label": "Teams",
+            "description": "Workspaces with members, roles and invites"
+        },
+        "billing": {
+            "label": "Billing",
+            "description": "Plans, checkout and invoices"
+        },
+        "social": {
+            "label": "Social sign-in",
+            "description": "Google and GitHub",
+            "files": [
+                "app/Actions/Auth/SignInWithProvider.php",
+                "app/Enums/SocialProvider.php",
+                "app/Http/Controllers/Auth/SocialAccountController.php",
+                "app/Models/SocialAccount.php",
+                "database/migrations/*_create_social_accounts_table.php",
+                "resources/js/components/auth/ProviderIcon.vue",
+                "resources/js/components/auth/SocialButtons.vue",
+                "resources/js/pages/auth/ConnectAccount.vue",
+                "tests/Feature/Auth/SocialSignInTest.php"
+            ],
+            "routes": [
+                "social.redirect",
+                "social.callback",
+                "social.connect",
+                "social.connect.store"
+            ],
+            "composer": {
+                "laravel/socialite": "^5.33"
+            },
+            "env": {
+                "GOOGLE_CLIENT_ID": "",
+                "GOOGLE_CLIENT_SECRET": "",
+                "GITHUB_CLIENT_ID": "",
+                "GITHUB_CLIENT_SECRET": ""
+            }
+        },
+        "admin": {
+            "label": "Owner admin",
+            "description": "Users, teams and payments for you, the owner"
+        }
+    },
+    "choices": {
+        "billing": {
+            "label": "Payments",
+            "feature": "billing",
+            "default": "stripe",
+            "options": {
+                "stripe": {
+                    "label": "Stripe",
+                    "composer": {
+                        "laravel/cashier": "^16.12"
+                    },
+                    "env": {
+                        "STRIPE_KEY": "",
+                        "STRIPE_SECRET": "",
+                        "STRIPE_WEBHOOK_SECRET": ""
+                    },
+                    "routes": ["cashier.webhook", "cashier.payment"]
+                },
+                "paddle": {
+                    "label": "Paddle",
+                    "composer": {
+                        "laravel/cashier-paddle": "^2.8"
+                    },
+                    "env": {
+                        "PADDLE_CLIENT_SIDE_TOKEN": "",
+                        "PADDLE_API_KEY": "",
+                        "PADDLE_WEBHOOK_SECRET": "",
+                        "PADDLE_SANDBOX": "true"
+                    },
+                    "routes": ["cashier.webhook"]
+                },
+                "lemon": {
+                    "label": "Lemon Squeezy",
+                    "composer": {
+                        "lemonsqueezy/laravel": "^1.9"
+                    },
+                    "env": {
+                        "LEMON_SQUEEZY_API_KEY": "",
+                        "LEMON_SQUEEZY_SIGNING_SECRET": "",
+                        "LEMON_SQUEEZY_STORE": ""
+                    },
+                    "routes": ["lemon-squeezy.webhook"]
+                }
+            }
+        },
+        "auth-layout": {
+            "label": "Sign-in layout",
+            "default": "split",
+            "options": {
+                "split": {
+                    "label": "Split",
+                    "description": "Form on one side, artwork on the other",
+                    "files": ["resources/js/layouts/auth/AuthSplit.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthSplit.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                },
+                "centered": {
+                    "label": "Centered",
+                    "description": "The form alone in the middle",
+                    "files": ["resources/js/layouts/auth/AuthCentered.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthCentered.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                },
+                "card": {
+                    "label": "Card",
+                    "description": "The form on a card",
+                    "files": ["resources/js/layouts/auth/AuthCard.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthCard.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                },
+                "cover": {
+                    "label": "Full screen",
+                    "description": "Artwork fills the screen, the form sits on a panel",
+                    "files": ["resources/js/layouts/auth/AuthCover.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthCover.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                }
+            }
+        }
+    }
+}
