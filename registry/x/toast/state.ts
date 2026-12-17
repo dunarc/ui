@@ -10,6 +10,8 @@ export type XToastOptions = {
     duration?: number;
     /** One button, such as Undo. */
     action?: { label: string; onClick: () => void };
+    /** The seconds left, beside the button, so people know how long Undo stays. */
+    countdown?: boolean;
     /** For this toast only. */
     position?: XToastPosition;
 };

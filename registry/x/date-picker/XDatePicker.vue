@@ -9,7 +9,7 @@ import { XField } from '@/components/x/field';
 import { focusClass, groupClass, menuClass } from '@/components/x/lib/control';
 import { cn } from '@/components/x/lib/utils';
 import { currentTime, formatValue, isoDay, isoTime, toDay, toTime, type XDateMode, type XDateRange, type XDateValue, type XHourCycle } from './dates';
-import { resolvePresets, type XDatePresetOption } from './presets';
+import { resolveDayPresets, resolvePresets, type XDatePresetOption, type XDayPresetOption } from './presets';
 import XDateCalendar from './XDateCalendar.vue';
 import XDateJumper from './XDateJumper.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
@@ -29,8 +29,8 @@ const props = withDefaults(
         max?: string;
         /** Days that can't be picked, such as weekends: return true for 2026-12-25 to block it, or a reason such as 'Christmas Day' to block it and say why in a tooltip. A range can cross them, but can't start or end on one. */
         disabledDates?: (day: string) => boolean | string;
-        /** For a range: quick choices beside the calendar. True shows Today, Last 7 days, Last 30 days, This month and Last month. */
-        presets?: boolean | XDatePresetOption[];
+        /** Quick choices. For a range they sit beside the calendar, and true shows Today, Last 7 days, Last 30 days, This month and Last month. For a date they sit above it, and true shows Today, Tomorrow, Next Friday, In 2 weeks and End of month. */
+        presets?: boolean | XDatePresetOption[] | XDayPresetOption[];
         /** Months side by side. Phones always show one. */
         months?: 1 | 2;
         hourCycle?: XHourCycle;
@@ -49,6 +49,11 @@ const props = withDefaults(
     }>(),
     { mode: 'date', months: 1, hourCycle: '24', minuteStep: 1, ...xConfig.components.datePicker },
 );
+
+defineSlots<{
+    /** Your own button in place of the field, such as a small chip. It gets the picked value as text, or the placeholder. */
+    trigger?: (props: { display: string; placeholder: string; open: boolean }) => unknown;
+}>();
 
 const placeholders = { date: 'Pick a date', datetime: 'Pick a date and time', time: 'Pick a time', range: 'Pick a date range' };
 
@@ -97,10 +102,22 @@ const shownMonths = computed(() => (props.months === 2 && wide.value ? 2 : 1));
 /** Worked out when the calendar opens, so Today is always today. */
 const presetList = shallowRef<{ label: string; range: XDateRange; outside: boolean }[]>([]);
 
+/** The same for a single date: each preset is one day. */
+const dayPresetList = shallowRef<{ label: string; date: string; outside: boolean }[]>([]);
+
 function readPresets(): void {
+    dayPresetList.value =
+        props.mode === 'date'
+            ? resolveDayPresets(props.presets as boolean | XDayPresetOption[] | undefined).map(({ label, date }) => ({
+                label,
+                date,
+                outside: Boolean((props.min && date < props.min) || (props.max && date > props.max) || props.disabledDates?.(date)),
+            }))
+            : [];
+
     presetList.value =
         props.mode === 'range'
-            ? resolvePresets(props.presets).map(({ label, range }) => ({
+            ? resolvePresets(props.presets as boolean | XDatePresetOption[] | undefined).map(({ label, range }) => ({
                 label,
                 range,
                 outside: Boolean((props.min && range.start < props.min) || (props.max && range.end > props.max)),
@@ -109,6 +126,11 @@ function readPresets(): void {
 }
 
 const isPicked = (range: XDateRange) => typeof model.value === 'object' && model.value?.start === range.start && model.value?.end === range.end;
+
+function pickDay(date: string): void {
+    model.value = date;
+    open.value = false;
+}
 
 function pickPreset(range: XDateRange): void {
     model.value = { ...range };
@@ -223,7 +245,10 @@ const minuteOptions = computed(() =>
 <template>
     <XField v-slot="{ control }" :id="id" :label="label" :hint="hint" :error="error" :required="required">
         <PopoverRoot v-model:open="open">
-            <PopoverAnchor as-child>
+            <PopoverTrigger v-if="$slots.trigger" as-child>
+                <slot name="trigger" :display="display" :placeholder="placeholder || placeholders[mode]" :open="open" />
+            </PopoverTrigger>
+            <PopoverAnchor v-else as-child>
                 <div :class="cn('x-date-picker', groupClass, props.class)">
                     <PopoverTrigger as-child>
                         <button
@@ -261,6 +286,19 @@ const minuteOptions = computed(() =>
                     :aria-label="label ?? placeholders[mode]"
                     :class="cn(menuClass, 'max-h-[calc(100dvh-1rem)] overflow-y-auto p-3')"
                 >
+                    <div v-if="dayPresetList.length" role="group" aria-label="Quick dates" class="mb-2.5 flex flex-wrap gap-1.5">
+                        <button
+                            v-for="preset in dayPresetList"
+                            :key="preset.label"
+                            type="button"
+                            :disabled="preset.outside"
+                            :aria-pressed="model === preset.date"
+                            :class="cn('h-7 rounded-md bg-muted px-2.5 text-xs whitespace-nowrap hover:bg-muted-foreground/15 disabled:pointer-events-none disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-primary-foreground', focusClass)"
+                            @click="pickDay(preset.date)"
+                        >
+                            {{ preset.label }}
+                        </button>
+                    </div>
                     <div :class="cn(presetList.length && 'flex flex-col gap-3 sm:flex-row')">
                         <div v-if="presetList.length" role="group" aria-label="Quick ranges" class="flex flex-wrap gap-1 border-border max-sm:border-b max-sm:pb-3 sm:w-36 sm:flex-col sm:border-e sm:pe-3">
                             <button
@@ -308,7 +346,7 @@ const minuteOptions = computed(() =>
                         />
                     </div>
                     <!-- Presets already offer Today. -->
-                    <XButton v-if="!presetList.length" block size="sm" severity="neutral" scheme="ghost" class="mt-2" :disabled="todayBlocked" @click="pickNow">
+                    <XButton v-if="!presetList.length && !dayPresetList.length" block size="sm" severity="neutral" scheme="ghost" class="mt-2" :disabled="todayBlocked" @click="pickNow">
                         {{ mode === 'time' || mode === 'datetime' ? 'Now' : 'Today' }}
                     </XButton>
                 </PopoverContent>

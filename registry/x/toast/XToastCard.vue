@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { XLoader } from '@/components/x/loaders';
 import { toasts, useXToast, type XToast } from './state';
 import XIcon from '@/components/x/lib/XIcon.vue';
@@ -36,6 +36,29 @@ watch(
     { flush: 'post' },
 );
 
+/** Seconds left, read from the timer's own animation, so it stops while the toasts are hovered. */
+const timer = useTemplateRef<HTMLElement>('timer');
+const secondsLeft = ref(0);
+const started = performance.now();
+let frame = 0;
+
+function tick(): void {
+    const current = toast.value;
+
+    if (!current?.countdown || current.duration <= 0) {
+        return;
+    }
+
+    const animation = timer.value?.getAnimations?.()[0];
+    const elapsed = typeof animation?.currentTime === 'number' ? animation.currentTime : performance.now() - started;
+
+    secondsLeft.value = Math.max(0, Math.ceil((current.duration - elapsed) / 1000));
+    frame = requestAnimationFrame(tick);
+}
+
+onMounted(tick);
+onBeforeUnmount(() => cancelAnimationFrame(frame));
+
 function runAction(): void {
     toast.value?.action?.onClick();
     dismiss(props.id);
@@ -45,7 +68,7 @@ function runAction(): void {
 <template>
     <div v-if="toast" :role="toast.type === 'error' ? 'alert' : undefined" class="x-toast relative h-full overflow-hidden rounded-lg bg-foreground text-sm text-background shadow-menu ring-1 ring-white/20 ring-inset dark:bg-popover dark:text-popover-foreground">
         <!-- This fill is also the timer, so pausing it on hover pauses the toast. -->
-        <span v-if="toast.duration > 0" :key="`${toast.type}-${toast.title}`" class="x-toast__timer absolute inset-0 origin-left bg-white/8" :style="{ animationDuration: `${toast.duration}ms` }" aria-hidden="true" @animationend="dismiss(id)" />
+        <span v-if="toast.duration > 0" ref="timer" :key="`${toast.type}-${toast.title}`" class="x-toast__timer absolute inset-0 origin-left bg-white/8" :style="{ animationDuration: `${toast.duration}ms` }" aria-hidden="true" @animationend="dismiss(id)" />
         <span v-else-if="toast.progress !== undefined" class="absolute inset-0 origin-left bg-white/12 transition-transform motion-reduce:transition-none" :style="{ transform: `scaleX(${toast.progress / 100})` }" aria-hidden="true" />
 
         <div ref="content" class="relative flex items-center gap-3 px-4 py-3.5">
@@ -57,6 +80,7 @@ function runAction(): void {
             </div>
             <span v-if="toast.progress !== undefined" class="text-xs tabular-nums opacity-75" aria-hidden="true">{{ Math.round(toast.progress) }}%</span>
             <button v-if="toast.action" type="button" class="h-8 shrink-0 rounded-md bg-background px-3 text-xs font-medium text-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:bg-foreground dark:text-background" @click="runAction">{{ toast.action.label }}</button>
+            <span v-if="toast.countdown && toast.duration > 0 && secondsLeft > 0" class="-ml-1 w-6 font-mono text-xs tabular-nums opacity-60" aria-hidden="true">{{ secondsLeft }}s</span>
             <button v-if="closeButton || toast.duration === 0" type="button" aria-label="Dismiss" class="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" @click="dismiss(id)"><XIcon name="close" class="size-4" /></button>
         </div>
     </div>

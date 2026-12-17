@@ -17,6 +17,7 @@ import { XDatePicker } from './date-picker';
 import { formatValue } from './date-picker/dates';
 import { XDialog } from './dialog';
 import { filePickerKey, XFilePicker, matchesAccept } from './file-picker';
+import { XInput } from './input';
 import { XMaskInput } from './mask-input';
 import { applyMask, parseMask } from './mask-input/mask';
 import { XMediaPicker } from './media-picker';
@@ -33,7 +34,7 @@ import { XSelect } from './select';
 import { XSelectButton } from './select-button';
 import { XSlider } from './slider';
 import { XSwitch } from './switch';
-import { XTextarea } from './textarea';
+import { formatMarkdown, XTextarea } from './textarea';
 import { XUserSelect } from './user-select';
 import { XValueStepper } from './value-stepper';
 
@@ -110,6 +111,7 @@ describe('accessibility', () => {
         ['XAvatarField', XAvatarField, { name: 'Ada Lovelace', src: '/ada.jpg', error: 'Too large.' }],
         ['XAvatar', XAvatar, { name: 'Ada Lovelace' }],
         ['XProgress', XProgress, { value: 40, label: 'Uploading' }],
+        ['XProgress as a ring', XProgress, { value: 40, label: 'Uploading', variant: 'ring' }],
         ['XValueStepper', XValueStepper, { value: 'December' }],
         ['XPassword', XPassword, { ...common, rules: { min: 12, numbers: true }, strength: true, generate: true, modelValue: 'harbour' }],
         ['XPassword repeat', XPassword, { label: 'Repeat password', match: 'Harbour7!', modelValue: 'Harbour7!' }],
@@ -628,6 +630,25 @@ describe('XDialog', () => {
         expect(isOpen.value).toBe(false);
         wrapper.unmount();
     });
+
+    it('keeps the title small in the compose look, with the context before it and the buttons in a bar', async () => {
+        const wrapper = mount(XDialog, {
+            props: { open: true, title: 'New project', description: 'Name the project, then create it.', variant: 'compose' },
+            slots: { context: () => h('span', 'Halcyon Studio'), default: () => h(XInput, { plain: true, 'aria-label': 'Project name' }), footer: () => h('button', 'Create project') },
+            attachTo: document.body,
+        });
+
+        await flushPromises();
+        const dialog = document.querySelector('[role=dialog]')!;
+
+        expect(await violations()).toEqual([]);
+        expect(dialog.querySelector('h2')?.className).toContain('text-sm');
+        expect(dialog.textContent).toMatch(/^Halcyon StudioNew project/);
+        expect(dialog.querySelector('p')?.className).toContain('sr-only');
+        expect(dialog.querySelector('button')?.parentElement?.className).toContain('border-t');
+        expect(dialog.querySelector('input')?.className).not.toContain('border');
+        wrapper.unmount();
+    });
 });
 
 describe('XAvatar', () => {
@@ -649,6 +670,40 @@ describe('XAvatar', () => {
 
         expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(style.color);
         expect(style.color).not.toBe('rgb(255, 255, 255)');
+    });
+});
+
+describe('XTextarea', () => {
+    it('writes Markdown from the toolbar, around the selection, and counts the characters', async () => {
+        const { value, wrapper } = field(XTextarea, 'Ship the new logo', { label: 'Description', toolbar: true, counter: true, maxlength: 2000 });
+        const box = wrapper.get('textarea').element as HTMLTextAreaElement;
+
+        expect(await violations()).toEqual([]);
+        expect(wrapper.text()).toContain('17 / 2,000');
+
+        box.setSelectionRange(9, 17);
+        await wrapper.get('button[aria-label=Bold]').trigger('click');
+
+        expect(value.value).toBe('Ship the **new logo**');
+        expect([box.selectionStart, box.selectionEnd]).toEqual([11, 19]);
+        expect(wrapper.text()).toContain('21 / 2,000');
+    });
+
+    it('can be plain, with no border, and grow with its text', () => {
+        const { wrapper } = field(XTextarea, '', { 'aria-label': 'Description', plain: true, rows: 2 });
+        const classes = wrapper.get('textarea').classes();
+
+        expect(classes).toContain('field-sizing-content');
+        expect(classes).not.toContain('border');
+        wrapper.unmount();
+    });
+
+    it('takes marks off again, and lists whole lines', () => {
+        expect(formatMarkdown('a **b** c', 4, 5, 'bold')).toEqual({ text: 'a b c', start: 2, end: 3 });
+        expect(formatMarkdown('One\nTwo', 1, 6, 'bulletList').text).toBe('- One\n- Two');
+        expect(formatMarkdown('- One\n- Two', 0, 11, 'bulletList').text).toBe('One\nTwo');
+        expect(formatMarkdown('One\nTwo', 0, 7, 'numberList').text).toBe('1. One\n2. Two');
+        expect(formatMarkdown('See docs', 4, 8, 'link')).toEqual({ text: 'See [docs](https://)', start: 11, end: 19 });
     });
 });
 

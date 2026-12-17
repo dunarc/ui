@@ -137,6 +137,14 @@ Put the input and a button in a row, aligned at the bottom so the button lines u
 </form>
 ```
 
+## Plain
+
+`plain` takes away the border, background and padding, so the field reads as text, such as the title in a compose [dialog](/components/dialog#compose). Size the text with `class`, and name it with `aria-label` when there is no label.
+
+```html
+<XInput v-model="title" plain aria-label="Project name" placeholder="Project name" class="text-2xl font-semibold" />
+```
+
 ## Props
 
 | Prop | Purpose | Default |
@@ -153,6 +161,7 @@ Put the input and a button in a row, aligned at the bottom so the button lines u
 | `clearable` | Shows a button that empties the input | `false` |
 | `counter` | Shows the number of characters, and the `maxlength` | `false` |
 | `loading` | Shows a spinner at the end | `false` |
+| `plain` | No border, background or padding | `false` |
 | `disabled` | Faded, skipped by Tab and not sent | `false` |
 | `readonly` | Can be read and copied but not changed. Shows a lock | `false` |
 | `autofocus`, `id` | As on a normal input. `id` is made for you when left out | |

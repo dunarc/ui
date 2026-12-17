@@ -29,7 +29,7 @@ export type XComponentDefaults = {
     confirm?: { confirmLabel?: string; cancelLabel?: string; position?: Position };
     confirmPopup?: { confirmLabel?: string; cancelLabel?: string; side?: Side; align?: Align };
     datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number; /** Months shown side by side for a range on wide screens. */ months?: 1 | 2 };
-    dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' };
+    dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'; /** `compose` puts the buttons in a bar along the bottom, for making something. */ variant?: 'default' | 'compose' };
     dotGrid?: {
         /** Space between the dots, in pixels. */
         gap?: number;
@@ -192,7 +192,7 @@ export type XComponentDefaults = {
         includedText?: string;
         excludedText?: string;
     };
-    progress?: { size?: 'sm' | 'md' };
+    progress?: { size?: 'sm' | 'md'; variant?: 'bar' | 'ring' };
     pulseGrid?: {
         /** The width and height of each square, in pixels. */
         size?: number;
@@ -290,7 +290,7 @@ export type XComponentDefaults = {
         filterChips?: boolean;
     };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
-    textarea?: { rows?: number };
+    textarea?: { rows?: number; /** The note at the end of the toolbar. */ toolbarHint?: string };
     themeToggle?: { /** How the new colours arrive: spreading from the button, sliding in from the left, fading, or at once. */ reveal?: 'circle' | 'slide' | 'fade' | 'none' };
     toast?: {
         position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';

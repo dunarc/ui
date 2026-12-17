@@ -36,6 +36,7 @@ const groups: XNavGroup[] = [
 | `label` | Names the navigation for screen readers |
 | `indicator` | How children show they belong to their parent: `line`, `dots`, `curve`, `arrow` or `hook`. See the nav menu |
 | `branches` | For curves and arrows: `all`, or `current` for only the path to the current page |
+| `tabs` | A bar of up to five tabs along the bottom of phones. See below |
 
 XSidebar already pads the page, so pages inside it need no padding of their own. The `logo` slot shows on large screens, and the `footer` slot everywhere. In a Laravel starter kit this replaces the content of `layouts/app/AppSidebarLayout.vue`. `AccountMenu` is your own file, because every app signs out differently:
 
@@ -54,6 +55,37 @@ XSidebar already pads the page, so pages inside it need no padding of their own.
 ```
 
 Give every top-level item an icon, because it is all that shows when collapsed. `children` can have children of their own, and parents above the current page open by themselves. Use XSidebar once, in the layout. `useSidebar()` gives `open`, `mobileOpen` and `toggle`. For Laravel to render the saved width, share the cookie and pass it as `open`, as the starter kits do with `sidebarOpen`.
+
+## Tabs on phones
+
+On phones the menu hides behind a button. `tabs` adds a bar along the bottom with the pages people use most, so they are one tap away. A tab can link to a page, show the person's picture, open the side menu with `menu`, or be the large button in the middle with `primary`. A tab without `href` fires `tab`, so the large button can open a dialog.
+
+```vue
+<script setup lang="ts">
+import { Folder, Home, Plus } from '@dunarc/icons';
+import { usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { XSidebar, type XSidebarTab } from '@/components/x/sidebar';
+
+const page = usePage();
+const creating = ref(false);
+
+const tabs: XSidebarTab[] = [
+    { label: 'Overview', href: '/overview', icon: Home },
+    { label: 'Projects', href: '/projects', icon: Folder },
+    { label: 'New project', icon: Plus, primary: true },
+    { label: 'You', avatar: { name: 'Amara Okafor' }, menu: true },
+];
+</script>
+
+<template>
+    <XSidebar :groups="groups" :current="page.url" :tabs="tabs" @tab="creating = $event.primary">
+        <slot />
+    </XSidebar>
+</template>
+```
+
+The bar only shows below the large breakpoint, and the page gets room under it.
 
 ## Motion
 

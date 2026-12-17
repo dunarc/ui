@@ -35,8 +35,20 @@ toast.complete(id, 'Contract uploaded');
 | --- | --- |
 | `description` | A second line |
 | `action` | `{ label, onClick }`. One button, such as Undo |
+| `countdown` | Shows the seconds left beside the button, such as `8s` for Undo |
 | `duration` | Milliseconds, for this toast. `0` keeps it until it is closed |
 | `position` | For this toast |
+
+## Undo
+
+For something that can be taken back, such as a deleted project, offer Undo in the toast and add `countdown`, so people can see how long they have. A toast with a button stays twice as long as one without.
+
+```ts
+toast.success('Brand refresh was deleted', {
+    action: { label: 'Undo', onClick: () => router.post(`/projects/${project.key}/restore`) },
+    countdown: true,
+});
+```
 
 ## Stacking
 

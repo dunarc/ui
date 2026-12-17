@@ -37,6 +37,8 @@ const props = withDefaults(
         counter?: boolean;
         /** Shows a spinner, such as while checking a username. */
         loading?: boolean;
+        /** No border, background or padding, so the field reads as text, such as the title in a compose dialog. Give it a label for screen readers. */
+        plain?: boolean;
         /** Applied to the input itself. */
         class?: HTMLAttributes['class'];
     }>(),
@@ -76,6 +78,7 @@ const trailing = computed(() => [
 const endSpace = ['', 'pr-[calc(var(--control-x)-0.375rem+var(--control-icon)+0.75rem)]', 'pr-[calc(var(--control-x)-0.375rem+(var(--control-icon)+0.75rem)*2)]', 'pr-[calc(var(--control-x)-0.375rem+(var(--control-icon)+0.75rem)*3)]', 'pr-[calc(var(--control-x)-0.375rem+(var(--control-icon)+0.75rem)*4)]'];
 
 const sizeClass = { sm: 'h-control-sm', md: '', lg: 'h-control-lg md:text-base' };
+const plainClass = 'w-full min-w-0 bg-transparent p-0 text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed';
 
 /** The prefix and suffix share the input's border, and light up with it. */
 const addonClass =
@@ -125,8 +128,7 @@ defineExpose({ focus });
                         :class="
                             cn(
                                 'x-input',
-                                inputClass,
-                                sizeClass[size],
+                                plain ? plainClass : [inputClass, sizeClass[size]],
                                 disabled && 'disabled:opacity-100',
                                 $slots.leading && 'pl-control-inset',
                                 endSpace[trailing.length],

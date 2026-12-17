@@ -60,7 +60,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `confirm` | `confirmLabel`, `cancelLabel`, `position` |
 | `confirmPopup` | `confirmLabel`, `cancelLabel`, `side`, `align` |
 | `datePicker` | `hourCycle`, `minuteStep` |
-| `dialog` | `size` |
+| `dialog` | `size`, `variant` |
 | `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
@@ -83,7 +83,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `password` | `requirements`, which is `list`, `popover` or `none` |
 | `popover` | `side`, `align` |
 | `pricing` | `currency` and `labels` for the cards; `monthlyText`, `yearlyText` and `saveText` for the switch; `featureText`, `includedText` and `excludedText` for the table |
-| `progress` | `size` |
+| `progress` | `size`, `variant` |
 | `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade` |
 | `saveBar` | `position`, which is `sticky`, `fixed` or `inline`; `shortcut`, ⌘S to save; `guard`, the browser asks before leaving with changes |
 | `select` | `placeholder` |
@@ -97,7 +97,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade` |
 | `table` | `selectionBar`, bulk actions in a floating bar instead of the strip; `filterChips`, filters as chips beside the search |
 | `tabs` | `variant` |
-| `textarea` | `rows` |
+| `textarea` | `rows`, `toolbarHint` |
 | `themeToggle` | `reveal`, which is `circle`, `slide`, `fade` or `none` |
 | `toast` | `position`, `expand`, `visibleToasts`, `duration`, `closeButton` |
 | `tooltip` | `side`, `delay` |

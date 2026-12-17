@@ -156,6 +156,15 @@ describe('XNavMenu', () => {
         expect([...document.querySelectorAll('button')].filter((button) => button.textContent === 'Edit')).toHaveLength(1);
     });
 
+    it('shows a square in a link\'s colour where its icon would be', async () => {
+        show({ items: [{ label: 'Brand refresh', href: '/projects/HAL-142', color: '#1F6FCF' }], current: '/projects/HAL-142' });
+        await flushPromises();
+
+        const square = row('Brand refresh').querySelector<HTMLElement>('[aria-hidden=true] > span')!;
+
+        expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(square.style.background);
+    });
+
     it('shows icons and a menu to the side when collapsed', async () => {
         show({ collapsed: true });
         await flushPromises();

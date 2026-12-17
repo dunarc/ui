@@ -23,6 +23,7 @@ import { isBetween } from './notifications/time';
 import { pageList } from './pagination';
 import { XSeparator } from './separator';
 import { activeHref } from './nav-menu/active';
+import { XSidebar } from './sidebar';
 import { useXTable, XTable, type XTableOptions, type XTableState } from './table';
 import { presetRange } from './table/dates';
 import { XThemeToggle } from './theme-toggle';
@@ -158,6 +159,20 @@ describe('toasts', () => {
         await flushPromises();
 
         expect(shown()).toBe('Signed in');
+    });
+
+    it('counts down the seconds Undo stays, and runs it once', async () => {
+        show(XToaster);
+        const undo = vi.fn();
+        toast.success('Brand refresh was deleted', { action: { label: 'Undo', onClick: undo }, countdown: true });
+        await flushPromises();
+
+        // A toast with a button stays twice as long: 8 seconds.
+        expect(shown()).toBe('Brand refresh was deletedUndo8s');
+
+        document.querySelector<HTMLButtonElement>('.x-toast button')!.click();
+        await flushPromises();
+        expect(undo).toHaveBeenCalledTimes(1);
     });
 
     it('shows backend messages and ignores anything else', async () => {
@@ -530,6 +545,27 @@ describe('XSidebar', () => {
         const groups = [{ items: [{ label: 'Home', href: '/' }, { label: 'Settings', href: 'https://app.test/settings', children: [{ label: 'Team', href: '/settings/team' }] }] }];
 
         expect(['/', '/settings/billing?tab=1', '/settings/team/4', '/settings-old'].map((page) => activeHref(groups, page))).toEqual(['/', 'https://app.test/settings', '/settings/team', undefined]);
+    });
+
+    it('puts tabs along the bottom of phones, marks the current one, and opens the menu from one', async () => {
+        const tabs = [
+            { label: 'Overview', href: '/overview' },
+            { label: 'Projects', href: '/projects' },
+            { label: 'New project', primary: true },
+            { label: 'You', avatar: { name: 'Amara Okafor' }, menu: true },
+        ];
+        const wrapper = show(XSidebar, { props: { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/projects/HAL-142', tabs } });
+        const bar = wrapper.get('.x-sidebar-tabs');
+
+        expect(bar.findAll('a, button').map((tab) => tab.attributes('aria-label') ?? tab.text())).toEqual(['Overview', 'Projects', 'New project', 'AO You']);
+        expect(bar.find('[aria-current=page]').text()).toBe('Projects');
+
+        await bar.get('button[aria-label="New project"]').trigger('click');
+        expect(wrapper.emitted('tab')).toEqual([[tabs[2]]]);
+
+        await bar.findAll('button').at(-1)!.trigger('click');
+        await flushPromises();
+        expect(document.querySelector('[role=dialog]')).not.toBeNull();
     });
 });
 

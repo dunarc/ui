@@ -127,6 +127,7 @@ const keyOf = (item: XNavItem) => `${props.parentKey}/${item.label}`;
                         @click="menu.navigate(item)"
                     >
                         <XIcon :icon="item.icon" v-if="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+                        <span v-else-if="item.color" class="grid size-4 shrink-0 place-items-center" aria-hidden="true"><span class="size-2 rounded-[3px]" :style="{ background: item.color }" /></span>
                         <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                         <XBadge v-if="item.badge !== undefined" :tone="item.badgeTone">{{ item.badge }}</XBadge>
                         <XIcon name="chevronRight" v-if="kind === 'curve' && index === current" class="size-4 shrink-0" />

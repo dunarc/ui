@@ -5,6 +5,8 @@ export type XNavItem = {
     label: string;
     href?: string;
     icon?: Component;
+    /** A small square in this colour in place of an icon, such as a project's own colour. */
+    color?: string;
     /** Small number or word after the label. */
     badge?: string | number;
     /** Colour of the badge. */

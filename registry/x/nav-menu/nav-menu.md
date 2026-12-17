@@ -109,6 +109,31 @@ Children can have children of their own. Every level draws its own indicator, an
 </XNavMenu>
 ```
 
+## Colours
+
+`color` puts a small square in that colour where the icon goes. Use it for links to things that have a colour of their own, such as pinned projects or labels.
+
+```vue
+<script setup lang="ts">
+import { XNavMenu, type XNavGroup } from '@/components/x/nav-menu';
+
+const groups: XNavGroup[] = [
+    {
+        label: 'Pinned',
+        items: [
+            { label: 'Brand refresh', href: '/projects/HAL-142', color: '#1F6FCF' },
+            { label: 'Mobile app v2', href: '/projects/HAL-139', color: '#00876C' },
+            { label: 'Lagos launch', href: '/projects/HAL-137', color: '#C9541A' },
+        ],
+    },
+];
+</script>
+
+<template>
+    <XNavMenu :groups="groups" current="/projects/HAL-139" label="Pinned projects" class="w-64" />
+</template>
+```
+
 ## Collapsed
 
 `collapsed` shows only icons. Each icon has a tooltip, and a parent opens its children in a menu to the side. Give every top-level item an icon.

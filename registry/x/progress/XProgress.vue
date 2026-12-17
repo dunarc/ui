@@ -12,21 +12,51 @@ const props = withDefaults(
         max?: number;
         tone?: 'primary' | 'success' | 'danger';
         size?: 'sm' | 'md';
+        /** A bar, or a ring such as beside a figure. */
+        variant?: 'bar' | 'ring';
         /** A moving shine, while work is still running. */
         active?: boolean;
         /** What is progressing, for screen readers. */
         label: string;
         class?: HTMLAttributes['class'];
     }>(),
-    { max: 100, tone: 'primary', size: 'md', ...xConfig.components.progress },
+    { max: 100, tone: 'primary', size: 'md', variant: 'bar', ...xConfig.components.progress },
 );
 
 const clamped = computed(() => Math.min(props.max, Math.max(0, props.value)));
 const toneClass = { primary: 'bg-primary-ink', success: 'bg-success', danger: 'bg-destructive' };
+const ringToneClass = { primary: 'text-primary-ink', success: 'text-success', danger: 'text-destructive' };
+
+/** The ring's circle, 20 units round in a 48 unit box. */
+const circumference = 2 * Math.PI * 20;
 </script>
 
 <template>
     <ProgressRoot
+        v-if="variant === 'ring'"
+        :model-value="clamped"
+        :max="max"
+        :aria-label="label"
+        :class="cn('x-progress relative inline-grid shrink-0 place-items-center', size === 'sm' ? 'size-8' : 'size-12', props.class)"
+    >
+        <svg viewBox="0 0 48 48" class="size-full -rotate-90" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke-width="5" class="stroke-muted" />
+            <circle
+                cx="24"
+                cy="24"
+                r="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="5"
+                stroke-linecap="round"
+                :stroke-dasharray="`${(clamped / max) * circumference} ${circumference}`"
+                :class="cn('transition-[stroke-dasharray] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', ringToneClass[tone])"
+            />
+        </svg>
+        <span v-if="$slots.default" class="absolute inset-0 grid place-items-center text-xs font-medium tabular-nums"><slot /></span>
+    </ProgressRoot>
+    <ProgressRoot
+        v-else
         :model-value="clamped"
         :max="max"
         :aria-label="label"

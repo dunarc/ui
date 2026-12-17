@@ -4,7 +4,9 @@ import { cn } from '@/components/x/lib/utils';
 import { XDrawer } from '@/components/x/drawer';
 import { sidebarKey } from './context';
 import type { XNavGroup, XNavIndicator } from '@/components/x/nav-menu';
+import type { XSidebarTab } from './types';
 import XSidebarNav from './XSidebarNav.vue';
+import XSidebarTabs from './XSidebarTabs.vue';
 import XSidebarTrigger from './XSidebarTrigger.vue';
 
 /** Wide on large screens. False shows icons only. */
@@ -20,6 +22,8 @@ const props = withDefaults(
         indicator?: XNavIndicator;
         /** For curves and arrows: a branch to every child, or only the path to the current page. */
         branches?: 'all' | 'current';
+        /** A bar of tabs along the bottom of phones, for the pages people use most. Up to five. */
+        tabs?: XSidebarTab[];
     }>(),
     { label: 'Main' },
 );
@@ -33,6 +37,8 @@ defineSlots<{
     header?: () => unknown;
     default?: () => unknown;
 }>();
+
+const emit = defineEmits<{ /** A tab without an address was pressed, such as the large one in the middle. */ tab: [tab: XSidebarTab] }>();
 
 const mobileOpen = ref(false);
 const mainId = useId();
@@ -67,7 +73,9 @@ watch(() => props.current, () => (mobileOpen.value = false));
 
         <div class="flex min-w-0 flex-1 flex-col">
             <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6"><XSidebarTrigger /><slot name="header" /></header>
-            <main :id="mainId" tabindex="-1" class="min-w-0 flex-1 p-4 outline-none md:p-6"><slot /></main>
+            <main :id="mainId" tabindex="-1" :class="cn('min-w-0 flex-1 p-4 outline-none md:p-6', tabs?.length && 'max-lg:pb-28')"><slot /></main>
         </div>
+
+        <XSidebarTabs v-if="tabs?.length" :tabs="tabs" :current="current" :label="label" @tab="emit('tab', $event)" />
     </div>
 </template>

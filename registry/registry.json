@@ -928,9 +928,9 @@
             "name": "sidebar",
             "description": "Dashboard frame with a collapsible sidebar and phone menu.",
             "category": "Navigation",
-            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
+            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTabs.vue", "sidebar/XSidebarTrigger.vue", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
             "dependencies": {},
-            "requires": ["button", "drawer", "nav-menu"]
+            "requires": ["avatar", "button", "drawer", "link", "nav-menu"]
         },
         {
             "name": "simple-table",
@@ -1039,9 +1039,9 @@
         },
         {
             "name": "textarea",
-            "description": "Multi-line text input that can grow with its text.",
+            "description": "Multi-line text input that can grow with its text, with a Markdown toolbar and a character count.",
             "category": "Form fields",
-            "files": ["textarea/XTextarea.vue", "textarea/index.ts", "textarea/textarea.md"],
+            "files": ["textarea/XTextarea.vue", "textarea/index.ts", "textarea/markdown.ts", "textarea/textarea.md"],
             "dependencies": {},
             "requires": ["field"]
         },
