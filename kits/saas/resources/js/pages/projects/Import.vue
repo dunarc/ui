@@ -62,7 +62,9 @@ const steps: XWizardStep[] = [
 
 function go(step: ImportStep): void {
     if (props.import) {
-        router.visit(show(props.import.id, { query: { step } }).url);
+        router.visit(
+            show({ import: props.import.id }, { query: { step } }).url,
+        );
     }
 }
 
@@ -104,7 +106,7 @@ const readFile = computed(() => {
 
 function startAgain(): void {
     if (props.import) {
-        router.delete(destroy(props.import.id).url);
+        router.delete(destroy({ import: props.import.id }).url);
     }
 }
 
@@ -221,7 +223,7 @@ function saveMatch(): void {
             ...fields,
             mapping: fields.mapping.map((field) => field || null),
         }))
-        .put(update(props.import.id).url);
+        .put(update({ import: props.import.id }).url);
 }
 
 // ---- Preview
@@ -288,7 +290,7 @@ function saveFix(row: ImportProblem): void {
 
     if (props.import && value !== row.value) {
         router.patch(
-            fixRow(props.import.id).url,
+            fixRow({ import: props.import.id }).url,
             { row: row.number, field: row.field, value },
             visit,
         );
@@ -298,7 +300,7 @@ function saveFix(row: ImportProblem): void {
 function leave(row: ImportProblem, skip: boolean): void {
     if (props.import) {
         router.patch(
-            fixRow(props.import.id).url,
+            fixRow({ import: props.import.id }).url,
             { row: row.number, skip },
             visit,
         );
@@ -310,7 +312,7 @@ const importing = ref(false);
 function startImport(): void {
     if (props.import) {
         router.post(
-            run(props.import.id).url,
+            run({ import: props.import.id }).url,
             {},
             {
                 onStart: () => (importing.value = true),
@@ -340,7 +342,7 @@ const done = computed(() => props.import?.done ?? null);
 
 function undoImport(): void {
     if (props.import) {
-        router.delete(undo(props.import.id).url);
+        router.delete(undo({ import: props.import.id }).url);
     }
 }
 
@@ -864,7 +866,10 @@ const isField = (row: { problem: ImportField | null }, field: ImportField) =>
                                 severity="primary"
                                 scheme="ghost"
                             >
-                                <a :href="leftOut(data.id).url" download>
+                                <a
+                                    :href="leftOut({ import: data.id }).url"
+                                    download
+                                >
                                     <Download class="size-4" />
                                     Download these rows
                                 </a>
@@ -1074,7 +1079,7 @@ const isField = (row: { problem: ImportField | null }, field: ImportField) =>
                             aria-hidden="true"
                         />
                         <Link
-                            :href="projectPage(project.key).url"
+                            :href="projectPage({ project: project.key }).url"
                             class="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
                             >{{ project.name }}</Link
                         >
@@ -1125,7 +1130,7 @@ const isField = (row: { problem: ImportField | null }, field: ImportField) =>
                         scheme="outline"
                         class="self-start"
                     >
-                        <a :href="leftOut(data.id).url" download>
+                        <a :href="leftOut({ import: data.id }).url" download>
                             <Download class="size-4" />
                             left-out-rows.csv
                         </a>

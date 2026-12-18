@@ -9,7 +9,9 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 use App\Enums\ProjectStatus;
+use App\Models\AccessRequest;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -115,11 +117,17 @@ final class Overview
             'key' => $key, 'label' => $label, 'value' => null, 'unit' => $unit, 'delta' => null, 'tone' => 'flat', 'note' => null, 'bars' => [],
         ];
 
+        $weeks = $this->buckets('weeks');
+
         if (! $hasProjects) {
-            return [$tile('active', 'Active projects'), $tile('due', 'Due this week'), $tile('completed', 'Completed'), $tile('onTime', 'On time', '%')];
+            $last = $tile('onTime', 'On time', '%');
+            // @kit teams
+            $last = $this->membersTile($weeks);
+            // @end
+
+            return [$tile('active', 'Active projects'), $tile('due', 'Due this week'), $tile('completed', 'Completed'), $last];
         }
 
-        $weeks = $this->buckets('weeks');
         $today = $this->today->toDateString();
 
         $startedThisMonth = $this->dates->filter(fn (array $p): bool => $p['created'] >= $this->today->startOfMonth()->toDateString())->count();
@@ -129,6 +137,22 @@ final class Overview
         $before = $this->completedBetween($this->today->subDays(59), $this->today->subDays(30))->count();
         $finished = $this->completedBetween($this->today->subDays(89), $this->today);
         $late = $finished->filter(fn (array $p): bool => ! $this->onTime($p))->count();
+        $last = [
+            ...$tile('onTime', 'On time', '%'),
+            'value' => $finished->isEmpty() ? null : (int) round(($finished->count() - $late) / $finished->count() * 100),
+            'delta' => $late > 0 ? "{$late} late" : 'none late',
+            'tone'  => $late > 0 ? 'warn' : 'up',
+            'note'  => $finished->isEmpty() ? 'nothing finished yet' : "of {$finished->count()} finished",
+            'bars'  => $weeks->map(function (array $week): int {
+                $done = $this->completedBetween($this->date($week['start']), $this->date($week['end']));
+
+                return $done->isEmpty() ? 0 : (int) round($done->filter(fn (array $p): bool => $this->onTime($p))->count() / $done->count() * 100);
+            })->values()->all(),
+        ];
+        // @kit teams
+        // With teams, the last tile counts the people in the team instead.
+        $last = $this->membersTile($weeks);
+        // @end
 
         return [
             [
@@ -157,20 +181,71 @@ final class Overview
                 'note'  => 'last 30 days',
                 'bars'  => $weeks->map(fn (array $week): int => $this->completedBetween($this->date($week['start']), $this->date($week['end']))->count())->values()->all(),
             ],
-            [
-                ...$tile('onTime', 'On time', '%'),
-                'value' => $finished->isEmpty() ? null : (int) round(($finished->count() - $late) / $finished->count() * 100),
-                'delta' => $late > 0 ? "{$late} late" : 'none late',
-                'tone'  => $late > 0 ? 'warn' : 'up',
-                'note'  => $finished->isEmpty() ? 'nothing finished yet' : "of {$finished->count()} finished",
-                'bars'  => $weeks->map(function (array $week): int {
-                    $done = $this->completedBetween($this->date($week['start']), $this->date($week['end']));
-
-                    return $done->isEmpty() ? 0 : (int) round($done->filter(fn (array $p): bool => $this->onTime($p))->count() / $done->count() * 100);
-                })->values()->all(),
-            ],
+            $last,
         ];
     }
+    // @kit teams
+
+    /**
+     * The people in the team, with how many joined this month, and how many there were at the end of each week.
+     *
+     * @param  Collection<int, array{start: string, end: string, label: string}>  $weeks
+     * @return array{key: string, label: string, value: int|null, unit: string, delta: string|null, tone: string, note: string|null, bars: array<int, int>}
+     */
+    private function membersTile(Collection $weeks): array
+    {
+        $team = $this->user->currentTeamOrFail();
+        $joined = DB::table('team_user')->where('team_id', $team->getKey())->pluck('created_at')
+            ->map(fn (mixed $at): string => $this->day(CarbonImmutable::parse((string) $at)) ?? $this->today->toDateString());
+        $thisMonth = $joined->filter(fn (string $day): bool => $day >= $this->today->startOfMonth()->toDateString())->count();
+
+        return [
+            'key'   => 'members',
+            'label' => 'Members',
+            'value' => $joined->count(),
+            'unit'  => '',
+            'delta' => '+'.$thisMonth,
+            'tone'  => $thisMonth > 0 ? 'up' : 'flat',
+            'note'  => 'in '.$this->today->format('F'),
+            'bars'  => $weeks->map(fn (array $week): int => $joined->filter(fn (string $day): bool => $day <= $week['end'])->count())->values()->all(),
+        ];
+    }
+
+    /**
+     * People who asked to join projects this person can answer for, as one item in "Waiting on you".
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function requests(): array
+    {
+        $requests = AccessRequest::query()
+            ->with(['project', 'user'])
+            ->whereHas('project', fn (Builder $query) => $query->visibleTo($this->user))
+            ->oldest()
+            ->get()
+            ->filter(fn (AccessRequest $request): bool => $this->user->can('update', $request->project))
+            ->values();
+
+        if ($requests->isEmpty()) {
+            return [];
+        }
+
+        $first = $requests->first();
+        $count = $requests->count();
+        $asked = $first->created_at?->setTimezone($this->now->getTimezone());
+
+        return [[
+            'id'      => 'requests',
+            'key'     => $first->project->key,
+            'title'   => $count === 1 ? "{$first->user->name} asked to join {$first->project->name}" : (['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][$count - 2] ?? $count).' people asked to join',
+            'meta'    => ($count === 1 ? $first->project->key : 'Projects').' · asked '.($asked?->isToday() ? 'today' : ($asked?->isYesterday() ? 'yesterday' : $asked?->format('M j'))),
+            'badge'   => 'today',
+            'urgency' => 52,
+            'kind'    => 'request',
+            'href'    => route('projects.members', ['project' => $first->project->key]),
+        ]];
+    }
+    // @end
 
     /**
      * Projects started and completed over days, weeks and months, with a few figures for each.
@@ -226,7 +301,7 @@ final class Overview
     {
         $soon = $this->today->addDays(7)->toDateString();
 
-        return $this->projects()
+        $projects = $this->projects()
             ->withProgress()
             ->where('status', '!=', ProjectStatus::Done)
             ->whereNotNull('due_on')
@@ -256,6 +331,11 @@ final class Overview
             })
             ->values()
             ->all();
+        // @kit teams
+        $projects = [...$this->requests(), ...$projects];
+        // @end
+
+        return $projects;
     }
 
     /**

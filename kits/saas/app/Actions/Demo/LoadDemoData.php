@@ -4,6 +4,7 @@ namespace App\Actions\Demo;
 
 use Generator;
 use App\Models\User;
+use App\Models\Comment;
 use App\Models\Project;
 use App\Models\Activity;
 use App\Models\ProjectFile;
@@ -11,10 +12,24 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use App\Enums\ActivityEvent;
 use App\Enums\ProjectStatus;
+use App\Models\AccessRequest;
+use App\Models\TeamInvitation;
+use App\Enums\ProjectVisibility;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Hash;
+use App\Notifications\AccessRequested;
 
 class LoadDemoData
 {
+    // @kit teams
+    /**
+     * Everyone in the sample team by first name, the account as "Amara" whatever its name.
+     *
+     * @var array<string, User>
+     */
+    private array $people = [];
+
+    // @end
     /**
      * Adds the sample projects to an account, with their milestones, a few comments and files, and weeks of activity, all marked
      * as demo data. It saves as it goes and yields after each step, so the overview can show the progress.
@@ -34,6 +49,9 @@ class LoadDemoData
 
         // Dates follow the person's own calendar, so "due today" is their today.
         $now = CarbonImmutable::now($user->timezone ?: config('app.timezone'));
+        // @kit teams
+        $this->people = $this->team($user, $now);
+        // @end
         $history = [];
 
         foreach (DemoSeeder::PROJECTS as $index => $sample) {
@@ -58,6 +76,10 @@ class LoadDemoData
 
             yield ['step' => 'activity', 'done' => $index + 1, 'total' => $total];
         }
+        // @kit teams
+
+        $this->waiting($user, $now);
+        // @end
 
         yield ['step' => 'finished', 'done' => $total, 'total' => $total];
     }
@@ -81,8 +103,17 @@ class LoadDemoData
             : $starts->setTime(9, 5 + $index);
         $completedAt = $sample['completed'] === null ? null : $today->addDays($sample['completed'])->setTime(16, 10 + $index);
 
+        $owner = $user;
+        // @kit teams
+        $owner = $this->people[DemoSeeder::PEOPLE_ON[$sample['name']]['owner'] ?? 'Amara'] ?? $user;
+        // @end
+
         $project = Project::query()->create([
-            'owner_id'     => $user->id,
+            // @kit teams
+            'team_id'    => $user->current_team_id,
+            'visibility' => (DemoSeeder::PEOPLE_ON[$sample['name']]['only'] ?? false) ? ProjectVisibility::Members : ProjectVisibility::Team,
+            // @end
+            'owner_id'     => $owner->id,
             'name'         => $sample['name'],
             'area'         => $sample['area'],
             'description'  => DemoSeeder::DESCRIPTIONS[$sample['area']],
@@ -96,7 +127,13 @@ class LoadDemoData
             'updated_at'   => $this->stored($createdAt),
         ]);
 
-        $events = [$this->event($user, ActivityEvent::Created, $createdAt)];
+        $events = [$this->event($owner, ActivityEvent::Created, $createdAt)];
+        // @kit teams
+        $project->members()->attach(array_map(
+            fn (string $name): int => $this->people[$name]->id,
+            array_values(array_filter(DemoSeeder::PEOPLE_ON[$sample['name']]['members'] ?? [], fn (string $name): bool => isset($this->people[$name]) && ! $this->people[$name]->is($owner))),
+        ));
+        // @end
         $titles = array_slice(DemoSeeder::MILESTONES[$sample['area']], 0, $sample['milestones']);
         // Finished milestones are spread from the start to the finish, or to a few hours ago for open projects.
         $lastDone = $completedAt ?? $now->subMinutes(40 + $index * 53);
@@ -116,16 +153,16 @@ class LoadDemoData
             ]);
 
             if ($doneAt !== null) {
-                $events[] = $this->event($user, ActivityEvent::MilestoneCompleted, $doneAt, ['milestone' => $title]);
+                $events[] = $this->event($owner, ActivityEvent::MilestoneCompleted, $doneAt, ['milestone' => $title]);
             }
         }
 
         if ($status === ProjectStatus::AtRisk) {
-            $events[] = $this->event($user, ActivityEvent::StatusChanged, $now->subHours(20 + $index), ['from' => 'on_track', 'to' => 'at_risk']);
+            $events[] = $this->event($owner, ActivityEvent::StatusChanged, $now->subHours(20 + $index), ['from' => 'on_track', 'to' => 'at_risk']);
         }
 
         if ($completedAt !== null) {
-            $events[] = $this->event($user, ActivityEvent::Completed, $completedAt->addMinute());
+            $events[] = $this->event($owner, ActivityEvent::Completed, $completedAt->addMinute());
         }
 
         // Files shared in a comment go with it. Others were added in batches, one line each.
@@ -152,6 +189,23 @@ class LoadDemoData
             $events[] = [...$this->event($user, ActivityEvent::Commented, $at), 'comment_id' => $comment->id, 'files' => $shared[$hoursAgo] ?? []];
         }
 
+        // @kit teams
+        // What the others wrote, some of it to the account.
+        foreach (DemoSeeder::TEAM_COMMENTS[$sample['name']] ?? [] as [$hoursAgo, $by, $body]) {
+            $author = $this->people[$by];
+            $at = $now->subHours($hoursAgo)->subMinutes($index * 7 + 3);
+            $comment = $project->comments()->create([
+                'user_id'    => $author->id,
+                'body'       => $this->mentions($body),
+                'created_at' => $this->stored($at),
+                'updated_at' => $this->stored($at),
+            ]);
+            $comment->mentioned()->sync(Comment::mentionIds($comment->body));
+
+            $events[] = [...$this->event($author, ActivityEvent::Commented, $at), 'comment_id' => $comment->id];
+        }
+
+        // @end
         foreach ($added as $hoursAgo => $names) {
             $events[] = [...$this->event($user, ActivityEvent::FilesAdded, $now->subHours($hoursAgo)->subMinutes(20 + $index)), 'files' => $names];
         }
@@ -161,6 +215,79 @@ class LoadDemoData
         return [$project, $events];
     }
 
+    // @kit teams
+    /**
+     * Puts the sample people in the account's team, with their roles, and gives back everyone by first name.
+     *
+     * @return array<string, User>
+     */
+    private function team(User $user, CarbonImmutable $now): array
+    {
+        $team = $user->currentTeamOrFail();
+        $people = ['Amara' => $user];
+
+        foreach (DemoSeeder::PEOPLE as $index => $person) {
+            $member = User::query()->firstOrCreate(['email' => $person['email']], [
+                'name'              => $person['name'],
+                'job_title'         => $person['job'],
+                'password'          => Hash::make(Str::random(40)),
+                'email_verified_at' => now(),
+            ]);
+
+            if (! $team->hasMember($member)) {
+                // They joined over the last weeks, for the Members tile.
+                $joined = $this->stored($now->subDays(60 - $index * 8));
+                $team->members()->attach($member, ['role' => $person['role'], 'created_at' => $joined, 'updated_at' => $joined]);
+            }
+
+            $people[Str::before($person['name'], ' ')] = $member;
+        }
+
+        return $people;
+    }
+
+    /**
+     * Writes @First as a mention the comment box understands.
+     */
+    private function mentions(string $body): string
+    {
+        return (string) preg_replace_callback('/@([A-Z][a-z]+)/', function (array $match): string {
+            $person = $this->people[$match[1]] ?? null;
+
+            return $person ? "@[{$person->name}]({$person->id})" : $match[0];
+        }, $body);
+    }
+
+    /**
+     * Invites waiting to be taken, and someone who asked to join a project.
+     */
+    private function waiting(User $user, CarbonImmutable $now): void
+    {
+        $team = $user->currentTeamOrFail();
+
+        foreach (DemoSeeder::INVITES as $index => [$email, $role, $by]) {
+            $invitation = TeamInvitation::query()->firstOrNew(['team_id' => $team->getKey(), 'email' => $email]);
+            $invitation->forceFill([
+                'role'       => $role,
+                'invited_by' => ($by ? $this->people[$by] : $user)->id,
+                'token'      => TeamInvitation::hash(Str::random(40)),
+                'expires_at' => $now->addDays(6 - $index * 4),
+            ])->save();
+        }
+
+        [$who, $name, $note] = DemoSeeder::ACCESS_REQUEST;
+        $project = Project::query()->where('team_id', $team->getKey())->where('name', $name)->where('is_demo', true)->first();
+
+        if ($project) {
+            $request = AccessRequest::query()->firstOrCreate(['project_id' => $project->getKey(), 'user_id' => $this->people[$who]->id], ['note' => $note]);
+
+            if ($request->wasRecentlyCreated && ! $project->owner->is($this->people[$who])) {
+                $project->owner->notify(new AccessRequested($request));
+            }
+        }
+    }
+
+    // @end
     /**
      * Saves a sample file on the project, at the time of its line in the activity.
      */

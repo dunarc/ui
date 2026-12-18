@@ -6,19 +6,25 @@ import {
     Hourglass,
     Inbox,
 } from '@dunarc/icons';
+// @kit teams
+import { UserPlus } from '@dunarc/icons';
+// @end
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, type Component } from 'vue';
 import { XEmptyState } from '@/components/x/empty-state';
 import { index as projects, show } from '@/routes/projects';
 import type { WaitingItem } from '@/types/overview';
+import { queryParams } from '@/wayfinder';
 
 /* Projects that need you soon: late ones first, then today's, then the rest of the week. */
 const props = defineProps<{ items: WaitingItem[] }>();
 
 // Open projects with the earliest due date first: the same ones, and the rest after them.
-const queue = projects({
-    query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
-}).url;
+const queue =
+    projects.url() +
+    queryParams({
+        query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
+    });
 
 const kinds = {
     overdue: {
@@ -40,6 +46,22 @@ const kinds = {
         badge: 'bg-muted text-muted-foreground',
     },
 } as const;
+
+/** Where an item goes, and its icon: a project's own page, unless the item says otherwise. */
+function target(item: WaitingItem): { href: string; icon: Component } {
+    let found = {
+        href: show({ project: item.key }).url,
+        icon: kinds[item.badge].icon as Component,
+    };
+    // @kit teams
+    found =
+        item.kind === 'request'
+            ? { href: item.href ?? found.href, icon: UserPlus }
+            : found;
+    // @end
+
+    return found;
+}
 
 const counts = computed(() =>
     (['overdue', 'today', 'later'] as const).map((kind) => ({
@@ -99,7 +121,7 @@ const counts = computed(() =>
             <ul class="flex flex-col px-2.5 py-1.5 pb-3" role="list">
                 <li v-for="item in items" :key="item.id">
                     <Link
-                        :href="show(item.key).url"
+                        :href="target(item).href"
                         class="flex items-center gap-3.25 rounded-lg px-3 py-2.75 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     >
                         <span
@@ -130,10 +152,7 @@ const counts = computed(() =>
                                     :stroke-dasharray="`${item.urgency} 100`"
                                 />
                             </svg>
-                            <component
-                                :is="kinds[item.badge].icon"
-                                class="size-4"
-                            />
+                            <component :is="target(item).icon" class="size-4" />
                         </span>
                         <span class="flex min-w-0 flex-1 flex-col gap-0.75">
                             <span class="text-sm leading-snug font-medium">{{

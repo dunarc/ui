@@ -19,4 +19,7 @@ enum ActivityEvent: string
     case Restored = 'restored';
     case Commented = 'commented';
     case FilesAdded = 'files_added';
+    // @kit teams
+    case Moved = 'moved';
+    // @end
 }

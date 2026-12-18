@@ -1,10 +1,21 @@
 <script setup lang="ts">
 import { CircleAlert, Clock, Plus, Refresh } from '@dunarc/icons';
+// @kit teams
+import { Mail, UserPlus } from '@dunarc/icons';
+// @end
 import { Link, router } from '@inertiajs/vue3';
+// @kit teams
+import { usePage } from '@inertiajs/vue3';
+// @end
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { XButton } from '@/components/x/button';
 import { useNewProject } from '@/composables/useNewProject';
+// @kit teams
+import { useSettings } from '@/composables/useSettings';
+import type { SharedProps } from '@/types';
+// @end
 import { index as projects } from '@/routes/projects';
+import { queryParams } from '@/wayfinder';
 
 /* The date, the greeting and, once there are projects, a few chips about what needs looking at. */
 const props = defineProps<{
@@ -17,11 +28,23 @@ const props = defineProps<{
 
 const newProject = useNewProject();
 
+// @kit teams
+/* Invites not yet taken, and an Invite button for owners and admins. Both open Settings › Members. */
+const settings = useSettings();
+const team = computed(() => usePage<SharedProps>().props.team?.current);
+const runsTeam = computed(
+    () => team.value?.role === 'owner' || team.value?.role === 'admin',
+);
+// @end
+
 // Open projects with the earliest due date first, so the overdue ones lead.
-const overdueUrl = projects({
-    query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
-}).url;
-const thisWeekUrl = projects({ query: { view: 'due-this-week' } }).url;
+const overdueUrl =
+    projects.url() +
+    queryParams({
+        query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
+    });
+const thisWeekUrl =
+    projects.url() + queryParams({ query: { view: 'due-this-week' } });
 
 // "Updated just now" moves on each minute; pressing it loads fresh figures.
 const loadedAt = ref(0);
@@ -114,11 +137,39 @@ const plural = (count: number, one: string, many: string) =>
                     </span>
                     {{ counts.dueThisWeek }} due this week
                 </Link>
+                <!-- @kit teams -->
+                <button
+                    v-if="runsTeam && team?.invites"
+                    type="button"
+                    class="inline-flex h-8 items-center gap-2 rounded-full border border-card-border bg-card pr-3 pl-1.5 text-[0.8125rem] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    @click="settings.open('members')"
+                >
+                    <span
+                        class="grid size-5 place-items-center rounded-full bg-primary/10 text-primary"
+                    >
+                        <Mail class="size-3" />
+                    </span>
+                    {{ plural(team.invites, 'invite', 'invites') }} waiting
+                </button>
+                <!-- @end -->
             </div>
         </div>
-        <XButton @click="newProject.start()">
-            <Plus class="size-4" />
-            New project
-        </XButton>
+        <div class="flex flex-wrap gap-2.5">
+            <!-- @kit teams -->
+            <XButton
+                v-if="runsTeam"
+                severity="secondary"
+                scheme="outline"
+                @click="settings.open('members')"
+            >
+                <UserPlus class="size-4" />
+                Invite
+            </XButton>
+            <!-- @end -->
+            <XButton @click="newProject.start()">
+                <Plus class="size-4" />
+                New project
+            </XButton>
+        </div>
     </section>
 </template>

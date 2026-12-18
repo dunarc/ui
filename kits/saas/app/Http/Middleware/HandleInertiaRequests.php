@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use App\Models\Project;
 use Inertia\Middleware;
+use App\Support\TeamData;
 use Illuminate\Http\Request;
 
 class HandleInertiaRequests extends Middleware
@@ -39,6 +40,10 @@ class HandleInertiaRequests extends Middleware
                     'appearance' => $user->appearance(),
                 ] : null,
             ],
+            // @kit teams
+            // The team switcher, and the count beside Members.
+            'team' => fn () => $user?->currentTeam ? TeamData::switcher($user, $user->currentTeam) : null,
+            // @end
             // The sidebar opens as it was left. XSidebar saves this cookie.
             'sidebarOpen' => $request->cookie('sidebar_state', 'true') === 'true',
             // The side menu's count beside Projects, and the projects pinned under it.

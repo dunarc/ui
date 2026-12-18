@@ -6,6 +6,7 @@ use App\Models\Milestone;
 use App\Models\ProjectView;
 use App\Enums\ActivityEvent;
 use App\Enums\ProjectStatus;
+use App\Support\ProjectList;
 use Illuminate\Support\Carbon;
 
 beforeEach(function () {
@@ -87,9 +88,10 @@ test('a saved view keeps the search and filters, and only its owner sees it', fu
 
     expect($view->query)->toBe(['area' => ['Design'], 'sort' => 'name', 'direction' => 'asc']);
 
+    // Saved views follow the ones every account has.
     $this->get(route('projects.index', ['view' => $view->id]))->assertInertia(fn ($page) => $page
         ->where('projects.meta.total', 1)
-        ->where('views.4', ['value' => (string) $view->id, 'label' => 'Design work', 'count' => 1, 'saved' => true, 'id' => $view->id])
+        ->where('views.'.count(ProjectList::VIEWS), ['value' => (string) $view->id, 'label' => 'Design work', 'count' => 1, 'saved' => true, 'id' => $view->id])
         ->where('saveable', false));
 
     $this->actingAs(User::factory()->create())->delete(route('project-views.destroy', $view))->assertNotFound();
@@ -163,9 +165,9 @@ test('projects are found by key, and only by their owner', function () {
     $user = User::factory()->create();
     $project = project($user);
 
-    $this->actingAs($user)->get('/projects/HAL-1')->assertOk();
-    $this->actingAs($user)->get('/projects/1')->assertOk();
-    $this->actingAs($user)->get('/projects/HAL-9')->assertNotFound();
+    $this->actingAs($user)->get(route('projects.show', 'HAL-1'))->assertOk();
+    $this->actingAs($user)->get(route('projects.show', '1'))->assertOk();
+    $this->actingAs($user)->get(route('projects.show', 'HAL-9'))->assertNotFound();
     $this->actingAs(User::factory()->create())->get(route('projects.show', $project))->assertNotFound();
 });
 

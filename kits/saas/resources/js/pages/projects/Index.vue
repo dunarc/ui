@@ -97,7 +97,7 @@ async function deleteView(): Promise<void> {
     });
 
     if (sure) {
-        router.delete(destroyView(saved.id).url);
+        router.delete(destroyView({ view: saved.id }).url);
     }
 }
 </script>

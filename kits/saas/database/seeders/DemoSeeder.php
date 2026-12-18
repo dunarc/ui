@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use App\Actions\Teams\CreateTeam;
 use App\Actions\Demo\LoadDemoData;
 use Illuminate\Support\Facades\Hash;
 
@@ -20,6 +21,96 @@ class DemoSeeder extends Seeder
      */
     public const array ACCOUNT = ['name' => 'Amara Okafor', 'email' => 'amara@halcyon.studio'];
 
+    // @kit teams
+    /**
+     * The sample team the account owns, when it has none yet.
+     *
+     * @var array{name: string, slug: string}
+     */
+    public const array TEAM = ['name' => 'Halcyon Studio', 'slug' => 'halcyon-studio'];
+
+    /**
+     * The other people in the team. They have no password anyone knows, so nobody signs in as them.
+     *
+     * @var list<array{name: string, email: string, job: string, role: string}>
+     */
+    public const array PEOPLE = [
+        ['name' => 'Zainab Musa', 'email' => 'zainab@halcyon.studio', 'job' => 'Design lead', 'role' => 'admin'],
+        ['name' => 'Kofi Mensah', 'email' => 'kofi@halcyon.studio', 'job' => 'Engineering lead', 'role' => 'member'],
+        ['name' => 'Ifeoma Obi', 'email' => 'ifeoma@halcyon.studio', 'job' => 'Researcher', 'role' => 'member'],
+        ['name' => 'Tunde Bakare', 'email' => 'tunde@halcyon.studio', 'job' => 'Content writer', 'role' => 'member'],
+        ['name' => 'Adaeze Braithwaite', 'email' => 'adaeze@halcyon.studio', 'job' => 'Product manager', 'role' => 'member'],
+        ['name' => 'Chidi Eze', 'email' => 'chidi@halcyon.studio', 'job' => 'Marketing lead', 'role' => 'member'],
+        ['name' => 'Bisi Adeyemi', 'email' => 'bisi@halcyon.studio', 'job' => 'Finance manager', 'role' => 'member'],
+    ];
+
+    /**
+     * Invites waiting to be taken: the address, the role, and who sent it, by first name, or null for the account.
+     *
+     * @var list<array{string, string, string|null}>
+     */
+    public const array INVITES = [
+        ['segun@halcyon.studio', 'member', 'Kofi'],
+        ['halima@halcyon.studio', 'admin', null],
+    ];
+
+    /**
+     * Who owns and works on the sample projects, by first name. Projects not named here are the account's own.
+     * "only" keeps a project to its members.
+     *
+     * @var array<string, array{owner?: string, members?: list<string>, only?: bool}>
+     */
+    public const array PEOPLE_ON = [
+        'Brand refresh'        => ['owner' => 'Zainab', 'members' => ['Amara', 'Tunde', 'Adaeze']],
+        'Mobile app v2'        => ['owner' => 'Adaeze', 'members' => ['Kofi', 'Zainab', 'Ifeoma']],
+        'Lagos launch'         => ['owner' => 'Chidi', 'members' => ['Amara', 'Tunde']],
+        'Help centre'          => ['members' => ['Tunde', 'Ifeoma']],
+        'API rate limits'      => ['owner' => 'Kofi', 'members' => ['Adaeze']],
+        'Q1 hiring plan'       => ['members' => ['Bisi'], 'only' => true],
+        'Investor update'      => ['owner' => 'Bisi', 'members' => ['Amara'], 'only' => true],
+        'Checkout redesign'    => ['owner' => 'Zainab', 'members' => ['Kofi', 'Adaeze']],
+        'Data export'          => ['owner' => 'Kofi', 'members' => ['Ifeoma']],
+        'Customer interviews'  => ['owner' => 'Ifeoma', 'members' => ['Adaeze']],
+        'Design system tokens' => ['owner' => 'Zainab', 'members' => ['Kofi']],
+        'Payroll move'         => ['owner' => 'Bisi', 'only' => true],
+    ];
+
+    /**
+     * Comments by the others: hours ago, who wrote it by first name, and what. @Amara mentions the account.
+     *
+     * @var array<string, list<array{int, string, string}>>
+     */
+    public const array TEAM_COMMENTS = [
+        'Brand refresh' => [
+            [49, 'Tunde', 'Darker green reads much better on the launch page. @Amara can you sign off the palette today?'],
+            [2, 'Zainab', 'Heavier H is in the folder. @Tunde the guide can use logo-final.svg from now on.'],
+        ],
+        'Mobile app v2' => [
+            [25, 'Adaeze', 'Agreed on the week. @Kofi can the beta build go out on Monday instead?'],
+            [20, 'Kofi', 'Monday works. The onboarding fix is already in review.'],
+        ],
+        'Lagos launch' => [
+            [5, 'Chidi', '@Amara the venue wants the final head count by Friday. Can you confirm 120?'],
+        ],
+        'API rate limits' => [
+            [17, 'Adaeze', 'Docs draft is in the Help centre space. @Kofi I left two questions at the top.'],
+        ],
+        'Help centre' => [
+            [9, 'Ifeoma', 'Search logs say "refund" is the top question. @Amara worth making it the first article?'],
+        ],
+        'Checkout redesign' => [
+            [12, 'Zainab', 'New summary step is in Figma. @Adaeze it adds one tap, but testers liked seeing the total first.'],
+        ],
+    ];
+
+    /**
+     * Someone who asked to join a members-only project: who, which project, and the note.
+     *
+     * @var array{string, string, string}
+     */
+    public const array ACCESS_REQUEST = ['Tunde', 'Q1 hiring plan', 'I am writing the job adverts and need the roles we agreed.'];
+
+    // @end
     /**
      * The sample projects. Dates are days from today: a start of -44 began 44 days ago.
      *
@@ -151,10 +242,19 @@ class DemoSeeder extends Seeder
      */
     public static function account(): User
     {
-        return User::query()->firstOrCreate(['email' => self::ACCOUNT['email']], [
+        $user = User::query()->firstOrCreate(['email' => self::ACCOUNT['email']], [
             'name'              => self::ACCOUNT['name'],
             'password'          => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
+        // @kit teams
+
+        // It owns the sample team, Halcyon Studio.
+        if ($user->homeTeam() === null) {
+            app(CreateTeam::class)->handle($user, self::TEAM['name'], self::TEAM['slug']);
+        }
+        // @end
+
+        return $user;
     }
 }

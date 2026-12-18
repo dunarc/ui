@@ -125,7 +125,7 @@ function compact(item: WorkspaceActivity): XActivity {
         action: item.short ?? item.action,
         context: {
             label: item.project.name,
-            href: show(item.project.key).url,
+            href: show({ project: item.project.key }).url,
             color: item.project.colour,
         },
     };
@@ -223,11 +223,11 @@ const emptyText = computed(() => {
                                             >
                                                 <Link
                                                     :href="
-                                                        projectActivity(
-                                                            (
+                                                        projectActivity({
+                                                            project: (
                                                                 item as WorkspaceActivity
                                                             ).project.key,
-                                                        ).url
+                                                        }).url
                                                     "
                                                 >
                                                     Reply
@@ -241,11 +241,11 @@ const emptyText = computed(() => {
                                             >
                                                 <Link
                                                     :href="
-                                                        show(
-                                                            (
+                                                        show({
+                                                            project: (
                                                                 item as WorkspaceActivity
                                                             ).project.key,
-                                                        ).url
+                                                        }).url
                                                     "
                                                 >
                                                     Open the project
@@ -296,7 +296,11 @@ const emptyText = computed(() => {
                                                 aria-hidden="true"
                                             />
                                             <Link
-                                                :href="show(project.key).url"
+                                                :href="
+                                                    show({
+                                                        project: project.key,
+                                                    }).url
+                                                "
                                                 class="min-w-0 flex-1 truncate hover:underline"
                                                 >{{ project.name }}</Link
                                             >

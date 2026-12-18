@@ -24,8 +24,22 @@ export const shortcutGroups: { group: string; items: Shortcut[] }[] = [
         items: [
             { label: 'Overview', keys: ['G', 'O'], sequence: true },
             { label: 'Projects', keys: ['G', 'P'], sequence: true },
+            // @kit teams
+            { label: 'Members', keys: ['G', 'M'], sequence: true },
+            // @end
         ],
     },
+    // @kit teams
+    {
+        group: 'Teams',
+        items: [
+            {
+                label: 'Open your first team, second and so on',
+                keys: ['⌃', '1–9'],
+            },
+        ],
+    },
+    // @end
     {
         group: 'Projects',
         items: [

@@ -13,7 +13,7 @@ test('people create an account', function () {
         'name'     => 'Amara Okafor',
         'email'    => 'amara@halcyon.studio',
         'password' => 'a-long-password',
-    ])->assertRedirect(route('overview', absolute: false));
+    ])->assertRedirect(config('fortify.home'));
 
     $this->assertAuthenticated();
     expect(User::query()->where('email', 'amara@halcyon.studio')->exists())->toBeTrue();

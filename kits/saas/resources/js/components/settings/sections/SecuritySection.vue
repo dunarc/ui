@@ -165,7 +165,7 @@ async function askSignOut(event: MouseEvent, device: Device): Promise<void> {
     });
 
     if (confirmed) {
-        router.delete(signOutDevice(device.key).url, {
+        router.delete(signOutDevice({ key: device.key }).url, {
             preserveScroll: true,
             preserveState: true,
         });

@@ -105,6 +105,10 @@ export type SettingsProps = {
         quiet: boolean;
     };
     appearance: Appearance;
+    // @kit teams
+    team: TeamGeneral | null;
+    members: TeamMembers | null;
+    // @end
 };
 
 /** Messages a controller sends with a redirect, such as back()->with('success', 'Saved.'). */
@@ -130,6 +134,103 @@ export type DatabaseNotification = {
     created_at: string;
 };
 
+// @kit teams
+/** owner, admin or member. */
+export type TeamRole = 'owner' | 'admin' | 'member';
+
+/** A team as the switcher and the settings show it. */
+export type TeamSummary = {
+    slug: string;
+    name: string;
+    logo: string | null;
+};
+
+/** The team switcher and the count beside Members, on every page after sign-in. */
+export type TeamSwitcher = {
+    current: TeamSummary & {
+        role: TeamRole | null;
+        members: number;
+        /** Invites not yet taken. */
+        invites: number;
+    };
+    /** Every team of theirs by name, the open one too. ⌃1 to ⌃9 follow this order. */
+    teams: (TeamSummary & { role: string; members: number })[];
+};
+
+/** Someone in the team, for pickers such as a project's owner. */
+export type TeamPerson = {
+    id: number;
+    name: string;
+    email: string;
+    avatar: string | null;
+    jobTitle: string | null;
+};
+
+/** A project someone owns, in the dialogs that hand projects on. */
+export type OwnedProject = { name: string; key: string; colour: string };
+
+/** Settings › General, from TeamData::general(). */
+export type TeamGeneral = TeamSummary & {
+    role: TeamRole | null;
+    owner: {
+        id: number;
+        name: string;
+        email: string;
+        avatar: string | null;
+    } | null;
+    projects: number;
+    files: { count: number; size: number };
+    members: number;
+    /** Days an old address keeps working. */
+    oldDays: number;
+    /** The projects of theirs that go to the owner if they leave. */
+    mine: OwnedProject[];
+    /** The team they go to after deleting this one, if they have another. */
+    next: string | null;
+};
+
+/** Someone in Settings › Members. */
+export type TeamMember = Omit<TeamPerson, 'jobTitle'> & {
+    role: TeamRole;
+    roleLabel: string;
+    you: boolean;
+    /** Null when sessions are not kept in the database. */
+    lastActive: string | null;
+    projects: OwnedProject[];
+    /** How many projects of others they are on. */
+    onProjects: number;
+};
+
+/** Settings › Members, from TeamData::members(). */
+export type TeamMembers = {
+    members: TeamMember[];
+    invitations: {
+        id: Id;
+        email: string;
+        role: string;
+        by: string | null;
+        sent: string | null;
+        expired: boolean;
+        expires: string;
+    }[];
+    roles: { value: TeamRole; label: string; description: string }[];
+    inviteDays: number;
+};
+
+/** An invite as its pages show it, from InvitationData::for(). */
+export type Invite = {
+    email: string;
+    role: string;
+    inviter: { name: string; avatar: string | null } | null;
+    team: TeamSummary;
+    members: number;
+    /** The first few people in the team. */
+    people: { name: string; avatar: string | null }[];
+    projects: number;
+    expires: string;
+};
+
+// @end
 /** What HandleInertiaRequests shares with every page. */
 export type SharedProps = {
     name: string;
@@ -143,6 +244,10 @@ export type SharedProps = {
     menu: ProjectMenu | null;
     /** Only at a /settings address, where the settings dialog opens over the page. */
     settings?: SettingsProps;
+    // @kit teams
+    /** The team that is open and the others. Null before sign-in. */
+    team: TeamSwitcher | null;
+    // @end
 };
 
 /** What every error page gets from app/Exceptions/ErrorPage.php. */

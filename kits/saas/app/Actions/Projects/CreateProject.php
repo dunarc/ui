@@ -22,6 +22,9 @@ class CreateProject
         $status = ProjectStatus::from($fields['status']);
 
         $project = Project::create([
+            // @kit teams
+            'team_id' => $user->current_team_id,
+            // @end
             'owner_id'     => $user->id,
             'name'         => $fields['name'],
             'description'  => $fields['description'] ?? null,

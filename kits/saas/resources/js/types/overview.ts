@@ -4,7 +4,8 @@ import type { Id } from '@/types';
 
 /** One of the four tiles. A new account gets them with no value. */
 export type OverviewFigure = {
-    key: 'active' | 'due' | 'completed' | 'onTime';
+    /** With teams, Members takes the place of On time. */
+    key: 'active' | 'due' | 'completed' | 'onTime' | 'members';
     label: string;
     value: number | null;
     unit: string;
@@ -44,6 +45,11 @@ export type WaitingItem = {
     badge: 'overdue' | 'today' | 'later';
     /** From 0 to 100: how full the ring around the icon is. */
     urgency: number;
+    // @kit teams
+    /** People asking to join projects, which opens the project's Members tab. */
+    kind?: 'request';
+    href?: string;
+    // @end
 };
 
 export type RecentProject = {

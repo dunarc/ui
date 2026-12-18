@@ -12,7 +12,7 @@ export function useSettings(): {
     const page = usePage();
 
     function open(section = 'profile'): void {
-        router.visit(show(section).url, {
+        router.visit(show({ section: section }).url, {
             preserveState: true,
             preserveScroll: true,
         });

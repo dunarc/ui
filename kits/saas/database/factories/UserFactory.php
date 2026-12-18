@@ -2,8 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Team;
 use App\Models\User;
+use App\Enums\TeamRole;
 use Illuminate\Support\Str;
+use App\Actions\Teams\CreateTeam;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -34,6 +37,32 @@ class UserFactory extends Factory
         ];
     }
 
+    // @kit teams
+    /**
+     * Everyone has a team of their own from sign-up, as CreateNewUser makes.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            if ($user->current_team_id === null) {
+                app(CreateTeam::class)->personal($user);
+            }
+        });
+    }
+
+    /**
+     * Joins a team with a role, and opens it.
+     */
+    public function inTeam(Team $team, TeamRole $role = TeamRole::Member): static
+    {
+        return $this->afterCreating(function (User $user) use ($team, $role): void {
+            $team->members()->attach($user, ['role' => $role->value]);
+            $user->forgetTeamRoles();
+            $user->switchTeam($team);
+        });
+    }
+
+    // @end
     /**
      * Someone who only signs in with Google or GitHub, and has never chosen a password.
      */

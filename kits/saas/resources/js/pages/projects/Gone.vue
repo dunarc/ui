@@ -20,7 +20,7 @@ const restoring = ref(false);
 
 function restoreProject(): void {
     router.post(
-        restore(props.project.key).url,
+        restore({ project: props.project.key }).url,
         {},
         {
             onStart: () => (restoring.value = true),
@@ -119,7 +119,7 @@ const days = (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`;
                         class="border-b border-border last:border-b-0"
                     >
                         <Link
-                            :href="show(other.key).url"
+                            :href="show({ project: other.key }).url"
                             class="flex items-center gap-3 px-4 py-3 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                         >
                             <span

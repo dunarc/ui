@@ -84,15 +84,20 @@ export function projectFiles(project: string, changed: () => void = () => {}) {
             check(
                 await json<{ files: XMediaFile[]; total: number }>(
                     'get',
-                    `${index(project).url}?${search(query)}`,
+                    `${index({ project: project }).url}?${search(query)}`,
                 ),
             ),
         upload: async (file, { progress, signal }) => {
             const saved = check(
-                await json<XMediaFile>('post', store(project).url, form(file), {
-                    signal,
-                    onUploadProgress: progress,
-                }),
+                await json<XMediaFile>(
+                    'post',
+                    store({ project: project }).url,
+                    form(file),
+                    {
+                        signal,
+                        onUploadProgress: progress,
+                    },
+                ),
             );
 
             changed();
@@ -103,7 +108,9 @@ export function projectFiles(project: string, changed: () => void = () => {}) {
             check(await json<XMediaFile>('patch', update(one(id)).url, fields)),
         remove: async (ids) => {
             const result = check(
-                await json('delete', destroy(project).url, { ids }),
+                await json('delete', destroy({ project: project }).url, {
+                    ids,
+                }),
             );
 
             changed();

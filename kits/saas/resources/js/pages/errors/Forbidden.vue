@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { ChevronLeft, Lock } from '@dunarc/icons';
+// @kit teams
+import { Check, Send } from '@dunarc/icons';
+// @end
 import { Head, router, usePage } from '@inertiajs/vue3';
+// @kit teams
+import { useForm } from '@inertiajs/vue3';
+import { XAvatar } from '@/components/x/avatar';
+import { XTextarea } from '@/components/x/textarea';
+import { index as projects } from '@/routes/projects';
+// @end
 import ErrorBadge from '@/components/errors/ErrorBadge.vue';
 import { XButton } from '@/components/x/button';
 import { XLink } from '@/components/x/link';
@@ -8,13 +17,48 @@ import { XStripes } from '@/components/x/stripes';
 import { login, logout } from '@/routes';
 import type { ErrorProps } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     /** A reason given with abort(403, '…') or by a policy. */
     message: string | null;
+    // @kit teams
+    /** A project kept to its members: who owns it, and whether this person already asked to join. */
+    access?: {
+        key: string;
+        name: string;
+        colour: string;
+        team: string;
+        owner: { name: string; avatar: string | null };
+        asked: boolean;
+        note: string | null;
+        url: string;
+    } | null;
+    // @end
 }>();
 
 const page = usePage<ErrorProps>();
-const initials = page.props.name.slice(0, 2).toUpperCase();
+let initials = page.props.name.slice(0, 2).toUpperCase();
+let cardTitle = 'Private page';
+let cardLine = page.props.name;
+/** The page for any other 403. With teams, a members-only project has its own. */
+let plain = true;
+// @kit teams
+plain = !props.access;
+initials = props.access
+    ? props.access.name.slice(0, 2).toUpperCase()
+    : initials;
+cardTitle = props.access?.name ?? cardTitle;
+cardLine = props.access ? 'Only its members' : cardLine;
+
+/* Ask for access: a note for the owner, who adds them or says no from the bell. */
+const owner = props.access?.owner.name.split(' ')[0] ?? '';
+const ask = useForm({ note: '' });
+
+function askForAccess(): void {
+    if (props.access) {
+        ask.post(props.access.url, { preserveScroll: true });
+    }
+}
+// @end
 
 function goBack(): void {
     if (window.history.length > 1) {
@@ -65,12 +109,12 @@ function useAnotherAccount(): void {
                         >{{ initials }}</span
                     >
                     <span class="flex min-w-0 flex-col gap-1">
-                        <span class="text-base font-semibold"
-                            >Private page</span
-                        >
+                        <span class="text-base font-semibold">{{
+                            cardTitle
+                        }}</span>
                         <span
                             class="truncate font-mono text-xs text-muted-foreground"
-                            >{{ page.props.name }}</span
+                            >{{ cardLine }}</span
                         >
                     </span>
                 </div>
@@ -120,12 +164,134 @@ function useAnotherAccount(): void {
             <ErrorBadge tone="warning" class="self-start"
                 >403 · No access</ErrorBadge
             >
+            <!-- @kit teams -->
+            <template v-if="access">
+                <h1
+                    class="text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.625rem]"
+                >
+                    This project is for its members only
+                </h1>
+                <p class="text-base leading-relaxed text-muted-foreground">
+                    {{ access.name }} is private in {{ access.team }}. You are
+                    signed in as
+                    <b class="font-medium text-foreground">{{
+                        page.props.email
+                    }}</b
+                    >, who is not on it yet.
+                </p>
+
+                <section
+                    v-if="access.asked"
+                    role="status"
+                    class="flex flex-col gap-3 rounded-card border border-border bg-card p-4.5"
+                >
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="grid size-9 place-items-center rounded-full bg-success/15 text-success-ink"
+                            aria-hidden="true"
+                        >
+                            <Check class="size-4.5" />
+                        </span>
+                        <span class="flex flex-col gap-0.5">
+                            <span class="text-[0.9375rem] font-medium"
+                                >Asked {{ access.owner.name }}</span
+                            >
+                            <span class="text-[0.8125rem] text-muted-foreground"
+                                >We'll email you when {{ owner }} answers.</span
+                            >
+                        </span>
+                    </div>
+                    <span
+                        v-if="access.note"
+                        class="rounded-lg bg-muted px-3.5 py-2.5 text-sm text-muted-foreground"
+                        >{{ access.note }}</span
+                    >
+                    <span class="text-[0.8125rem] text-muted-foreground"
+                        >Coming back here shows this until {{ owner }} answers,
+                        so nobody asks twice.</span
+                    >
+                </section>
+
+                <form
+                    v-else
+                    class="flex flex-col gap-3.5 rounded-card border border-border bg-card p-4.5"
+                    aria-labelledby="ask-title"
+                    @submit.prevent="askForAccess"
+                >
+                    <div class="flex items-center gap-3">
+                        <XAvatar
+                            decorative
+                            :name="access.owner.name"
+                            :src="access.owner.avatar"
+                        />
+                        <span class="flex flex-col gap-0.5">
+                            <h2
+                                id="ask-title"
+                                class="text-[0.9375rem] font-medium"
+                            >
+                                Ask {{ access.owner.name }}
+                            </h2>
+                            <span class="text-[0.8125rem] text-muted-foreground"
+                                >{{ owner }} owns {{ access.name }}.</span
+                            >
+                        </span>
+                    </div>
+                    <XTextarea
+                        v-model="ask.note"
+                        :aria-label="`A note for ${owner}`"
+                        :placeholder="`Say why you need it, so ${owner} knows.`"
+                        :rows="2"
+                        maxlength="500"
+                        :error="ask.errors.note"
+                    />
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-[0.8125rem] text-muted-foreground"
+                            >{{ owner }} gets a notification</span
+                        >
+                        <XButton
+                            type="submit"
+                            class="ms-auto"
+                            :loading="ask.processing"
+                        >
+                            <Send class="size-4" />
+                            Ask for access
+                        </XButton>
+                    </div>
+                </form>
+
+                <div class="flex flex-wrap items-center gap-4.5 text-sm">
+                    <XButton
+                        as-child
+                        severity="secondary"
+                        scheme="link"
+                        class="text-muted-foreground"
+                    >
+                        <XLink :href="projects().url"
+                            ><ChevronLeft class="size-4" />Back to
+                            Projects</XLink
+                        >
+                    </XButton>
+                    <XButton
+                        severity="secondary"
+                        scheme="link"
+                        class="text-muted-foreground"
+                        @click="useAnotherAccount"
+                    >
+                        Use another account
+                    </XButton>
+                </div>
+            </template>
+            <!-- @end -->
             <h1
+                v-if="plain"
                 class="text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.625rem]"
             >
                 You do not have access to this page
             </h1>
-            <p class="text-base leading-relaxed text-muted-foreground">
+            <p
+                v-if="plain"
+                class="text-base leading-relaxed text-muted-foreground"
+            >
                 <template v-if="message">{{ message }}</template>
                 <template v-else-if="page.props.email">
                     You are signed in as
@@ -139,7 +305,10 @@ function useAnotherAccount(): void {
                     >Sign in with an account that can open it.</template
                 >
             </p>
-            <div class="flex flex-wrap items-center gap-4.5 text-sm">
+            <div
+                v-if="plain"
+                class="flex flex-wrap items-center gap-4.5 text-sm"
+            >
                 <XButton
                     severity="secondary"
                     scheme="link"

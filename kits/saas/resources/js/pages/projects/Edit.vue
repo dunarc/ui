@@ -20,6 +20,9 @@ import { XInput } from '@/components/x/input';
 import { XRadioCards } from '@/components/x/radio-cards';
 import { XSaveBar } from '@/components/x/save-bar';
 import { XTextarea } from '@/components/x/textarea';
+// @kit teams
+import { XUserSelect } from '@/components/x/user-select';
+// @end
 import { archive, index, show, update } from '@/routes/projects';
 import type { ProjectEditProps, ProjectStage } from '@/types/projects';
 
@@ -31,7 +34,10 @@ watchEffect(() =>
         title: 'Edit',
         trail: [
             { title: 'Projects', href: index().url },
-            { title: props.project.name, href: show(props.project.key).url },
+            {
+                title: props.project.name,
+                href: show({ project: props.project.key }).url,
+            },
         ],
     }),
 );
@@ -70,6 +76,11 @@ const form = useXForm(
         area: props.project.area ?? '',
         starts_on: props.project.startsOn,
         due_on: props.project.dueOn,
+        // @kit teams
+        owner_id: props.project.ownerId,
+        members: props.project.memberIds,
+        visibility: props.project.visibility,
+        // @end
     },
 );
 
@@ -80,6 +91,11 @@ const labels: Record<string, string> = {
     area: 'area',
     starts_on: 'start date',
     due_on: 'due date',
+    // @kit teams
+    owner_id: 'owner',
+    members: 'members',
+    visibility: 'who can see it',
+    // @end
 };
 
 const initial = computed(() => ({
@@ -89,11 +105,17 @@ const initial = computed(() => ({
     area: props.project.area ?? '',
     starts_on: props.project.startsOn,
     due_on: props.project.dueOn,
+    // @kit teams
+    owner_id: props.project.ownerId,
+    members: props.project.memberIds,
+    visibility: props.project.visibility,
+    // @end
 }));
 
 const changed = computed(() =>
     (Object.keys(initial.value) as (keyof typeof initial.value)[]).filter(
-        (key) => form[key] !== initial.value[key],
+        (key) =>
+            JSON.stringify(form[key]) !== JSON.stringify(initial.value[key]),
     ),
 );
 
@@ -147,13 +169,53 @@ function save(): void {
         return;
     }
 
-    form.put(update(props.project.key).url, {
+    form.put(update({ project: props.project.key }).url, {
         preserveScroll: true,
         // The page comes back with the saved values, which become the new start.
         onSuccess: () => form.defaults(),
     });
 }
 
+// @kit teams
+/* People: the owner, the members, and who can see it. */
+const people = computed(() =>
+    props.people.map((person) => ({
+        value: person.id,
+        label: person.name,
+        description: person.jobTitle ?? person.email,
+        image: person.avatar ?? undefined,
+    })),
+);
+const owner = computed({
+    get: () => form.owner_id,
+    set: (value) => {
+        if (typeof value === 'number') {
+            form.owner_id = value;
+            form.members = form.members.filter((id) => id !== value);
+        }
+    },
+});
+const members = computed({
+    get: () => form.members,
+    set: (value) =>
+        (form.members = (Array.isArray(value) ? value : []).filter(
+            (id): id is number => typeof id === 'number',
+        )),
+});
+const visibilities = computed(() => [
+    {
+        value: 'team',
+        label: 'Everyone in the team',
+        description: `All ${props.people.length} members can open it`,
+    },
+    {
+        value: 'members',
+        label: 'Only its members',
+        description: 'Owners and admins always can',
+    },
+]);
+
+// @end
 const bar = useTemplateRef('bar');
 
 // A link inside the app while there are changes shakes the bar instead of leaving.
@@ -174,7 +236,11 @@ onBeforeUnmount(stop);
 const deleting = ref(false);
 
 function archiveProject(): void {
-    router.post(archive(props.project.key).url, {}, { preserveScroll: true });
+    router.post(
+        archive({ project: props.project.key }).url,
+        {},
+        { preserveScroll: true },
+    );
 }
 </script>
 
@@ -317,6 +383,56 @@ function archiveProject(): void {
             </div>
         </section>
 
+        <!-- @kit teams -->
+        <section
+            class="flex flex-wrap gap-x-10 gap-y-4 border-t border-border py-6.5"
+            aria-labelledby="people-title"
+        >
+            <div class="flex flex-[1_1_15rem] flex-col gap-1.5">
+                <h2 id="people-title" class="text-[0.9375rem] font-semibold">
+                    People
+                </h2>
+                <p class="text-[0.8125rem]/relaxed text-muted-foreground">
+                    The owner answers for the project. Members get updates when
+                    it changes.
+                </p>
+            </div>
+            <div class="flex min-w-0 flex-[2_1_30rem] flex-col gap-4.5">
+                <XUserSelect
+                    v-model="owner"
+                    label="Owner"
+                    :options="people"
+                    :disabled="!project.can.delete"
+                    :hint="
+                        project.can.delete
+                            ? undefined
+                            : 'Only the owner, or an owner or admin of the team, can hand it on.'
+                    "
+                    :error="form.errors.owner_id"
+                />
+                <XUserSelect
+                    v-model="members"
+                    label="Members"
+                    multiple
+                    placeholder="Add people"
+                    :options="
+                        people.filter(
+                            (person) => person.value !== form.owner_id,
+                        )
+                    "
+                    :error="form.errors.members"
+                />
+                <XRadioCards
+                    v-model="form.visibility"
+                    :options="visibilities"
+                    :columns="2"
+                    label="Who can see it"
+                    :error="form.errors.visibility"
+                />
+            </div>
+        </section>
+
+        <!-- @end -->
         <section
             class="flex flex-wrap gap-x-10 gap-y-4 border-t border-border py-6.5"
             aria-labelledby="danger-title"
@@ -357,7 +473,10 @@ function archiveProject(): void {
                         {{ project.archived ? 'Archived' : 'Archive' }}
                     </XButton>
                 </div>
-                <div class="flex flex-wrap items-center gap-4 px-4.5 py-4">
+                <div
+                    v-if="project.can.delete"
+                    class="flex flex-wrap items-center gap-4 px-4.5 py-4"
+                >
                     <span class="flex min-w-0 flex-1 flex-col gap-0.75">
                         <span class="text-sm font-medium"
                             >Delete this project</span

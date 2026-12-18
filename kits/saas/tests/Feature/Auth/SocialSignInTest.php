@@ -45,7 +45,7 @@ test('an unknown provider is not found', function () {
 test('a new person gets an account, already verified', function () {
     returnFromGoogle();
 
-    $this->get(route('social.callback', 'google'))->assertRedirect(route('overview', absolute: false));
+    $this->get(route('social.callback', 'google'))->assertRedirect(config('fortify.home'));
 
     $user = User::query()->where('email', 'amara@halcyon.studio')->firstOrFail();
 
@@ -61,7 +61,7 @@ test('a linked account signs its person in', function () {
     SocialAccount::create(['user_id' => $user->id, 'provider' => SocialProvider::Google, 'provider_id' => 'g-123']);
     returnFromGoogle(email: 'another@example.com');
 
-    $this->get(route('social.callback', 'google'))->assertRedirect(route('overview', absolute: false));
+    $this->get(route('social.callback', 'google'))->assertRedirect(config('fortify.home'));
 
     $this->assertAuthenticatedAs($user);
 });
@@ -79,7 +79,7 @@ test('an email that already has an account is not linked without its password', 
     $this->post(route('social.connect.store'), ['password' => 'wrong'])->assertSessionHasErrors('password');
     $this->assertGuest();
 
-    $this->post(route('social.connect.store'), ['password' => 'password'])->assertRedirect(route('overview', absolute: false));
+    $this->post(route('social.connect.store'), ['password' => 'password'])->assertRedirect(config('fortify.home'));
     $this->assertAuthenticatedAs($user);
     expect(SocialAccount::query()->where('user_id', $user->id)->where('provider', 'google')->exists())->toBeTrue();
 });

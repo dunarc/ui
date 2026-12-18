@@ -59,7 +59,7 @@ const columns = [
                     />
                     <span class="flex min-w-0 flex-col gap-0.5">
                         <Link
-                            :href="show(row.key).url"
+                            :href="show({ project: row.key }).url"
                             class="truncate font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             >{{ row.name }}</Link
                         >

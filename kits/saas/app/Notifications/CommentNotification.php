@@ -74,6 +74,6 @@ abstract class CommentNotification extends Notification
 
     private function url(Project $project): string
     {
-        return route('projects.activity', $project);
+        return route('projects.activity', $project->routeParameters());
     }
 }

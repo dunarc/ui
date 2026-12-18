@@ -4,6 +4,7 @@ namespace App\Http\Requests\Projects;
 
 use App\Enums\ProjectStatus;
 use Illuminate\Validation\Rule;
+use App\Enums\ProjectVisibility;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -26,6 +27,13 @@ class SaveProjectRequest extends FormRequest
             'area'        => ['nullable', 'string', 'max:40'],
             'starts_on'   => ['nullable', 'date_format:Y-m-d'],
             'due_on'      => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            // @kit teams
+            // The People section. Only people in the team are kept.
+            'owner_id'   => ['sometimes', 'integer'],
+            'members'    => ['sometimes', 'array', 'max:200'],
+            'members.*'  => ['integer'],
+            'visibility' => ['sometimes', Rule::enum(ProjectVisibility::class)],
+            // @end
         ];
     }
 

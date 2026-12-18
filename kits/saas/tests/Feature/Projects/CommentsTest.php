@@ -69,14 +69,14 @@ test('mentioned people and the owner are told, each once, as their settings choo
     $kofi->notify(new MentionedInComment($comment, $zainab));
     $owner->notify(new CommentedOnProject($comment, $zainab));
 
-    Notification::assertSentTo($kofi, MentionedInComment::class, function (MentionedInComment $sent, array $channels) use ($kofi) {
+    Notification::assertSentTo($kofi, MentionedInComment::class, function (MentionedInComment $sent, array $channels) use ($kofi, $project) {
         $data = $sent->toArray($kofi);
 
         return $channels === ['database']
             && $data['title'] === '**Zainab Musa** mentioned you in **Brand refresh**'
             && $data['quote'] === '@Kofi Mensah can you check it?'
             && $data['category'] === 'mentions'
-            && $data['url'] === route('projects.activity', 'HAL-1');
+            && $data['url'] === route('projects.activity', $project->routeParameters());
     });
     Notification::assertSentTo($owner, CommentedOnProject::class, fn ($sent, array $channels) => $channels === ['database', 'mail']);
 });

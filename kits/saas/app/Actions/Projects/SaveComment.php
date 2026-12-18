@@ -42,11 +42,15 @@ class SaveComment
         $mentioned = $this->notifyMentioned($comment, $author, Comment::mentionIds($body));
 
         // The owner hears about every comment, unless they wrote it or were just mentioned in it.
-        $owner = $project->owner;
+        $people = collect([$project->owner])->filter();
+        // @kit teams
+        // So do the project's members.
+        $people = $people->merge($project->members);
+        // @end
 
-        if (! $owner->is($author) && ! $mentioned->contains($owner)) {
-            $owner->notify(new CommentedOnProject($comment, $author));
-        }
+        $people->unique('id')
+            ->reject(fn (User $person): bool => $person->is($author) || $mentioned->contains($person))
+            ->each(fn (User $person) => $person->notify(new CommentedOnProject($comment, $author)));
 
         return $comment;
     }

@@ -4,6 +4,9 @@ import type { XMediaFile } from '@/components/x/media-library';
 import type { XStatus } from '@/components/x/status-badge';
 import type { XTableMeta } from '@/components/x/table';
 import type { Id } from '@/types';
+// @kit teams
+import type { TeamPerson } from '@/types';
+// @end
 import type { ActivityMeta, ProjectHistory } from '@/types/activity';
 
 /** planned, on_track, at_risk or done: what ProjectStatus saves. */
@@ -31,6 +34,10 @@ export type ProjectRow = {
     progress: number;
     demo: boolean;
     archived: boolean;
+    // @kit teams
+    /** The people on it besides the owner, for the Team column. */
+    members: { name: string; avatar: string | null }[];
+    // @end
 };
 
 /** The project's own page and the edit page. From ProjectData::detail(). */
@@ -54,8 +61,60 @@ export type ProjectDetail = ProjectRow & {
     keepDays: number;
     pinned: boolean;
     archivedAt: string | null;
+    /** What the person reading can do, so the page offers only that. */
+    can: { update: boolean; delete: boolean };
+    // @kit teams
+    /** team or members. */
+    visibility: ProjectVisibility;
+    visibilityLabel: string;
+    ownerId: number;
+    memberIds: number[];
+    team: { name: string; slug: string };
+    // @end
 };
 
+// @kit teams
+/** Who can see a project: everyone in the team, or only its members. */
+export type ProjectVisibility = 'team' | 'members';
+
+/** Someone on a project, in its Members tab. role is "Team owner", "Admin" or "Member". */
+export type ProjectPerson = TeamPerson & { owner: boolean; role: string };
+
+/** The Members tab, from TeamData::project(). */
+export type ProjectMembers = {
+    people: ProjectPerson[];
+    /** People who asked to be added. Only those who can answer see them. */
+    requests: {
+        id: Id;
+        note: string | null;
+        at: string | null;
+        person: ProjectPerson;
+    }[];
+    visibility: ProjectVisibility;
+    visibilities: { value: ProjectVisibility; label: string }[];
+    teamName: string;
+    teamSize: number;
+    /** Owners and admins, who can always open it. */
+    runners: { name: string; avatar: string | null; role: string }[];
+    /** Everyone in the team, for Add people. */
+    team: TeamPerson[];
+    canManage: boolean;
+    canOwn: boolean;
+    /** The person's other teams, for Move to another team. Empty unless they can move it. */
+    moveTo: {
+        slug: string;
+        name: string;
+        logo: string | null;
+        role: string;
+        members: number;
+        projects: number;
+        memberIds: number[];
+        /** The key it would get there, such as HAL-8. */
+        nextKey: string;
+    }[];
+};
+
+// @end
 export type Milestone = {
     id: Id;
     title: string;
@@ -118,7 +177,7 @@ export type ProjectActivity = XActivity & {
 };
 
 export type ProjectShowProps = {
-    tab: 'overview' | 'activity' | 'files';
+    tab: 'overview' | 'activity' | 'files' | 'members';
     project: ProjectDetail;
     milestones: Milestone[];
     activity: {
@@ -143,6 +202,10 @@ export type ProjectShowProps = {
         /** The largest upload, in megabytes. */
         maxMb: number;
     };
+    // @kit teams
+    /** The Members tab and the people on the project. */
+    members: ProjectMembers;
+    // @end
 };
 
 export type ProjectEditProps = {
@@ -150,6 +213,10 @@ export type ProjectEditProps = {
     statuses: StatusOption[];
     areas: string[];
     descriptionMax: number;
+    // @kit teams
+    /** Everyone in the team, for the Owner and Members pickers. */
+    people: TeamPerson[];
+    // @end
 };
 
 /** A deleted project, on the page that offers to restore it. */
@@ -172,6 +239,10 @@ export type NextProject = {
     colour: string;
     areas: string[];
     statuses: StatusOption[];
+    // @kit teams
+    /** Everyone in the team, for the owner and members chips. */
+    people: TeamPerson[];
+    // @end
 };
 
 /** The side menu's count beside Projects, and the pinned projects under it. Shared with every page. */

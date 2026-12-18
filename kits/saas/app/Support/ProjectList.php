@@ -19,7 +19,15 @@ use Illuminate\Database\Eloquent\Builder;
 final class ProjectList
 {
     /** The views every account has, before the ones people save. */
-    public const VIEWS = ['all' => 'All projects', 'at-risk' => 'At risk', 'due-this-week' => 'Due this week', 'archived' => 'Archived'];
+    public const VIEWS = [
+        'all' => 'All projects',
+        // @kit teams
+        'mine' => 'Mine',
+        // @end
+        'at-risk'       => 'At risk',
+        'due-this-week' => 'Due this week',
+        'archived'      => 'Archived',
+    ];
 
     /** The orders the Sort menu offers, and the way each one starts. */
     public const SORTS = ['due' => 'asc', 'name' => 'asc', 'updated' => 'desc', 'created' => 'desc'];
@@ -142,9 +150,19 @@ final class ProjectList
     private function view(string $view): Builder
     {
         $query = Project::query()->visibleTo($this->user)->withProgress()->with('owner');
+        // @kit teams
+        // The Team column's faces.
+        $query->with('members');
+        // @end
 
         return match ($view) {
-            'archived'      => $query->whereNotNull('archived_at'),
+            'archived' => $query->whereNotNull('archived_at'),
+            // @kit teams
+            // The ones they own or are on.
+            'mine' => $query->notArchived()->where(fn (Builder $query) => $query
+                ->where('owner_id', $this->user->id)
+                ->orWhereHas('members', fn (Builder $members) => $members->whereKey($this->user->id))),
+            // @end
             'at-risk'       => $query->notArchived()->where('status', ProjectStatus::AtRisk),
             'due-this-week' => $query->notArchived()
                 ->where('status', '!=', ProjectStatus::Done)

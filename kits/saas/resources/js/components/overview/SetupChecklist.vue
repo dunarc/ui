@@ -24,7 +24,7 @@ const actions: Partial<
 > = {
     photo: {
         label: 'Open settings',
-        href: settings('profile').url,
+        href: settings({ section: 'profile' }).url,
         icon: Camera,
     },
 };

@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Team;
+use App\Models\User;
+use App\Enums\TeamRole;
+use App\Models\Project;
+use App\Models\Membership;
+use App\Models\ProjectFile;
+use App\Models\AccessRequest;
+use App\Models\TeamInvitation;
+use App\Enums\ProjectVisibility;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * What pages show about teams: the switcher, the people pickers, a project's Members tab and Settings › General and Members.
+ */
+final class TeamData
+{
+    /**
+     * The switcher in the side menu. Shared with every page.
+     *
+     * @return array<string, mixed>
+     */
+    public static function switcher(User $user, Team $team): array
+    {
+        return [
+            'current' => [
+                ...self::summary($team),
+                'role'    => $user->roleIn($team)?->value,
+                'members' => $team->members()->count(),
+                'invites' => $team->invitations()->where('expires_at', '>', now())->count(),
+            ],
+            // By name, which ⌃1 to ⌃9 follow.
+            'teams' => $user->teams()->withCount('members')->get()->map(fn (Team $other): array => [
+                ...self::summary($other),
+                'role'    => $other->getRelation('membership')->role->label(),
+                'members' => $other->members_count,
+            ])->all(),
+        ];
+    }
+
+    /**
+     * @return array{slug: string, name: string, logo: string|null}
+     */
+    public static function summary(Team $team): array
+    {
+        return ['slug' => $team->slug, 'name' => $team->name, 'logo' => $team->logo_url];
+    }
+
+    /**
+     * Everyone in the team, for the Owner and Members pickers.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function people(Team $team): array
+    {
+        return array_values($team->members()->orderBy('name')->get()->map(fn (User $person): array => [
+            'id'       => $person->id,
+            'name'     => $person->name,
+            'email'    => $person->email,
+            'avatar'   => $person->avatar_url,
+            'jobTitle' => $person->job_title,
+        ])->all());
+    }
+
+    /**
+     * A project's Members tab: who is on it, who asked to be, and who can see it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function project(Project $project, User $viewer): array
+    {
+        $team = $project->team;
+        $project->loadMissing(['owner', 'members', 'accessRequests.user']);
+        $person = fn (User $user, bool $owner = false): array => [
+            'id'       => $user->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'avatar'   => $user->avatar_url,
+            'jobTitle' => $user->job_title,
+            'owner'    => $owner,
+            'role'     => self::roleName($user->roleIn($team)),
+        ];
+
+        $canManage = $viewer->can('update', $project);
+
+        return [
+            'people'     => [$person($project->owner, true), ...$project->members->reject(fn (User $user) => $user->is($project->owner))->map(fn (User $user) => $person($user))->values()->all()],
+            // Only people who can answer them see who asked.
+            'requests'   => ! $canManage ? [] : $project->accessRequests->map(fn (AccessRequest $request): array => [
+                'id'     => $request->id,
+                'note'   => $request->note,
+                'at'     => $request->created_at?->toIso8601String(),
+                'person' => $person($request->user),
+            ])->all(),
+            'visibility'   => $project->visibility->value,
+            'visibilities' => array_map(fn (ProjectVisibility $visibility): array => [
+                'value' => $visibility->value,
+                'label' => $visibility->label(),
+            ], ProjectVisibility::cases()),
+            'teamName'   => $team->name,
+            'teamSize'   => $team->members()->count(),
+            // Owners and admins, who can always open it.
+            'runners'    => array_values($team->runners()->map(fn (User $user): array => ['name' => $user->name, 'avatar' => $user->avatar_url, 'role' => self::roleName($user->roleIn($team))])->all()),
+            'team'       => self::people($team),
+            'canManage'  => $canManage,
+            'canOwn'     => $viewer->can('delete', $project),
+            // Move to another team: the person's other teams, who is in each, and the key it would get there.
+            'moveTo'     => ! $viewer->can('delete', $project) ? [] : $viewer->teams()->whereKeyNot($team->getKey())->withCount('projects')->get()
+                ->map(fn (Team $other): array => [
+                    ...self::summary($other),
+                    'role'      => $other->getRelation('membership')->role->label(),
+                    'members'   => $other->members()->count(),
+                    'projects'  => $other->projects_count,
+                    'memberIds' => $other->members()->pluck('users.id')->all(),
+                    'nextKey'   => config('projects.prefix').'-'.((int) Project::withTrashed()->where('team_id', $other->getKey())->max('number') + 1),
+                ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Settings › General.
+     *
+     * @return array<string, mixed>
+     */
+    public static function general(Team $team, User $viewer): array
+    {
+        $owner = $team->owner();
+
+        return [
+            ...self::summary($team),
+            'role'     => $viewer->roleIn($team)?->value,
+            'owner'    => $owner ? ['id' => $owner->id, 'name' => $owner->name, 'email' => $owner->email, 'avatar' => $owner->avatar_url] : null,
+            'projects' => $team->projects()->count(),
+            'files'    => [
+                'count' => ProjectFile::query()->whereIn('project_id', $team->projects()->withTrashed()->select('id'))->count(),
+                'size'  => (int) ProjectFile::query()->whereIn('project_id', $team->projects()->withTrashed()->select('id'))->sum('size'),
+            ],
+            'members'  => $team->members()->count(),
+            'oldDays'  => (int) config('teams.old_address_days'),
+            // Their own projects here, which go to the owner if they leave.
+            'mine'     => self::owned($team, $viewer),
+            // Where they go after deleting it.
+            'next'     => $viewer->teams()->whereKeyNot($team->getKey())->first()?->name,
+        ];
+    }
+
+    /**
+     * Settings › Members.
+     *
+     * @return array<string, mixed>
+     */
+    public static function members(Team $team, User $viewer): array
+    {
+        $members = $team->members()->get()->sortBy(fn (User $user): string => self::rank($user->getRelation('membership')).$user->name)->values();
+
+        return [
+            'members' => $members->map(function (User $user) use ($team, $viewer): array {
+                /** @var Membership $membership */
+                $membership = $user->getRelation('membership');
+
+                return [
+                    'id'         => $user->id,
+                    'name'       => $user->name,
+                    'email'      => $user->email,
+                    'avatar'     => $user->avatar_url,
+                    'role'       => $membership->role->value,
+                    'roleLabel'  => $membership->role->label(),
+                    'you'        => $user->is($viewer),
+                    'lastActive' => self::lastActive($user),
+                    // What Remove from team hands on.
+                    'projects'   => self::owned($team, $user),
+                    'onProjects' => $user->joinedProjects()->where('team_id', $team->getKey())->count(),
+                ];
+            })->all(),
+            'invitations' => $team->invitations()->with('inviter')->get()->map(fn (TeamInvitation $invitation): array => [
+                'id'      => $invitation->id,
+                'email'   => $invitation->email,
+                'role'    => $invitation->role->label(),
+                'by'      => $invitation->inviter?->name,
+                'sent'    => $invitation->updated_at?->toIso8601String(),
+                'expired' => $invitation->hasExpired(),
+                'expires' => $invitation->expires_at->toIso8601String(),
+            ])->all(),
+            'roles'      => TeamRole::options(),
+            'inviteDays' => (int) config('teams.invite_days'),
+        ];
+    }
+
+    private static function rank(mixed $membership): string
+    {
+        $role = $membership instanceof Membership ? $membership->role : TeamRole::Member;
+
+        return (string) array_search($role, TeamRole::cases(), true);
+    }
+
+    /**
+     * When they last did something in the app, from their newest session, or null when it is not known.
+     */
+    /**
+     * "Team owner", "Admin" or "Member", as a project's people show it.
+     */
+    private static function roleName(?TeamRole $role): string
+    {
+        return $role === TeamRole::Owner ? 'Team owner' : ($role ?? TeamRole::Member)->label();
+    }
+
+    /**
+     * The projects someone owns in the team, for the dialogs that hand them on.
+     *
+     * @return list<array{name: string, key: string, colour: string}>
+     */
+    private static function owned(Team $team, User $user): array
+    {
+        return array_values($team->projects()->where('owner_id', $user->id)->orderBy('name')->get()
+            ->map(fn (Project $project): array => ['name' => $project->name, 'key' => $project->key, 'colour' => $project->colour])
+            ->all());
+    }
+
+    private static function lastActive(User $user): ?string
+    {
+        if (config('session.driver') !== 'database') {
+            return null;
+        }
+
+        $last = DB::connection(config('session.connection'))
+            ->table(config('session.table', 'sessions'))
+            ->where('user_id', $user->getAuthIdentifier())
+            ->max('last_activity');
+
+        return $last ? date(DATE_ATOM, (int) $last) : null;
+    }
+}

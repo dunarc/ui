@@ -42,8 +42,14 @@ test('the demo command can fill an account by its email', function () {
         ->expectsOutputToContain('Demo data loaded into tobi@example.com')
         ->assertSuccessful();
 
+    // With teams, the sample people join Tobi's team.
+    $people = 1;
+    // @kit teams
+    $people = 1 + count(DemoSeeder::PEOPLE);
+    // @end
+
     expect(Project::query()->visibleTo($tobi)->count())->toBe(count(DemoSeeder::PROJECTS))
-        ->and(User::query()->count())->toBe(1);
+        ->and(User::query()->count())->toBe($people);
 });
 
 test('the demo command stops at an email nobody has', function () {

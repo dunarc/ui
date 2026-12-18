@@ -92,6 +92,9 @@ class Activity extends Model
             ActivityEvent::Restored   => "restored {$project}",
             ActivityEvent::Commented  => $named ? "commented on {$project}" : 'commented',
             ActivityEvent::FilesAdded => $named ? "{$added} to {$project}" : $added,
+            // @kit teams
+            ActivityEvent::Moved => "moved {$project} from **".($this->properties['from'] ?? 'another team').'** to **'.($this->properties['to'] ?? 'this team').'**',
+            // @end
         };
     }
 

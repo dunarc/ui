@@ -17,9 +17,10 @@ test('a section opened on its own shows over the overview', function () {
 
 test('it shows over the page it was opened from, and keeps it for a reload', function () {
     $user = User::factory()->create();
+    $this->actingAs($user);
     $from = route('overview', ['tab' => 'recent']);
 
-    $this->actingAs($user)
+    $this
         ->get(route('settings.show', 'security'), ['referer' => $from])
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Overview')
@@ -43,7 +44,7 @@ test('settings with no section show the menu on phones', function () {
 
 test('an unknown section is not found', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/settings/billing-history')
+        ->get(route('settings.show', 'billing-history'))
         ->assertNotFound();
 });
 

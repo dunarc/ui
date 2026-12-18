@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { Calendar, Tag } from '@dunarc/icons';
+// @kit teams
+import { Users } from '@dunarc/icons';
+import { XAvatarGroup } from '@/components/x/avatar';
+import { XUserSelect } from '@/components/x/user-select';
+// @end
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { z } from 'zod';
@@ -44,10 +49,66 @@ const form = useXForm(
         area: '',
         due_on: null as string | null,
         another: false,
+        // @kit teams
+        owner_id: page.props.auth.user?.id ?? null,
+        members: [] as number[],
+        // @end
     },
 );
 
 const user = computed(() => page.props.auth.user);
+/** The chip at the top: the app's name, or the team the project goes into. */
+const home = computed(() => {
+    let name = page.props.name;
+    // @kit teams
+    name = page.props.team?.current.name ?? name;
+    // @end
+
+    return name;
+});
+
+// @kit teams
+/* The owner and members chips: anyone in the team. */
+const people = computed(() =>
+    (upcoming.value?.people ?? []).map((person) => ({
+        value: person.id,
+        label:
+            person.id === user.value?.id ? `${person.name} (you)` : person.name,
+        description: person.jobTitle ?? person.email,
+        image: person.avatar ?? undefined,
+    })),
+);
+const owner = computed({
+    get: () => form.owner_id,
+    set: (value) => {
+        if (typeof value === 'number') {
+            form.owner_id = value;
+            form.members = form.members.filter((id) => id !== value);
+        }
+    },
+});
+const ownerPerson = computed(() =>
+    upcoming.value?.people.find((person) => person.id === form.owner_id),
+);
+const members = computed({
+    get: () => form.members,
+    set: (value) =>
+        (form.members = (Array.isArray(value) ? value : []).filter(
+            (id): id is number => typeof id === 'number',
+        )),
+});
+const memberPeople = computed(() =>
+    (upcoming.value?.people ?? [])
+        .filter((person) => form.members.includes(person.id))
+        .map((person) => ({ name: person.name, src: person.avatar })),
+);
+// @end
+
+/** In a team of more than one person, the owner and members chips take the place of the plain "You" chip. */
+let teamChips = computed(() => false);
+// @kit teams
+teamChips = computed(() => people.value.length > 1);
+// @end
 const status = computed(() =>
     upcoming.value?.statuses.find((option) => option.value === form.status),
 );
@@ -119,13 +180,13 @@ useShortcut(
                 class="inline-flex h-7 items-center gap-2 rounded-lg bg-muted pr-2.5 pl-1.5 text-[0.8125rem] text-muted-foreground"
             >
                 <XAvatar
-                    :name="page.props.name"
+                    :name="home"
                     shape="square"
                     size="xs"
                     class="size-4.5 text-[0.5625rem]"
                     decorative
                 />
-                {{ page.props.name }}
+                {{ home }}
             </span>
         </template>
 
@@ -185,8 +246,79 @@ useShortcut(
                 </XDropdownMenuItem>
             </XDropdownMenu>
 
+            <!-- @kit teams -->
+            <XPopover v-if="teamChips" label="Owner">
+                <template #trigger>
+                    <XButton
+                        size="sm"
+                        severity="secondary"
+                        scheme="outline"
+                        class="pl-1.5"
+                        :aria-label="`Owner, ${ownerPerson?.name ?? 'you'}`"
+                    >
+                        <XAvatar
+                            :name="ownerPerson?.name ?? user?.name ?? 'You'"
+                            :src="ownerPerson?.avatar ?? user?.avatar"
+                            size="xs"
+                            class="size-5 text-[0.5rem]"
+                            decorative
+                        />
+                        {{
+                            !ownerPerson || ownerPerson.id === user?.id
+                                ? 'You'
+                                : ownerPerson.name.split(' ')[0]
+                        }}
+                    </XButton>
+                </template>
+                <XUserSelect
+                    v-model="owner"
+                    label="Owner"
+                    :options="people"
+                    class="w-64"
+                />
+            </XPopover>
+            <XPopover v-if="teamChips" label="Members">
+                <template #trigger>
+                    <XButton
+                        size="sm"
+                        severity="secondary"
+                        scheme="outline"
+                        :class="
+                            !form.members.length &&
+                            'border-dashed text-muted-foreground'
+                        "
+                        :aria-label="
+                            form.members.length
+                                ? `Members, ${form.members.length}`
+                                : 'Members'
+                        "
+                    >
+                        <XAvatarGroup
+                            v-if="memberPeople.length"
+                            :people="memberPeople"
+                            :max="3"
+                            size="xs"
+                        />
+                        <Users v-else class="size-3.5" />
+                        Members
+                    </XButton>
+                </template>
+                <XUserSelect
+                    v-model="members"
+                    label="Members"
+                    multiple
+                    placeholder="Add people"
+                    :options="
+                        people.filter(
+                            (person) => person.value !== form.owner_id,
+                        )
+                    "
+                    class="w-72"
+                />
+            </XPopover>
+            <!-- @end -->
             <span
-                v-if="user"
+                v-if="user && !teamChips"
                 class="inline-flex h-8 items-center gap-2 rounded-lg border border-border pr-3 pl-1.5 text-[0.8125rem]"
                 title="The owner. You can hand it on later."
             >

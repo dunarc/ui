@@ -20,7 +20,14 @@ final class PageBehind
      *
      * @var list<string>
      */
-    private const array MIDDLEWARE = ['web', 'auth', 'verified'];
+    private const array MIDDLEWARE = [
+        'web',
+        'auth',
+        'verified',
+        // @kit teams
+        'team',
+        // @end
+    ];
 
     /**
      * Draws the page the dialog was opened from, or the one behind it before a reload, or else `$fallback`.
@@ -59,6 +66,16 @@ final class PageBehind
         }
 
         $path = trim($parts['path'] ?? '/', '/');
+        // @kit teams
+        // Pages of the team that is open, without its address in front.
+        $team = $request->user()?->currentTeam?->slug;
+
+        if ($team === null || ($path !== $team && ! str_starts_with($path, $team.'/'))) {
+            return false;
+        }
+
+        $path = trim(substr($path, strlen($team)), '/');
+        // @end
 
         return $path !== 'settings' && ! str_starts_with($path, 'settings/');
     }
@@ -83,6 +100,10 @@ final class PageBehind
 
             $sub->setRouteResolver(fn (): Route => $route);
             $route->bind($sub);
+            // @kit teams
+            // The team is open already. Controllers do not take it.
+            $route->forgetParameter('team');
+            // @end
             app()->instance('request', $sub);
             $router->substituteBindings($route);
             $router->substituteImplicitBindings($route);

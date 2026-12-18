@@ -47,6 +47,10 @@ final class ProjectData
             'progress' => $project->progress(),
             'demo'     => $project->is_demo,
             'archived' => $project->archived_at !== null,
+            // @kit teams
+            // The people on it, for the Team column.
+            'members' => $project->members->map(fn (User $member): array => ['name' => $member->name, 'avatar' => $member->avatar_url])->all(),
+            // @end
         ];
     }
 
@@ -77,6 +81,18 @@ final class ProjectData
             'keepDays'        => (int) config('projects.keep_deleted_days'),
             'pinned'          => $project->pinnedBy()->whereKey($this->user->id)->exists(),
             'archivedAt'      => $project->archived_at?->setTimezone($this->today->getTimezone())->format('M j'),
+            // What the person reading can do, so the page offers only that.
+            'can' => [
+                'update' => $this->user->can('update', $project),
+                'delete' => $this->user->can('delete', $project),
+            ],
+            // @kit teams
+            'visibility'      => $project->visibility->value,
+            'visibilityLabel' => $project->visibility->label(),
+            'ownerId'         => $project->owner_id,
+            'memberIds'       => $project->members()->pluck('users.id')->all(),
+            'team'            => ['name' => $project->team->name, 'slug' => $project->team->slug],
+            // @end
         ];
     }
 

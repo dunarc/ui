@@ -16,7 +16,7 @@ test('the link in the email confirms it', function () {
     $user = User::factory()->unverified()->create();
     $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
 
-    $this->actingAs($user)->get($url)->assertRedirect(route('overview', absolute: false).'?verified=1');
+    $this->actingAs($user)->get($url)->assertRedirect(config('fortify.home').'?verified=1');
 
     Event::assertDispatched(Verified::class);
     expect($user->fresh()?->hasVerifiedEmail())->toBeTrue();

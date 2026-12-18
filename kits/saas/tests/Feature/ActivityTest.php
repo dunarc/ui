@@ -62,7 +62,7 @@ test('the Activity page lists every project\'s lines, newest first, and none fro
         ->where('items.1.action', 'created **Brand refresh**')
         ->where('meta', ['shown' => 20, 'total' => 2])
         ->where('views', ['everything' => 2, 'mentions' => 0, 'mine' => 2])
-        ->where('options.people', [['value' => $user->id, 'label' => 'Amara Okafor']])
+        ->where('options.people', [['value' => $user->id, 'label' => 'Amara Okafor', 'avatar' => null]])
         ->has('options.projects', 2));
 });
 

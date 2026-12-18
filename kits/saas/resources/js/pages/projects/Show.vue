@@ -12,6 +12,9 @@ import {
     Trash,
     Undo,
 } from '@dunarc/icons';
+// @kit teams
+import { ArrowLeftRight, Lock } from '@dunarc/icons';
+// @end
 import { Head, Link, router, setLayoutProps } from '@inertiajs/vue3';
 import {
     computed,
@@ -28,6 +31,11 @@ import SortMenu from '@/components/activity/SortMenu.vue';
 import ProjectFeed from '@/components/projects/ProjectFeed.vue';
 import ProjectMilestones from '@/components/projects/ProjectMilestones.vue';
 import ProjectSummary from '@/components/projects/ProjectSummary.vue';
+// @kit teams
+import MoveProjectDialog from '@/components/teams/MoveProjectDialog.vue';
+import ProjectMembersTab from '@/components/teams/ProjectMembersTab.vue';
+import { XAvatarGroup } from '@/components/x/avatar';
+// @end
 import { statusDot } from '@/components/projects/status';
 import { XAlert } from '@/components/x/alert';
 import { XAvatar } from '@/components/x/avatar';
@@ -65,6 +73,9 @@ import {
     unarchive,
     unpin,
 } from '@/routes/projects';
+// @kit teams
+import { members as membersPage } from '@/routes/projects';
+// @end
 import { projectFiles } from '@/lib/project-files';
 import type { ProjectShowProps, ProjectStage } from '@/types/projects';
 
@@ -82,12 +93,28 @@ watchEffect(() =>
 );
 
 const readonly = computed(() => props.project.archived);
+/** Comments are for everyone who can open it; the rest is for people who can change it. */
+const locked = computed(() => readonly.value || !props.project.can.update);
 
 const tabPages: Record<string, (key: string) => { url: string }> = {
-    overview: show,
-    activity: activityPage,
-    files: filesPage,
+    overview: (key) => show({ project: key }),
+    activity: (key) => activityPage({ project: key }),
+    files: (key) => filesPage({ project: key }),
 };
+// @kit teams
+tabPages.members = (key) => membersPage({ project: key });
+const moving = ref(false);
+// @end
+
+/** The last line of Properties. */
+const visibleTo = computed(() => {
+    let text = 'Only you';
+    // @kit teams
+    text = props.project.visibilityLabel;
+    // @end
+
+    return text;
+});
 
 const tab = computed({
     get: () => props.tab,
@@ -96,11 +123,22 @@ const tab = computed({
             preserveScroll: true,
         }),
 });
-const tabs = computed(() => [
-    { value: 'overview', label: 'Overview' },
-    { value: 'activity', label: 'Activity', count: props.activity.total },
-    { value: 'files', label: 'Files', count: props.files.total },
-]);
+const tabs = computed(() => {
+    const list = [
+        { value: 'overview', label: 'Overview' },
+        { value: 'activity', label: 'Activity', count: props.activity.total },
+        { value: 'files', label: 'Files', count: props.files.total },
+    ];
+    // @kit teams
+    list.push({
+        value: 'members',
+        label: 'Members',
+        count: props.members.people.length,
+    });
+    // @end
+
+    return list;
+});
 
 // Adding or deleting files changes the counts, the Files card and the activity. A batch of uploads reloads once.
 let reloadTimer: ReturnType<typeof setTimeout> | undefined;
@@ -145,38 +183,45 @@ function pickFiles(event: Event): void {
 const visit = { preserveScroll: true, preserveState: true };
 
 function changeStatus(stage: ProjectStage): void {
-    router.patch(setStatus(props.project.key).url, { status: stage }, visit);
+    router.patch(
+        setStatus({ project: props.project.key }).url,
+        { status: stage },
+        visit,
+    );
 }
 
 function togglePin(): void {
     if (props.project.pinned) {
-        router.delete(unpin(props.project.key).url, visit);
+        router.delete(unpin({ project: props.project.key }).url, visit);
     } else {
-        router.post(pin(props.project.key).url, {}, visit);
+        router.post(pin({ project: props.project.key }).url, {}, visit);
     }
 }
 
 async function copyLink(): Promise<void> {
     await navigator.clipboard.writeText(
-        new URL(show(props.project.key).url, window.location.origin).href,
+        new URL(
+            show({ project: props.project.key }).url,
+            window.location.origin,
+        ).href,
     );
     toast.success('Link copied');
 }
 
 function duplicateProject(): void {
-    router.post(duplicate(props.project.key).url);
+    router.post(duplicate({ project: props.project.key }).url);
 }
 
 function toggleArchive(): void {
     if (props.project.archived) {
-        router.delete(unarchive(props.project.key).url, visit);
+        router.delete(unarchive({ project: props.project.key }).url, visit);
     } else {
-        router.post(archive(props.project.key).url, {}, visit);
+        router.post(archive({ project: props.project.key }).url, {}, visit);
     }
 }
 
 function exportCsv(): void {
-    window.location.href = exportMethod(props.project.key).url;
+    window.location.href = exportMethod({ project: props.project.key }).url;
 }
 
 // The Activity tab: a kind of line, the order, and twenty more lines each time.
@@ -195,7 +240,7 @@ function showHistory(query: {
     };
 
     router.get(
-        activityPage(props.project.key).url,
+        activityPage({ project: props.project.key }).url,
         {
             type: next.type === 'all' ? undefined : next.type,
             sort: next.sort === 'newest' ? undefined : next.sort,
@@ -249,7 +294,7 @@ function onKeydown(event: KeyboardEvent): void {
         event.ctrlKey ||
         event.altKey ||
         event.defaultPrevented ||
-        readonly.value ||
+        locked.value ||
         target?.closest('input, textarea, select, [contenteditable]') ||
         document.querySelector('[role="dialog"], [role="menu"]')
     ) {
@@ -257,7 +302,7 @@ function onKeydown(event: KeyboardEvent): void {
     }
 
     event.preventDefault();
-    router.visit(edit(props.project.key).url);
+    router.visit(edit({ project: props.project.key }).url);
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown));
@@ -302,6 +347,18 @@ onBeforeUnmount(() => {
                         >
                     </template>
                     <span>{{ project.started }}</span>
+                    <!-- @kit teams -->
+                    <template v-if="project.visibility === 'members'">
+                        <span class="text-border-strong" aria-hidden="true"
+                            >·</span
+                        >
+                        <span class="inline-flex items-center gap-1.25"
+                            ><Lock class="size-3.5" aria-hidden="true" />{{
+                                project.visibilityLabel
+                            }}</span
+                        >
+                    </template>
+                    <!-- @end -->
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -334,12 +391,12 @@ onBeforeUnmount(() => {
                     <LinkIcon class="size-4" />
                 </XButton>
                 <XButton
-                    v-if="!readonly"
+                    v-if="!locked"
                     as-child
                     severity="secondary"
                     scheme="outline"
                 >
-                    <Link :href="edit(project.key).url">
+                    <Link :href="edit({ project: project.key }).url">
                         <Pencil class="size-4" />
                         Edit
                         <XKbd>E</XKbd>
@@ -363,17 +420,30 @@ onBeforeUnmount(() => {
                     >
                         Duplicate
                     </XDropdownMenuItem>
+                    <!-- @kit teams -->
+                    <XDropdownMenuItem
+                        v-if="members.moveTo.length && !readonly"
+                        :icon="ArrowLeftRight"
+                        @select="moving = true"
+                    >
+                        Move to another team…
+                    </XDropdownMenuItem>
+                    <!-- @end -->
                     <XDropdownMenuItem :icon="Download" @select="exportCsv">
                         Export as CSV
                     </XDropdownMenuItem>
-                    <XDropdownMenuSeparator />
+                    <XDropdownMenuSeparator
+                        v-if="project.can.update || project.can.delete"
+                    />
                     <XDropdownMenuItem
+                        v-if="project.can.update"
                         :icon="project.archived ? ArchiveRestore : Archive"
                         @select="toggleArchive"
                     >
                         {{ project.archived ? 'Unarchive' : 'Archive' }}
                     </XDropdownMenuItem>
                     <XDropdownMenuItem
+                        v-if="project.can.delete"
                         :icon="Trash"
                         danger
                         @select="deleting = true"
@@ -382,7 +452,7 @@ onBeforeUnmount(() => {
                     </XDropdownMenuItem>
                 </XDropdownMenu>
                 <XButton
-                    v-if="project.stage !== 'done' && !readonly"
+                    v-if="project.stage !== 'done' && !locked"
                     severity="secondary"
                     @click="changeStatus('done')"
                 >
@@ -390,7 +460,7 @@ onBeforeUnmount(() => {
                     Mark as done
                 </XButton>
                 <XButton
-                    v-else-if="!readonly"
+                    v-else-if="!locked"
                     severity="secondary"
                     @click="changeStatus('on_track')"
                 >
@@ -408,7 +478,7 @@ onBeforeUnmount(() => {
         >
             It is hidden from the list and the overview. Unarchive it to change
             it again.
-            <template #actions>
+            <template v-if="project.can.update" #actions>
                 <XButton size="sm" severity="secondary" @click="toggleArchive">
                     Unarchive
                 </XButton>
@@ -438,14 +508,17 @@ onBeforeUnmount(() => {
                                     About
                                 </h2>
                                 <XButton
-                                    v-if="!readonly"
+                                    v-if="!locked"
                                     as-child
                                     size="sm"
                                     severity="primary"
                                     scheme="ghost"
                                     class="ml-auto"
                                 >
-                                    <Link :href="edit(project.key).url"
+                                    <Link
+                                        :href="
+                                            edit({ project: project.key }).url
+                                        "
                                         >Edit</Link
                                     >
                                 </XButton>
@@ -465,7 +538,7 @@ onBeforeUnmount(() => {
                         <ProjectMilestones
                             :project="project.key"
                             :milestones
-                            :readonly
+                            :readonly="locked"
                         />
 
                         <section
@@ -489,7 +562,12 @@ onBeforeUnmount(() => {
                                     scheme="ghost"
                                     class="ml-auto"
                                 >
-                                    <Link :href="activityPage(project.key).url"
+                                    <Link
+                                        :href="
+                                            activityPage({
+                                                project: project.key,
+                                            }).url
+                                        "
                                         >See all {{ activity.total }}</Link
                                     >
                                 </XButton>
@@ -521,10 +599,7 @@ onBeforeUnmount(() => {
                                     Status
                                 </dt>
                                 <dd>
-                                    <XDropdownMenu
-                                        v-if="!readonly"
-                                        align="start"
-                                    >
+                                    <XDropdownMenu v-if="!locked" align="start">
                                         <template #trigger>
                                             <XButton
                                                 size="sm"
@@ -578,6 +653,42 @@ onBeforeUnmount(() => {
                                         project.owner.name
                                     }}</span>
                                 </dd>
+                                <!-- @kit teams -->
+                                <dt class="px-3 py-2 text-muted-foreground">
+                                    Team
+                                </dt>
+                                <dd>
+                                    <Link
+                                        :href="
+                                            membersPage({
+                                                project: project.key,
+                                            }).url
+                                        "
+                                        class="flex h-8.5 items-center gap-2 rounded-lg px-2.5 hover:bg-muted"
+                                    >
+                                        <XAvatarGroup
+                                            :people="
+                                                members.people.map(
+                                                    (person) => ({
+                                                        name: person.name,
+                                                        src: person.avatar,
+                                                    }),
+                                                )
+                                            "
+                                            :max="4"
+                                            size="xs"
+                                        />
+                                        <span class="text-muted-foreground"
+                                            >{{ members.people.length }}
+                                            {{
+                                                members.people.length === 1
+                                                    ? 'person'
+                                                    : 'people'
+                                            }}</span
+                                        >
+                                    </Link>
+                                </dd>
+                                <!-- @end -->
                                 <dt class="px-3 py-2 text-muted-foreground">
                                     Start
                                 </dt>
@@ -611,7 +722,7 @@ onBeforeUnmount(() => {
                                 <dt class="px-3 py-2 text-muted-foreground">
                                     Visible to
                                 </dt>
-                                <dd class="px-2.5">Only you</dd>
+                                <dd class="px-2.5">{{ visibleTo }}</dd>
                             </dl>
                         </section>
 
@@ -627,7 +738,7 @@ onBeforeUnmount(() => {
                                     Files
                                 </h2>
                                 <XButton
-                                    v-if="!readonly"
+                                    v-if="!locked"
                                     size="sm"
                                     severity="primary"
                                     scheme="ghost"
@@ -653,7 +764,7 @@ onBeforeUnmount(() => {
                             />
                             <Link
                                 v-if="files.total > files.recent.length"
-                                :href="filesPage(project.key).url"
+                                :href="filesPage({ project: project.key }).url"
                                 class="block border-t border-border px-4 py-2.5 text-[0.8125rem] font-medium text-primary-ink hover:bg-muted"
                             >
                                 See all {{ files.total }}
@@ -743,6 +854,7 @@ onBeforeUnmount(() => {
                                 </li>
                             </ul>
                         </section>
+                        <!-- @kit teams -->
                         <section
                             class="flex flex-col gap-2 rounded-card border border-card-border bg-card p-4"
                             aria-labelledby="mentions-title"
@@ -756,16 +868,23 @@ onBeforeUnmount(() => {
                             <p
                                 class="text-sm leading-normal text-muted-foreground"
                             >
-                                Type @ in a comment to bring someone in. Once
-                                your team joins, the people you mention get a
-                                note in the bell with a link back to the
-                                comment.
+                                Type @ in a comment to bring someone in. The
+                                list has everyone who can open this project.
+                                They get a note in the bell, and an email if
+                                their settings ask for one, with a link back to
+                                the comment.
                             </p>
                         </section>
+                        <!-- @end -->
                     </aside>
                 </div>
             </template>
 
+            <!-- @kit teams -->
+            <template #members>
+                <ProjectMembersTab :project="project.key" :members />
+            </template>
+            <!-- @end -->
             <template #files>
                 <XMediaLibrary
                     :library
@@ -786,6 +905,9 @@ onBeforeUnmount(() => {
             @clear="uploads.clear"
         />
 
+        <!-- @kit teams -->
+        <MoveProjectDialog v-model:open="moving" :project :members />
+        <!-- @end -->
         <DeleteProjectDialog
             v-model:open="deleting"
             :project

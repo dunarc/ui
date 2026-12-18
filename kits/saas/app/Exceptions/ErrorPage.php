@@ -3,8 +3,11 @@
 namespace App\Exceptions;
 
 use Throwable;
+use App\Models\User;
 use Inertia\Inertia;
+use App\Models\Project;
 use Illuminate\Http\Request;
+use App\Models\AccessRequest;
 use App\Support\MaintenancePlan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Context;
@@ -105,7 +108,12 @@ class ErrorPage
     private static function details(int $status, Throwable $exception, Request $request, Response $response): array
     {
         return match ($status) {
-            403     => ['message' => self::message($exception)],
+            403 => [
+                'message' => self::message($exception),
+                // @kit teams
+                'access' => self::access($request),
+                // @end
+            ],
             404     => ['path' => '/'.ltrim($request->path(), '/'), 'suggestion' => self::suggestion($request)],
             419     => ['minutes' => (int) config('session.lifetime')],
             429     => ['seconds' => max(1, (int) $response->headers->get('Retry-After', '60'))],
@@ -115,6 +123,38 @@ class ErrorPage
         };
     }
 
+    // @kit teams
+    /**
+     * A project in their team that they cannot open, for "Ask for access". Asking again shows what was sent.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function access(Request $request): ?array
+    {
+        $project = $request->route('project');
+        $user = $request->user();
+
+        if (! $project instanceof Project || ! $user instanceof User || $user->can('view', $project)) {
+            return null;
+        }
+
+        $owner = $project->owner;
+        $asked = AccessRequest::query()->where('project_id', $project->getKey())->where('user_id', $user->id)->first();
+
+        return [
+            'key'    => $project->key,
+            'name'   => $project->name,
+            'colour' => $project->colour,
+            'team'   => $project->team->name,
+            'owner'  => ['name' => $owner->name, 'avatar' => $owner->avatar_url],
+            // Asked already: the page says so, with the note, until the owner answers.
+            'asked'  => $asked !== null,
+            'note'   => $asked?->note,
+            'url'    => route('projects.access', $project->routeParameters()),
+        ];
+    }
+
+    // @end
     /** A reason given with abort(403, '…') or a policy's message. Laravel's own wording is left out. */
     private static function message(Throwable $exception): ?string
     {

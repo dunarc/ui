@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Features;
 use App\Support\PasswordRules;
+use App\Support\InvitationData;
 use App\Actions\Fortify\CreateNewUser;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -41,6 +42,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
             'passwordRules' => PasswordRules::forForm(),
+            // @kit teams
+            // From "Accept and create account" on an invite: the email is the one it was sent to.
+            'invite' => ($invitation = InvitationData::fromSession()) ? InvitationData::for($invitation) : null,
+            // @end
         ]));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/ForgotPassword', [

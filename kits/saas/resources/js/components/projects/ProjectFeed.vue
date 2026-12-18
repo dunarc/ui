@@ -52,7 +52,7 @@ const formError = computed(
 );
 
 function post(): void {
-    form.post(store(props.project).url, {
+    form.post(store({ project: props.project }).url, {
         ...visit,
         forceFormData: form.files.length > 0,
         onSuccess: () => form.reset(),
@@ -73,10 +73,13 @@ function save(): void {
         return;
     }
 
-    draft.patch(update([props.project, editing.value]).url, {
-        ...visit,
-        onSuccess: () => (editing.value = null),
-    });
+    draft.patch(
+        update({ project: props.project, comment: editing.value }).url,
+        {
+            ...visit,
+            onSuccess: () => (editing.value = null),
+        },
+    );
 }
 
 async function remove(item: ProjectActivity, event: MouseEvent): Promise<void> {
@@ -90,7 +93,10 @@ async function remove(item: ProjectActivity, event: MouseEvent): Promise<void> {
     });
 
     if (confirmed && item.commentId !== undefined) {
-        router.delete(destroy([props.project, item.commentId]).url, visit);
+        router.delete(
+            destroy({ project: props.project, comment: item.commentId }).url,
+            visit,
+        );
     }
 }
 </script>

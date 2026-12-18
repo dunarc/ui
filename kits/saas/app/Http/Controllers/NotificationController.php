@@ -25,7 +25,7 @@ class NotificationController extends Controller
 
         $url = $row->data['url'] ?? null;
 
-        return redirect(is_string($url) ? $url : route('overview'));
+        return redirect(is_string($url) ? $url : config()->string('fortify.home'));
     }
 
     /**

@@ -16,6 +16,10 @@ class DuplicateProject
     public function handle(Project $project, User $user): Project
     {
         $copy = Project::create([
+            // @kit teams
+            'team_id'    => $project->team_id,
+            'visibility' => $project->visibility,
+            // @end
             'owner_id'    => $user->id,
             'name'        => $project->name.' (copy)',
             'description' => $project->description,

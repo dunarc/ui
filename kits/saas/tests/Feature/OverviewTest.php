@@ -44,6 +44,12 @@ test('the figures count the account\'s own projects', function () {
     Project::factory()->for($user, 'owner')->create(['status' => ProjectStatus::Done, 'due_on' => '2026-12-10', 'completed_at' => '2026-12-09 12:00:00']);
     Project::factory()->for($user, 'owner')->create(['status' => ProjectStatus::Done, 'due_on' => '2026-12-01', 'completed_at' => '2026-12-04 12:00:00']);
 
+    // The last tile is On time, or Members with teams.
+    $last = ['key' => 'onTime', 'value' => 50, 'delta' => '1 late'];
+    // @kit teams
+    $last = ['key' => 'members', 'value' => 1, 'delta' => '+1'];
+    // @end
+
     $this->actingAs($user)->get(route('overview'))->assertInertia(fn ($page) => $page
         ->where('hasProjects', true)
         ->where('setup', null)
@@ -52,8 +58,9 @@ test('the figures count the account\'s own projects', function () {
         ->where('figures.1.value', 1)
         ->where('figures.1.delta', '1 at risk')
         ->where('figures.2.value', 2)
-        ->where('figures.3.value', 50)
-        ->where('figures.3.delta', '1 late')
+        ->where('figures.3.key', $last['key'])
+        ->where('figures.3.value', $last['value'])
+        ->where('figures.3.delta', $last['delta'])
         ->has('figures.0.bars', 12)
         ->where('throughput.onTime', 50)
         ->has('throughput.days.points', 14)
@@ -95,6 +102,11 @@ test('the overview shows what happened, from the activity log', function () {
 test('the demo data fills every part of the overview', function () {
     $user = User::factory()->create();
     $this->artisan('app:demo:load', ['--user' => $user->email])->assertSuccessful();
+    // Five projects due soon, and with teams, the person who asked to join one.
+    $waiting = 5;
+    // @kit teams
+    $waiting = 6;
+    // @end
 
     $this->actingAs($user)->get(route('overview'))->assertInertia(fn ($page) => $page
         ->where('hasProjects', true)
@@ -104,5 +116,5 @@ test('the demo data fills every part of the overview', function () {
         ->has('activity.items', 6)
         ->has('recent.rows', 5)
         ->where('recent.rows.0.demo', true)
-        ->has('waiting', 5));
+        ->has('waiting', $waiting));
 });

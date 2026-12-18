@@ -7,6 +7,8 @@ use Carbon\CarbonInterface;
 use App\Enums\ActivityEvent;
 use App\Enums\ProjectStatus;
 use Illuminate\Support\Carbon;
+use App\Enums\ProjectVisibility;
+use App\Models\Concerns\BelongsToTeam;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +22,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
- * The sample record. Each one belongs to the account that owns it.
+ * The sample record. With teams, each one belongs to a team, and otherwise to the person who owns it.
  *
  * @property int $owner_id
  * @property int $number
@@ -47,6 +49,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Guarded(['id'])]
 class Project extends Model
 {
+    // @kit teams
+    use BelongsToTeam;
+    // @end
+
     /** @use HasFactory<ProjectFactory> */
     use HasFactory, Prunable, SoftDeletes;
 
@@ -129,7 +135,23 @@ class Project extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        $query->where('owner_id', $user->id);
+        // @kit teams
+        // Projects of the team they have open. Owners and admins see all of them.
+        $query->where('projects.team_id', $user->current_team_id);
+
+        if ($user->currentTeam && $user->runs($user->currentTeam)) {
+            return;
+        }
+
+        // @end
+        $query->where(fn (Builder $query) => $query
+            ->where('owner_id', $user->id)
+            // @kit teams
+            // Others see the ones for everyone and the ones they are on.
+            ->orWhere('visibility', ProjectVisibility::Team)
+            ->orWhereHas('members', fn (Builder $members) => $members->whereKey($user->id))
+            // @end
+        );
     }
 
     /**
@@ -208,6 +230,22 @@ class Project extends Model
     }
 
     /**
+     * What route() needs for one of its pages. With teams, that includes its team, which may not be the one open,
+     * as in an email.
+     *
+     * @return array<string, mixed>
+     */
+    public function routeParameters(): array
+    {
+        $parameters = ['project' => $this];
+        // @kit teams
+        $parameters['team'] = $this->team->slug;
+        // @end
+
+        return $parameters;
+    }
+
+    /**
      * Addresses use the key, such as /projects/HAL-142. It is not a column: resolveRouteBinding() reads its number.
      */
     public function getRouteKeyName(): string
@@ -224,7 +262,12 @@ class Project extends Model
      */
     public function resolveRouteBinding($value, $field = null): ?self
     {
-        return $this->bindingQuery($value)->first();
+        $project = $this->bindingQuery($value)->first();
+        // @kit teams
+        $project ??= $this->followMove($value);
+        // @end
+
+        return $project;
     }
 
     /**
@@ -235,7 +278,12 @@ class Project extends Model
      */
     public function resolveSoftDeletableRouteBinding($value, $field = null): ?self
     {
-        return $this->bindingQuery($value)->withTrashed()->first();
+        $project = $this->bindingQuery($value)->withTrashed()->first();
+        // @kit teams
+        $project ??= $this->followMove($value);
+        // @end
+
+        return $project;
     }
 
     /**
@@ -259,11 +307,16 @@ class Project extends Model
     }
 
     /**
-     * The number the account's next project gets.
+     * The number the next project gets: after the last one in the team, or of the person, deleted ones included.
      */
-    public static function nextNumber(int $ownerId): int
+    public static function nextNumber(User $user): int
     {
-        return (int) static::withTrashed()->where('owner_id', $ownerId)->max('number') + 1;
+        $numbered = static::withTrashed()->where('owner_id', $user->id);
+        // @kit teams
+        $numbered = static::withTrashed()->where('team_id', $user->current_team_id);
+        // @end
+
+        return (int) $numbered->max('number') + 1;
     }
 
     /**
@@ -303,7 +356,11 @@ class Project extends Model
     {
         static::creating(function (Project $project): void {
             if ($project->getAttribute('number') === null) {
-                $project->number = static::nextNumber($project->owner_id);
+                $numbered = static::withTrashed()->where('owner_id', $project->owner_id);
+                // @kit teams
+                $numbered = static::withTrashed()->where('team_id', $project->team_id);
+                // @end
+                $project->number = (int) $numbered->max('number') + 1;
             }
 
             if ($project->getAttribute('colour') === null) {
@@ -351,8 +408,16 @@ class Project extends Model
         $user = auth()->user();
         $number = preg_match('/(\d+)$/', (string) $value, $match) === 1 ? (int) $match[1] : 0;
 
-        return Project::query()
-            ->when($user instanceof User, fn (Builder $query) => $query->visibleTo($user), fn (Builder $query) => $query->whereRaw('1 = 0'))
-            ->where('number', $number);
+        if (! $user instanceof User) {
+            return Project::query()->whereRaw('1 = 0');
+        }
+
+        $found = Project::query()->visibleTo($user);
+        // @kit teams
+        // Any project of the team they have open. ProjectPolicy then decides whether they can open it, so a members-only one can offer "Ask for access".
+        $found = Project::query()->where('team_id', $user->current_team_id);
+        // @end
+
+        return $found->where('number', $number);
     }
 }

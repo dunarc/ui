@@ -13,8 +13,28 @@ import { XLink } from '@/components/x/link';
 import { XPassword, type XPasswordRules } from '@/components/x/password';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+// @kit teams
+import type { Invite } from '@/types';
+// @end
 
-defineProps<{ passwordRules: XPasswordRules }>();
+const props = defineProps<{
+    passwordRules: XPasswordRules;
+    // @kit teams
+    /** From "Accept and create account" on an invite. Its email is the account's, so it cannot be changed. */
+    invite?: Invite | null;
+    // @end
+}>();
+
+let email = '';
+let title = 'Create your account';
+let line = 'It takes a minute, and no card is needed.';
+// @kit teams
+email = props.invite?.email ?? email;
+title = props.invite ? `Join ${props.invite.team.name}` : title;
+line = props.invite
+    ? `Create your account and you'll join as ${props.invite.role === 'Admin' ? 'an' : 'a'} ${props.invite.role}.`
+    : line;
+// @end
 
 const schema = z.object({
     name: z.string().trim().min(1, 'Enter your name.'),
@@ -22,18 +42,16 @@ const schema = z.object({
     password: z.string().min(1, 'Choose a password.'),
 });
 
-const form = useXForm(schema, { name: '', email: '', password: '' });
+const form = useXForm(schema, { name: '', email, password: '' });
 
 const submit = () =>
     form.submit(store(), { onFinish: () => form.reset('password') });
 </script>
 
 <template>
-    <Head title="Create your account" />
+    <Head :title="title" />
 
-    <AuthHeading title="Create your account">
-        It takes a minute, and no card is needed.
-    </AuthHeading>
+    <AuthHeading :title="title">{{ line }}</AuthHeading>
 
     <!-- @kit social -->
     <SocialButtons />
@@ -53,6 +71,7 @@ const submit = () =>
                 label="Work email"
                 type="email"
                 autocomplete="email"
+                :readonly="Boolean(email)"
                 :error="form.errors.email"
             />
             <XPassword

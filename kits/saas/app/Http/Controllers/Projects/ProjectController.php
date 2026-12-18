@@ -8,17 +8,20 @@ use Inertia\Response;
 use App\Models\Project;
 use App\Models\Activity;
 use App\Support\Mentions;
+use App\Support\TeamData;
 use App\Models\ProjectFile;
 use App\Enums\ProjectStatus;
 use App\Support\ProjectData;
 use App\Support\ProjectList;
 use Illuminate\Http\Request;
 use App\Support\ActivityList;
+use App\Enums\ProjectVisibility;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Projects\UpdateProject;
+use App\Actions\Projects\ChangeProjectPeople;
 use App\Http\Requests\Projects\SaveProjectRequest;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -61,6 +64,9 @@ class ProjectController extends Controller
         /** @var array{name: string, description?: string|null, status: string, area?: string|null, starts_on?: string|null, due_on?: string|null} $fields */
         $fields = $request->validated();
         $project = $create->handle($this->user($request), $fields);
+        // @kit teams
+        $this->savePeople($request, $project);
+        // @end
 
         if ($request->boolean('another')) {
             return back()->with('success', "{$project->name} was created.");
@@ -97,6 +103,16 @@ class ProjectController extends Controller
         return $this->page($request, $project, 'files');
     }
 
+    // @kit teams
+    /**
+     * The Members tab: who is on it, who asked to be, and who can see it.
+     */
+    public function members(Request $request, Project $project): Response
+    {
+        return $this->page($request, $project, 'members');
+    }
+
+    // @end
     public function edit(Request $request, Project $project): Response
     {
         $data = new ProjectData($this->user($request));
@@ -106,6 +122,10 @@ class ProjectController extends Controller
             'statuses'       => array_map(fn (ProjectStatus $status): array => [...$status->toDisplay(), 'note' => $status->note()], ProjectStatus::cases()),
             'areas'          => self::areas($this->user($request)),
             'descriptionMax' => SaveProjectRequest::DESCRIPTION_MAX,
+            // @kit teams
+            // The People section: everyone in the team, for the Owner and Members pickers.
+            'people' => TeamData::people($project->team),
+            // @end
         ]);
     }
 
@@ -114,6 +134,9 @@ class ProjectController extends Controller
         /** @var array{name: string, description?: string|null, status: string, area?: string|null, starts_on?: string|null, due_on?: string|null} $fields */
         $fields = $request->validated();
         $update->handle($project, $this->user($request), $fields);
+        // @kit teams
+        $this->savePeople($request, $project);
+        // @end
 
         // The save bar says it is saved.
         return back();
@@ -138,13 +161,17 @@ class ProjectController extends Controller
     public function next(Request $request): JsonResponse
     {
         $user = $this->user($request);
-        $number = Project::nextNumber($user->id);
+        $number = Project::nextNumber($user);
 
         return response()->json([
             'key'      => config('projects.prefix').'-'.$number,
             'colour'   => Project::colourFor($number),
             'areas'    => self::areas($user),
             'statuses' => ProjectStatus::options(),
+            // @kit teams
+            // The Owner and Members chips.
+            'people' => $user->currentTeam ? TeamData::people($user->currentTeam) : [],
+            // @end
         ]);
     }
 
@@ -203,6 +230,10 @@ class ProjectController extends Controller
             ],
             // Who the comment box lists after @.
             'mentionable' => Mentions::forBox($project),
+            // @kit teams
+            // The Members tab, and its count.
+            'members' => TeamData::project($project, $this->user($request)),
+            // @end
         ]);
     }
 
@@ -229,6 +260,31 @@ class ProjectController extends Controller
         ])->toResponse($request)->setStatusCode(404);
     }
 
+    // @kit teams
+    /**
+     * The People section of the edit page, or the chips of the New project dialog. Only people in the team are kept,
+     * and only someone who can delete the project gives it a new owner.
+     */
+    private function savePeople(SaveProjectRequest $request, Project $project): void
+    {
+        $people = app(ChangeProjectPeople::class);
+        $team = $project->team->members()->pluck('users.id')->map(fn ($id): int => (int) $id)->all();
+
+        if ($request->has('members')) {
+            $people->syncMembers($project, array_values(array_intersect(array_map(intval(...), $request->array('members')), $team)));
+        }
+
+        // After the members, so an owner who hands it on stays on it.
+        if ($request->has('owner_id') && in_array($request->integer('owner_id'), $team, true) && $this->user($request)->can('delete', $project)) {
+            $people->changeOwner($project, User::query()->findOrFail($request->integer('owner_id')));
+        }
+
+        if ($request->has('visibility')) {
+            $people->changeVisibility($project, $request->enum('visibility', ProjectVisibility::class) ?? ProjectVisibility::Team);
+        }
+    }
+
+    // @end
     private function load(Project $project): Project
     {
         return $project->load(['owner', 'milestones'])->loadCount([

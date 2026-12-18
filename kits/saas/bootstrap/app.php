@@ -3,10 +3,12 @@
 use Illuminate\Http\Request;
 use App\Exceptions\ErrorPage;
 use Illuminate\Foundation\Application;
+use App\Http\Middleware\SetCurrentTeam;
 use App\Http\Middleware\HandleInertiaRequests;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -27,6 +29,12 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        // @kit teams
+
+        // Opens the team in the address before a project in it is looked up.
+        $middleware->alias(['team' => SetCurrentTeam::class]);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentTeam::class);
+        // @end
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The log entry carries the reference the 500 page shows.

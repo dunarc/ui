@@ -5,6 +5,10 @@ import { useNewProject } from '@/composables/useNewProject';
 import { useSettings } from '@/composables/useSettings';
 import { overview } from '@/routes';
 import { index as projects } from '@/routes/projects';
+// @kit teams
+import { show as settingsPage } from '@/routes/settings';
+import { useTeams } from '@/composables/useTeams';
+// @end
 
 /**
  * The keys Settings › Shortcuts lists, on every page after sign-in. ⌘K is XCommandPalette's own, and ⌘S the save bar's.
@@ -21,7 +25,13 @@ export function useAppShortcuts(): void {
     const pages: Record<string, () => string> = {
         o: () => overview().url,
         p: () => projects().url,
+        // @kit teams
+        m: () => settingsPage({ section: 'members' }).url,
+        // @end
     };
+    // @kit teams
+    const teams = useTeams();
+    // @end
 
     function typing(target: EventTarget | null): boolean {
         const element = target as HTMLElement | null;
@@ -48,6 +58,25 @@ export function useAppShortcuts(): void {
 
         const command = event.metaKey || event.ctrlKey;
         const key = event.key.toLowerCase();
+        // @kit teams
+
+        // ⌃1 to ⌃9 open the teams in the switcher's order. Control on every computer, as ⌘1 belongs to the browser.
+        if (
+            event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey &&
+            /^[1-9]$/.test(event.key)
+        ) {
+            const team = teams.teams()[Number(event.key) - 1];
+
+            if (team) {
+                event.preventDefault();
+                teams.open(team.slug);
+            }
+
+            return;
+        }
+        // @end
 
         if (command && !event.shiftKey && key === ',') {
             event.preventDefault();

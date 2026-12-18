@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { Activity, Folder, Home, Plus, Search } from '@dunarc/icons';
+// @kit teams
+import { Users } from '@dunarc/icons';
+// @end
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import AccountMenu from '@/components/AccountMenu.vue';
 import AppBrand from '@/components/AppBrand.vue';
 import NewProjectDialog from '@/components/projects/NewProjectDialog.vue';
+// @kit teams
+import CreateTeamDialog from '@/components/teams/CreateTeamDialog.vue';
+import TeamSwitcher from '@/components/teams/TeamSwitcher.vue';
+// @end
 import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XButton } from '@/components/x/button';
 import { XCommandPalette, XSearchTrigger } from '@/components/x/command';
@@ -15,6 +22,7 @@ import {
     XNotificationAlerts,
     XNotificationBell,
 } from '@/components/x/notifications';
+import type { XNotificationAction } from '@/components/x/notifications';
 import {
     XSidebar,
     type XNavGroup,
@@ -27,6 +35,9 @@ import { useNewProject } from '@/composables/useNewProject';
 import { activity, overview } from '@/routes';
 import { read } from '@/routes/notifications';
 import { index as projects, show as project } from '@/routes/projects';
+// @kit teams
+import { show as settingsPage } from '@/routes/settings';
+// @end
 import type { Flash } from '@/types';
 
 /*
@@ -56,6 +67,21 @@ const SettingsDialog = defineAsyncComponent(
 );
 
 const sidebarOpen = ref(page.props.sidebarOpen);
+
+/** The first step of the breadcrumb, and the classes of the breadcrumb itself. */
+const home = computed(() => {
+    let name = page.props.name;
+    // @kit teams
+    // With teams, the team that is open. Phones show its switcher in the header instead.
+    name = page.props.team?.current.name ?? name;
+    // @end
+
+    return name;
+});
+let crumbs = 'min-w-0';
+// @kit teams
+crumbs = 'min-w-0 max-lg:hidden';
+// @end
 const searching = ref(false);
 
 const groups = computed<XNavGroup[]>(() => {
@@ -71,6 +97,14 @@ const groups = computed<XNavGroup[]>(() => {
                 icon: Folder,
                 badge: menu?.projects || undefined,
             },
+            // @kit teams
+            {
+                label: 'Members',
+                href: settingsPage({ section: 'members' }).url,
+                icon: Users,
+                badge: page.props.team?.current.members || undefined,
+            },
+            // @end
             { label: 'Activity', href: activity().url, icon: Activity },
         ],
     };
@@ -80,7 +114,7 @@ const groups = computed<XNavGroup[]>(() => {
         label: 'Pinned',
         items: pinned.map((item) => ({
             label: item.name,
-            href: project(item.key).url,
+            href: project({ project: item.key }).url,
             color: item.colour,
         })),
     };
@@ -116,6 +150,18 @@ watch(
     (rows) => notifications.set(rows.map(fromLaravel)),
     { immediate: true },
 );
+
+/** The bell's buttons, such as Add to project on a request to join. Each one names its own address. */
+function answer(action: XNotificationAction): void {
+    const { url, method } = action as XNotificationAction & {
+        url?: string;
+        method?: 'post' | 'delete';
+    };
+
+    if (url) {
+        router.visit(url, { method: method ?? 'post', preserveScroll: true });
+    }
+}
 
 function markAllRead(): void {
     router.post(read().url, {}, { preserveScroll: true });
@@ -163,11 +209,20 @@ watch(
             <AppBrand :href="overview().url" :mark-only="collapsed" />
         </template>
 
+        <!-- @kit teams -->
+        <template #switcher="{ collapsed }">
+            <TeamSwitcher :collapsed />
+        </template>
+
+        <!-- @end -->
         <template #header>
+            <!-- @kit teams -->
+            <div class="min-w-0 lg:hidden"><TeamSwitcher sheet /></div>
+            <!-- @end -->
             <XBreadcrumb
-                class="min-w-0"
+                :class="crumbs"
                 :items="[
-                    { title: page.props.name, href: overview().url },
+                    { title: home, href: overview().url },
                     ...trail,
                     { title: title ?? '' },
                 ]"
@@ -188,7 +243,7 @@ watch(
                 >
                     <Search class="size-4.5" />
                 </XButton>
-                <XNotificationBell @read-all="markAllRead" />
+                <XNotificationBell @read-all="markAllRead" @action="answer" />
             </div>
         </template>
 
@@ -210,6 +265,9 @@ watch(
         :settings="page.props.settings"
     />
     <NewProjectDialog />
+    <!-- @kit teams -->
+    <CreateTeamDialog />
+    <!-- @end -->
     <XConfirmPopupHost />
     <XNotificationAlerts />
     <XToaster />

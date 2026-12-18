@@ -13,6 +13,9 @@ import {
 import { router } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
+// @kit teams
+import { XAvatarGroup } from '@/components/x/avatar';
+// @end
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
 import { useXConfirm } from '@/components/x/confirm';
@@ -113,13 +116,16 @@ const table = useXTable<ProjectRow>({
         { key: 'name', label: 'Project', width: '34%', hideable: false },
         { key: 'status', label: 'Status', width: '14%' },
         { key: 'owner', label: 'Owner', width: '18%' },
+        // @kit teams
+        { key: 'members', label: 'Team', width: '12%' },
+        // @end
         { key: 'due', label: 'Due', width: '13%' },
         { key: 'progress', label: 'Progress', width: '15%' },
     ].map((column) => ({ ...column, hideable: false })),
     filters,
     search: false,
     selectable: true,
-    rowHref: (row) => show(row.key).url,
+    rowHref: (row) => show({ project: row.key }).url,
     query: props.query,
     onQuery: (query, visit) => load(query, visit),
 });
@@ -225,7 +231,7 @@ watch(
 
 function move({ card, to }: XKanbanMove<Card>): void {
     router.patch(
-        setStatus(card.key).url,
+        setStatus({ project: card.key }).url,
         { status: to },
         { preserveScroll: true, preserveState: true },
     );
@@ -392,6 +398,22 @@ async function bulkDelete(): Promise<void> {
                     <span class="truncate">{{ row.owner.name }}</span>
                 </span>
             </template>
+            <!-- @kit teams -->
+            <template #cell-members="{ row }">
+                <XAvatarGroup
+                    v-if="row.members.length"
+                    :people="
+                        row.members.map((member) => ({
+                            name: member.name,
+                            src: member.avatar,
+                        }))
+                    "
+                    :max="3"
+                    size="xs"
+                />
+                <span v-else class="text-muted-foreground">—</span>
+            </template>
+            <!-- @end -->
             <template #cell-due="{ row }">
                 <span class="flex flex-col gap-0.5">
                     <span
@@ -431,16 +453,18 @@ async function bulkDelete(): Promise<void> {
 
             <template #row-actions="{ row }">
                 <XTableRowMenu :label="`Actions for ${row.name}`">
-                    <XDropdownMenuItem :href="edit(row.key).url">
+                    <XDropdownMenuItem :href="edit({ project: row.key }).url">
                         Edit
                     </XDropdownMenuItem>
-                    <XDropdownMenuItem @select="post(duplicate(row.key).url)">
+                    <XDropdownMenuItem
+                        @select="post(duplicate({ project: row.key }).url)"
+                    >
                         Duplicate
                     </XDropdownMenuItem>
                     <XDropdownMenuItem
                         v-if="row.archived"
                         @select="
-                            router.delete(unarchive(row.key).url, {
+                            router.delete(unarchive({ project: row.key }).url, {
                                 preserveScroll: true,
                             })
                         "
@@ -449,7 +473,7 @@ async function bulkDelete(): Promise<void> {
                     </XDropdownMenuItem>
                     <XDropdownMenuItem
                         v-else
-                        @select="post(archive(row.key).url)"
+                        @select="post(archive({ project: row.key }).url)"
                     >
                         Archive
                     </XDropdownMenuItem>
@@ -561,7 +585,7 @@ async function bulkDelete(): Promise<void> {
             :can-move="({ from, to }) => from !== to"
             :disabled="archived"
             @move="move"
-            @open="router.visit(show($event.key).url)"
+            @open="router.visit(show({ project: $event.key }).url)"
             @add="newProject.start($event.id as ProjectStage)"
         >
             <template #card="{ card }">

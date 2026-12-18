@@ -48,7 +48,7 @@ function add(): void {
         return;
     }
 
-    adding.post(store(props.project).url, {
+    adding.post(store({ project: props.project }).url, {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => adding.reset(),

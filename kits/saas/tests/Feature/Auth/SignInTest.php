@@ -12,7 +12,7 @@ test('people sign in with their email and password', function () {
     $user = User::factory()->create();
 
     $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-        ->assertRedirect(route('overview', absolute: false));
+        ->assertRedirect(config('fortify.home'));
 
     $this->assertAuthenticatedAs($user);
 });

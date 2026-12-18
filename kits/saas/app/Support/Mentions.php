@@ -3,7 +3,10 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Enums\TeamRole;
 use App\Models\Project;
+use App\Enums\ProjectVisibility;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -12,13 +15,23 @@ use Illuminate\Database\Eloquent\Collection;
 final class Mentions
 {
     /**
-     * Without teams, a project has one person: its owner.
+     * Without teams, a project has one person: its owner. With teams, everyone in the team when the project is for
+     * everyone, or else its owner, its members, and the team's owners and admins.
      *
      * @return Collection<int, User>
      */
     public static function people(Project $project): Collection
     {
-        return User::query()->whereKey($project->owner_id)->orderBy('name')->get();
+        $people = User::query()->whereKey($project->owner_id);
+        // @kit teams
+        $people = $project->team->members()->getQuery()
+            ->when($project->visibility === ProjectVisibility::Members, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereKey($project->owner_id)
+                ->orWhereIn('team_user.role', [TeamRole::Owner->value, TeamRole::Admin->value])
+                ->orWhereHas('joinedProjects', fn (Builder $projects) => $projects->whereKey($project->getKey()))));
+        // @end
+
+        return $people->orderBy('name')->get();
     }
 
     /**

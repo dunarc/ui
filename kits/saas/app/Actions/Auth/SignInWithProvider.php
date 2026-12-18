@@ -109,7 +109,7 @@ class SignInWithProvider
 
         $request->session()->regenerate();
 
-        return redirect()->intended(config('fortify.home'));
+        return redirect()->intended(config()->string('fortify.home'));
     }
 
     /**

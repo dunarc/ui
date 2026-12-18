@@ -1,17 +1,24 @@
 <script setup lang="ts">
 import { CircleCheck, Clock, Folder, Timer } from '@dunarc/icons';
+// @kit teams
+import { Users } from '@dunarc/icons';
+// @end
 import { XKpiTile } from '@/components/x/kpi-tile';
 import type { OverviewFigure } from '@/types/overview';
+import type { Component } from 'vue';
 
 /* The four tiles at the top of the overview, each with its last 12 weeks as small bars. */
 defineProps<{ figures: OverviewFigure[] }>();
 
-const icons = {
+const icons: Partial<Record<OverviewFigure['key'], Component>> = {
     active: Folder,
     due: Clock,
     completed: CircleCheck,
     onTime: Timer,
 };
+// @kit teams
+icons.members = Users;
+// @end
 
 const tones: Record<OverviewFigure['tone'], string> = {
     up: 'bg-success/12 text-success-ink',

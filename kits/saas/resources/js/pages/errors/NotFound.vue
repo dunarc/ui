@@ -131,7 +131,7 @@ function goBack(): void {
         >
         <XLink
             v-if="page.props.email"
-            :href="show('profile').url"
+            :href="show({ section: 'profile' }).url"
             class="hover:text-foreground"
             >Settings</XLink
         >

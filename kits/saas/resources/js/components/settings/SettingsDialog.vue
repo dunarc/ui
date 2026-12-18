@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Bell, Check, Keyboard, Palette, Shield, User } from '@dunarc/icons';
+// @kit teams
+import { Home, Users } from '@dunarc/icons';
+// @end
 import { router } from '@inertiajs/vue3';
 import { computed, useTemplateRef, watch } from 'vue';
 import { z } from 'zod';
@@ -15,9 +18,16 @@ import { useAppearance } from '@/composables/useAppearance';
 import { useSettings } from '@/composables/useSettings';
 import { show } from '@/routes/settings';
 import { update as updateProfile } from '@/routes/settings/profile';
+// @kit teams
+import { update as updateTeam } from '@/routes/settings/team';
+// @end
 import type { ProfileFields, SettingsProps } from '@/types';
 import ConfirmPasswordDialog from './ConfirmPasswordDialog.vue';
 import AppearanceSection from './sections/AppearanceSection.vue';
+// @kit teams
+import GeneralSection from './sections/GeneralSection.vue';
+import MembersSection from './sections/MembersSection.vue';
+// @end
 import NotificationsSection from './sections/NotificationsSection.vue';
 import ProfileSection from './sections/ProfileSection.vue';
 import SecuritySection from './sections/SecuritySection.vue';
@@ -32,7 +42,50 @@ const props = defineProps<{ settings: SettingsProps }>();
 const { close } = useSettings();
 const appearance = useAppearance();
 
-const groups: XSettingsGroup[] = [
+// @kit teams
+/** The open team's own sections, under its name. */
+function teamGroups(): XSettingsGroup[] {
+    const team = props.settings.team;
+
+    if (!team) {
+        return [];
+    }
+
+    return [
+        {
+            label: team.name,
+            items: [
+                {
+                    id: 'general',
+                    label: 'General',
+                    description: `The name and address of ${team.name}.`,
+                    icon: Home,
+                    href: show({ section: 'general' }).url,
+                    keywords: [
+                        'team',
+                        'name',
+                        'logo',
+                        'address',
+                        'owner',
+                        'delete',
+                        'leave',
+                    ],
+                },
+                {
+                    id: 'members',
+                    label: 'Members',
+                    description: `Who is in ${team.name}, and what they can do.`,
+                    icon: Users,
+                    href: show({ section: 'members' }).url,
+                    keywords: ['invite', 'people', 'roles', 'admin', 'remove'],
+                },
+            ],
+        },
+    ];
+}
+// @end
+
+const groups = computed<XSettingsGroup[]>(() => [
     {
         label: 'Account',
         items: [
@@ -41,7 +94,7 @@ const groups: XSettingsGroup[] = [
                 label: 'Profile',
                 description: 'How you appear to your team.',
                 icon: User,
-                href: show('profile').url,
+                href: show({ section: 'profile' }).url,
                 keywords: ['name', 'photo', 'email', 'phone', 'time zone'],
             },
             {
@@ -50,7 +103,7 @@ const groups: XSettingsGroup[] = [
                 description:
                     'Your password, two-factor sign-in, linked accounts and devices.',
                 icon: Shield,
-                href: show('security').url,
+                href: show({ section: 'security' }).url,
                 keywords: ['password', 'two-factor', 'sessions', 'delete'],
             },
             {
@@ -58,11 +111,14 @@ const groups: XSettingsGroup[] = [
                 label: 'Notifications',
                 description: 'Choose what reaches you, and where.',
                 icon: Bell,
-                href: show('notifications').url,
+                href: show({ section: 'notifications' }).url,
                 keywords: ['email', 'summary', 'quiet'],
             },
         ],
     },
+    // @kit teams
+    ...teamGroups(),
+    // @end
     {
         label: 'Preferences',
         items: [
@@ -72,7 +128,7 @@ const groups: XSettingsGroup[] = [
                 description:
                     'How the app looks for you. Changes save as you make them.',
                 icon: Palette,
-                href: show('appearance').url,
+                href: show({ section: 'appearance' }).url,
                 keywords: [
                     'theme',
                     'dark',
@@ -88,12 +144,12 @@ const groups: XSettingsGroup[] = [
                 label: 'Shortcuts',
                 description: 'Move around without the mouse.',
                 icon: Keyboard,
-                href: show('shortcuts').url,
+                href: show({ section: 'shortcuts' }).url,
                 keywords: ['keyboard', 'keys'],
             },
         ],
     },
-];
+]);
 
 const open = computed({
     get: () => true,
@@ -109,7 +165,7 @@ const section = computed({
     get: () => props.settings.section,
     set: (id: string) =>
         router.push({
-            url: show(id).url,
+            url: show({ section: id }).url,
             props: (current) => ({
                 ...current,
                 settings: { ...props.settings, section: id },
@@ -150,7 +206,84 @@ watch(
     },
 );
 
+// @kit teams
+/* General: the team's name and address save together, through the same bar. */
+const teamFields = () => ({
+    name: props.settings.team?.name ?? '',
+    slug: props.settings.team?.slug ?? '',
+});
+const team = useXForm(
+    z.object({
+        name: z.string().trim().min(1, 'Give the team a name.'),
+        slug: z.string().trim().min(3, 'Use at least 3 letters or numbers.'),
+    }),
+    teamFields(),
+);
+
+watch(
+    () => props.settings.team,
+    () => {
+        team.defaults(teamFields());
+
+        if (!team.isDirty) {
+            team.reset();
+        }
+    },
+);
+
+function saveTeam(): void {
+    team.submit(updateTeam(), { preserveScroll: true });
+}
+
+// @end
 const bar = useTemplateRef('bar');
+
+/** What the bar under the dialog saves in the section that is open. */
+const saving = computed(() => {
+    let form: {
+        dirty: boolean;
+        busy: boolean;
+        title: string;
+        saved: string;
+        save: () => void;
+        discard: () => void;
+    } = {
+        dirty: current.value === 'profile' && profile.isDirty,
+        busy: profile.processing,
+        title: changedText.value,
+        saved: 'Profile saved',
+        save: saveProfile,
+        discard: () => void profile.reset(),
+    };
+    // @kit teams
+    if (current.value === 'general') {
+        const changed = [
+            team.name !== (props.settings.team?.name ?? '') && 'name',
+            team.slug !== (props.settings.team?.slug ?? '') && 'address',
+        ].filter(Boolean);
+        form = {
+            dirty: team.isDirty,
+            busy: team.processing,
+            title: `You changed the team ${changed.join(' and ') || 'name'}`,
+            saved: 'Team saved',
+            save: saveTeam,
+            discard: () => void team.reset(),
+        };
+    }
+    // @end
+
+    return form;
+});
+
+/** Leaving the dialog with unsaved changes in any section asks first. */
+const dirty = computed(() => {
+    let changed = profile.isDirty;
+    // @kit teams
+    changed = changed || team.isDirty;
+    // @end
+
+    return changed;
+});
 
 const changes: Record<keyof ProfileFields, string> = {
     name: 'name',
@@ -192,11 +325,17 @@ const idleText = computed(() => {
             : 'Saved';
     }
 
-    return {
+    const texts: Record<string, string> = {
         profile: 'Saved to your account',
         security: 'Changes here take effect straight away',
         shortcuts: 'These work on every page',
-    }[current.value];
+    };
+    // @kit teams
+    texts.general = 'Saved for everyone in the team';
+    texts.members = 'Changes here take effect straight away';
+    // @end
+
+    return texts[current.value];
 });
 
 const canReset = computed(() => {
@@ -224,8 +363,8 @@ function reset(): void {
         v-model:open="open"
         v-model:section="section"
         :groups="groups"
-        :dirty="profile.isDirty"
-        :persistent="profile.processing"
+        :dirty="dirty"
+        :persistent="saving.busy"
         @blocked="bar?.nudge()"
     >
         <template #profile>
@@ -247,6 +386,18 @@ function reset(): void {
                 :notifications="settings.notifications"
             />
         </template>
+        <!-- @kit teams -->
+        <template v-if="settings.team" #general>
+            <GeneralSection
+                :team="settings.team"
+                :members="settings.members"
+                :form="team"
+            />
+        </template>
+        <template v-if="settings.team && settings.members" #members>
+            <MembersSection :team="settings.team" :members="settings.members" />
+        </template>
+        <!-- @end -->
         <template #appearance><AppearanceSection /></template>
         <template #shortcuts><ShortcutsSection /></template>
 
@@ -254,12 +405,12 @@ function reset(): void {
             <XSaveBar
                 ref="bar"
                 position="inline"
-                :dirty="current === 'profile' && profile.isDirty"
-                :saving="profile.processing"
-                :title="changedText"
-                saved-text="Profile saved"
-                @save="saveProfile"
-                @discard="profile.reset()"
+                :dirty="saving.dirty"
+                :saving="saving.busy"
+                :title="saving.title"
+                :saved-text="saving.saved"
+                @save="saving.save()"
+                @discard="saving.discard()"
             >
                 <template #idle>
                     <Check

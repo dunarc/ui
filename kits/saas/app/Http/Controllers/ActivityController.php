@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Project;
 use App\Models\Activity;
+use App\Support\TeamData;
 use App\Support\ProjectData;
 use Illuminate\Http\Request;
 use App\Support\ActivityList;
@@ -26,6 +27,16 @@ class ActivityController extends Controller
         $page = $list->page($request);
         $view = $request->string('view')->toString();
 
+        // Without teams, the only person is you. With teams, everyone in the team.
+        $people = [['value' => $user->id, 'label' => $user->name, 'avatar' => $user->avatar_url]];
+        // @kit teams
+        $people = array_map(fn (array $person): array => [
+            'value'  => $person['id'],
+            'label'  => $person['name'],
+            'avatar' => $person['avatar'],
+        ], TeamData::people($user->currentTeamOrFail()));
+        // @end
+
         return Inertia::render('Activity', [
             'view'    => in_array($view, ['mentions', 'mine'], true) ? $view : 'everything',
             'items'   => array_map(fn (Activity $activity): array => $data->activity($activity), $page->items()),
@@ -42,8 +53,7 @@ class ActivityController extends Controller
                 'periods'  => collect(ActivityList::PERIODS)->map(fn (string $label, int $days): array => ['value' => (string) $days, 'label' => $label])->values(),
                 'projects' => Project::query()->visibleTo($user)->notArchived()->orderBy('name')->get()
                     ->map(fn (Project $project): array => ['value' => $project->key, 'label' => $project->name, 'color' => $project->colour])->values(),
-                // Without teams, the only person is you. Teams add everyone in the workspace.
-                'people' => [['value' => $user->id, 'label' => $user->name]],
+                'people' => $people,
             ],
             'week'    => $list->week(),
             'busiest' => $list->busiest(),

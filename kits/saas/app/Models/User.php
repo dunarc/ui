@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Theme;
 use App\Enums\Motion;
 use App\Enums\Density;
+use App\Enums\TeamRole;
 use App\Enums\DailySummary;
 use Illuminate\Support\Carbon;
 use App\Enums\NotificationTopic;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -38,6 +40,115 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    // @kit teams
+
+    /**
+     * Their role in each team asked about during this request.
+     *
+     * @var array<int|string, TeamRole|null>
+     */
+    private array $teamRoles = [];
+
+    /**
+     * The teams they are in, with their role on the pivot.
+     *
+     * @return BelongsToMany<Team, $this, Membership, 'membership'>
+     */
+    public function teams(): BelongsToMany
+    {
+        return $this->belongsToMany(Team::class)->using(Membership::class)->as('membership')->withPivot('role')->withTimestamps()->orderBy('teams.name');
+    }
+
+    /**
+     * The projects they are a member of, besides the ones they own.
+     *
+     * @return BelongsToMany<Project, $this>
+     */
+    public function joinedProjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'project_members')->withTimestamps();
+    }
+
+    /**
+     * The team they have open. Pages carry its address, and signing in goes back to it.
+     *
+     * @return BelongsTo<Team, $this>
+     */
+    public function currentTeam(): BelongsTo
+    {
+        return $this->belongsTo(Team::class, 'current_team_id');
+    }
+
+    /**
+     * The team open in this request, for the pages under a team's address.
+     */
+    public function currentTeamOrFail(): Team
+    {
+        return $this->currentTeam ?? abort(404);
+    }
+
+    /**
+     * Their role in a team, or null when they are not in it.
+     */
+    public function roleIn(Team $team): ?TeamRole
+    {
+        if (! array_key_exists($team->getKey(), $this->teamRoles)) {
+            $this->teamRoles[$team->getKey()] = $team->roleOf($this);
+        }
+
+        return $this->teamRoles[$team->getKey()];
+    }
+
+    /**
+     * Owner or admin of the team.
+     */
+    public function runs(Team $team): bool
+    {
+        return $this->roleIn($team)?->runsTeam() ?? false;
+    }
+
+    public function owns(Team $team): bool
+    {
+        return $this->roleIn($team) === TeamRole::Owner;
+    }
+
+    /**
+     * Opens a team, so the next page they land on after signing in is in it.
+     */
+    public function switchTeam(Team $team): void
+    {
+        $this->forceFill(['current_team_id' => $team->getKey()])->saveQuietly();
+        $this->setRelation('currentTeam', $team);
+    }
+
+    /**
+     * Forgets the roles looked up so far, after one changes.
+     */
+    public function forgetTeamRoles(): void
+    {
+        $this->teamRoles = [];
+    }
+
+    /**
+     * The team to open: the one they had open if they are still in it, or else the first of theirs.
+     */
+    public function homeTeam(): ?Team
+    {
+        $current = $this->currentTeam;
+
+        if ($current && $this->roleIn($current)) {
+            return $current;
+        }
+
+        $first = $this->teams()->first();
+
+        if ($first) {
+            $this->switchTeam($first);
+        }
+
+        return $first;
+    }
+    // @end
 
     /**
      * The projects they pinned to the side menu, latest first.

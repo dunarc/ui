@@ -12,6 +12,10 @@ enum SettingsSection: string
     case Notifications = 'notifications';
     case Appearance = 'appearance';
     case Shortcuts = 'shortcuts';
+    // @kit teams
+    case General = 'general';
+    case Members = 'members';
+    // @end
 
     /**
      * The name people see.
@@ -24,6 +28,10 @@ enum SettingsSection: string
             self::Notifications => 'Notifications',
             self::Appearance    => 'Appearance',
             self::Shortcuts     => 'Keyboard shortcuts',
+            // @kit teams
+            self::General => 'General',
+            self::Members => 'Members',
+            // @end
         };
     }
 }

@@ -3,8 +3,11 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Support\InvitationData;
 use Illuminate\Validation\Rule;
+use App\Actions\Teams\CreateTeam;
 use Illuminate\Support\Facades\Hash;
+use App\Actions\Teams\AcceptInvitation;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -34,11 +37,25 @@ class CreateNewUser implements CreatesNewUsers
             'password' => ['required', 'string', Password::default()],
         ])->validate();
 
-        return User::create([
+        $user = User::create([
             'name'                => $input['name'],
             'email'               => $input['email'],
             'password'            => Hash::make($input['password']),
             'password_changed_at' => now(),
         ]);
+        // @kit teams
+
+        // Someone who came from an invite joins that team, and the invite confirms their email. Everyone else gets a team of their own.
+        $invitation = InvitationData::fromSession();
+
+        if ($invitation && InvitationData::belongsTo($invitation, $user)) {
+            app(AcceptInvitation::class)->handle($invitation, $user);
+            InvitationData::forget();
+        } else {
+            app(CreateTeam::class)->personal($user);
+        }
+        // @end
+
+        return $user;
     }
 }

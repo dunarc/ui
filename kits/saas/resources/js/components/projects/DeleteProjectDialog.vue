@@ -23,7 +23,7 @@ const open = defineModel<boolean>('open', { default: false });
 const busy = ref(false);
 
 function remove(): void {
-    router.delete(destroy(props.project.key).url, {
+    router.delete(destroy({ project: props.project.key }).url, {
         data: { stay: props.stay },
         preserveScroll: true,
         onStart: () => (busy.value = true),
@@ -34,7 +34,7 @@ function remove(): void {
 
 function archiveInstead(): void {
     router.post(
-        archive(props.project.key).url,
+        archive({ project: props.project.key }).url,
         {},
         {
             preserveScroll: true,

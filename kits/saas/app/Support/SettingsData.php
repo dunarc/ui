@@ -22,16 +22,25 @@ final class SettingsData
     {
         /** @var User $user */
         $user = $request->user();
+        $address = $request->getHost().'/settings/';
+        // @kit teams
+        $address = $request->getHost().'/'.$user->currentTeam?->slug.'/settings/';
+        // @end
 
         return [
             // Empty at /settings: computers show the first section, phones the menu.
             'section'       => $section->value ?? '',
             'from'          => $from,
-            'address'       => $request->getHost().'/settings/',
+            'address'       => $address,
             'profile'       => self::profile($user),
             'security'      => self::security($request, $user),
             'notifications' => self::notifications($user),
             'appearance'    => $user->appearance(),
+            // @kit teams
+            // Team › General and Members, for the team in the address.
+            'team'    => $user->currentTeam ? TeamData::general($user->currentTeam, $user) : null,
+            'members' => $user->currentTeam ? TeamData::members($user->currentTeam, $user) : null,
+            // @end
         ];
     }
 

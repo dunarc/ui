@@ -63,15 +63,28 @@ class EmailController extends Controller
         $user = $request->user();
 
         if (! $user->pending_email || ! hash_equals(sha1($user->pending_email), $hash)) {
-            return to_route('settings.show', 'profile')->with('error', 'That link is for an address you are no longer changing to.');
+            return redirect($this->profile($user))->with('error', 'That link is for an address you are no longer changing to.');
         }
 
         try {
             $confirm->handle($user);
         } catch (ValidationException $exception) {
-            return to_route('settings.show', 'profile')->with('error', $exception->getMessage());
+            return redirect($this->profile($user))->with('error', $exception->getMessage());
         }
 
-        return to_route('settings.show', 'profile')->with('success', 'Your email is changed.');
+        return redirect($this->profile($user))->with('success', 'Your email is changed.');
+    }
+
+    /**
+     * Settings › Profile. The link in the email opens outside any team, so it goes to the one they had open.
+     */
+    private function profile(User $user): string
+    {
+        $parameters = ['section' => 'profile'];
+        // @kit teams
+        $parameters['team'] = $user->homeTeam()?->slug;
+        // @end
+
+        return route('settings.show', $parameters);
     }
 }
