@@ -164,7 +164,7 @@ export const xDefaultIcons = {
     info: Info, // Alert, Toast, Status badge
     success: CircleCheck, // Alert, Toast, Status badge, Password, and more
     warning: TriangleAlert, // Alert, Toast, Status badge
-    error: CircleAlert, // Alert, Toast
+    error: CircleAlert, // Alert, Toast, Input (status)
     blocked: Ban, // Status badge
     pending: CircleDashed, // Status badge
     waiting: Circle, // Chat plan, Terminal, Password

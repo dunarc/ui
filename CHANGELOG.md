@@ -26,6 +26,11 @@ Your code, in your indentation, and a code style your AI tool follows.
 - Pint now skips the PHP files that come with components, as other formatters already skip the components, so they keep updating.
 - The Create page has an Indentation choice for new projects, and its AI prompt mentions the code style.
 - The MCP server's project summary includes the indentation.
+- Sidebar has a `switcher` slot under the logo, such as for picking a team. It is told when the menu is collapsed, and it shows in the phone menu too.
+- Radio options in dropdown and context menus can have a description, a picture and keys, such as a role with what it allows or a team with its logo.
+- User select takes `multiple`, and shows each person as a chip with their picture. Select has a `chip` slot for drawing chips your own way.
+- Input takes `status`, a short word at the end of the box with a tick or a warning, such as "Available" once an address is checked.
+- Autocomplete takes `check` with `multiple`. A chip that fails it shows in red, and the field is marked as not valid until it is removed, which suits a box of email addresses.
 
 ## 0.5.0
 

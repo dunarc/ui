@@ -13,7 +13,7 @@ import { XContextMenu } from './context-menu';
 import { formatDateTime } from './date-time';
 import { XDialog } from './dialog';
 import { XDrawer } from './drawer';
-import { XDropdownMenuCheckbox, XDropdownMenuItem } from './dropdown-menu';
+import { XDropdownMenuCheckbox, XDropdownMenuItem, XDropdownMenuRadio } from './dropdown-menu';
 import { XEmptyState } from './empty-state';
 import { defineXConfig } from './lib/define-config';
 import { XKpiTile } from './kpi-tile';
@@ -319,6 +319,24 @@ describe('XContextMenu', () => {
         expect(onSelect).toHaveBeenCalledOnce();
     });
 
+    it('shows a description, a picture and keys on radio options', async () => {
+        const options = [
+            { value: 'halcyon', label: 'Halcyon Studio', description: 'Owner · 8 members', avatar: { name: 'Halcyon Studio' }, shortcut: '⌃1' },
+            { value: 'kofi', label: "Kofi's lab" },
+        ];
+        const page = show(XContextMenu, { slots: { trigger: () => h('div', { id: 'area' }), default: () => h(XDropdownMenuRadio, { options, modelValue: 'halcyon', label: 'Your teams' }) } });
+
+        await rightClick(page.get('#area').element);
+        const [first, second] = [...document.querySelectorAll('[role=menuitemradio]')];
+
+        expect(first!.getAttribute('aria-checked')).toBe('true');
+        expect(first!.textContent).toContain('Owner · 8 members');
+        expect(first!.textContent).toContain('⌃1');
+        expect(first!.querySelector('.x-avatar')?.textContent).toContain('HS');
+        expect(second!.querySelector('.x-avatar')).toBeNull();
+        expect(document.querySelector('[role=group]')!.getAttribute('aria-label')).toBe('Your teams');
+    });
+
     it('leaves the menu of the browser when disabled', async () => {
         const page = show(XContextMenu, { props: { disabled: true }, slots: { trigger: () => h('div', { id: 'area' }), default: () => h(XDropdownMenuItem) } });
 
@@ -567,6 +585,24 @@ describe('XSidebar', () => {
         await bar.findAll('button').at(-1)!.trigger('click');
         await flushPromises();
         expect(document.querySelector('[role=dialog]')).not.toBeNull();
+    });
+
+    it('puts the switcher under the logo, tells it when the menu is collapsed, and repeats it in the phone menu', async () => {
+        const switcher = ({ collapsed }: { collapsed: boolean }) => h('button', { class: 'team' }, collapsed ? 'HS' : 'Halcyon Studio');
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const wrapper = show(XSidebar, { props, slots: { logo: () => 'Logo', switcher } });
+        const aside = wrapper.get('aside');
+
+        expect(aside.findAll('.team').map((team) => team.text())).toEqual(['Halcyon Studio']);
+        expect(aside.html().indexOf('Logo')).toBeLessThan(aside.html().indexOf('Halcyon Studio'));
+        expect(aside.html().indexOf('Halcyon Studio')).toBeLessThan(aside.html().indexOf('Overview'));
+
+        await wrapper.setProps({ open: false });
+        expect(aside.get('.team').text()).toBe('HS');
+
+        await wrapper.get('button[aria-label="Open menu"]').trigger('click');
+        await flushPromises();
+        expect([...document.querySelectorAll('[role=dialog] .team')].map((team) => team.textContent)).toEqual(['Halcyon Studio']);
     });
 });
 

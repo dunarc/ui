@@ -107,6 +107,25 @@ The `label-aside` slot puts something opposite the label, usually a link to help
 <XInput v-model="username" label="Username" autocomplete="username" :loading="checking" :hint="message" />
 ```
 
+## Status
+
+`status` puts a short word at the end of the box once a check is done, with a tick, or with a warning when `tone` is `danger`. It suits an address or a username that has to be free. While `loading` is on, the spinner shows in its place. Say more in the hint or the error when there is more to say.
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { XInput } from '@/components/x/input';
+
+const address = ref('northwind-labs');
+const taken = ['halcyon-studio', 'settings'];
+const status = computed(() => (taken.includes(address.value) ? { label: 'Taken', tone: 'danger' as const } : { label: 'Available' }));
+</script>
+
+<template>
+    <XInput v-model="address" label="Team address" prefix="halcyon.app/" :status="status" />
+</template>
+```
+
 ## Disabled and read only
 
 A `disabled` input is faded, skipped by Tab and not sent with the form. Use it when the value cannot change right now, such as a plan only an owner can switch. A `readonly` input looks normal with a lock at the end. It can still be focused, selected and copied, and it is sent with the form, which suits values like an ID that people need to read or paste elsewhere.
@@ -161,6 +180,7 @@ Put the input and a button in a row, aligned at the bottom so the button lines u
 | `clearable` | Shows a button that empties the input | `false` |
 | `counter` | Shows the number of characters, and the `maxlength` | `false` |
 | `loading` | Shows a spinner at the end | `false` |
+| `status` | `{ label, tone? }`: a word at the end with a tick, or a warning when `tone` is `danger` | |
 | `plain` | No border, background or padding | `false` |
 | `disabled` | Faded, skipped by Tab and not sent | `false` |
 | `readonly` | Can be read and copied but not changed. Shows a lock | `false` |

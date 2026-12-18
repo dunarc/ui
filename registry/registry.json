@@ -439,7 +439,7 @@
             "category": "Overlays",
             "files": ["dropdown-menu/XDropdownMenu.vue", "dropdown-menu/XDropdownMenuCheckbox.vue", "dropdown-menu/XDropdownMenuItem.vue", "dropdown-menu/XDropdownMenuLabel.vue", "dropdown-menu/XDropdownMenuRadio.vue", "dropdown-menu/XDropdownMenuSeparator.vue", "dropdown-menu/XDropdownMenuSub.vue", "dropdown-menu/index.ts", "dropdown-menu/itemClass.ts", "dropdown-menu/dropdown-menu.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
-            "requires": ["link"]
+            "requires": ["avatar", "link"]
         },
         {
             "name": "empty-overlay",

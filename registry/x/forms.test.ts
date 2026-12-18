@@ -169,6 +169,21 @@ describe('XSelect', () => {
         wrapper.unmount();
     });
 
+    it('shows several people as chips with their pictures', async () => {
+        const people = [
+            { value: 'z', label: 'Zainab Musa' },
+            { value: 'k', label: 'Kofi Mensah' },
+        ];
+        const { value, wrapper } = field<string[]>(XUserSelect, ['z', 'k'], { label: 'Members', options: people, multiple: true });
+        const chips = wrapper.findAll('span.h-6.rounded-full');
+
+        expect(chips.map((chip) => chip.find('.x-avatar').text())).toEqual(['ZM', 'KM']);
+        expect(chips.map((chip) => chip.text())).toEqual(['ZMZainab Musa', 'KMKofi Mensah']);
+        await wrapper.get('[aria-label="Remove Kofi Mensah"]').trigger('click');
+        expect(value.value).toEqual(['z']);
+        wrapper.unmount();
+    });
+
     it('filters by label and keyword', async () => {
         const { wrapper } = field<string | null>(XSelect, null, { label: 'City', options, filter: true });
 
@@ -876,6 +891,20 @@ describe('XAutocomplete', () => {
         await input.setValue('');
         await input.trigger('keydown', { key: 'Backspace' });
         expect(value.value).toEqual(['ada@example.com']);
+    });
+
+    it('marks chips that fail the check, and the field until they are gone', async () => {
+        const isEmail = (value: string) => value.includes('@') && value.includes('.');
+        const { value, wrapper } = field(XAutocomplete, ['segun@halcyon.studio', 'halima@'], { label: 'Invite', multiple: true, options: [], check: isEmail });
+        const chips = () => wrapper.findAll('.rounded-pill.border');
+
+        expect(chips().map((chip) => chip.classes().includes('text-destructive-ink'))).toEqual([false, true]);
+        expect(chips()[1]!.text()).toContain('not valid');
+        expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
+
+        await wrapper.get('[aria-label="Remove halima@"]').trigger('click');
+        expect(value.value).toEqual(['segun@halcyon.studio']);
+        expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined();
     });
 
     it('accepts the inline ending with Tab', async () => {

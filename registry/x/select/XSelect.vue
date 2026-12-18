@@ -43,6 +43,8 @@ defineSlots<{
     /** The chosen option, for a single select. */
     value?: (props: { option: XOption }) => unknown;
     option?: (props: { option: XOption; selected: boolean }) => unknown;
+    /** The inside of each chip, with `display="chips"`. */
+    chip?: (props: { option: XOption }) => unknown;
 }>();
 
 const values = computed(() => (Array.isArray(model.value) ? model.value : model.value === null ? [] : [model.value]));
@@ -96,7 +98,7 @@ const iconButtonClass = cn(
                                         :key="option.value"
                                         :class="['inline-flex h-6 max-w-full items-center rounded-full bg-muted pl-2.5 text-xs', disabled && 'pr-2.5']"
                                     >
-                                        <span class="truncate" aria-hidden="true">{{ option.label }}</span>
+                                        <span class="flex min-w-0 items-center gap-1.5 truncate" aria-hidden="true"><slot name="chip" :option="option">{{ option.label }}</slot></span>
                                         <button
                                             v-if="!disabled"
                                             type="button"

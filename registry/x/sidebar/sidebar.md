@@ -56,6 +56,31 @@ XSidebar already pads the page, so pages inside it need no padding of their own.
 
 Give every top-level item an icon, because it is all that shows when collapsed. `children` can have children of their own, and parents above the current page open by themselves. Use XSidebar once, in the layout. `useSidebar()` gives `open`, `mobileOpen` and `toggle`. For Laravel to render the saved width, share the cookie and pass it as `open`, as the starter kits do with `sidebarOpen`.
 
+## A team switcher
+
+The `switcher` slot sits under the logo, above the links, and at the top of the menu on phones. It suits a team or workspace switcher: a button that opens a dropdown menu of teams. The slot gets `collapsed`, so the button can shrink to the team's logo.
+
+```vue
+<template>
+    <XSidebar :groups="groups" :current="page.url">
+        <template #switcher="{ collapsed }">
+            <XDropdownMenu align="start">
+                <template #trigger>
+                    <XButton severity="neutral" scheme="outline" :icon="collapsed" :block="!collapsed" :aria-label="`Switch team, now ${team.name}`">
+                        <XAvatar decorative size="sm" shape="square" :name="team.name" :src="team.logo" />
+                        <span v-if="!collapsed" class="min-w-0 flex-1 truncate text-left">{{ team.name }}</span>
+                    </XButton>
+                </template>
+                <XDropdownMenuRadio v-model="teamId" label="Your teams" :options="teams" />
+            </XDropdownMenu>
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
+
+Give each option in `teams` an `avatar` and a `description`, such as "Owner · 8 members", and the menu shows them beside each team.
+
 ## Tabs on phones
 
 On phones the menu hides behind a button. `tabs` adds a bar along the bottom with the pages people use most, so they are one tap away. A tab can link to a page, show the person's picture, open the side menu with `menu`, or be the large button in the middle with `primary`. A tab without `href` fires `tab`, so the large button can open a dialog.

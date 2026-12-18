@@ -40,6 +40,8 @@ const props = withDefaults(
         openOnFocus?: boolean;
         /** Finishes the word in grey inside the field, without a list. Tab or the right arrow accepts it. */
         inline?: boolean;
+        /** With `multiple`, marks a chip in red when this returns false, such as an address that is not an email. */
+        check?: (value: string) => boolean;
         /** Adds a last row that offers to create what was typed, and emits `create`. */
         creatable?: boolean;
         createLabel?: (text: string) => string;
@@ -79,6 +81,7 @@ const uid = useId();
 const CREATE = `${uid}-create`;
 
 const values = computed(() => (Array.isArray(model.value) ? model.value : []));
+const wrong = computed(() => (props.check ? values.value.filter((value) => !props.check!(value)) : []));
 /** The text in the field. In a single field it is the model itself. */
 const text = computed({
     get: () => (props.multiple ? query.value : typeof model.value === 'string' ? model.value : ''),
@@ -242,8 +245,18 @@ const rowClass =
             <AutocompleteRoot v-else v-model="text" v-model:open="open" ignore-filter :open-on-focus="openOnFocus" :disabled="disabled">
                 <AutocompleteAnchor :class="cn('x-autocomplete', groupClass, multiple && 'flex-wrap gap-1.5 py-1.5 ps-2', props.class)">
                     <span v-if="$slots.leading" class="flex shrink-0 items-center ps-control-x text-muted-foreground [&_svg]:size-control-icon"><slot name="leading" /></span>
-                    <span v-for="value in values" :key="value" class="inline-flex h-8 max-w-full items-center rounded-pill border border-border ps-3 text-sm">
+                    <span
+                        v-for="value in values"
+                        :key="value"
+                        :class="
+                            cn(
+                                'inline-flex h-8 max-w-full items-center rounded-pill border border-border ps-3 text-sm',
+                                wrong.includes(value) && 'border-destructive text-destructive-ink',
+                            )
+                        "
+                    >
                         <span class="truncate">{{ value }}</span>
+                        <span v-if="wrong.includes(value)" class="sr-only">, not valid</span>
                         <button
                             v-if="!disabled"
                             type="button"
@@ -263,6 +276,7 @@ const rowClass =
                         :class="cn(bareInputClass, 'h-control', multiple ? 'h-8 w-24 px-1.5' : 'w-full')"
                         @keydown="onKeydown"
                         @paste="onPaste"
+                        :aria-invalid="control['aria-invalid'] ?? (wrong.length ? true : undefined)"
                         @blur="multiple && text.trim() && add(text)"
                     />
                     <span v-if="loading" class="me-control-x flex shrink-0 items-center text-muted-foreground" role="status">

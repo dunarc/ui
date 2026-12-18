@@ -37,6 +37,8 @@ const props = withDefaults(
         counter?: boolean;
         /** Shows a spinner, such as while checking a username. */
         loading?: boolean;
+        /** A short word at the end, inside the box, with a tick or a warning, such as "Available" once a check is done. */
+        status?: { label: string; tone?: 'success' | 'danger' } | null;
         /** No border, background or padding, so the field reads as text, such as the title in a compose dialog. Give it a label for screen readers. */
         plain?: boolean;
         /** Applied to the input itself. */
@@ -63,6 +65,9 @@ const maxLength = computed(() => {
     return Number.isFinite(value) && value > 0 ? value : undefined;
 });
 
+/** The status shows once loading is done. */
+const shownStatus = computed(() => (props.loading ? null : (props.status ?? null)));
+
 const showClear = computed(() => props.clearable && text.value !== '' && !props.disabled && !props.readonly);
 
 /** The icons and buttons at the end, in order. The input leaves room for each. */
@@ -73,6 +78,13 @@ const trailing = computed(() => [
     showClear.value && 'clear',
     isPassword.value && 'reveal',
 ].filter(Boolean));
+
+/** Room for the status word as well as the icons, so a long value never runs under it. */
+const statusSpace = computed(() =>
+    shownStatus.value
+        ? { paddingRight: `calc(var(--control-x) - 0.375rem + (var(--control-icon) + 0.75rem) * ${trailing.value.length} + ${shownStatus.value.label.length * 0.6}em + 1.75rem)` }
+        : undefined,
+);
 
 // One class per count, so Tailwind finds them all.
 const endSpace = ['', 'pr-[calc(var(--control-x)-0.375rem+var(--control-icon)+0.75rem)]', 'pr-[calc(var(--control-x)-0.375rem+(var(--control-icon)+0.75rem)*2)]', 'pr-[calc(var(--control-x)-0.375rem+(var(--control-icon)+0.75rem)*3)]', 'pr-[calc(var(--control-x)-0.375rem+(var(--control-icon)+0.75rem)*4)]'];
@@ -124,6 +136,7 @@ defineExpose({ focus });
                         :disabled="disabled"
                         :readonly="readonly"
                         :aria-busy="loading || undefined"
+                        :style="statusSpace"
                         :aria-describedby="[control['aria-describedby'], counter && counterId, $attrs['aria-describedby']].filter(Boolean).join(' ') || undefined"
                         :class="
                             cn(
@@ -131,7 +144,7 @@ defineExpose({ focus });
                                 plain ? plainClass : [inputClass, sizeClass[size]],
                                 disabled && 'disabled:opacity-100',
                                 $slots.leading && 'pl-control-inset',
-                                endSpace[trailing.length],
+                                !shownStatus && endSpace[trailing.length],
                                 // The border beside a prefix or suffix is the divider, and stays quiet while the rest lights up.
                                 prefix && 'rounded-s-none border-s-field-border hover:border-s-field-border focus-visible:border-s-field-border aria-invalid:border-s-field-border',
                                 suffix && 'rounded-e-none border-e-field-border hover:border-e-field-border focus-visible:border-e-field-border aria-invalid:border-e-field-border',
@@ -140,7 +153,15 @@ defineExpose({ focus });
                         "
                         @input="model = ($event.target as HTMLInputElement).value"
                     />
-                    <span v-if="trailing.length" class="absolute inset-y-0 right-0 flex items-center pr-[calc(var(--control-x)-0.375rem)] text-muted-foreground">
+                    <span v-if="trailing.length || shownStatus" class="absolute inset-y-0 right-0 flex items-center pr-[calc(var(--control-x)-0.375rem)] text-muted-foreground">
+                        <span
+                            v-if="shownStatus"
+                            role="status"
+                            :class="cn('flex items-center gap-1.5 pr-1.5 text-xs font-medium whitespace-nowrap', shownStatus.tone === 'danger' ? 'text-destructive-ink' : 'text-success-ink')"
+                        >
+                            <XIcon :name="shownStatus.tone === 'danger' ? 'error' : 'check'" class="size-3.5" />
+                            {{ shownStatus.label }}
+                        </span>
                         <span v-if="loading" class="flex w-[calc(var(--control-icon)+0.75rem)] justify-center" aria-hidden="true">
                             <XIcon name="loading" class="size-control-icon animate-spin motion-reduce:animate-none" />
                         </span>

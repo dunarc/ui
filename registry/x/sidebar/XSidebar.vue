@@ -31,6 +31,8 @@ const props = withDefaults(
 defineSlots<{
     /** Top of the sidebar. */
     logo?: (props: { collapsed: boolean }) => unknown;
+    /** Under the logo and at the top of the menu on phones, such as a team switcher. */
+    switcher?: (props: { collapsed: boolean }) => unknown;
     /** Bottom of the sidebar, such as the account menu. */
     footer?: (props: { collapsed: boolean }) => unknown;
     /** The bar above the page, after the menu button. */
@@ -60,12 +62,14 @@ watch(() => props.current, () => (mobileOpen.value = false));
 
         <aside :class="cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
             <div v-if="$slots.logo" :class="cn('flex h-16 shrink-0 items-center overflow-hidden px-6', !open && 'justify-center px-0')"><slot name="logo" :collapsed="!open" /></div>
+            <div v-if="$slots.switcher" :class="cn('shrink-0 px-3 pt-1', !open && 'flex justify-center')"><slot name="switcher" :collapsed="!open" /></div>
             <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" :indicator="indicator" :branches="branches" /></div>
             <div v-if="$slots.footer" class="shrink-0 border-t border-border p-3"><slot name="footer" :collapsed="!open" /></div>
         </aside>
 
         <XDrawer v-model:open="mobileOpen" title="Menu" side="left" size="sm">
             <div class="-mx-2 flex min-h-full flex-col gap-6">
+                <slot v-if="$slots.switcher" name="switcher" :collapsed="false" />
                 <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" :indicator="indicator" :branches="branches" @navigate="mobileOpen = false" />
                 <div v-if="$slots.footer" class="border-t border-border pt-4"><slot name="footer" :collapsed="false" /></div>
             </div>
