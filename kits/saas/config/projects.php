@@ -42,4 +42,21 @@ return [
 
     'keep_deleted_days' => (int) env('PROJECT_KEEP_DELETED_DAYS', 30),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Files
+    |--------------------------------------------------------------------------
+    |
+    | Files on a project are private: they are kept on this disk under
+    | projects/{id} and only reach people who can open the project. The
+    | largest upload is in megabytes; PHP's upload_max_filesize and
+    | post_max_size must allow it too.
+    |
+    */
+
+    'files' => [
+        'disk'   => env('PROJECT_FILES_DISK', 'local'),
+        'max_mb' => (int) env('PROJECT_FILE_MAX_MB', 50),
+    ],
+
 ];

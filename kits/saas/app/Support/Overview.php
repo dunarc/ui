@@ -295,22 +295,18 @@ final class Overview
     {
         $query = fn (): Builder => Activity::query()
             ->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user)->notArchived())
-            ->with(['project', 'user'])
+            ->with(['project', 'user', 'comment', 'files.project'])
             ->latest('created_at')
             ->latest('id')
             ->limit(6);
 
+        $data = new ProjectData($this->user);
         $items = $query()->where('created_at', '>=', $this->today->subDay())->get();
         $sinceYesterday = $items->isNotEmpty();
 
         return [
             'sinceYesterday' => $sinceYesterday,
-            'items'          => ($sinceYesterday ? $items : $query()->get())->map(fn (Activity $activity): array => [
-                'id'     => $activity->id,
-                'actor'  => $activity->user ? ['name' => $activity->user->name, 'src' => $activity->user->avatar_url] : ['name' => 'Someone'],
-                'action' => $activity->sentence(),
-                'at'     => $activity->created_at->toIso8601String(),
-            ])->values()->all(),
+            'items'          => ($sinceYesterday ? $items : $query()->get())->map(fn (Activity $activity): array => $data->activity($activity))->values()->all(),
         ];
     }
 

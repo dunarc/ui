@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { Plus, TrendingUp } from '@dunarc/icons';
-import { usePage } from '@inertiajs/vue3';
+import { Plus, TrendingUp, Upload } from '@dunarc/icons';
+import { Link, usePage } from '@inertiajs/vue3';
 import { XButton } from '@/components/x/button';
 import { XDotGrid } from '@/components/x/dot-grid';
 import { XEmptyState } from '@/components/x/empty-state';
 import { XKbd } from '@/components/x/kbd';
 import { useNewProject } from '@/composables/useNewProject';
+import { importMethod } from '@/routes/projects';
+import { template } from '@/routes/projects/import';
 
-/* Projects before the first one: a drawing of a project card, and the button to make one. */
+/* Projects before the first one: a drawing of a project card, the button to make one, and a way in from a spreadsheet. */
 const page = usePage();
 const newProject = useNewProject();
 </script>
@@ -75,11 +77,35 @@ const newProject = useNewProject();
                 </div>
             </template>
             <template #action>
-                <XButton size="lg" @click="newProject.start()">
-                    <Plus class="size-4" />
-                    New project
-                    <XKbd>C</XKbd>
-                </XButton>
+                <div class="flex flex-col items-center gap-4">
+                    <div class="flex flex-wrap justify-center gap-2.5">
+                        <XButton size="lg" @click="newProject.start()">
+                            <Plus class="size-4" />
+                            New project
+                            <XKbd>C</XKbd>
+                        </XButton>
+                        <XButton
+                            as-child
+                            size="lg"
+                            severity="secondary"
+                            scheme="outline"
+                        >
+                            <Link :href="importMethod().url">
+                                <Upload class="size-4" />
+                                Import from CSV
+                            </Link>
+                        </XButton>
+                    </div>
+                    <p class="text-[0.8125rem] text-muted-foreground">
+                        Moving from a spreadsheet?
+                        <a
+                            :href="template().url"
+                            download
+                            class="font-medium text-primary-ink hover:underline"
+                            >Download the CSV template</a
+                        >
+                    </p>
+                </div>
             </template>
         </XEmptyState>
     </div>

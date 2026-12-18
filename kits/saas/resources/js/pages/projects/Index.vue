@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Bookmark, Plus, Trash } from '@dunarc/icons';
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { Bookmark, Plus, Trash, Upload } from '@dunarc/icons';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProjectsBrowser from '@/components/projects/ProjectsBrowser.vue';
 import ProjectsEmpty from '@/components/projects/ProjectsEmpty.vue';
@@ -15,7 +15,7 @@ import {
     destroy as destroyView,
     store as storeView,
 } from '@/routes/project-views';
-import { index } from '@/routes/projects';
+import { importMethod, index } from '@/routes/projects';
 import type { ProjectsIndexProps } from '@/types/projects';
 
 defineOptions({ layout: { title: 'Projects' } });
@@ -127,11 +127,19 @@ async function deleteView(): Promise<void> {
                         list.
                     </p>
                 </div>
-                <XButton @click="newProject.start()">
-                    <Plus class="size-4" />
-                    New project
-                    <XKbd>C</XKbd>
-                </XButton>
+                <div class="flex flex-wrap gap-2.5">
+                    <XButton as-child severity="secondary" scheme="outline">
+                        <Link :href="importMethod().url">
+                            <Upload class="size-4" />
+                            Import
+                        </Link>
+                    </XButton>
+                    <XButton @click="newProject.start()">
+                        <Plus class="size-4" />
+                        New project
+                        <XKbd>C</XKbd>
+                    </XButton>
+                </div>
             </section>
 
             <div class="relative">

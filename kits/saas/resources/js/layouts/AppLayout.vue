@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Folder, Home, Plus, Search } from '@dunarc/icons';
+import { Activity, Folder, Home, Plus, Search } from '@dunarc/icons';
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import AccountMenu from '@/components/AccountMenu.vue';
@@ -24,7 +24,7 @@ import { useXToast, XToaster } from '@/components/x/toast';
 import { useAppCommands } from '@/composables/useAppCommands';
 import { useAppShortcuts } from '@/composables/useAppShortcuts';
 import { useNewProject } from '@/composables/useNewProject';
-import { overview } from '@/routes';
+import { activity, overview } from '@/routes';
 import { read } from '@/routes/notifications';
 import { index as projects, show as project } from '@/routes/projects';
 import type { Flash } from '@/types';
@@ -71,6 +71,7 @@ const groups = computed<XNavGroup[]>(() => {
                 icon: Folder,
                 badge: menu?.projects || undefined,
             },
+            { label: 'Activity', href: activity().url, icon: Activity },
         ],
     };
 
@@ -92,6 +93,7 @@ const tabs = computed<XSidebarTab[]>(() => [
     { label: 'Overview', href: overview().url, icon: Home },
     { label: 'Projects', href: projects().url, icon: Folder },
     { label: 'New project', icon: Plus, primary: true },
+    { label: 'Activity', href: activity().url, icon: Activity },
     {
         label: 'You',
         menu: true,

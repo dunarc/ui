@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property Carbon|null $archived_at
  * @property bool $is_demo
  * @property int|null $deleted_by
+ * @property int|null $import_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -83,6 +84,32 @@ class Project extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(Activity::class);
+    }
+
+    /**
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * The CSV import that made it, if one did.
+     *
+     * @return BelongsTo<ProjectImport, $this>
+     */
+    public function import(): BelongsTo
+    {
+        return $this->belongsTo(ProjectImport::class, 'import_id');
+    }
+
+    /**
+     * @return HasMany<ProjectFile, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(ProjectFile::class);
     }
 
     /**
@@ -251,6 +278,14 @@ class Project extends Model
     }
 
     /**
+     * Where its files are kept on the disk.
+     */
+    public function filesFolder(): string
+    {
+        return "projects/{$this->getKey()}";
+    }
+
+    /**
      * Such as HAL-142: the prefix in config/projects.php and its number.
      *
      * @return Attribute<non-falsy-string, never>
@@ -283,6 +318,11 @@ class Project extends Model
 
         static::restored(function (Project $project): void {
             $project->forceFill(['deleted_by' => null])->saveQuietly();
+        });
+
+        // Its files go with it once it is gone for good. The database removes their rows.
+        static::forceDeleted(function (Project $project): void {
+            ProjectFile::disk()->deleteDirectory($project->filesFolder());
         });
     }
 

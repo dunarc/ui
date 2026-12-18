@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\DemoDataController;
 use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\NotificationController;
@@ -11,6 +12,8 @@ Route::redirect('/', '/overview');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('overview', OverviewController::class)->name('overview');
+    // Everything that happened across the projects.
+    Route::get('activity', ActivityController::class)->name('activity');
 
     // The overview's "Load demo data" card. Closed unless config/demo.php turns it on.
     Route::post('demo', [DemoDataController::class, 'store'])->name('demo.store');

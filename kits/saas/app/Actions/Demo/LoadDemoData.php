@@ -5,7 +5,10 @@ namespace App\Actions\Demo;
 use Generator;
 use App\Models\User;
 use App\Models\Project;
+use App\Models\Activity;
+use App\Models\ProjectFile;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use App\Enums\ActivityEvent;
 use App\Enums\ProjectStatus;
 use Database\Seeders\DemoSeeder;
@@ -13,7 +16,7 @@ use Database\Seeders\DemoSeeder;
 class LoadDemoData
 {
     /**
-     * Adds the sample projects to an account, with their milestones and a few weeks of activity, all marked
+     * Adds the sample projects to an account, with their milestones, a few comments and files, and weeks of activity, all marked
      * as demo data. It saves as it goes and yields after each step, so the overview can show the progress.
      * An account that already has demo data is left as it is.
      *
@@ -40,7 +43,16 @@ class LoadDemoData
         }
 
         foreach ($history as $index => [$project, $events]) {
-            $project->activities()->createMany($events);
+            foreach ($events as $event) {
+                $files = $event['files'] ?? [];
+                unset($event['files']);
+                $activity = $project->activities()->create($event);
+
+                foreach ($files as $name) {
+                    $this->file($project, $user, $activity, $name);
+                }
+            }
+
             $project->timestamps = false;
             $project->update(['updated_at' => $events[count($events) - 1]['created_at']]);
 
@@ -54,7 +66,7 @@ class LoadDemoData
      * Saves one project and its milestones, and returns what happened to it, oldest first.
      *
      * @param  array{name: string, area: string, colour: string, status: string, starts: int, due: int, completed: int|null, done: int, milestones: int}  $sample
-     * @return array{Project, list<array{user_id: int, event: ActivityEvent, properties: array<string, string>|null, created_at: CarbonImmutable}>}
+     * @return array{Project, list<array{user_id: int, event: ActivityEvent, properties: array<string, string>|null, created_at: CarbonImmutable, comment_id?: int|string, files?: list<string>}>}
      */
     private function project(User $user, array $sample, int $index, CarbonImmutable $now): array
     {
@@ -116,9 +128,60 @@ class LoadDemoData
             $events[] = $this->event($user, ActivityEvent::Completed, $completedAt->addMinute());
         }
 
+        // Files shared in a comment go with it. Others were added in batches, one line each.
+        $shared = [];
+        $added = [];
+
+        foreach (DemoSeeder::FILES[$sample['name']] ?? [] as [$hoursAgo, $name, $inComment]) {
+            if ($inComment) {
+                $shared[$hoursAgo][] = $name;
+            } else {
+                $added[$hoursAgo][] = $name;
+            }
+        }
+
+        foreach (DemoSeeder::COMMENTS[$sample['name']] ?? [] as [$hoursAgo, $body]) {
+            $at = $now->subHours($hoursAgo)->subMinutes($index * 7);
+            $comment = $project->comments()->create([
+                'user_id'    => $user->id,
+                'body'       => $body,
+                'created_at' => $this->stored($at),
+                'updated_at' => $this->stored($at),
+            ]);
+
+            $events[] = [...$this->event($user, ActivityEvent::Commented, $at), 'comment_id' => $comment->id, 'files' => $shared[$hoursAgo] ?? []];
+        }
+
+        foreach ($added as $hoursAgo => $names) {
+            $events[] = [...$this->event($user, ActivityEvent::FilesAdded, $now->subHours($hoursAgo)->subMinutes(20 + $index)), 'files' => $names];
+        }
+
         usort($events, fn (array $a, array $b): int => $a['created_at'] <=> $b['created_at']);
 
         return [$project, $events];
+    }
+
+    /**
+     * Saves a sample file on the project, at the time of its line in the activity.
+     */
+    private function file(Project $project, User $user, Activity $activity, string $name): void
+    {
+        ['contents' => $contents, 'mime' => $mime] = DemoFile::make($name, $project);
+        $path = $project->filesFolder().'/'.Str::random(40).'.'.pathinfo($name, PATHINFO_EXTENSION);
+
+        ProjectFile::disk()->put($path, $contents);
+
+        $project->files()->create([
+            'user_id'     => $user->id,
+            'activity_id' => $activity->id,
+            'name'        => $name,
+            'path'        => $path,
+            'mime'        => $mime,
+            'kind'        => ProjectFile::kindOf($mime),
+            'size'        => strlen($contents),
+            'created_at'  => $activity->created_at,
+            'updated_at'  => $activity->created_at,
+        ]);
     }
 
     /**

@@ -13,12 +13,22 @@ import {
     Undo,
 } from '@dunarc/icons';
 import { Head, Link, router, setLayoutProps } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
+import {
+    computed,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    useTemplateRef,
+    watchEffect,
+} from 'vue';
 import DeleteProjectDialog from '@/components/projects/DeleteProjectDialog.vue';
+import ActivityWeek from '@/components/activity/ActivityWeek.vue';
+import ShowOlder from '@/components/activity/ShowOlder.vue';
+import SortMenu from '@/components/activity/SortMenu.vue';
+import ProjectFeed from '@/components/projects/ProjectFeed.vue';
 import ProjectMilestones from '@/components/projects/ProjectMilestones.vue';
 import ProjectSummary from '@/components/projects/ProjectSummary.vue';
 import { statusDot } from '@/components/projects/status';
-import { XActivityFeed } from '@/components/x/activity-feed';
 import { XAlert } from '@/components/x/alert';
 import { XAvatar } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
@@ -30,7 +40,14 @@ import {
     XDropdownMenuSeparator,
 } from '@/components/x/dropdown-menu';
 import { XKbd } from '@/components/x/kbd';
-import { XPagination } from '@/components/x/pagination';
+import {
+    useMediaUploads,
+    XMediaFileList,
+    XMediaLibrary,
+    XUploadDock,
+    xMediaLabels,
+} from '@/components/x/media-library';
+import { XSelectButton } from '@/components/x/select-button';
 import { XStatusBadge } from '@/components/x/status-badge';
 import { XTabs } from '@/components/x/tabs';
 import { useXToast } from '@/components/x/toast';
@@ -40,6 +57,7 @@ import {
     duplicate,
     edit,
     exportMethod,
+    files as filesPage,
     index,
     pin,
     show,
@@ -47,6 +65,7 @@ import {
     unarchive,
     unpin,
 } from '@/routes/projects';
+import { projectFiles } from '@/lib/project-files';
 import type { ProjectShowProps, ProjectStage } from '@/types/projects';
 
 /* A project: what it is, how far along, what is left, and what happened. */
@@ -64,20 +83,64 @@ watchEffect(() =>
 
 const readonly = computed(() => props.project.archived);
 
+const tabPages: Record<string, (key: string) => { url: string }> = {
+    overview: show,
+    activity: activityPage,
+    files: filesPage,
+};
+
 const tab = computed({
     get: () => props.tab,
     set: (value: string) =>
-        router.visit(
-            value === 'activity'
-                ? activityPage(props.project.key).url
-                : show(props.project.key).url,
-            { preserveScroll: true },
-        ),
+        router.visit((tabPages[value] ?? show)(props.project.key).url, {
+            preserveScroll: true,
+        }),
 });
 const tabs = computed(() => [
     { value: 'overview', label: 'Overview' },
     { value: 'activity', label: 'Activity', count: props.activity.total },
+    { value: 'files', label: 'Files', count: props.files.total },
 ]);
+
+// Adding or deleting files changes the counts, the Files card and the activity. A batch of uploads reloads once.
+let reloadTimer: ReturnType<typeof setTimeout> | undefined;
+
+function filesChanged(): void {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(
+        () =>
+            router.reload({
+                only: ['files', 'activity', 'lastUpdate', 'project'],
+            }),
+        600,
+    );
+}
+
+const library = projectFiles(props.project.key, filesChanged);
+
+const fileLabels = {
+    add: 'Upload files',
+    search: 'Search by name or caption',
+    dropHint:
+        'Drop files anywhere on this page to add them. Files shared in comments show here too.',
+};
+
+// Upload on the Files card sends files straight away, with the same dock the Files tab uses.
+const uploads = useMediaUploads({
+    upload: library.upload,
+    maxSize: props.files.maxMb,
+});
+const picker = useTemplateRef<HTMLInputElement>('picker');
+
+function pickFiles(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    if (input.files?.length) {
+        uploads.add(input.files);
+    }
+
+    input.value = '';
+}
 
 const visit = { preserveScroll: true, preserveState: true };
 
@@ -116,11 +179,62 @@ function exportCsv(): void {
     window.location.href = exportMethod(props.project.key).url;
 }
 
-function showActivityPage(page: number): void {
-    router.get(activityPage(props.project.key).url, page > 1 ? { page } : {}, {
-        preserveScroll: true,
-        only: ['activity'],
-    });
+// The Activity tab: a kind of line, the order, and twenty more lines each time.
+const loadingOlder = ref(false);
+
+function showHistory(query: {
+    type?: string;
+    sort?: string;
+    shown?: number;
+}): void {
+    const current = props.history;
+    const next = {
+        type: query.type ?? current?.type ?? 'all',
+        sort: query.sort ?? current?.sort ?? 'newest',
+        shown: query.shown,
+    };
+
+    router.get(
+        activityPage(props.project.key).url,
+        {
+            type: next.type === 'all' ? undefined : next.type,
+            sort: next.sort === 'newest' ? undefined : next.sort,
+            shown: next.shown,
+        },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            replace: true,
+            only: ['activity', 'history'],
+            onStart: () => (loadingOlder.value = query.shown !== undefined),
+            onFinish: () => (loadingOlder.value = false),
+        },
+    );
+}
+
+const segments = computed(() => {
+    const counts = props.history?.counts;
+
+    return [
+        { value: 'all', label: 'All', count: counts?.all },
+        { value: 'comments', label: 'Comments', count: counts?.comments },
+        { value: 'changes', label: 'Changes', count: counts?.changes },
+        { value: 'files', label: 'Files', count: counts?.files },
+    ];
+});
+
+const segment = computed({
+    get: () => props.history?.type ?? 'all',
+    set: (type: string) => showHistory({ type }),
+});
+
+const sort = computed({
+    get: () => props.history?.sort ?? 'newest',
+    set: (value: 'newest' | 'oldest') => showHistory({ sort: value }),
+});
+
+function showOlder(): void {
+    showHistory({ shown: (props.activity.meta?.shown ?? 0) + 20 });
 }
 
 // E opens the edit page and ⌘D makes a copy, as Settings › Shortcuts lists.
@@ -147,7 +261,10 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown));
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onKeydown);
+    clearTimeout(reloadTimer);
+});
 </script>
 
 <template>
@@ -377,9 +494,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                                     >
                                 </XButton>
                             </div>
-                            <XActivityFeed
+                            <ProjectFeed
+                                :project="project.key"
                                 :items="activity.items"
-                                label="What happened in this project"
+                                :people="mentionable"
+                                :readonly
                             />
                         </section>
                     </div>
@@ -495,29 +614,177 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                                 <dd class="px-2.5">Only you</dd>
                             </dl>
                         </section>
+
+                        <section
+                            class="overflow-hidden rounded-card border border-card-border bg-card"
+                            aria-labelledby="files-title"
+                        >
+                            <div class="flex items-center px-4 pt-2.5 pb-1.5">
+                                <h2
+                                    id="files-title"
+                                    class="text-[0.8125rem] font-medium text-muted-foreground"
+                                >
+                                    Files
+                                </h2>
+                                <XButton
+                                    v-if="!readonly"
+                                    size="sm"
+                                    severity="primary"
+                                    scheme="ghost"
+                                    class="ml-auto"
+                                    @click="picker?.click()"
+                                >
+                                    Upload
+                                </XButton>
+                                <input
+                                    ref="picker"
+                                    type="file"
+                                    multiple
+                                    class="hidden"
+                                    tabindex="-1"
+                                    aria-hidden="true"
+                                    @change="pickFiles"
+                                />
+                            </div>
+                            <XMediaFileList
+                                :files="files.recent"
+                                empty-text="No files yet. Upload one, or add it to a comment."
+                                class="border-t border-border"
+                            />
+                            <Link
+                                v-if="files.total > files.recent.length"
+                                :href="filesPage(project.key).url"
+                                class="block border-t border-border px-4 py-2.5 text-[0.8125rem] font-medium text-primary-ink hover:bg-muted"
+                            >
+                                See all {{ files.total }}
+                            </Link>
+                        </section>
                     </aside>
                 </div>
             </template>
 
             <template #activity>
-                <section
-                    class="flex max-w-200 flex-col gap-5 rounded-card border border-card-border bg-card p-5"
-                >
-                    <XActivityFeed
-                        :items="activity.items"
-                        label="What happened in this project"
-                    />
-                    <XPagination
-                        v-if="activity.meta && activity.meta.last_page > 1"
-                        :page="activity.meta.current_page"
-                        :per-page="activity.meta.per_page"
-                        :total="activity.meta.total"
-                        label="Pages of activity"
-                        @update:page="showActivityPage"
-                    />
-                </section>
+                <div v-if="history" class="flex flex-wrap items-start gap-4.5">
+                    <div class="flex min-w-0 flex-[2_1_35rem] flex-col gap-4">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <XSelectButton
+                                v-model="segment"
+                                :options="segments"
+                                aria-label="Show"
+                                class="max-w-full overflow-x-auto"
+                            />
+                            <SortMenu v-model="sort" class="ms-auto" />
+                        </div>
+                        <section
+                            class="rounded-card border border-card-border bg-card px-5 pt-4.5 pb-5"
+                        >
+                            <ProjectFeed
+                                :project="project.key"
+                                :items="activity.items"
+                                :people="mentionable"
+                                :readonly
+                                group-by-day
+                            />
+                        </section>
+                        <ShowOlder
+                            v-if="activity.meta"
+                            :shown="activity.items.length"
+                            :total="activity.meta.total"
+                            :busy="loadingOlder"
+                            @more="showOlder"
+                        />
+                    </div>
+                    <aside
+                        class="flex min-w-0 flex-[1_1_18.75rem] flex-col gap-4"
+                        aria-label="About this activity"
+                    >
+                        <ActivityWeek
+                            :week="history.week"
+                            done-label="Milestones done"
+                        />
+                        <section
+                            v-if="history.people.length"
+                            class="flex flex-col gap-3.5 rounded-card border border-card-border bg-card p-4"
+                            aria-labelledby="people-title"
+                        >
+                            <h2
+                                id="people-title"
+                                class="text-[0.8125rem] font-medium text-muted-foreground"
+                            >
+                                Who took part
+                            </h2>
+                            <ul class="flex flex-col gap-3">
+                                <li
+                                    v-for="person in history.people"
+                                    :key="person.id"
+                                    class="flex items-center gap-2.5"
+                                >
+                                    <XAvatar
+                                        decorative
+                                        size="xs"
+                                        :name="person.name"
+                                        :src="person.avatar"
+                                    />
+                                    <span
+                                        class="min-w-0 flex-1 truncate text-sm"
+                                    >
+                                        {{ person.name }}
+                                        <span
+                                            v-if="person.you"
+                                            class="text-muted-foreground"
+                                            >(you)</span
+                                        >
+                                    </span>
+                                    <span
+                                        class="font-mono text-xs text-muted-foreground tabular-nums"
+                                        :aria-label="`${person.count} lines`"
+                                        >{{ person.count }}</span
+                                    >
+                                </li>
+                            </ul>
+                        </section>
+                        <section
+                            class="flex flex-col gap-2 rounded-card border border-card-border bg-card p-4"
+                            aria-labelledby="mentions-title"
+                        >
+                            <h2
+                                id="mentions-title"
+                                class="text-[0.8125rem] font-medium text-muted-foreground"
+                            >
+                                Mentions
+                            </h2>
+                            <p
+                                class="text-sm leading-normal text-muted-foreground"
+                            >
+                                Type @ in a comment to bring someone in. Once
+                                your team joins, the people you mention get a
+                                note in the bell with a link back to the
+                                comment.
+                            </p>
+                        </section>
+                    </aside>
+                </div>
+            </template>
+
+            <template #files>
+                <XMediaLibrary
+                    :library
+                    variant="panel"
+                    :total-size="files.size"
+                    :max-size="files.maxMb"
+                    :labels="fileLabels"
+                    remember="project-files-view"
+                />
             </template>
         </XTabs>
+
+        <XUploadDock
+            :uploads="uploads.items.value"
+            :labels="xMediaLabels"
+            @retry="uploads.retry"
+            @dismiss="uploads.dismiss"
+            @clear="uploads.clear"
+        />
 
         <DeleteProjectDialog
             v-model:open="deleting"

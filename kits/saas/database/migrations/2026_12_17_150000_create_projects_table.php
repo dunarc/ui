@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\ProjectImport;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -28,6 +29,8 @@ return new class extends Migration
             $table->timestamp('archived_at')->nullable();
             // Rows that `php artisan app:demo:load` added, so they can be removed again.
             $table->boolean('is_demo')->default(false);
+            // The CSV import that made it, for "Undo this import".
+            $table->foreignIdFor(ProjectImport::class, 'import_id')->nullable()->constrained('project_imports')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
             // Who deleted it, for the page that offers to restore it. config/projects.php sets how long it is kept.

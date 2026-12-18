@@ -7,10 +7,13 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Project;
 use App\Models\Activity;
+use App\Support\Mentions;
+use App\Models\ProjectFile;
 use App\Enums\ProjectStatus;
 use App\Support\ProjectData;
 use App\Support\ProjectList;
 use Illuminate\Http\Request;
+use App\Support\ActivityList;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -86,6 +89,14 @@ class ProjectController extends Controller
         return $this->page($request, $project, 'activity');
     }
 
+    /**
+     * The Files tab. Its media library asks FileController for the files themselves.
+     */
+    public function files(Request $request, Project $project): Response
+    {
+        return $this->page($request, $project, 'files');
+    }
+
     public function edit(Request $request, Project $project): Response
     {
         $data = new ProjectData($this->user($request));
@@ -155,8 +166,10 @@ class ProjectController extends Controller
         $project = $this->load($project);
         $total = $project->activities()->count();
 
-        $history = $project->activities()->with(['project', 'user'])->latest('created_at')->latest('id');
-        $items = $tab === 'activity' ? $history->paginate(25)->withQueryString() : null;
+        $history = $project->activities()->with(['project', 'user', 'comment.mentioned', 'files.project'])->latest('created_at')->latest('id');
+        $list = new ActivityList($this->user($request), $project);
+        // The Activity tab pages through its history by kind and order. The Overview shows the latest four.
+        $items = $tab === 'activity' ? $list->page($request) : null;
 
         return Inertia::render('projects/Show', [
             'tab'        => $tab,
@@ -168,10 +181,28 @@ class ProjectController extends Controller
                     fn (Activity $activity): array => $data->activity($activity, named: false),
                     $items ? $items->items() : $history->limit(4)->get()->all(),
                 ),
-                'meta' => $items ? ['current_page' => $items->currentPage(), 'last_page' => $items->lastPage(), 'per_page' => $items->perPage(), 'total' => $items->total()] : null,
+                'meta' => $items ? ['shown' => $items->perPage(), 'total' => $items->total()] : null,
             ],
+            // The Activity tab's segments, its sort, and the cards beside it.
+            'history' => $tab === 'activity' ? [
+                'type'   => in_array($request->string('type')->toString(), array_keys(ActivityList::TYPES), true) ? $request->string('type')->toString() : 'all',
+                'sort'   => $request->string('sort')->toString() === 'oldest' ? 'oldest' : 'newest',
+                'counts' => $list->counts(),
+                'week'   => $list->week(),
+                'people' => $list->people(),
+            ] : null,
             'lastUpdate' => $data->lastUpdate($project->activities()->with(['project', 'user'])->latest('created_at')->latest('id')->first()),
             'statuses'   => ProjectStatus::options(),
+            'files'      => [
+                'total'  => $project->files()->count(),
+                'size'   => (int) $project->files()->sum('size'),
+                // The latest few, for the Files card on the Overview tab.
+                'recent' => $project->files()->with(['user', 'activity'])->latest()->latest('id')->limit(3)->get()
+                    ->map(fn (ProjectFile $file): array => $data->file($file->setRelation('project', $project)))->all(),
+                'maxMb' => (int) config('projects.files.max_mb'),
+            ],
+            // Who the comment box lists after @.
+            'mentionable' => Mentions::forBox($project),
         ]);
     }
 

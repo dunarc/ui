@@ -4,6 +4,8 @@ use App\Models\User;
 use App\Models\Project;
 use App\Models\Activity;
 use App\Models\Milestone;
+use App\Models\ProjectFile;
+use App\Enums\ActivityEvent;
 use Database\Seeders\DemoSeeder;
 use App\Http\Controllers\DemoDataController;
 
@@ -15,6 +17,22 @@ test('the demo command fills the sample account', function () {
     expect(Project::query()->visibleTo($amara)->where('is_demo', true)->count())->toBe(count(DemoSeeder::PROJECTS))
         ->and(Milestone::query()->count())->toBeGreaterThan(100)
         ->and(Activity::query()->count())->toBeGreaterThan(100);
+});
+
+test('some sample projects have files, a few of them shared in comments, and each one opens', function () {
+    $this->artisan('app:demo:load')->assertSuccessful();
+
+    $files = ProjectFile::query()->with(['activity', 'project'])->get();
+    $amara = User::query()->where('email', DemoSeeder::ACCOUNT['email'])->sole();
+
+    expect($files)->toHaveCount(count(array_merge(...array_values(DemoSeeder::FILES))))
+        ->and($files->filter(fn (ProjectFile $file) => $file->activity?->event === ActivityEvent::Commented))->toHaveCount(3)
+        ->and($files->every(fn (ProjectFile $file) => ProjectFile::disk()->exists($file->path)))->toBeTrue();
+
+    $pdf = $files->firstWhere('name', 'brand-guide-v3.pdf');
+    expect(ProjectFile::disk()->get($pdf->path))->toStartWith('%PDF-1.4');
+
+    $this->actingAs($amara)->get(route('projects.files.show', [$pdf->project, $pdf]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
 });
 
 test('the demo command can fill an account by its email', function () {
@@ -62,6 +80,8 @@ test('clearing removes the demo projects and keeps the ones people made', functi
 
     expect(Project::query()->pluck('id')->all())->toBe([$own->id])
         ->and(Milestone::query()->count())->toBe(0)
+        ->and(ProjectFile::query()->count())->toBe(0)
+        ->and(ProjectFile::disk()->allFiles())->toBe([])
         ->and(Activity::query()->count())->toBe(0);
 });
 

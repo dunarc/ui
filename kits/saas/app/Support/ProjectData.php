@@ -6,9 +6,12 @@ use App\Models\User;
 use App\Models\Project;
 use App\Models\Activity;
 use App\Models\Milestone;
+use App\Models\ProjectFile;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use App\Enums\ActivityEvent;
 use App\Enums\ProjectStatus;
+use Illuminate\Support\Number;
 
 /**
  * Shapes projects for the pages: only the fields a page shows, with dates written in the person's own time zone.
@@ -91,18 +94,80 @@ final class ProjectData
     }
 
     /**
-     * An item for XActivityFeed. On the project's own page, `named` is false.
+     * An item for XActivityFeed. On the project's own page, `named` is false. Load the activity with its project,
+     * user, comment and files.
      *
-     * @return array{id: int|string, actor: array{name: string, src?: string|null}, action: string, at: string}
+     * @return array<string, mixed>
      */
     public function activity(Activity $activity, bool $named = true): array
     {
+        $comment = $activity->comment;
+        // A comment by someone else that mentions the person reading stands out.
+        $mentionsYou = $comment !== null
+            && $comment->user_id !== $this->user->id
+            && $comment->relationLoaded('mentioned')
+            && $comment->mentioned->contains($this->user);
+
         return [
-            'id'     => $activity->id,
-            'actor'  => $activity->user ? ['name' => $activity->user->name, 'src' => $activity->user->avatar_url] : ['name' => 'Someone'],
-            'action' => $activity->sentence($named),
-            'at'     => $activity->created_at->toIso8601String(),
+            'id'        => $activity->id,
+            'actor'     => $activity->user ? ['name' => $activity->user->name, 'src' => $activity->user->avatar_url] : ['name' => 'Someone'],
+            'action'    => $mentionsYou ? ($named ? "mentioned you in **{$activity->project->name}**" : 'mentioned you') : $activity->sentence($named),
+            // Without the project's name, for the compact list on phones that names the project below.
+            'short'     => $mentionsYou ? 'mentioned you' : $activity->sentence(false),
+            'at'        => $activity->created_at->toIso8601String(),
+            'you'       => $activity->user_id !== null && $activity->user_id === $this->user->id,
+            'badge'     => $mentionsYou ? 'Mentions you' : null,
+            'highlight' => $mentionsYou,
+            'project'   => ['key' => $activity->project->key, 'name' => $activity->project->name, 'colour' => $activity->project->colour],
+            'files'     => $activity->files->map(fn (ProjectFile $file): array => [
+                'name' => $file->name,
+                'href' => $this->fileUrl($file),
+                'size' => Number::fileSize($file->size, 1),
+            ])->all(),
+            ...($comment ? [
+                'comment'   => $comment->body,
+                'edited'    => $comment->edited_at !== null,
+                'commentId' => $comment->id,
+                // The person who wrote it can edit and delete it.
+                'mine' => $comment->user_id !== null && $comment->user_id === $this->user->id,
+            ] : []),
         ];
+    }
+
+    /**
+     * A file for the media library. Load it with its project, user and activity.
+     *
+     * @return array<string, mixed>
+     */
+    public function file(ProjectFile $file): array
+    {
+        return [
+            'id'          => $file->id,
+            'name'        => $file->name,
+            'url'         => $this->fileUrl($file),
+            'mime'        => $file->mime,
+            'kind'        => $file->kind,
+            'size'        => $file->size,
+            'width'       => $file->width,
+            'height'      => $file->height,
+            'alt'         => $file->alt,
+            'title'       => $file->title,
+            'caption'     => $file->caption,
+            'description' => $file->description,
+            'createdAt'   => $file->created_at?->setTimezone($this->today->getTimezone())->toIso8601String(),
+            'uploadedBy'  => $file->user ? ['name' => $file->user->name, 'avatar' => $file->user->avatar_url] : null,
+            'edited'      => $file->original_path !== null,
+            'badge'       => $file->activity?->event === ActivityEvent::Commented ? 'In a comment' : null,
+        ];
+    }
+
+    /**
+     * Where a file opens. The time it last changed keeps browsers from showing an old copy after an edit. Load the
+     * file with its project.
+     */
+    public function fileUrl(ProjectFile $file): string
+    {
+        return route('projects.files.show', [$file->project, $file, 'v' => $file->updated_at?->getTimestamp()]);
     }
 
     /**

@@ -71,6 +71,56 @@ class DemoSeeder extends Seeder
     ];
 
     /**
+     * Notes the account left on some of the sample projects: hours ago, and what they wrote.
+     *
+     * @var array<string, list<array{int, string}>>
+     */
+    public const array COMMENTS = [
+        'Brand refresh' => [
+            [50, 'The new green fails contrast on white at small sizes. Nudging it darker in the palette before the guide goes out.'],
+            [3, 'The 16 px favicon loses the crossbar. Trying a heavier H tomorrow morning.'],
+        ],
+        'Mobile app v2' => [
+            [26, 'Two of the five testers got stuck on the second onboarding screen. Moving the date back a week to fix it before the beta.'],
+        ],
+        'Lagos launch' => [
+            [30, 'Venue confirmed for the 14th. Deposit paid, receipt is with finance.'],
+            [6, 'Press list is at 42 names. Partner emails go out on Monday.'],
+        ],
+        'API rate limits' => [
+            [18, 'Load test at twice the busiest hour held up. The flag stays off until the docs are written.'],
+        ],
+        'Q1 hiring plan' => [
+            [40, 'Budget allows two roles, not three. Asking the founders which one waits.'],
+        ],
+    ];
+
+    /**
+     * Files on some sample projects: hours ago, the name, and whether it was shared in the comment from that hour.
+     * Their contents are made when the demo loads, in LoadDemoData.
+     *
+     * @var array<string, list<array{int, string, bool}>>
+     */
+    public const array FILES = [
+        'Brand refresh' => [
+            [70, 'brand-guide-v3.pdf', false],
+            [50, 'palette.csv', true],
+            [2, 'logo-final.svg', false],
+            [2, 'logo-mark.svg', false],
+        ],
+        'Mobile app v2' => [
+            [26, 'onboarding-test-notes.pdf', true],
+        ],
+        'Lagos launch' => [
+            [30, 'venue-deposit-receipt.pdf', true],
+            [8, 'press-list.csv', false],
+        ],
+        'Q1 hiring plan' => [
+            [44, 'hiring-budget.csv', false],
+        ],
+    ];
+
+    /**
      * What each kind of project is for, in Markdown, as the edit page saves it.
      *
      * @var array<string, string>

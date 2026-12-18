@@ -8,6 +8,7 @@ namespace App\Enums;
 enum ActivityEvent: string
 {
     case Created = 'created';
+    case Imported = 'imported';
     case StatusChanged = 'status_changed';
     case MilestoneCompleted = 'milestone_completed';
     case Completed = 'completed';
@@ -16,4 +17,6 @@ enum ActivityEvent: string
     case Archived = 'archived';
     case Unarchived = 'unarchived';
     case Restored = 'restored';
+    case Commented = 'commented';
+    case FilesAdded = 'files_added';
 }

@@ -1,7 +1,10 @@
 import type { XActivity } from '@/components/x/activity-feed';
+import type { XMentionPerson } from '@/components/x/comment-box';
+import type { XMediaFile } from '@/components/x/media-library';
 import type { XStatus } from '@/components/x/status-badge';
 import type { XTableMeta } from '@/components/x/table';
 import type { Id } from '@/types';
+import type { ActivityMeta, ProjectHistory } from '@/types/activity';
 
 /** planned, on_track, at_risk or done: what ProjectStatus saves. */
 export type ProjectStage = 'planned' | 'on_track' | 'at_risk' | 'done';
@@ -104,14 +107,42 @@ export type ProjectsIndexProps = {
     keepDays: number;
 };
 
+/** A line of a project's history. A comment carries its own id, and `mine` when the person reading wrote it. */
+export type ProjectActivity = XActivity & {
+    commentId?: Id;
+    mine?: boolean;
+    /** The sentence without the project's name, for the compact list on phones. */
+    short?: string;
+    /** The project, for links from the Activity page. */
+    project?: { key: string; name: string; colour?: string };
+};
+
 export type ProjectShowProps = {
-    tab: 'overview' | 'activity';
+    tab: 'overview' | 'activity' | 'files';
     project: ProjectDetail;
     milestones: Milestone[];
-    activity: { total: number; items: XActivity[]; meta: XTableMeta | null };
+    activity: {
+        total: number;
+        items: ProjectActivity[];
+        /** On the Activity tab: how many lines show, and how many there are. */
+        meta: ActivityMeta | null;
+    };
+    /** On the Activity tab: the segment, the order and the side cards. */
+    history: ProjectHistory | null;
     /** The last thing that happened, for the summary strip. */
     lastUpdate: { text: string; who: string; at: string } | null;
     statuses: StatusOption[];
+    /** Who the comment box lists after @. */
+    mentionable: XMentionPerson[];
+    files: {
+        total: number;
+        /** Every file's size, in bytes. */
+        size: number;
+        /** The latest few, for the Files card. */
+        recent: XMediaFile[];
+        /** The largest upload, in megabytes. */
+        maxMb: number;
+    };
 };
 
 export type ProjectEditProps = {

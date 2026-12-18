@@ -28,6 +28,7 @@
         "dot-grid",
         "dropdown-menu",
         "empty-state",
+        "file-picker",
         "filter-chips",
         "flicker-grid",
         "form",
@@ -38,6 +39,7 @@
         "kpi-tile",
         "line-grid",
         "link",
+        "media-library",
         "notifications",
         "otp-input",
         "password",
@@ -61,7 +63,8 @@
         "tabs",
         "textarea",
         "theme-toggle",
-        "toast"
+        "toast",
+        "wizard"
     ],
     "exclude": [
         "**/.DS_Store",

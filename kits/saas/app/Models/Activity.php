@@ -6,6 +6,7 @@ use App\Enums\ActivityEvent;
 use App\Enums\ProjectStatus;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $project_id
  * @property int|null $user_id
+ * @property int|null $comment_id
  * @property ActivityEvent $event
  * @property array<string, string>|null $properties
  * @property Carbon $created_at
@@ -45,6 +47,26 @@ class Activity extends Model
     }
 
     /**
+     * The comment, for a "commented" line.
+     *
+     * @return BelongsTo<Comment, $this>
+     */
+    public function comment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class);
+    }
+
+    /**
+     * Files added at once, or shared in a comment.
+     *
+     * @return HasMany<ProjectFile, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(ProjectFile::class)->oldest('id');
+    }
+
+    /**
      * What happened, after the person's name, with names in **bold** for XActivityFeed. On the project's own
      * page the project is "the project", since its name is in the heading.
      */
@@ -52,9 +74,12 @@ class Activity extends Model
     {
         $project = $named ? '**'.$this->project->name.'**' : 'the project';
         $milestone = '**'.($this->properties['milestone'] ?? 'a milestone').'**';
+        $files = $this->event === ActivityEvent::FilesAdded ? $this->files->count() : 0;
+        $added = $files === 1 ? 'added a file' : "added {$files} files";
 
         return match ($this->event) {
             ActivityEvent::Created            => "created {$project}",
+            ActivityEvent::Imported           => "imported {$project} from a CSV file",
             ActivityEvent::Completed          => "completed {$project}",
             ActivityEvent::MilestoneCompleted => $named ? "finished {$milestone} in {$project}" : "finished {$milestone}",
             ActivityEvent::MilestoneAdded     => $named ? "added {$milestone} to {$project}" : "added the milestone {$milestone}",
@@ -65,6 +90,8 @@ class Activity extends Model
             ActivityEvent::Archived   => "archived {$project}",
             ActivityEvent::Unarchived => "brought {$project} back from the archive",
             ActivityEvent::Restored   => "restored {$project}",
+            ActivityEvent::Commented  => $named ? "commented on {$project}" : 'commented',
+            ActivityEvent::FilesAdded => $named ? "{$added} to {$project}" : $added,
         };
     }
 
