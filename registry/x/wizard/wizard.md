@@ -300,6 +300,31 @@ function submit() {
 }
 ```
 
+## Steps on separate pages
+
+When each step is its own page, such as an import that saves between steps, XWizardSteps shows the steps by themselves in one line. Give it the steps and the current one: the steps before it get a check. Set `complete` on the last page once it has finished, so every step is checked.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { XWizardSteps } from '@/components/x/wizard';
+
+const steps = [
+    { value: 'upload', title: 'Upload' },
+    { value: 'match', title: 'Match columns' },
+    { value: 'preview', title: 'Preview' },
+    { value: 'done', title: 'Done' },
+];
+const current = ref('preview');
+</script>
+
+<template>
+    <XWizardSteps :steps="steps" :current="current" clickable @select="current = $event.value" />
+</template>
+```
+
+With `clickable`, done steps are buttons that send `select`, so people can go back to them. In an Inertia app, visit that step's page there.
+
 ## Props
 
 | Prop | Purpose | Default |
@@ -316,9 +341,18 @@ function submit() {
 | `@submit` | The last step passed `before-next` | |
 | `@skip` | Receives the step that was skipped | |
 
+XWizardSteps takes these:
+
+| Prop | Purpose | Default |
+| --- | --- | --- |
+| `steps` | `{ value, title, invalid? }[]` | |
+| `current` | The current step's value. Steps before it are done | |
+| `complete` | Checks every step, such as once the last page has finished | `false` |
+| `clickable` | Done steps are buttons that send `@select` with the step | `false` |
+
 ## Accessibility
 
-The steps are a list named "Steps", and the current one is marked as the current step. Finished steps are buttons, and their check is read as "done". A step marked `invalid` says "Has a problem" in words as well as in red. When the step changes, focus moves to its title, so keyboard and screen reader users start reading at the top of the new step. On phones the progress bar is named "Steps" and says how far along it is.
+The steps are a list named "Steps", and the current one is marked as the current step, in XWizard and in XWizardSteps. Finished steps are buttons, and their check is read as "done". A step marked `invalid` says "Has a problem" in words as well as in red. When the step changes, focus moves to its title, so keyboard and screen reader users start reading at the top of the new step. On phones the progress bar is named "Steps" and says how far along it is.
 
 ## Motion
 

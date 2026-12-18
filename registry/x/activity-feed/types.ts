@@ -29,4 +29,12 @@ export type XActivity = {
     icon?: Component;
     /** The colour of the icon. */
     tone?: XTone;
+    /** The person reading did it: "(you)" follows their name. */
+    you?: boolean;
+    /** A short label after the sentence, such as "Mentions you". */
+    badge?: string;
+    /** Tints the line, such as for a mention of the person reading. */
+    highlight?: boolean;
+    /** Where it happened, such as a project, shown before the time in the compact variant. */
+    context?: { label: string; href?: string; color?: string };
 };

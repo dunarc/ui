@@ -9,7 +9,15 @@ type Position = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 't
 /** Default props for every use of a component. A prop on the component itself still wins. */
 export type XComponentDefaults = {
     accordion?: { variant?: 'lines' | 'boxes' };
-    activityFeed?: { emptyText?: string };
+    activityFeed?: {
+        emptyText?: string;
+        /** A heading for each day, such as Today or Dec 5. */
+        groupByDay?: boolean;
+        /** Follows the name of the person reading. */
+        youText?: string;
+        /** `timeline` joins the pictures with a line. `compact` suits phones: no line, and the context beside the time. */
+        variant?: 'timeline' | 'compact';
+    };
     avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; shape?: 'circle' | 'square' };
     avatarField?: {
         variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
@@ -49,7 +57,13 @@ export type XComponentDefaults = {
         iconVariant?: 'box' | 'frame' | 'soft' | 'gradient' | 'solid' | 'ring';
         pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
     };
-    filePicker?: { title?: string; /** Largest file, in megabytes. */ maxSize?: number };
+    filePicker?: {
+        title?: string;
+        /** Largest file, in megabytes. */
+        maxSize?: number;
+        /** `large` is a bigger drop zone with a line to choose a file, for a page that is about one file, such as an import. */
+        variant?: 'default' | 'large';
+    };
     filterChips?: { addText?: string; clearText?: string; /** A filter's menu gets a search box from this many options. */ searchFrom?: number };
     flickerGrid?: {
         /** The width and height of each square, in pixels. */
@@ -103,6 +117,13 @@ export type XComponentDefaults = {
         fade?: XBackgroundFade;
     };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
+    kpiTile?: {
+        /** `default`, `hero` with the brand colour, or `inset` inside a card. */
+        variant?: 'default' | 'hero' | 'inset';
+        /** The number above the label. */
+        valueFirst?: boolean;
+        empty?: string;
+    };
     kanban?: {
         /** The narrowest a column gets, in pixels. */
         columnWidth?: number;
@@ -135,6 +156,8 @@ export type XComponentDefaults = {
         ratios?: string[];
         /** Grid columns on the library page: one number, or one from each screen size up, such as { base: 2, md: 4, xl: 8 }. */
         columns?: number | { base?: number; sm?: number; md?: number; lg?: number; xl?: number };
+        /** `page` has its own title above the grid. `panel` sits in one card with a sort menu and a footer. */
+        variant?: 'page' | 'panel';
     };
     money?: { /** Shown when there is no amount. */ empty?: string };
     navMenu?: {
@@ -314,6 +337,7 @@ export type XComponentDefaults = {
         /** Blurs the dimmed page as well. true blurs by 8 pixels, or give the pixels. */
         blur?: boolean | number;
     };
+    wizard?: { /** In XWizardSteps, done steps are buttons that go back to them. */ clickable?: boolean };
 };
 
 /** The icons inside the components. Each name, such as close or success, is one meaning; lib/icons.ts lists them all. */

@@ -16,6 +16,7 @@ import { XProgress } from '@/components/x/progress';
 | --- | --- |
 | `value`, `max` | Default `max` is 100 |
 | `tone` | `primary`, `success` or `danger` |
+| `color` | Any CSS colour in place of the tone, such as a project's own |
 | `size` | `sm` or `md` |
 | `variant` | `bar`, or `ring` for a circle beside a figure |
 | `active` | A moving shine while work is running |
@@ -40,6 +41,34 @@ import { XProgress } from '@/components/x/progress';
             <span class="font-mono text-xl font-medium">72%</span>
         </span>
     </div>
+</template>
+```
+
+## Own colours
+
+Give `color` any CSS colour to fill the bar with it in place of a tone, such as each project's own colour in a list of the busiest:
+
+```vue
+<script setup lang="ts">
+import { XProgress } from '@/components/x/progress';
+
+const projects = [
+    { name: 'Brand refresh', count: 18, color: '#257de0' },
+    { name: 'Mobile app v2', count: 13, color: '#00a888' },
+    { name: 'Lagos launch', count: 7, color: '#e0662b' },
+];
+</script>
+
+<template>
+    <ul class="flex w-full max-w-xs flex-col gap-3.5">
+        <li v-for="project in projects" :key="project.name" class="flex flex-col gap-1.5">
+            <span class="flex items-center gap-2 text-sm">
+                <span class="flex-1">{{ project.name }}</span>
+                <span class="font-mono text-xs text-muted-foreground">{{ project.count }}</span>
+            </span>
+            <XProgress :value="project.count" :max="18" :color="project.color" size="sm" :label="`${project.name}, ${project.count} lines`" />
+        </li>
+    </ul>
 </template>
 ```
 

@@ -42,6 +42,8 @@ export type XMediaFile = {
     usages?: XMediaUsage[];
     /** Set once the picture has been edited. Turns on "Restore original". */
     edited?: boolean;
+    /** A short label on the tile and beside the name in the list, such as "In a comment". */
+    badge?: string;
 };
 
 /** The words a person can change in the details dialog. */

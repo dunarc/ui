@@ -205,6 +205,7 @@ const statusText = (upload: XMediaUpload) =>
                             <XIcon name="video" class="size-3 fill-current" />{{ file.duration !== undefined ? formatDuration(file.duration) : '' }}
                         </span>
                         <span v-if="isOff(file)" class="absolute inset-x-2 top-2 rounded bg-card/90 px-1.5 py-0.5 text-center text-xs font-medium">{{ labels.alreadyAdded }}</span>
+                        <span v-else-if="file.badge && !selecting" class="absolute top-2 right-2 max-w-[calc(100%-1rem)] truncate rounded-md border border-border bg-card px-2 py-0.5 text-xs text-muted-foreground">{{ file.badge }}</span>
                         <span
                             v-else-if="selecting"
                             :class="
@@ -294,6 +295,7 @@ const statusText = (upload: XMediaUpload) =>
                             >
                                 <span class="size-10 shrink-0"><XMediaThumb compact :file="file" /></span>
                                 <span class="truncate font-medium" :title="file.name">{{ file.name }}</span>
+                                <span v-if="file.badge" class="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">{{ file.badge }}</span>
                             </button>
                         </td>
                         <td class="px-3 py-2 whitespace-nowrap text-muted-foreground">{{ typeLabel(file, labels.kinds) }}</td>

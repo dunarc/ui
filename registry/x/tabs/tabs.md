@@ -50,7 +50,7 @@ const items = [
 
 ## Icons and counts
 
-An `icon` goes before the label and a `count` after it. Screen readers hear the count with the label, such as "Invoices 12".
+An `icon` goes before the label and a `count` after it. Screen readers hear the count with the label, such as "Invoices 12". Give a `countTone` to fill the count with a colour when it asks for attention, such as unread mentions.
 
 ```vue
 <script setup lang="ts">
@@ -62,7 +62,7 @@ const tab = ref('details');
 const items = [
     { value: 'details', label: 'Details', icon: User },
     { value: 'invoices', label: 'Invoices', icon: Receipt, count: 12 },
-    { value: 'notes', label: 'Notes', icon: StickyNote, count: 3 },
+    { value: 'notes', label: 'Notes', icon: StickyNote, count: 3, countTone: 'primary' as const },
 ];
 </script>
 
@@ -288,7 +288,7 @@ watch(tab, (value) => router.replace({ url: `${window.location.pathname}?tab=${v
 
 | Prop | Purpose | Default |
 | --- | --- | --- |
-| `items` | `{ value, label, icon?, count?, disabled?, hint? }[]`. Each gets a slot named after its value | |
+| `items` | `{ value, label, icon?, count?, countTone?, disabled?, hint? }[]`. Each gets a slot named after its value | |
 | `v-model` | The chosen tab's value | The first tab |
 | `label` | Required. Names the row for screen readers | |
 | `variant` | `pill`, `underline` or `ghost` | `pill` |

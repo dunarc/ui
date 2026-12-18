@@ -232,6 +232,30 @@ describe('XActivityFeed', () => {
         expect(activityTime('2025-12-05T09:00', now)).toBe('5 Dec 2025');
     });
 
+    it('groups items by day, with the time of day under earlier days, and marks the reader, badges and highlights', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 16, 15, 0));
+        const items: XActivity[] = [
+            { id: 4, actor: { name: 'Tunde Bakare' }, action: 'mentioned you in **Mobile app v2**', badge: 'Mentions you', highlight: true, comment: 'Can you sign off?', at: minutes(8) },
+            { id: 3, actor: { name: 'Amara Okafor' }, you: true, action: 'finished **Beta**', at: minutes(12) },
+            { id: 2, actor: { name: 'Ifeoma Obi' }, action: 'created **Lagos launch**', at: new Date(2026, 11, 15, 17, 20).toISOString() },
+            { id: 1, actor: { name: 'Kofi Mensah' }, action: 'added a file', at: new Date(2026, 11, 5, 9, 0).toISOString() },
+        ];
+        const wrapper = mount(XActivityFeed, { props: { items, groupByDay: true } });
+        wrappers.push(wrapper);
+
+        const rows = wrapper.findAll('ol > li');
+        const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(2026, 11, 5));
+        expect(rows.map((row) => (row.find('p').exists() ? row.get('p').text().split(' ')[0] : row.text()))).toEqual(['Today', 'Tunde', 'Amara', 'Yesterday', 'Ifeoma', day, 'Kofi']);
+        expect(rows[1]!.classes()).toContain('bg-primary/8');
+        expect(rows[1]!.get('p').text()).toBe('Tunde Bakare mentioned you in Mobile app v2 Mentions you 8 min ago');
+        expect(rows[2]!.get('p').text()).toBe('Amara Okafor (you) finished Beta 12 min ago');
+        expect(rows[4]!.get('p').text()).toBe('Ifeoma Obi created Lagos launch 5:20 PM');
+        // The line between pictures stops at the end of each day.
+        expect(rows.map((row) => row.find('.w-px').exists())).toEqual([false, true, false, false, false, false, false]);
+        vi.useRealTimers();
+    });
+
     it('shows people, bold parts, comments with mentions, files and things the app did', () => {
         // An afternoon, so "90 minutes ago" is still today whenever the tests run.
         vi.useFakeTimers({ toFake: ['Date'] });
@@ -257,6 +281,47 @@ describe('XActivityFeed', () => {
         expect(rows[2]!.find('svg').exists()).toBe(true);
         // Buttons show under comments only.
         expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['Delete']);
+    });
+
+    it('shows the context, the first file and a count of the rest in the compact variant', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 16, 15, 0));
+        const files = ['logo-final.svg', 'logo-mono.svg', 'favicon-32.png'].map((name) => ({ name, href: `/files/${name}` }));
+        const items: XActivity[] = [
+            { id: 2, actor: { name: 'Kofi Mensah' }, action: 'added 3 files', files, context: { label: 'Brand refresh', href: '/projects/HAL-1', color: '#257de0' }, at: minutes(12) },
+            { id: 1, actor: { name: 'Tunde Bakare' }, action: 'mentioned you', badge: 'Mentions you', comment: 'Can you sign off?', context: { label: 'Mobile app v2' }, at: minutes(20) },
+        ];
+        const wrapper = mount(XActivityFeed, { props: { items, variant: 'compact' } });
+        wrappers.push(wrapper);
+
+        const rows = wrapper.findAll('ol > li');
+        const [sentence, chip, meta] = rows[0]!.findAll('p');
+        expect(sentence!.text()).toBe('Kofi Mensah added 3 files');
+        expect(chip!.text()).toBe('SVGlogo-final.svg+2 more');
+        expect(meta!.text()).toBe('Brand refresh·12 min ago');
+        expect(meta!.get('a').attributes('href')).toBe('/projects/HAL-1');
+        expect(rows[1]!.findAll('p').at(-1)!.text()).toBe('Mobile app v2·Mentions you·20 min ago');
+        // No line joins the pictures.
+        expect(wrapper.find('.w-px').exists()).toBe(false);
+    });
+
+    it('puts the comment slot in place of one bubble and keeps the others', () => {
+        const items: XActivity[] = [
+            { id: 2, actor: { name: 'Ada Okafor' }, comment: 'Being edited', at: minutes(5) },
+            { id: 1, actor: { name: 'Zainab Musa' }, comment: 'Ask @[Kelechi Obi](2).', at: minutes(9) },
+        ];
+        const wrapper = mount(XActivityFeed, {
+            props: { items },
+            slots: { comment: ({ item }: { item: XActivity }) => (item.id === 2 ? h('textarea', { class: 'editor' }, item.comment ?? '') : null) },
+        });
+        wrappers.push(wrapper);
+
+        const rows = wrapper.findAll('ol > li');
+        expect(rows[0]!.find('.editor').exists()).toBe(true);
+        expect(rows[0]!.find('.rounded-xl.bg-muted').exists()).toBe(false);
+        expect(rows[1]!.find('.rounded-xl.bg-muted').exists()).toBe(true);
+        expect(rows[1]!.find('.editor').exists()).toBe(false);
+        expect(rows[1]!.get('.x-mention').text()).toBe('@Kelechi Obi');
     });
 
     it('says when there is nothing yet', () => {

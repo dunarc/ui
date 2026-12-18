@@ -48,7 +48,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | Component | Settings |
 | --- | --- |
 | `accordion` | `variant` |
-| `activityFeed` | `emptyText` |
+| `activityFeed` | `emptyText`, `groupByDay`, `youText`, and `variant`, which is `timeline` or `compact` |
 | `avatar` | `size`, `shape` |
 | `avatarField` | `variant`, `cropStyle`, `maxSize`, `minPixels` |
 | `badge` | `variant` |
@@ -65,7 +65,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
 | `emptyState` | `iconVariant`, `pattern` |
-| `filePicker` | `title`, `maxSize` |
+| `filePicker` | `title`, `maxSize`, and `variant`, which is `default` or `large` |
 | `filterChips` | `addText`, `clearText`, `searchFrom` |
 | `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade` |
 | `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade` |
@@ -74,10 +74,11 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade` |
 | `imageMarkup` | `size` |
 | `kanban` | `columnWidth`, `counts`, `addable` |
+| `kpiTile` | `variant`, `valueFirst`, `empty` |
 | `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
-| `mediaLibrary` | `perPage`, `maxSize`, `ratios`, also for the chooser, and `columns` for the page's grid |
+| `mediaLibrary` | `perPage`, `maxSize`, `ratios`, also for the chooser, `columns` for the page's grid, and `variant` |
 | `money` | `empty` |
 | `notifications` | `sound`, the starting sound until someone picks their own. `position` and `alert`, where live alerts appear and how they look. `list`, the look of the list. `icon` and `mutedIcon`, the bell's icons |
 | `password` | `requirements`, which is `list`, `popover` or `none` |
@@ -102,6 +103,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `toast` | `position`, `expand`, `visibleToasts`, `duration`, `closeButton` |
 | `tooltip` | `side`, `delay` |
 | `tour` | `spotlight`, which is `dim` or `none`. `progress`, which is `text`, `dots` or `bar`. `width` and `centerWidth`, the card beside an element and in the middle. `blur`, `true` or pixels |
+| `wizard` | `clickable`, so done steps in XWizardSteps go back to them |
 
 ## App, region and backdrop
 

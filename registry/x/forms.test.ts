@@ -208,6 +208,26 @@ describe('XSelectButton', () => {
         await yes!.trigger('click');
         expect(value.value).toBe(true);
     });
+
+    it('shows a count after the label', () => {
+        const { wrapper } = field<string>(XSelectButton, 'all', {
+            'aria-label': 'Show',
+            options: [{ value: 'all', label: 'All', count: 18 }, { value: 'files', label: 'Files', count: 0 }, { value: 'mine', label: 'Mine' }],
+        });
+
+        expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['All18', 'Files0', 'Mine']);
+    });
+});
+
+describe('XProgress', () => {
+    it('fills the bar with its own colour in place of the tone', () => {
+        const wrapper = mount(XProgress, { props: { value: 13, max: 18, color: '#00a888', label: 'Mobile app v2' } });
+        const bar = wrapper.get('.x-progress > *');
+
+        expect(bar.attributes('style')).toContain('background: rgb(0, 168, 136)');
+        expect(bar.classes()).not.toContain('bg-primary');
+        wrapper.unmount();
+    });
 });
 
 describe('countries', () => {
@@ -559,6 +579,30 @@ describe('XDatePicker', () => {
 });
 
 describe('XFilePicker', () => {
+    it('draws a large drop zone, and rows for files already read with their own line, a status and Remove', async () => {
+        const onRemoveExisting = vi.fn();
+        const file = { id: 7, name: 'projects.csv', meta: '9 KB · 48 rows · 7 columns', status: 'Read', removable: true };
+        const { wrapper } = field<File[]>(XFilePicker, [], {
+            label: 'CSV file', variant: 'large', title: 'Drop your CSV file here', description: 'Up to 5 MB.', existing: [file], onRemoveExisting,
+        });
+
+        expect(wrapper.get('label.x-file-picker').text()).toContain('or choose a file from your computer');
+        expect(wrapper.get('label.x-file-picker span.font-medium.text-primary-ink').text()).toBe('choose a file');
+        const row = wrapper.get('li');
+        expect(row.text()).toContain('9 KB · 48 rows · 7 columns');
+        expect(row.text()).toContain('Read');
+        expect(row.text()).not.toContain('Saved');
+        await wrapper.get('[aria-label="Remove projects.csv"]').trigger('click');
+        expect(onRemoveExisting).toHaveBeenCalledWith(file);
+    });
+
+    it('takes its own text for the button', () => {
+        const { wrapper } = field<File[]>(XFilePicker, [], { label: 'Files', browseText: 'Pick files' });
+
+        expect(wrapper.get('label.x-file-picker').text()).toContain('Pick files');
+        expect(wrapper.find('li [aria-label^="Remove"]').exists()).toBe(false);
+    });
+
     it('refuses dropped files of the wrong type or size', async () => {
         const onReject = vi.fn();
         const { value, wrapper } = field<File[]>(XFilePicker, [], { label: 'Files', accept: '.pdf', maxSize: 1, onReject });

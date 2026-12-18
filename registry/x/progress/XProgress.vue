@@ -11,6 +11,8 @@ const props = withDefaults(
         value: number;
         max?: number;
         tone?: 'primary' | 'success' | 'danger';
+        /** Any CSS colour in place of the tone, such as a project's own colour. */
+        color?: string;
         size?: 'sm' | 'md';
         /** A bar, or a ring such as beside a figure. */
         variant?: 'bar' | 'ring';
@@ -50,7 +52,8 @@ const circumference = 2 * Math.PI * 20;
                 stroke-width="5"
                 stroke-linecap="round"
                 :stroke-dasharray="`${(clamped / max) * circumference} ${circumference}`"
-                :class="cn('transition-[stroke-dasharray] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', ringToneClass[tone])"
+                :class="cn('transition-[stroke-dasharray] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', !color && ringToneClass[tone])"
+                :style="color ? { color } : undefined"
             />
         </svg>
         <span v-if="$slots.default" class="absolute inset-0 grid place-items-center text-xs font-medium tabular-nums"><slot /></span>
@@ -63,8 +66,8 @@ const circumference = 2 * Math.PI * 20;
         :class="cn('x-progress w-full overflow-hidden rounded-full bg-muted', size === 'sm' ? 'h-1.5' : 'h-2', props.class)"
     >
         <ProgressIndicator
-            :class="cn('relative block h-full overflow-hidden rounded-full transition-[width] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', toneClass[tone], active && 'x-progress--active')"
-            :style="{ width: `${(clamped / max) * 100}%` }"
+            :class="cn('relative block h-full overflow-hidden rounded-full transition-[width] duration-(--x-motion-duration-slow) ease-motion motion-reduce:transition-none', !color && toneClass[tone], active && 'x-progress--active')"
+            :style="{ width: `${(clamped / max) * 100}%`, background: color }"
         />
     </ProgressRoot>
 </template>

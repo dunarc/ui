@@ -667,11 +667,11 @@
         },
         {
             "name": "media-library",
-            "description": "A media library: the page, a details dialog with picture editing, a chooser and an upload queue.",
+            "description": "A media library: the page or a panel, a details dialog with picture editing, a chooser, a short list of files and an upload queue.",
             "category": "Data display",
-            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
+            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFileList.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
             "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
-            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
+            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "dropdown-menu", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
         },
         {
             "name": "media-picker",
@@ -1135,9 +1135,9 @@
         },
         {
             "name": "wizard",
-            "description": "Long form split into steps.",
+            "description": "Long form split into steps, and the steps by themselves for steps on separate pages.",
             "category": "Navigation",
-            "files": ["wizard/XWizard.vue", "wizard/index.ts", "wizard/types.ts", "wizard/wizard.md"],
+            "files": ["wizard/XWizard.vue", "wizard/XWizardSteps.vue", "wizard/index.ts", "wizard/types.ts", "wizard/wizard.md"],
             "dependencies": {},
             "requires": ["button", "progress"]
         }

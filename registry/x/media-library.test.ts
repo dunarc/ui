@@ -16,6 +16,7 @@ import {
     mediaKind,
     useMediaUploads,
     XMediaChooser,
+    XMediaFileList,
     xMediaLabels,
     XMediaLibrary,
     type XMediaFile,
@@ -223,6 +224,24 @@ describe('XMediaLibrary', () => {
         expect(grid({ columns: { base: 1, xl: 8 } }).classes().join(' ')).toContain('xl:grid-cols-[repeat(var(--x-media-cols-xl),minmax(0,1fr))]');
     });
 
+    it('sits in one card as a panel, with no title, a footer with the size, and badges on files', async () => {
+        const badged = files.map((file) => (file.id === 4 ? { ...file, badge: 'In a comment' } : file));
+        const wrapper = mountPage({ files: badged, variant: 'panel', totalSize: 27_444_000, onUpload: () => {} });
+
+        expect(wrapper.find('h2').exists()).toBe(false);
+        expect(wrapper.classes()).toContain('rounded-card');
+        expect(wrapper.text()).toContain('5 files · 26.2 MB');
+        expect(wrapper.text()).toContain('Drop files anywhere on this page to add them.');
+        expect(wrapper.findAll('[data-media-item]').find((tile) => tile.text().includes('price-list-2027.pdf'))!.text()).toContain('In a comment');
+        expect(wrapper.find('button[aria-label="Sort by: Newest first"]').exists()).toBe(true);
+
+        // The page keeps its title, and has no sort menu or footer.
+        const page = mountPage();
+        expect(page.get('h2').text()).toBe('Media library');
+        expect(page.find('button[aria-label^="Sort by"]').exists()).toBe(false);
+        expect(page.text()).not.toContain('Drop files anywhere');
+    });
+
     it('offers no upload or delete when nothing handles them', () => {
         const wrapper = mountPage();
 
@@ -317,6 +336,34 @@ describe('XMediaLibrary', () => {
 
             expect(violations.map((violation) => violation.id)).toEqual([]);
         }
+    });
+});
+
+describe('XMediaFileList', () => {
+    it('lists files with their type, size, who added them and when, opening each in a new tab', () => {
+        const wrapper = track(mount(XMediaFileList, { props: { files: files.slice(3) } }));
+        const rows = wrapper.findAll('li');
+
+        expect(wrapper.get('ul').attributes('aria-label')).toBe('Files');
+        expect(rows).toHaveLength(2);
+        expect(rows[0]!.text()).toContain('PDF');
+        expect(rows[0]!.text()).toContain('price-list-2027.pdf');
+        expect(rows[0]!.text()).toContain('371 KB · Ada ·');
+        expect(rows[0]!.get('a').attributes()).toMatchObject({ href: '/price-list.pdf', target: '_blank', rel: 'noopener' });
+        expect(rows[1]!.text()).toContain('DOCX');
+    });
+
+    it('sends rows to your own page, and says when there are none', async () => {
+        const open = vi.fn((_file: XMediaFile, event: MouseEvent) => event.preventDefault());
+        const wrapper = track(mount(XMediaFileList, { props: { files: files.slice(0, 1), href: (file: XMediaFile) => `/files/${file.id}`, onOpen: open } }));
+
+        expect(wrapper.get('a').attributes('href')).toBe('/files/1');
+        expect(wrapper.get('a').attributes('target')).toBeUndefined();
+        await wrapper.get('a').trigger('click');
+        expect(open).toHaveBeenCalledWith(files[0], expect.anything());
+
+        const empty = track(mount(XMediaFileList, { props: { files: [], emptyText: 'Nothing shared yet' } }));
+        expect(empty.text()).toBe('Nothing shared yet');
     });
 });
 

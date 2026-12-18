@@ -137,6 +137,49 @@ Turn off `multiple` to accept one file. Picking another one replaces it.
 />
 ```
 
+## A large drop zone
+
+For a page that is about one file, such as an import, `variant="large"` draws a bigger drop zone with a line to choose a file. Once your server has read the file, list it in `existing` with its own line under the name in `meta`, a word such as Read in `status`, and `removable` for a Remove button, which sends `@remove-existing`:
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { XFilePicker, formatFileSize } from '@/components/x/file-picker';
+
+const files = ref<File[]>([]);
+const read = ref<{ id: number; name: string; size: number } | null>(null);
+
+// Here the file is "read" at once. In your app, send it and show what the server found.
+function pick(picked: File[]): void {
+    const file = picked[0];
+    read.value = file ? { id: 1, name: file.name, size: file.size } : null;
+    files.value = [];
+}
+
+const existing = computed(() =>
+    read.value ? [{ ...read.value, meta: `${formatFileSize(read.value.size)} · 48 rows · 7 columns`, status: 'Read', removable: true }] : [],
+);
+</script>
+
+<template>
+    <XFilePicker
+        :model-value="files"
+        variant="large"
+        label="CSV file"
+        title="Drop your CSV file here"
+        description="Up to 5 MB and 1,000 rows. The first row names the columns."
+        accept=".csv"
+        :multiple="false"
+        :existing="existing"
+        class="w-full max-w-xl"
+        @update:model-value="pick"
+        @remove-existing="read = null"
+    />
+</template>
+```
+
+`browse-text` changes the line, and the words between two stars stand out. In the default drop zone it is the button's text.
+
 ## Validation
 
 `accept` and `max-size` catch mistakes early, but anyone can get around them. Check the files on the server too. In Laravel:
@@ -167,8 +210,10 @@ const documentErrors = computed(() =>
 | `multiple` | Allows more than one file | `true` |
 | `progress` | One number for all files, or `{ [filePickerKey(file)]: 0 to 100 }`. A file can also be `processing` | |
 | `failed` | Why an upload failed: `{ [filePickerKey(file)]: 'Reason' }` | |
-| `existing` | Saved files to list: `{ id, name, size?, thumbnail? }[]` | `[]` |
+| `existing` | Saved files to list: `{ id, name, size?, thumbnail?, meta?, status?, removable? }[]` | `[]` |
 | `title`, `description` | Text in the drop zone | `Drop files here` |
+| `variant` | `default`, or `large` for a bigger drop zone with a line to choose a file | `default` |
+| `browse-text` | The button's text, or the large drop zone's line. Words between two stars stand out | `Browse files`, or `or **choose a file** from your computer` |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` | |
 
 ## Events
@@ -178,6 +223,7 @@ const documentErrors = computed(() =>
 | `@remove` | A file was taken off the list. Stop its upload, or delete it from the server |
 | `@retry` | "Try again" was pressed on a failed file |
 | `@reject` | Files were refused, with the reason. A message is shown for you |
+| `@remove-existing` | Remove was pressed on a file in `existing` marked `removable`. Delete it from the server |
 
 ## Accessibility
 

@@ -24,6 +24,8 @@ export const xMediaLabels = {
     clearFilters: 'Clear filters',
     dropTitle: 'Drop to upload',
     dropText: (limit: string) => `Files are added to the library${limit ? `. ${limit}` : ''}.`,
+    /** In the panel's footer. */
+    dropHint: 'Drop files anywhere on this page to add them.',
     // Kinds of file
     kinds: { image: 'Image', video: 'Video', audio: 'Audio', pdf: 'PDF', word: 'Word', excel: 'Excel', file: 'Other' },
     kindsPlural: { image: 'Images', video: 'Video', audio: 'Audio', pdf: 'PDF', word: 'Word', excel: 'Excel', file: 'Other' },

@@ -24,5 +24,6 @@ export type {
 } from './types';
 export { default as XMediaChooser } from './XMediaChooser.vue';
 export { default as XMediaDetails } from './XMediaDetails.vue';
+export { default as XMediaFileList } from './XMediaFileList.vue';
 export { default as XMediaLibrary } from './XMediaLibrary.vue';
 export { default as XUploadDock } from './XUploadDock.vue';

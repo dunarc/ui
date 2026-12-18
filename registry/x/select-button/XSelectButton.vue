@@ -101,6 +101,7 @@ function update(next: unknown): void {
             >
                 <XIcon :icon="option.icon" v-if="option.icon" class="size-4 shrink-0" />
                 <span v-if="!option.iconOnly" class="truncate">{{ option.label }}</span>
+                <span v-if="option.count !== undefined && !option.iconOnly" class="font-mono text-xs font-normal text-muted-foreground tabular-nums">{{ option.count }}</span>
             </ToggleGroupItem>
         </ToggleGroupRoot>
         <template v-if="name">

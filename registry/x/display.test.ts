@@ -16,6 +16,7 @@ import { XDrawer } from './drawer';
 import { XDropdownMenuCheckbox, XDropdownMenuItem } from './dropdown-menu';
 import { XEmptyState } from './empty-state';
 import { defineXConfig } from './lib/define-config';
+import { XKpiTile } from './kpi-tile';
 import { XLink } from './link';
 import { formatMoney } from './money';
 import { dayGroup, fromLaravel, shortTimeAgo, timeAgo, useXNotifications, XNotificationAlerts, XNotificationBell, XNotificationList } from './notifications';
@@ -945,5 +946,20 @@ describe('notifications', () => {
         const result = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
 
         expect(result.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(' ')}`)).toEqual([]);
+    });
+});
+
+describe('XKpiTile', () => {
+    it('puts the number above the label when asked, and colours it with a tone', () => {
+        const wrapper = mount(XKpiTile, { props: { label: 'Projects done', value: 2, variant: 'inset', valueFirst: true, tone: 'success' } });
+        const [label, value] = wrapper.findAll('.x-kpi-tile > div');
+
+        // The label still comes first for screen readers. Only the order on screen changes.
+        expect(label!.text()).toBe('Projects done');
+        expect(label!.classes()).toContain('order-1');
+        expect(value!.classes()).toEqual(expect.arrayContaining(['order-first', 'text-success-ink']));
+        expect(wrapper.classes()).toContain('bg-background');
+        expect(wrapper.classes()).not.toContain('border-card-border');
+        wrapper.unmount();
     });
 });

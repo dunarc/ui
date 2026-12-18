@@ -1,4 +1,17 @@
-export type XExistingFile = { id: string | number; name: string; /** A small photo of it. */ thumbnail?: string | null; /** In bytes. */ size?: number };
+export type XExistingFile = {
+    id: string | number;
+    name: string;
+    /** A small photo of it. */
+    thumbnail?: string | null;
+    /** In bytes. */
+    size?: number;
+    /** The line under the name, in place of "Saved" and the size, such as "9 KB · 48 rows · 7 columns". */
+    meta?: string;
+    /** A short word beside it with a check, such as "Read". */
+    status?: string;
+    /** Shows a Remove button, which sends `remove-existing`. */
+    removable?: boolean;
+};
 /** 0 to 100, or `processing` while the server works on it after the upload. */
 export type XFileProgress = number | 'processing';
 export type XFileRejection = { file: File; reason: 'type' | 'size' };

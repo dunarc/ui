@@ -51,3 +51,30 @@ export function activityFullTime(value: Date | string | number): string {
 
     return Number.isNaN(date.getTime()) ? '' : `${date.getDate()} ${MONTHS[date.getMonth()]}, ${date.getFullYear()} at ${clock(date)}`;
 }
+
+/** The heading of a day group: Today, Yesterday, or the date in the reader's language, such as Dec 5. */
+export function activityDay(value: Date | string | number, now = new Date()): string {
+    const date = toDate(value);
+    const days = daysBetween(date, now);
+
+    if (Number.isNaN(days)) {
+        return '';
+    }
+
+    if (days === 0) {
+        return 'Today';
+    }
+
+    if (days === 1) {
+        return 'Yesterday';
+    }
+
+    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) }).format(date);
+}
+
+/** The time of day, such as 4:12 PM, for items under a day heading. Today's items keep "12 min ago". */
+export function activityClockTime(value: Date | string | number, now = new Date()): string {
+    const date = toDate(value);
+
+    return daysBetween(date, now) === 0 ? activityTime(date, now) : Number.isNaN(date.getTime()) ? '' : clock(date);
+}
