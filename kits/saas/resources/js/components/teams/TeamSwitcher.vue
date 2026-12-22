@@ -24,7 +24,10 @@ const props = withDefaults(
         collapsed?: boolean;
         sheet?: boolean;
     }>(),
-    { collapsed: false, sheet: false },
+    {
+        collapsed: false,
+        sheet: false,
+    },
 );
 
 const teams = useTeams();
@@ -40,7 +43,10 @@ const options = computed(() =>
         value: team.slug,
         label: team.name,
         description: `${team.role} · ${memberCount(team.members)}`,
-        avatar: { name: team.name, src: team.logo },
+        avatar: {
+            name: team.name,
+            src: team.logo,
+        },
         shortcut:
             team.slug === current.value?.slug || index > 8
                 ? undefined

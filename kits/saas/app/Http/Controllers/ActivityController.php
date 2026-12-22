@@ -28,7 +28,13 @@ class ActivityController extends Controller
         $view = $request->string('view')->toString();
 
         // Without teams, the only person is you. With teams, everyone in the team.
-        $people = [['value' => $user->id, 'label' => $user->name, 'avatar' => $user->avatar_url]];
+        $people = [
+            [
+                'value'  => $user->id,
+                'label'  => $user->name,
+                'avatar' => $user->avatar_url,
+            ],
+        ];
         // @kit teams
         $people = array_map(fn (array $person): array => [
             'value'  => $person['id'],
@@ -40,7 +46,10 @@ class ActivityController extends Controller
         return Inertia::render('Activity', [
             'view'    => in_array($view, ['mentions', 'mine'], true) ? $view : 'everything',
             'items'   => array_map(fn (Activity $activity): array => $data->activity($activity), $page->items()),
-            'meta'    => ['shown' => $page->perPage(), 'total' => $page->total()],
+            'meta'    => [
+                'shown' => $page->perPage(),
+                'total' => $page->total(),
+            ],
             'views'   => $list->views(),
             'filters' => [
                 'type'    => array_values((array) $request->input('type', [])),
@@ -49,11 +58,26 @@ class ActivityController extends Controller
                 'person'  => array_values((array) $request->input('person', [])),
             ],
             'options' => [
-                'types'    => collect(ActivityList::TYPES)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
-                'periods'  => collect(ActivityList::PERIODS)->map(fn (string $label, int $days): array => ['value' => (string) $days, 'label' => $label])->values(),
-                'projects' => Project::query()->visibleTo($user)->notArchived()->orderBy('name')->get()
-                    ->map(fn (Project $project): array => ['value' => $project->key, 'label' => $project->name, 'color' => $project->colour])->values(),
-                'people' => $people,
+                'types'    => collect(ActivityList::TYPES)->map(fn (string $label, string $value): array => [
+                    'value' => $value,
+                    'label' => $label,
+                ])->values(),
+                'periods'  => collect(ActivityList::PERIODS)->map(fn (string $label, int $days): array => [
+                    'value' => (string) $days,
+                    'label' => $label,
+                ])->values(),
+                'projects' => Project::query()
+                    ->visibleTo($user)
+                    ->notArchived()
+                    ->orderBy('name')
+                    ->get()
+                    ->map(fn (Project $project): array => [
+                        'value' => $project->key,
+                        'label' => $project->name,
+                        'color' => $project->colour,
+                    ])
+                    ->values(),
+                'people'   => $people,
             ],
             'week'    => $list->week(),
             'busiest' => $list->busiest(),

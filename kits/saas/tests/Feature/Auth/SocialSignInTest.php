@@ -31,7 +31,10 @@ test('a provider without its keys explains what to add', function () {
 });
 
 test('a provider with its keys sends people to sign in there', function () {
-    config(['services.google.client_id' => 'id', 'services.google.client_secret' => 'secret']);
+    config([
+        'services.google.client_id'     => 'id',
+        'services.google.client_secret' => 'secret',
+    ]);
 
     $this->get(route('social.redirect', 'google'))
         ->assertRedirect()
@@ -58,7 +61,11 @@ test('a new person gets an account, already verified', function () {
 
 test('a linked account signs its person in', function () {
     $user = User::factory()->create();
-    SocialAccount::create(['user_id' => $user->id, 'provider' => SocialProvider::Google, 'provider_id' => 'g-123']);
+    SocialAccount::create([
+        'user_id'     => $user->id,
+        'provider'    => SocialProvider::Google,
+        'provider_id' => 'g-123',
+    ]);
     returnFromGoogle(email: 'another@example.com');
 
     $this->get(route('social.callback', 'google'))->assertRedirect(config('fortify.home'));
@@ -76,12 +83,19 @@ test('an email that already has an account is not linked without its password', 
     $this->get(route('social.connect'))
         ->assertInertia(fn ($page) => $page->component('auth/ConnectAccount')->where('email', 'amara@halcyon.studio'));
 
-    $this->post(route('social.connect.store'), ['password' => 'wrong'])->assertSessionHasErrors('password');
+    $this->post(route('social.connect.store'), ['password' => 'wrong'])
+        ->assertSessionHasErrors('password');
     $this->assertGuest();
 
-    $this->post(route('social.connect.store'), ['password' => 'password'])->assertRedirect(config('fortify.home'));
+    $this->post(route('social.connect.store'), ['password' => 'password'])
+        ->assertRedirect(config('fortify.home'));
     $this->assertAuthenticatedAs($user);
-    expect(SocialAccount::query()->where('user_id', $user->id)->where('provider', 'google')->exists())->toBeTrue();
+    $linked = SocialAccount::query()
+        ->where('user_id', $user->id)
+        ->where('provider', 'google')
+        ->exists();
+
+    expect($linked)->toBeTrue();
 });
 
 test('the connect page needs a sign-in waiting', function () {
@@ -94,7 +108,11 @@ test('people with two-factor are still asked for a code', function () {
         'two_factor_recovery_codes' => encrypt(json_encode(['code'])),
         'two_factor_confirmed_at'   => now(),
     ]);
-    SocialAccount::create(['user_id' => $user->id, 'provider' => SocialProvider::Google, 'provider_id' => 'g-123']);
+    SocialAccount::create([
+        'user_id'     => $user->id,
+        'provider'    => SocialProvider::Google,
+        'provider_id' => 'g-123',
+    ]);
     returnFromGoogle();
 
     $this->get(route('social.callback', 'google'))->assertRedirect(route('two-factor.login'));
@@ -105,7 +123,9 @@ test('people with two-factor are still asked for a code', function () {
 test('an account with no email is turned away', function () {
     returnFromGoogle(email: null);
 
-    $this->get(route('social.callback', 'google'))->assertRedirect(route('login'))->assertSessionHas('error');
+    $this->get(route('social.callback', 'google'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('error');
 
     $this->assertGuest();
 });
@@ -113,5 +133,7 @@ test('an account with no email is turned away', function () {
 test('a failed return from the provider is explained', function () {
     Socialite::shouldReceive('driver->user')->andThrow(new RuntimeException('Invalid state'));
 
-    $this->get(route('social.callback', 'google'))->assertRedirect(route('login'))->assertSessionHas('error');
+    $this->get(route('social.callback', 'google'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('error');
 });

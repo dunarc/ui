@@ -9,22 +9,25 @@ use App\Models\AccessRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Actions\Projects\AnswerAccessRequest;
+use App\Http\Requests\Projects\AskForAccessRequest;
 
 /**
  * "Ask for access" on a project someone cannot open, and Add or Decline from its Members tab or the bell.
  */
 class AccessRequestController extends Controller
 {
-    public function store(Request $request, Project $project, AnswerAccessRequest $answer): RedirectResponse
+    public function store(AskForAccessRequest $request, Project $project, AnswerAccessRequest $answer): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $request->validate(['note' => ['nullable', 'string', 'max:500']]);
 
         abort_if($user->can('view', $project), 409);
 
         $access = AccessRequest::query()->firstOrCreate(
-            ['project_id' => $project->getKey(), 'user_id' => $user->id],
+            [
+                'project_id' => $project->getKey(),
+                'user_id'    => $user->id,
+            ],
             ['note' => $request->string('note')->trim()->toString() ?: null],
         );
         $answer->ask($access);

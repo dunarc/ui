@@ -33,19 +33,28 @@ const samples: {
     {
         name: 'Brand refresh',
         colour: '#1F6FCF',
-        status: { label: 'On track', colour: 'success' },
+        status: {
+            label: 'On track',
+            colour: 'success',
+        },
         progress: 71,
     },
     {
         name: 'Mobile app v2',
         colour: '#00876C',
-        status: { label: 'At risk', colour: 'warning' },
+        status: {
+            label: 'At risk',
+            colour: 'warning',
+        },
         progress: 43,
     },
     {
         name: 'Lagos launch',
         colour: '#C9541A',
-        status: { label: 'Overdue', colour: 'danger' },
+        status: {
+            label: 'Overdue',
+            colour: 'danger',
+        },
         progress: 88,
     },
 ];

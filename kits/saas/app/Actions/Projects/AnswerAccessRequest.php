@@ -47,7 +47,11 @@ class AnswerAccessRequest
             ->where('data->request', $request->getKey())
             ->get()
             ->each(fn (DatabaseNotification $notification) => $notification->forceFill([
-                'data'    => [...$notification->data, 'actions' => [], 'body' => $added ? "{$by->name} added them." : "{$by->name} declined."],
+                'data'    => [
+                    ...$notification->data,
+                    'actions' => [],
+                    'body'    => $added ? "{$by->name} added them." : "{$by->name} declined.",
+                ],
                 'read_at' => $notification->read_at ?? now(),
             ])->save());
     }

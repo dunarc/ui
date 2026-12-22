@@ -11,8 +11,10 @@ test('the sign-in page shows', function () {
 test('people sign in with their email and password', function () {
     $user = User::factory()->create();
 
-    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-        ->assertRedirect(config('fortify.home'));
+    $this->post(route('login.store'), [
+        'email'    => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(config('fortify.home'));
 
     $this->assertAuthenticatedAs($user);
 });
@@ -20,7 +22,11 @@ test('people sign in with their email and password', function () {
 test('keep me signed in lasts 30 days', function () {
     $user = User::factory()->create();
 
-    $response = $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password', 'remember' => true]);
+    $response = $this->post(route('login.store'), [
+        'email'    => $user->email,
+        'password' => 'password',
+        'remember' => true,
+    ]);
     $cookie = collect($response->headers->getCookies())->first(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_'));
 
     expect($cookie)->not->toBeNull();
@@ -30,8 +36,10 @@ test('keep me signed in lasts 30 days', function () {
 test('a wrong password does not sign in', function () {
     $user = User::factory()->create();
 
-    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong'])
-        ->assertSessionHasErrors('email');
+    $this->post(route('login.store'), [
+        'email'    => $user->email,
+        'password' => 'wrong',
+    ])->assertSessionHasErrors('email');
 
     $this->assertGuest();
 });
@@ -43,11 +51,14 @@ test('people with two-factor are asked for a code', function () {
         'two_factor_confirmed_at'   => now(),
     ]);
 
-    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-        ->assertRedirect(route('two-factor.login'));
+    $this->post(route('login.store'), [
+        'email'    => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(route('two-factor.login'));
 
     $this->assertGuest();
-    $this->get(route('two-factor.login'))->assertInertia(fn ($page) => $page->component('auth/TwoFactorChallenge'));
+    $this->get(route('two-factor.login'))
+        ->assertInertia(fn ($page) => $page->component('auth/TwoFactorChallenge'));
 });
 
 test('people sign out', function () {

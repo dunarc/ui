@@ -100,7 +100,10 @@ const members = computed({
 const memberPeople = computed(() =>
     (upcoming.value?.people ?? [])
         .filter((person) => form.members.includes(person.id))
-        .map((person) => ({ name: person.name, src: person.avatar })),
+        .map((person) => ({
+            name: person.name,
+            src: person.avatar,
+        })),
 );
 // @end
 

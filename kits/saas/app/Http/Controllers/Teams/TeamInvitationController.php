@@ -29,7 +29,9 @@ class TeamInvitationController extends Controller
 
         $result = $invite->handle($team, $user, $emails, $request->enum('role', TeamRole::class) ?? TeamRole::Member);
         $sent = count($result['sent']);
-        $message = $sent === 0 ? 'Everyone on the list is already in the team.' : 'Invite'.($sent === 1 ? '' : 's')." sent to {$sent} ".Str::plural('person', $sent).'.';
+        $message = $sent === 0 ?
+            'Everyone on the list is already in the team.' :
+            'Invite'.($sent === 1 ? '' : 's')." sent to {$sent} ".Str::plural('person', $sent).'.';
 
         if ($sent > 0 && $result['members'] !== []) {
             $message .= ' '.implode(', ', $result['members']).' '.(count($result['members']) === 1 ? 'is' : 'are').' already in the team.';

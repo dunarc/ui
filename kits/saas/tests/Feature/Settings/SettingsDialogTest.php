@@ -56,9 +56,18 @@ test('appearance is saved on the account and drawn on the first paint', function
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->patchJson(route('settings.appearance.update'), ['theme' => 'dark', 'accent' => '#0E7C66', 'density' => 'compact'])
+        ->patchJson(route('settings.appearance.update'), [
+            'theme'   => 'dark',
+            'accent'  => '#0E7C66',
+            'density' => 'compact',
+        ])
         ->assertOk()
-        ->assertJson(['theme' => 'dark', 'accent' => '#0E7C66', 'motion' => 'subtle', 'density' => 'compact']);
+        ->assertJson([
+            'theme'   => 'dark',
+            'accent'  => '#0E7C66',
+            'motion'  => 'subtle',
+            'density' => 'compact',
+        ]);
 
     $this->get(route('overview'))
         ->assertSee('class="dark"', false)
@@ -68,7 +77,10 @@ test('appearance is saved on the account and drawn on the first paint', function
 
 test('appearance takes only known choices', function () {
     $this->actingAs(User::factory()->create())
-        ->patchJson(route('settings.appearance.update'), ['theme' => 'sepia', 'accent' => 'red'])
+        ->patchJson(route('settings.appearance.update'), [
+            'theme'  => 'sepia',
+            'accent' => 'red',
+        ])
         ->assertJsonValidationErrors(['theme', 'accent']);
 });
 
@@ -76,9 +88,15 @@ test('notification choices are saved, and the rest keep their defaults', functio
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->patchJson(route('settings.notifications.update'), ['topics' => ['mention' => ['email' => false]], 'summary' => 'weekdays'])
+        ->patchJson(route('settings.notifications.update'), [
+            'topics'  => ['mention' => ['email' => false]],
+            'summary' => 'weekdays',
+        ])
         ->assertOk()
-        ->assertJsonPath('topics.mention', ['email' => false, 'app' => true])
+        ->assertJsonPath('topics.mention', [
+            'email' => false,
+            'app'   => true,
+        ])
         ->assertJsonPath('topics.status.email', false)
         ->assertJsonPath('summary', 'weekdays');
 

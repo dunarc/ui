@@ -25,7 +25,9 @@ class ProjectFactory extends Factory
             'owner_id'  => User::factory(),
             // @kit teams
             // The team the owner has open.
-            'team_id' => fn (array $attributes) => User::query()->whereKey($attributes['owner_id'])->value('current_team_id'),
+            'team_id' => fn (array $attributes) => User::query()
+                ->whereKey($attributes['owner_id'])
+                ->value('current_team_id'),
             // @end
             'name'      => rtrim(fake()->sentence(2), '.'),
             'area'      => fake()->randomElement(['Design', 'Product', 'Marketing', 'Support', 'Operations']),

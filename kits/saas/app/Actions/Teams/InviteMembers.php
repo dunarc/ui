@@ -20,7 +20,11 @@ class InviteMembers
      */
     public function handle(Team $team, User $by, array $emails, TeamRole $role): array
     {
-        $members = $team->members()->whereIn('email', $emails)->pluck('email')->map(fn ($email): string => strtolower((string) $email))->all();
+        $members = $team->members()
+            ->whereIn('email', $emails)
+            ->pluck('email')
+            ->map(fn ($email): string => strtolower((string) $email))
+            ->all();
         $members = array_values($members);
         $sent = [];
 
@@ -29,13 +33,22 @@ class InviteMembers
                 continue;
             }
 
-            $invitation = TeamInvitation::query()->firstOrNew(['team_id' => $team->getKey(), 'email' => strtolower($email)]);
-            $invitation->fill(['role' => $role, 'invited_by' => $by->id]);
+            $invitation = TeamInvitation::query()->firstOrNew([
+                'team_id' => $team->getKey(),
+                'email'   => strtolower($email),
+            ]);
+            $invitation->fill([
+                'role'       => $role,
+                'invited_by' => $by->id,
+            ]);
             $this->send($invitation, $team, $by);
             $sent[] = $invitation->email;
         }
 
-        return ['sent' => $sent, 'members' => $members];
+        return [
+            'sent'    => $sent,
+            'members' => $members,
+        ];
     }
 
     /**
@@ -50,6 +63,7 @@ class InviteMembers
     {
         $token = $invitation->renew();
 
-        Notification::route('mail', $invitation->email)->notify(new InvitedToTeam($team, $by, $invitation->role, $token));
+        Notification::route('mail', $invitation->email)
+            ->notify(new InvitedToTeam($team, $by, $invitation->role, $token));
     }
 }

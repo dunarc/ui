@@ -56,7 +56,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function teams(): BelongsToMany
     {
-        return $this->belongsToMany(Team::class)->using(Membership::class)->as('membership')->withPivot('role')->withTimestamps()->orderBy('teams.name');
+        return $this->belongsToMany(Team::class)
+            ->using(Membership::class)
+            ->as('membership')
+            ->withPivot('role')
+            ->withTimestamps()
+            ->orderBy('teams.name');
     }
 
     /**
@@ -157,7 +162,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function pinnedProjects(): BelongsToMany
     {
-        return $this->belongsToMany(Project::class, 'pinned_projects')->withTimestamps()->latest('pinned_projects.created_at');
+        return $this->belongsToMany(Project::class, 'pinned_projects')
+            ->withTimestamps()
+            ->latest('pinned_projects.created_at');
     }
 
     /**
@@ -255,7 +262,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
             // A photo on this app's own disk keeps only its path, so it shows at any address the app is opened at,
             // such as 127.0.0.1 while APP_URL says localhost. A photo on S3 or a CDN keeps its full address.
-            return $app !== '' && str_starts_with($url, $app.'/') ? substr($url, strlen($app)) : $url;
+            return $app !== '' && str_starts_with($url, $app.'/') ?
+                substr($url, strlen($app)) :
+                $url;
         });
     }
 

@@ -17,8 +17,15 @@ beforeEach(function () {
 
 function commentOn(Project $project, User $user, string $body = 'Looks good.'): Comment
 {
-    $comment = $project->comments()->create(['user_id' => $user->id, 'body' => $body]);
-    $project->activities()->create(['user_id' => $user->id, 'event' => ActivityEvent::Commented, 'comment_id' => $comment->id]);
+    $comment = $project->comments()->create([
+        'user_id' => $user->id,
+        'body'    => $body,
+    ]);
+    $project->activities()->create([
+        'user_id'    => $user->id,
+        'event'      => ActivityEvent::Commented,
+        'comment_id' => $comment->id,
+    ]);
 
     return $comment;
 }
@@ -31,13 +38,19 @@ test('a comment joins the activity, marked as the writer\'s own', function () {
         ->post(route('projects.comments.store', $project), ['body' => 'The favicon loses the crossbar at 16 px.'])
         ->assertRedirect();
 
-    $this->actingAs($user)->get(route('projects.show', $project))->assertInertia(fn ($page) => $page
-        ->where('activity.total', 1)
-        ->where('activity.items.0.action', 'commented')
-        ->where('activity.items.0.comment', 'The favicon loses the crossbar at 16 px.')
-        ->where('activity.items.0.mine', true)
-        ->where('activity.items.0.edited', false)
-        ->where('mentionable', [['id' => $user->id, 'name' => 'Amara Okafor', 'src' => null]]));
+    $this->actingAs($user)
+        ->get(route('projects.show', $project))
+        ->assertInertia(fn ($page) => $page
+            ->where('activity.total', 1)
+            ->where('activity.items.0.action', 'commented')
+            ->where('activity.items.0.comment', 'The favicon loses the crossbar at 16 px.')
+            ->where('activity.items.0.mine', true)
+            ->where('activity.items.0.edited', false)
+            ->where('mentionable', [[
+                'id'   => $user->id,
+                'name' => 'Amara Okafor',
+                'src'  => null,
+            ]]));
 });
 
 test('only people who can see the project stay mentioned, and nobody is told about mentioning themselves', function () {
@@ -62,10 +75,19 @@ test('mentioned people and the owner are told, each once, as their settings choo
     Notification::fake();
     $owner = User::factory()->create(['name' => 'Amara Okafor']);
     $zainab = User::factory()->create(['name' => 'Zainab Musa']);
-    $kofi = User::factory()->create(['name' => 'Kofi Mensah', 'preferences' => ['notifications' => ['topics' => ['mention' => ['email' => false, 'app' => true]]]]]);
+    $kofi = User::factory()->create([
+        'name'        => 'Kofi Mensah',
+        'preferences' => ['notifications' => ['topics' => ['mention' => [
+            'email' => false,
+            'app'   => true,
+        ]]]],
+    ]);
     $project = Project::factory()->for($owner, 'owner')->create(['name' => 'Brand refresh']);
 
-    $comment = $project->comments()->create(['user_id' => $zainab->id, 'body' => "@[Kofi Mensah]({$kofi->id}) can you check it?"]);
+    $comment = $project->comments()->create([
+        'user_id' => $zainab->id,
+        'body'    => "@[Kofi Mensah]({$kofi->id}) can you check it?",
+    ]);
     $kofi->notify(new MentionedInComment($comment, $zainab));
     $owner->notify(new CommentedOnProject($comment, $zainab));
 
@@ -93,7 +115,8 @@ test('people edit their own comments, and an edit is marked', function () {
     expect($comment->refresh()->body)->toBe('Second go.')
         ->and($comment->edited_at)->not->toBeNull();
 
-    $this->actingAs($user)->get(route('projects.show', $project))
+    $this->actingAs($user)
+        ->get(route('projects.show', $project))
         ->assertInertia(fn ($page) => $page->where('activity.items.0.edited', true));
 });
 
@@ -103,8 +126,12 @@ test('nobody else can edit or delete a comment', function () {
     $project = Project::factory()->for($owner, 'owner')->create();
     $comment = commentOn($project, $writer);
 
-    $this->actingAs($owner)->patch(route('projects.comments.update', [$project, $comment]), ['body' => 'Changed'])->assertForbidden();
-    $this->actingAs($owner)->delete(route('projects.comments.destroy', [$project, $comment]))->assertForbidden();
+    $this->actingAs($owner)
+        ->patch(route('projects.comments.update', [$project, $comment]), ['body' => 'Changed'])
+        ->assertForbidden();
+    $this->actingAs($owner)
+        ->delete(route('projects.comments.destroy', [$project, $comment]))
+        ->assertForbidden();
 
     expect($comment->refresh()->body)->toBe('Looks good.');
 });
@@ -114,7 +141,9 @@ test('deleting a comment takes its line out of the activity', function () {
     $project = Project::factory()->for($user, 'owner')->create();
     $comment = commentOn($project, $user);
 
-    $this->actingAs($user)->delete(route('projects.comments.destroy', [$project, $comment]))->assertRedirect();
+    $this->actingAs($user)
+        ->delete(route('projects.comments.destroy', [$project, $comment]))
+        ->assertRedirect();
 
     expect(Comment::query()->count())->toBe(0)
         ->and(Activity::query()->count())->toBe(0);
@@ -125,8 +154,12 @@ test('an archived project takes no comments, and someone else\'s project is not 
     $archived = Project::factory()->for($user, 'owner')->create(['archived_at' => now()]);
     $theirs = Project::factory()->create();
 
-    $this->actingAs($user)->post(route('projects.comments.store', $archived), ['body' => 'Hello'])->assertForbidden();
-    $this->actingAs(User::factory()->create())->post(route('projects.comments.store', $theirs), ['body' => 'Hello'])->assertNotFound();
+    $this->actingAs($user)
+        ->post(route('projects.comments.store', $archived), ['body' => 'Hello'])
+        ->assertForbidden();
+    $this->actingAs(User::factory()->create())
+        ->post(route('projects.comments.store', $theirs), ['body' => 'Hello'])
+        ->assertNotFound();
 
     expect(Comment::query()->count())->toBe(0);
 });
@@ -135,7 +168,8 @@ test('an empty comment says what to do', function () {
     $user = User::factory()->create();
     $project = Project::factory()->for($user, 'owner')->create();
 
-    $this->actingAs($user)->post(route('projects.comments.store', $project), ['body' => ''])
+    $this->actingAs($user)
+        ->post(route('projects.comments.store', $project), ['body' => ''])
         ->assertSessionHasErrors(['body' => 'Write something first.']);
 });
 
@@ -144,7 +178,9 @@ test('the overview names the project a comment was on', function () {
     $project = Project::factory()->for($user, 'owner')->create(['name' => 'Brand refresh']);
     commentOn($project, $user, 'Venue confirmed.');
 
-    $this->actingAs($user)->get(route('overview'))->assertInertia(fn ($page) => $page
-        ->where('activity.items.0.action', 'commented on **Brand refresh**')
-        ->where('activity.items.0.comment', 'Venue confirmed.'));
+    $this->actingAs($user)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page
+            ->where('activity.items.0.action', 'commented on **Brand refresh**')
+            ->where('activity.items.0.comment', 'Venue confirmed.'));
 });

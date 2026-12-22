@@ -13,11 +13,31 @@ import type { RecentProject } from '@/types/overview';
 defineProps<{ rows: RecentProject[]; recentOnly: boolean }>();
 
 const columns = [
-    { key: 'name', label: 'Project', class: 'w-[36%]' },
-    { key: 'status', label: 'Status', class: 'w-[16%]' },
-    { key: 'owner', label: 'Owner', class: 'w-[20%]' },
-    { key: 'due', label: 'Due', class: 'w-[12%]' },
-    { key: 'progress', label: 'Progress', class: 'w-[16%]' },
+    {
+        key: 'name',
+        label: 'Project',
+        class: 'w-[36%]',
+    },
+    {
+        key: 'status',
+        label: 'Status',
+        class: 'w-[16%]',
+    },
+    {
+        key: 'owner',
+        label: 'Owner',
+        class: 'w-[20%]',
+    },
+    {
+        key: 'due',
+        label: 'Due',
+        class: 'w-[12%]',
+    },
+    {
+        key: 'progress',
+        label: 'Progress',
+        class: 'w-[16%]',
+    },
 ];
 </script>
 

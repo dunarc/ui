@@ -16,7 +16,11 @@ const props = withDefaults(
         /** Stay on this page after, such as the list. The project's own pages go to the list. */
         stay?: boolean;
     }>(),
-    { counts: null, keepDays: 30, stay: false },
+    {
+        counts: null,
+        keepDays: 30,
+        stay: false,
+    },
 );
 
 const open = defineModel<boolean>('open', { default: false });

@@ -11,6 +11,9 @@ class UpdateTeam
 {
     public function handle(Team $team, string $name, string $slug): void
     {
-        $team->update(['name' => $name, 'slug' => $slug]);
+        $team->update([
+            'name' => $name,
+            'slug' => $slug,
+        ]);
     }
 }

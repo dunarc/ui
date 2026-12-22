@@ -39,9 +39,10 @@ class InviteMembersRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $emails = $this->input('emails');
+        $tidy = fn ($email) => is_string($email) ? strtolower(trim($email)) : $email;
 
         $this->merge([
-            'emails' => is_array($emails) ? array_values(array_map(fn ($email) => is_string($email) ? strtolower(trim($email)) : $email, $emails)) : $emails,
+            'emails' => is_array($emails) ? array_values(array_map($tidy, $emails)) : $emails,
         ]);
     }
 }

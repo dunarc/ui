@@ -77,7 +77,10 @@ function form(file: File, fields: Record<string, string> = {}): FormData {
  */
 export function projectFiles(project: string, changed: () => void = () => {}) {
     // The library hands back the ids the server sent, which are this app's Id: numbers, or UUIDs with --ids uuid.
-    const one = (id: XMediaId) => ({ project, file: id as Id });
+    const one = (id: XMediaId) => ({
+        project,
+        file: id as Id,
+    });
 
     return defineMediaLibrary({
         list: async (query: XMediaQuery): Promise<XMediaPage> =>

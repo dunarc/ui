@@ -80,7 +80,10 @@ const dash = computed(
 const knob = computed(() => {
     const angle = -Math.PI / 2 + done.value * 2 * Math.PI;
 
-    return { x: 190 + R * Math.cos(angle), y: 190 + R * Math.sin(angle) };
+    return {
+        x: 190 + R * Math.cos(angle),
+        y: 190 + R * Math.sin(angle),
+    };
 });
 
 function clock(iso: string | number, zone = false): string {

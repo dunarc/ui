@@ -42,4 +42,5 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // 403, 404, 419, 429, 500 and 503 show the app's own pages, from resources/js/pages/errors.
         $exceptions->respond(fn (Response $response, Throwable $exception, Request $request) => ErrorPage::render($response, $exception, $request));
-    })->create();
+    })
+    ->create();

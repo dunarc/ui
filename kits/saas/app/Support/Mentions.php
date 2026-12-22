@@ -24,7 +24,8 @@ final class Mentions
     {
         $people = User::query()->whereKey($project->owner_id);
         // @kit teams
-        $people = $project->team->members()->getQuery()
+        $people = $project->team->members()
+            ->getQuery()
             ->when($project->visibility === ProjectVisibility::Members, fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->whereKey($project->owner_id)
                 ->orWhereIn('team_user.role', [TeamRole::Owner->value, TeamRole::Admin->value])
@@ -41,10 +42,14 @@ final class Mentions
      */
     public static function forBox(Project $project): array
     {
-        return array_values(self::people($project)->map(fn (User $user): array => [
-            'id'   => $user->id,
-            'name' => $user->name,
-            'src'  => $user->avatar_url,
-        ])->all());
+        $people = self::people($project)
+            ->map(fn (User $user): array => [
+                'id'   => $user->id,
+                'name' => $user->name,
+                'src'  => $user->avatar_url,
+            ])
+            ->all();
+
+        return array_values($people);
     }
 }

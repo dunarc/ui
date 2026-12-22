@@ -15,7 +15,9 @@ return new class extends Migration
     {
         Schema::create('project_moves', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Team::class, 'from_team_id')->constrained('teams')->cascadeOnDelete();
+            $table->foreignIdFor(Team::class, 'from_team_id')
+                ->constrained('teams')
+                ->cascadeOnDelete();
             $table->unsignedInteger('from_number');
             $table->foreignIdFor(Project::class)->constrained()->cascadeOnDelete();
             $table->timestamps();

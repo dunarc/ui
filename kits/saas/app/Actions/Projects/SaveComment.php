@@ -28,9 +28,16 @@ class SaveComment
         $body = Comment::keepMentions($body, Mentions::people($project)->modelKeys());
 
         $comment = DB::transaction(function () use ($project, $author, $body, $files): Comment {
-            $comment = $project->comments()->create(['user_id' => $author->id, 'body' => $body]);
+            $comment = $project->comments()->create([
+                'user_id' => $author->id,
+                'body'    => $body,
+            ]);
             $comment->mentioned()->sync(Comment::mentionIds($body));
-            $activity = $project->activities()->create(['user_id' => $author->id, 'event' => ActivityEvent::Commented, 'comment_id' => $comment->id]);
+            $activity = $project->activities()->create([
+                'user_id'    => $author->id,
+                'event'      => ActivityEvent::Commented,
+                'comment_id' => $comment->id,
+            ]);
 
             foreach ($files as $file) {
                 $this->files->add($project, $author, $file, $activity);
@@ -67,7 +74,10 @@ class SaveComment
             return;
         }
 
-        $comment->update(['body' => $body, 'edited_at' => now()]);
+        $comment->update([
+            'body'      => $body,
+            'edited_at' => now(),
+        ]);
         $comment->mentioned()->sync(Comment::mentionIds($body));
 
         $this->notifyMentioned($comment, $author, array_values(array_diff(Comment::mentionIds($body), $before)));

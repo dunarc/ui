@@ -81,8 +81,12 @@ class Activity extends Model
             ActivityEvent::Created            => "created {$project}",
             ActivityEvent::Imported           => "imported {$project} from a CSV file",
             ActivityEvent::Completed          => "completed {$project}",
-            ActivityEvent::MilestoneCompleted => $named ? "finished {$milestone} in {$project}" : "finished {$milestone}",
-            ActivityEvent::MilestoneAdded     => $named ? "added {$milestone} to {$project}" : "added the milestone {$milestone}",
+            ActivityEvent::MilestoneCompleted => $named ?
+                "finished {$milestone} in {$project}" :
+                "finished {$milestone}",
+            ActivityEvent::MilestoneAdded     => $named ?
+                "added {$milestone} to {$project}" :
+                "added the milestone {$milestone}",
             ActivityEvent::StatusChanged      => "marked {$project} ".mb_strtolower(
                 ProjectStatus::tryFrom($this->properties['to'] ?? '')?->label() ?? 'changed'
             ),

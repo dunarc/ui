@@ -54,9 +54,11 @@ class ImportProjectsRequest extends FormRequest
             $fields = array_values(array_filter((array) $this->input('mapping', []), is_string(...)));
 
             if (! in_array('name', $fields, true)) {
-                $validator->errors()->add('mapping', 'Match a column to Name. Every project needs one.');
+                $validator->errors()
+                    ->add('mapping', 'Match a column to Name. Every project needs one.');
             } elseif (count($fields) !== count(array_unique($fields))) {
-                $validator->errors()->add('mapping', 'Each field can take one column. Leave the others out.');
+                $validator->errors()
+                    ->add('mapping', 'Each field can take one column. Leave the others out.');
             }
         }];
     }

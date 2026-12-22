@@ -18,7 +18,10 @@ return new class extends Migration
             $table->foreignIdFor(Team::class)->constrained()->cascadeOnDelete();
             $table->string('email');
             $table->string('role');
-            $table->foreignIdFor(User::class, 'invited_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignIdFor(User::class, 'invited_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
             // Only a hash of the link's token is kept, so the table cannot be used to join a team.
             $table->string('token', 64)->unique();
             $table->timestamp('expires_at');

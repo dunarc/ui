@@ -24,9 +24,13 @@ class RemoveMember
             $ids = (clone $projects)->pluck('id');
             $member->joinedProjects()->detach($ids);
             $member->pinnedProjects()->detach($ids);
-            AccessRequest::query()->where('user_id', $member->id)->whereIn('project_id', $ids)->delete();
+            AccessRequest::query()
+                ->where('user_id', $member->id)
+                ->whereIn('project_id', $ids)
+                ->delete();
             // An heir who was a member of one of those projects is now its owner, and only that.
-            $heir->joinedProjects()->detach((clone $projects)->where('owner_id', $heir->id)->pluck('id'));
+            $heir->joinedProjects()
+                ->detach((clone $projects)->where('owner_id', $heir->id)->pluck('id'));
 
             $team->members()->detach($member->id);
         });

@@ -67,7 +67,10 @@ const form = useXForm(
                 !data.starts_on ||
                 !data.due_on ||
                 data.due_on >= data.starts_on,
-            { path: ['due_on'], message: DATE_ORDER },
+            {
+                path: ['due_on'],
+                message: DATE_ORDER,
+            },
         ),
     {
         name: props.project.name,

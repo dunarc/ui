@@ -47,8 +47,9 @@ class ImportController extends Controller
      */
     private const int PREVIEW_ROWS = 8;
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+
         return $this->page('upload', null);
     }
 
@@ -119,10 +120,13 @@ class ImportController extends Controller
 
         if ($request->has('skip')) {
             $skipped = array_values(array_diff($import->skipped, [$row]));
-            $import->update(['skipped' => $request->boolean('skip') ? [...$skipped, $row] : $skipped]);
+            $import->update([
+                'skipped' => $request->boolean('skip') ? [...$skipped, $row] : $skipped,
+            ]);
         } else {
             $fixes = $import->fixes;
-            $fixes[$row] = [...($fixes[$row] ?? []), $request->string('field')->toString() => trim($request->string('value')->toString())];
+            $field = $request->string('field')->toString();
+            $fixes[$row] = [...($fixes[$row] ?? []), $field => trim($request->string('value')->toString())];
             $import->update(['fixes' => $fixes]);
         }
 
@@ -198,11 +202,24 @@ class ImportController extends Controller
         return Inertia::render('projects/Import', [
             'step'     => $step,
             'import'   => $import ? $this->data($import, $step) : null,
-            'template' => array_map(fn (array $column): array => ['column' => $column[0], 'needed' => $column[1], 'example' => $column[2]], self::TEMPLATE),
-            'fields'   => collect(ProjectImport::FIELDS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
-            'formats'  => collect(ProjectImport::DATE_FORMATS)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values(),
+            'template' => array_map(fn (array $column): array => [
+                'column'  => $column[0],
+                'needed'  => $column[1],
+                'example' => $column[2],
+            ], self::TEMPLATE),
+            'fields'   => collect(ProjectImport::FIELDS)->map(fn (string $label, string $value): array => [
+                'value' => $value,
+                'label' => $label,
+            ])->values(),
+            'formats'  => collect(ProjectImport::DATE_FORMATS)->map(fn (string $label, string $value): array => [
+                'value' => $value,
+                'label' => $label,
+            ])->values(),
             'statuses' => ProjectStatus::options(),
-            'limits'   => ['mb' => ProjectImport::MAX_MB, 'rows' => ProjectImport::MAX_ROWS],
+            'limits'   => [
+                'mb'   => ProjectImport::MAX_MB,
+                'rows' => ProjectImport::MAX_ROWS,
+            ],
             'keepDays' => (int) config('projects.keep_deleted_days'),
         ]);
     }
@@ -247,7 +264,10 @@ class ImportController extends Controller
 
         $guesses = Guess::statuses($values);
 
-        return array_map(fn (string $value): array => ['value' => $value, 'status' => $import->statuses[$value] ?? $guesses[$value]], $values);
+        return array_map(fn (string $value): array => [
+            'value'  => $value,
+            'status' => $import->statuses[$value] ?? $guesses[$value],
+        ], $values);
     }
 
     /**
@@ -289,7 +309,9 @@ class ImportController extends Controller
      */
     private function previewRow(array $row): array
     {
-        $format = fn (?string $date): ?string => $date ? date('M j, Y', (int) strtotime($date)) : null;
+        $format = fn (?string $date): ?string => $date ?
+            date('M j, Y', (int) strtotime($date)) :
+            null;
 
         return [
             'number'  => $row['number'],
@@ -316,12 +338,14 @@ class ImportController extends Controller
             'count'    => $projects->count(),
             'firstKey' => $projects->first()?->key,
             'lastKey'  => $projects->last()?->key,
-            'projects' => $projects->take(4)->map(fn (Project $project): array => [
-                'key'    => $project->key,
-                'name'   => $project->name,
-                'colour' => $project->colour,
-                'status' => $project->status->toDisplay(),
-            ])->values(),
+            'projects' => $projects->take(4)
+                ->map(fn (Project $project): array => [
+                    'key'    => $project->key,
+                    'name'   => $project->name,
+                    'colour' => $project->colour,
+                    'status' => $project->status->toDisplay(),
+                ])
+                ->values(),
             'leftOut'       => count($leftOut),
             'leftOutReason' => $this->reasons($leftOut),
             'undone'        => $import->undone_at !== null,
@@ -356,7 +380,9 @@ class ImportController extends Controller
         }
 
         $parts = array_map(fn (array $row): string => 'row '.$row['number'].' '.$why($row), $rows);
-        $sentence = count($parts) > 1 ? implode(', ', array_slice($parts, 0, -1)).' and '.end($parts) : $parts[0];
+        $sentence = count($parts) > 1 ?
+            implode(', ', array_slice($parts, 0, -1)).' and '.end($parts) :
+            $parts[0];
 
         return ucfirst($sentence).'.';
     }

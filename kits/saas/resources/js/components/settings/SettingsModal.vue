@@ -29,7 +29,10 @@ withDefaults(
         /** Only its own buttons can close it, such as while saving. */
         persistent?: boolean;
     }>(),
-    { tone: 'primary', width: 'md' },
+    {
+        tone: 'primary',
+        width: 'md',
+    },
 );
 
 const emit = defineEmits<{

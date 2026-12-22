@@ -42,7 +42,11 @@ class LoadDemoData
         $total = count(DemoSeeder::PROJECTS);
 
         if (Project::query()->visibleTo($user)->where('is_demo', true)->exists()) {
-            yield ['step' => 'finished', 'done' => $total, 'total' => $total];
+            yield [
+                'step'  => 'finished',
+                'done'  => $total,
+                'total' => $total,
+            ];
 
             return;
         }
@@ -57,7 +61,11 @@ class LoadDemoData
         foreach (DemoSeeder::PROJECTS as $index => $sample) {
             $history[] = $this->project($user, $sample, $index, $now);
 
-            yield ['step' => 'projects', 'done' => $index + 1, 'total' => $total];
+            yield [
+                'step'  => 'projects',
+                'done'  => $index + 1,
+                'total' => $total,
+            ];
         }
 
         foreach ($history as $index => [$project, $events]) {
@@ -74,14 +82,22 @@ class LoadDemoData
             $project->timestamps = false;
             $project->update(['updated_at' => $events[count($events) - 1]['created_at']]);
 
-            yield ['step' => 'activity', 'done' => $index + 1, 'total' => $total];
+            yield [
+                'step'  => 'activity',
+                'done'  => $index + 1,
+                'total' => $total,
+            ];
         }
         // @kit teams
 
         $this->waiting($user, $now);
         // @end
 
-        yield ['step' => 'finished', 'done' => $total, 'total' => $total];
+        yield [
+            'step'  => 'finished',
+            'done'  => $total,
+            'total' => $total,
+        ];
     }
 
     /**
@@ -98,10 +114,12 @@ class LoadDemoData
         $status = ProjectStatus::from($sample['status']);
 
         // Planned projects were set up a week before they appear on the board; others on their first morning.
-        $createdAt = $status === ProjectStatus::Planned
-            ? $now->subDays(7 + $index % 5)->setTime(10, 15 + $index)
-            : $starts->setTime(9, 5 + $index);
-        $completedAt = $sample['completed'] === null ? null : $today->addDays($sample['completed'])->setTime(16, 10 + $index);
+        $createdAt = $status === ProjectStatus::Planned ?
+            $now->subDays(7 + $index % 5)->setTime(10, 15 + $index) :
+            $starts->setTime(9, 5 + $index);
+        $completedAt = $sample['completed'] === null ?
+            null :
+            $today->addDays($sample['completed'])->setTime(16, 10 + $index);
 
         $owner = $user;
         // @kit teams
@@ -111,7 +129,9 @@ class LoadDemoData
         $project = Project::query()->create([
             // @kit teams
             'team_id'    => $user->current_team_id,
-            'visibility' => (DemoSeeder::PEOPLE_ON[$sample['name']]['only'] ?? false) ? ProjectVisibility::Members : ProjectVisibility::Team,
+            'visibility' => (DemoSeeder::PEOPLE_ON[$sample['name']]['only'] ?? false) ?
+                ProjectVisibility::Members :
+                ProjectVisibility::Team,
             // @end
             'owner_id'     => $owner->id,
             'name'         => $sample['name'],
@@ -141,14 +161,15 @@ class LoadDemoData
         foreach ($titles as $position => $title) {
             $step = ($position + 1) / count($titles);
             $isDone = $position < $sample['done'];
-            $doneAt = $isDone
-                ? $createdAt->addSeconds((int) (($lastDone->getTimestamp() - $createdAt->getTimestamp()) * ($position + 1) / $sample['done']))
-                : null;
+            $doneAt = $isDone ?
+                $createdAt->addSeconds((int) (($lastDone->getTimestamp() - $createdAt->getTimestamp()) * ($position + 1) / $sample['done'])) :
+                null;
 
             $project->milestones()->create([
                 'title'        => $title,
                 'position'     => $position,
-                'due_on'       => $starts->addDays((int) round($starts->diffInDays($due) * $step))->toDateString(),
+                'due_on'       => $starts->addDays((int) round($starts->diffInDays($due) * $step))
+                    ->toDateString(),
                 'completed_at' => $this->stored($doneAt),
             ]);
 
@@ -158,7 +179,10 @@ class LoadDemoData
         }
 
         if ($status === ProjectStatus::AtRisk) {
-            $events[] = $this->event($owner, ActivityEvent::StatusChanged, $now->subHours(20 + $index), ['from' => 'on_track', 'to' => 'at_risk']);
+            $events[] = $this->event($owner, ActivityEvent::StatusChanged, $now->subHours(20 + $index), [
+                'from' => 'on_track',
+                'to'   => 'at_risk',
+            ]);
         }
 
         if ($completedAt !== null) {
@@ -186,7 +210,11 @@ class LoadDemoData
                 'updated_at' => $this->stored($at),
             ]);
 
-            $events[] = [...$this->event($user, ActivityEvent::Commented, $at), 'comment_id' => $comment->id, 'files' => $shared[$hoursAgo] ?? []];
+            $events[] = [
+                ...$this->event($user, ActivityEvent::Commented, $at),
+                'comment_id' => $comment->id,
+                'files'      => $shared[$hoursAgo] ?? [],
+            ];
         }
 
         // @kit teams
@@ -237,7 +265,11 @@ class LoadDemoData
             if (! $team->hasMember($member)) {
                 // They joined over the last weeks, for the Members tile.
                 $joined = $this->stored($now->subDays(60 - $index * 8));
-                $team->members()->attach($member, ['role' => $person['role'], 'created_at' => $joined, 'updated_at' => $joined]);
+                $team->members()->attach($member, [
+                    'role'       => $person['role'],
+                    'created_at' => $joined,
+                    'updated_at' => $joined,
+                ]);
             }
 
             $people[Str::before($person['name'], ' ')] = $member;
@@ -266,7 +298,10 @@ class LoadDemoData
         $team = $user->currentTeamOrFail();
 
         foreach (DemoSeeder::INVITES as $index => [$email, $role, $by]) {
-            $invitation = TeamInvitation::query()->firstOrNew(['team_id' => $team->getKey(), 'email' => $email]);
+            $invitation = TeamInvitation::query()->firstOrNew([
+                'team_id' => $team->getKey(),
+                'email'   => $email,
+            ]);
             $invitation->forceFill([
                 'role'       => $role,
                 'invited_by' => ($by ? $this->people[$by] : $user)->id,
@@ -276,10 +311,20 @@ class LoadDemoData
         }
 
         [$who, $name, $note] = DemoSeeder::ACCESS_REQUEST;
-        $project = Project::query()->where('team_id', $team->getKey())->where('name', $name)->where('is_demo', true)->first();
+        $project = Project::query()
+            ->where('team_id', $team->getKey())
+            ->where('name', $name)
+            ->where('is_demo', true)
+            ->first();
 
         if ($project) {
-            $request = AccessRequest::query()->firstOrCreate(['project_id' => $project->getKey(), 'user_id' => $this->people[$who]->id], ['note' => $note]);
+            $request = AccessRequest::query()->firstOrCreate(
+                [
+                    'project_id' => $project->getKey(),
+                    'user_id'    => $this->people[$who]->id,
+                ],
+                ['note' => $note],
+            );
 
             if ($request->wasRecentlyCreated && ! $project->owner->is($this->people[$who])) {
                 $project->owner->notify(new AccessRequested($request));
@@ -317,7 +362,12 @@ class LoadDemoData
      */
     private function event(User $user, ActivityEvent $event, CarbonImmutable $at, ?array $properties = null): array
     {
-        return ['user_id' => $user->id, 'event' => $event, 'properties' => $properties, 'created_at' => $this->stored($at)];
+        return [
+            'user_id'    => $user->id,
+            'event'      => $event,
+            'properties' => $properties,
+            'created_at' => $this->stored($at),
+        ];
     }
 
     /**

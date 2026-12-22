@@ -65,7 +65,10 @@ final class CsvFile
         $header = array_map(fn (string $name, int $index): string => $name !== '' ? $name : 'Column '.($index + 1), $header, array_keys($header));
         $rows = array_map(fn (array $cells): array => array_slice(array_pad($cells, $width, ''), 0, $width), $lines);
 
-        return ['header' => $header, 'rows' => $rows];
+        return [
+            'header' => $header,
+            'rows'   => $rows,
+        ];
     }
 
     /**

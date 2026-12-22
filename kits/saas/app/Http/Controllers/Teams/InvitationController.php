@@ -35,7 +35,7 @@ class InvitationController extends Controller
             'token'      => $token,
             'invite'     => $invitation ? InvitationData::for($invitation) : null,
             'signedInAs' => $user?->email,
-            'hasAccount' => $invitation !== null && User::query()->where('email', $invitation->email)->exists(),
+            'hasAccount' => $invitation !== null && $invitation->hasAccount(),
         ]);
     }
 
@@ -45,7 +45,7 @@ class InvitationController extends Controller
         $user = $request->user();
         $invitation = TeamInvitation::findByToken($token);
 
-        if ($invitation === null || ! $invitation->isOpen() || ! InvitationData::belongsTo($invitation, $user)) {
+        if ($invitation === null || ! $invitation->isOpen() || ! $invitation->isFor($user)) {
             return to_route('invites.show', $token);
         }
 
@@ -61,12 +61,13 @@ class InvitationController extends Controller
     private function state(?TeamInvitation $invitation, ?User $user): string
     {
         return match (true) {
-            $invitation === null                                                            => 'unknown',
-            $invitation->accepted_at !== null, $user && $invitation->team->hasMember($user) => 'used',
-            $invitation->cancelled_at !== null                                              => 'cancelled',
-            $invitation->hasExpired()                                                       => 'expired',
-            $user !== null                                                                  => InvitationData::belongsTo($invitation, $user) ? 'join' : 'other',
-            default                                                                         => User::query()->where('email', $invitation->email)->exists() ? 'sign-in' : 'sign-up',
+            $invitation === null         => 'unknown',
+            $invitation->isUsedBy($user) => 'used',
+            $invitation->isCancelled()   => 'cancelled',
+            $invitation->hasExpired()    => 'expired',
+            $user === null               => $invitation->hasAccount() ? 'sign-in' : 'sign-up',
+            $invitation->isFor($user)    => 'join',
+            default                      => 'other',
         };
     }
 }

@@ -7,6 +7,8 @@ use App\Models\Project;
 use Inertia\Middleware;
 use App\Support\TeamData;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Notifications\DatabaseNotification;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -42,22 +44,29 @@ class HandleInertiaRequests extends Middleware
             ],
             // @kit teams
             // The team switcher, and the count beside Members.
-            'team' => fn () => $user?->currentTeam ? TeamData::switcher($user, $user->currentTeam) : null,
+            'team' => fn () => $user?->currentTeam ?
+                TeamData::switcher($user, $user->currentTeam) :
+                null,
             // @end
             // The sidebar opens as it was left. XSidebar saves this cookie.
             'sidebarOpen' => $request->cookie('sidebar_state', 'true') === 'true',
             // The side menu's count beside Projects, and the projects pinned under it.
             'menu' => fn () => $user ? [
                 'projects' => Project::query()->visibleTo($user)->notArchived()->count(),
-                'pinned'   => $user->pinnedProjects()->notArchived()->limit(8)->get(['projects.id', 'number', 'name', 'colour'])
-                    ->map(fn (Project $project): array => ['key' => $project->key, 'name' => $project->name, 'colour' => $project->colour])
+                'pinned'   => $user->pinnedProjects()
+                    ->notArchived()
+                    ->limit(8)
+                    ->get(['projects.id', 'number', 'name', 'colour'])
+                    ->map(fn (Project $project): array => [
+                        'key'    => $project->key,
+                        'name'   => $project->name,
+                        'colour' => $project->colour,
+                    ])
                     ->all(),
             ] : null,
             // The bell's latest notifications. Only loaded for someone signed in.
-            'notifications' => fn () => $user
-                ? $user->notifications()->latest()->limit(20)->get(['id', 'data', 'read_at', 'created_at'])
-                : [],
-            'flash' => [
+            'notifications' => fn () => self::notifications($user),
+            'flash'         => [
                 'success' => $request->session()->get('success'),
                 'error'   => $request->session()->get('error'),
                 'warning' => $request->session()->get('warning'),
@@ -66,5 +75,22 @@ class HandleInertiaRequests extends Middleware
                 'undo' => $request->session()->get('undo'),
             ],
         ];
+    }
+
+    /**
+     * The bell's latest notifications.
+     *
+     * @return Collection<int, DatabaseNotification>|array{}
+     */
+    private static function notifications(?User $user): Collection|array
+    {
+        if ($user === null) {
+            return [];
+        }
+
+        return $user->notifications()
+            ->latest()
+            ->limit(20)
+            ->get(['id', 'data', 'read_at', 'created_at']);
     }
 }

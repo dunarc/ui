@@ -37,16 +37,25 @@ class ProjectController extends Controller
         $data = new ProjectData($user);
         $board = $list->query['mode'] === 'board';
 
-        $page = $board ? null : $list->projects()->paginate($list->query['per_page'])->withQueryString();
+        $page = $board ?
+            null :
+            $list->projects()->paginate($list->query['per_page'])->withQueryString();
 
         return Inertia::render('projects/Index', [
             'query'    => [...$list->query, 'page' => $page?->currentPage() ?? 1],
             'projects' => $page ? [
                 'data' => array_map($data->row(...), $page->items()),
-                'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
+                'meta' => [
+                    'current_page' => $page->currentPage(),
+                    'last_page'    => $page->lastPage(),
+                    'per_page'     => $page->perPage(),
+                    'total'        => $page->total(),
+                ],
             ] : null,
             // Every matching project, in columns by status. A very long list stays on the List view.
-            'board'    => $board ? $list->projects()->limit(300)->get()->map($data->row(...))->all() : null,
+            'board'    => $board ?
+                $list->projects()->limit(300)->get()->map($data->row(...))->all() :
+                null,
             'views'    => $list->views(),
             'saveable' => $list->toSave() !== [] && ! ProjectList::isSaved($list->query['view']),
             'areas'    => self::areas($user),
@@ -149,7 +158,11 @@ class ProjectController extends Controller
     {
         $project->delete();
 
-        $undo = ['message' => "{$project->name} was deleted", 'url' => route('projects.restore', $project), 'method' => 'post'];
+        $undo = [
+            'message' => "{$project->name} was deleted",
+            'url'     => route('projects.restore', $project),
+            'method'  => 'post',
+        ];
 
         // From the list it stays on the list. From the project's own page it goes to the list.
         return ($request->boolean('stay') ? back() : to_route('projects.index'))->with('undo', $undo);
@@ -182,9 +195,16 @@ class ProjectController extends Controller
      */
     public static function areas(User $user): array
     {
-        return array_values(Project::query()->visibleTo($user)->whereNotNull('area')->distinct()->orderBy('area')->get(['area'])
+        $areas = Project::query()
+            ->visibleTo($user)
+            ->whereNotNull('area')
+            ->distinct()
+            ->orderBy('area')
+            ->get(['area'])
             ->map(fn (Project $project): string => $project->area ?? '')
-            ->all());
+            ->all();
+
+        return array_values($areas);
     }
 
     private function page(Request $request, Project $project, string $tab): Response
@@ -193,10 +213,19 @@ class ProjectController extends Controller
         $project = $this->load($project);
         $total = $project->activities()->count();
 
-        $history = $project->activities()->with(['project', 'user', 'comment.mentioned', 'files.project'])->latest('created_at')->latest('id');
+        $history = $project->activities()
+            ->with(['project', 'user', 'comment.mentioned', 'files.project'])
+            ->latest('created_at')
+            ->latest('id');
         $list = new ActivityList($this->user($request), $project);
         // The Activity tab pages through its history by kind and order. The Overview shows the latest four.
         $items = $tab === 'activity' ? $list->page($request) : null;
+        $type = $request->string('type')->toString();
+        $latest = $project->activities()
+            ->with(['project', 'user'])
+            ->latest('created_at')
+            ->latest('id')
+            ->first();
 
         return Inertia::render('projects/Show', [
             'tab'        => $tab,
@@ -208,24 +237,33 @@ class ProjectController extends Controller
                     fn (Activity $activity): array => $data->activity($activity, named: false),
                     $items ? $items->items() : $history->limit(4)->get()->all(),
                 ),
-                'meta' => $items ? ['shown' => $items->perPage(), 'total' => $items->total()] : null,
+                'meta' => $items ? [
+                    'shown' => $items->perPage(),
+                    'total' => $items->total(),
+                ] : null,
             ],
             // The Activity tab's segments, its sort, and the cards beside it.
             'history' => $tab === 'activity' ? [
-                'type'   => in_array($request->string('type')->toString(), array_keys(ActivityList::TYPES), true) ? $request->string('type')->toString() : 'all',
+                'type'   => in_array($type, array_keys(ActivityList::TYPES), true) ? $type : 'all',
                 'sort'   => $request->string('sort')->toString() === 'oldest' ? 'oldest' : 'newest',
                 'counts' => $list->counts(),
                 'week'   => $list->week(),
                 'people' => $list->people(),
             ] : null,
-            'lastUpdate' => $data->lastUpdate($project->activities()->with(['project', 'user'])->latest('created_at')->latest('id')->first()),
+            'lastUpdate' => $data->lastUpdate($latest),
             'statuses'   => ProjectStatus::options(),
             'files'      => [
                 'total'  => $project->files()->count(),
                 'size'   => (int) $project->files()->sum('size'),
                 // The latest few, for the Files card on the Overview tab.
-                'recent' => $project->files()->with(['user', 'activity'])->latest()->latest('id')->limit(3)->get()
-                    ->map(fn (ProjectFile $file): array => $data->file($file->setRelation('project', $project)))->all(),
+                'recent' => $project->files()
+                    ->with(['user', 'activity'])
+                    ->latest()
+                    ->latest('id')
+                    ->limit(3)
+                    ->get()
+                    ->map(fn (ProjectFile $file): array => $data->file($file->setRelation('project', $project)))
+                    ->all(),
                 'maxMb' => (int) config('projects.files.max_mb'),
             ],
             // Who the comment box lists after @.
@@ -245,19 +283,32 @@ class ProjectController extends Controller
         $user = $this->user($request);
         $project->loadMissing('deletedBy');
 
-        return Inertia::render('projects/Gone', [
+        $page = Inertia::render('projects/Gone', [
             'project' => [
                 'key'        => $project->key,
                 'name'       => $project->name,
                 'colour'     => $project->colour,
                 'deletedBy'  => $project->deletedBy?->name,
-                'deletedOn'  => $project->deleted_at?->setTimezone($user->timezone ?: config('app.timezone'))->format('M j'),
+                'deletedOn'  => $project->deleted_at?->setTimezone($user->timezone ?: config('app.timezone'))
+                    ->format('M j'),
                 'deletedAgo' => $project->deleted_at?->diffForHumans(),
                 'daysLeft'   => $project->daysLeftToRestore(),
             ],
-            'others' => Project::query()->visibleTo($user)->notArchived()->latest('updated_at')->limit(3)->get()
-                ->map(fn (Project $other): array => ['key' => $other->key, 'name' => $other->name, 'colour' => $other->colour])->all(),
-        ])->toResponse($request)->setStatusCode(404);
+            'others' => Project::query()
+                ->visibleTo($user)
+                ->notArchived()
+                ->latest('updated_at')
+                ->limit(3)
+                ->get()
+                ->map(fn (Project $other): array => [
+                    'key'    => $other->key,
+                    'name'   => $other->name,
+                    'colour' => $other->colour,
+                ])
+                ->all(),
+        ]);
+
+        return $page->toResponse($request)->setStatusCode(404);
     }
 
     // @kit teams
@@ -268,15 +319,21 @@ class ProjectController extends Controller
     private function savePeople(SaveProjectRequest $request, Project $project): void
     {
         $people = app(ChangeProjectPeople::class);
-        $team = $project->team->members()->pluck('users.id')->map(fn ($id): int => (int) $id)->all();
+        $team = $project->team->members()
+            ->pluck('users.id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
 
         if ($request->has('members')) {
             $people->syncMembers($project, array_values(array_intersect(array_map(intval(...), $request->array('members')), $team)));
         }
 
         // After the members, so an owner who hands it on stays on it.
-        if ($request->has('owner_id') && in_array($request->integer('owner_id'), $team, true) && $this->user($request)->can('delete', $project)) {
-            $people->changeOwner($project, User::query()->findOrFail($request->integer('owner_id')));
+        $owner = $request->integer('owner_id');
+        $canHandOver = $this->user($request)->can('delete', $project);
+
+        if ($request->has('owner_id') && in_array($owner, $team, true) && $canHandOver) {
+            $people->changeOwner($project, User::query()->findOrFail($owner));
         }
 
         if ($request->has('visibility')) {

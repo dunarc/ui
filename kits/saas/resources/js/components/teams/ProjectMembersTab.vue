@@ -26,7 +26,10 @@ import { lastSeen } from '@/components/settings/sections/time';
 /* A project's Members tab: who asked to join, who is on it, who can see it, and who always can. */
 const props = defineProps<{ project: string; members: ProjectMembers }>();
 
-const visit = { preserveScroll: true, preserveState: true };
+const visit = {
+    preserveScroll: true,
+    preserveState: true,
+};
 const adding = ref<number | null>(null);
 
 const others = computed(() =>
@@ -49,7 +52,10 @@ const add = computed({
             router.post(
                 addMember({ project: props.project }).url,
                 { user_id: value },
-                { ...visit, onFinish: () => (adding.value = null) },
+                {
+                    ...visit,
+                    onFinish: () => (adding.value = null),
+                },
             );
         }
     },
@@ -94,7 +100,10 @@ function makeOwner(person: ProjectPerson): void {
 
 function takeOff(person: ProjectPerson): void {
     router.delete(
-        removeMember({ project: props.project, member: person.id }).url,
+        removeMember({
+            project: props.project,
+            member: person.id,
+        }).url,
         visit,
     );
 }

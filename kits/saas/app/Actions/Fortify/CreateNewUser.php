@@ -48,7 +48,7 @@ class CreateNewUser implements CreatesNewUsers
         // Someone who came from an invite joins that team, and the invite confirms their email. Everyone else gets a team of their own.
         $invitation = InvitationData::fromSession();
 
-        if ($invitation && InvitationData::belongsTo($invitation, $user)) {
+        if ($invitation && $invitation->isFor($user)) {
             app(AcceptInvitation::class)->handle($invitation, $user);
             InvitationData::forget();
         } else {

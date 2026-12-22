@@ -14,7 +14,10 @@ test('people with an unconfirmed email see the check-your-email page', function 
 test('the link in the email confirms it', function () {
     Event::fake();
     $user = User::factory()->unverified()->create();
-    $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+    $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+        'id'   => $user->id,
+        'hash' => sha1($user->email),
+    ]);
 
     $this->actingAs($user)->get($url)->assertRedirect(config('fortify.home').'?verified=1');
 

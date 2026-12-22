@@ -116,7 +116,11 @@ function signOut(): void {
 /* Has an account: sign in, and the invite is taken once they are in. */
 const form = useXForm(
     z.object({ password: z.string().min(1, 'Enter your password.') }),
-    { email: props.invite?.email ?? '', password: '', remember: true },
+    {
+        email: props.invite?.email ?? '',
+        password: '',
+        remember: true,
+    },
 );
 
 const submit = () =>

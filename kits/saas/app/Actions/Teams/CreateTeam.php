@@ -16,7 +16,10 @@ class CreateTeam
     public function handle(User $owner, string $name, ?string $slug = null): Team
     {
         $team = DB::transaction(function () use ($owner, $name, $slug): Team {
-            $team = Team::create(['name' => $name, 'slug' => $slug ?: Team::addressFor($name)]);
+            $team = Team::create([
+                'name' => $name,
+                'slug' => $slug ?: Team::addressFor($name),
+            ]);
             $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
 
             return $team;

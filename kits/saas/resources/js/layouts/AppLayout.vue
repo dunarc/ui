@@ -50,7 +50,10 @@ withDefaults(
         /** Links between the workspace and the title, such as Projects on a project's page. */
         trail?: { title: string; href: string }[];
     }>(),
-    { title: undefined, trail: () => [] },
+    {
+        title: undefined,
+        trail: () => [],
+    },
 );
 
 const page = usePage();
@@ -90,7 +93,11 @@ const groups = computed<XNavGroup[]>(() => {
     const workspace: XNavGroup = {
         label: 'Workspace',
         items: [
-            { label: 'Overview', href: overview().url, icon: Home },
+            {
+                label: 'Overview',
+                href: overview().url,
+                icon: Home,
+            },
             {
                 label: 'Projects',
                 href: projects().url,
@@ -105,7 +112,11 @@ const groups = computed<XNavGroup[]>(() => {
                 badge: page.props.team?.current.members || undefined,
             },
             // @end
-            { label: 'Activity', href: activity().url, icon: Activity },
+            {
+                label: 'Activity',
+                href: activity().url,
+                icon: Activity,
+            },
         ],
     };
 
@@ -124,10 +135,26 @@ const groups = computed<XNavGroup[]>(() => {
 
 // Along the bottom of phones. The plus opens the New project dialog, and You opens the menu with the account.
 const tabs = computed<XSidebarTab[]>(() => [
-    { label: 'Overview', href: overview().url, icon: Home },
-    { label: 'Projects', href: projects().url, icon: Folder },
-    { label: 'New project', icon: Plus, primary: true },
-    { label: 'Activity', href: activity().url, icon: Activity },
+    {
+        label: 'Overview',
+        href: overview().url,
+        icon: Home,
+    },
+    {
+        label: 'Projects',
+        href: projects().url,
+        icon: Folder,
+    },
+    {
+        label: 'New project',
+        icon: Plus,
+        primary: true,
+    },
+    {
+        label: 'Activity',
+        href: activity().url,
+        icon: Activity,
+    },
     {
         label: 'You',
         menu: true,
@@ -159,7 +186,10 @@ function answer(action: XNotificationAction): void {
     };
 
     if (url) {
-        router.visit(url, { method: method ?? 'post', preserveScroll: true });
+        router.visit(url, {
+            method: method ?? 'post',
+            preserveScroll: true,
+        });
     }
 }
 

@@ -43,7 +43,9 @@ trait BelongsToTeam
      */
     public function members(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'project_members')->withTimestamps()->orderBy('users.name');
+        return $this->belongsToMany(User::class, 'project_members')
+            ->withTimestamps()
+            ->orderBy('users.name');
     }
 
     /**
@@ -71,15 +73,24 @@ trait BelongsToTeam
     {
         $user = auth()->user();
         $number = preg_match('/(\d+)$/', (string) $value, $match) === 1 ? (int) $match[1] : 0;
-        $moved = $user instanceof User
-            ? ProjectMove::query()->with('project.team')->where('from_team_id', $user->current_team_id)->where('from_number', $number)->latest('id')->first()?->project
-            : null;
+        $moved = null;
+
+        if ($user instanceof User) {
+            $moved = ProjectMove::query()
+                ->with('project.team')
+                ->where('from_team_id', $user->current_team_id)
+                ->where('from_number', $number)
+                ->latest('id')
+                ->first()?->project;
+        }
 
         if ($moved && request()->isMethod('GET') && $user->roleIn($moved->team)) {
             $old = config('projects.prefix').'-'.$number;
 
-            throw new HttpResponseException(redirect()->route('projects.show', $moved->routeParameters())
-                ->with('info', "{$old} moved to {$moved->team->name} and is {$moved->key} now."));
+            $redirect = redirect()->route('projects.show', $moved->routeParameters())
+                ->with('info', "{$old} moved to {$moved->team->name} and is {$moved->key} now.");
+
+            throw new HttpResponseException($redirect);
         }
 
         return null;

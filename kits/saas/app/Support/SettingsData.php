@@ -137,7 +137,10 @@ final class SettingsData
                 'defaults' => $topic->defaults(),
             ], NotificationTopic::cases()),
             'summary'   => $choices['summary'],
-            'summaries' => array_map(fn (DailySummary $summary): array => ['value' => $summary->value, 'label' => $summary->label()], DailySummary::cases()),
+            'summaries' => array_map(fn (DailySummary $summary): array => [
+                'value' => $summary->value,
+                'label' => $summary->label(),
+            ], DailySummary::cases()),
             'quiet'     => $choices['quiet'],
         ];
     }

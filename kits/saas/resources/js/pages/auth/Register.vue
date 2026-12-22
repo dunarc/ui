@@ -42,7 +42,11 @@ const schema = z.object({
     password: z.string().min(1, 'Choose a password.'),
 });
 
-const form = useXForm(schema, { name: '', email, password: '' });
+const form = useXForm(schema, {
+    name: '',
+    email,
+    password: '',
+});
 
 const submit = () =>
     form.submit(store(), { onFinish: () => form.reset('password') });

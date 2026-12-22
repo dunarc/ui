@@ -46,7 +46,10 @@ class MemberJoined extends Notification
     {
         return [
             'title'  => "**{$this->member->name}** joined **{$this->team->name}**",
-            'avatar' => ['name' => $this->member->name, 'src' => $this->member->avatar_url],
+            'avatar' => [
+                'name' => $this->member->name,
+                'src'  => $this->member->avatar_url,
+            ],
             'href'   => route('notifications.open', $this->id),
             'url'    => $this->url(),
         ];
@@ -54,7 +57,10 @@ class MemberJoined extends Notification
 
     private function url(): string
     {
-        return route('settings.show', ['team' => $this->team->slug, 'section' => 'members']);
+        return route('settings.show', [
+            'team'    => $this->team->slug,
+            'section' => 'members',
+        ]);
     }
 
     private function article(): string

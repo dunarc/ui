@@ -34,7 +34,8 @@ test('the app opens on the overview of the team the person last had open', funct
 test('a new team gets an address from its name and opens on its Members section', function () {
     $user = User::factory()->create(['name' => 'Amara Okafor']);
 
-    $this->actingAs($user)->post(route('teams.store'), ['name' => 'Halcyon Studio'])
+    $this->actingAs($user)
+        ->post(route('teams.store'), ['name' => 'Halcyon Studio'])
         ->assertRedirect('/halcyon-studio/settings/members')
         ->assertSessionHas('success', 'Halcyon Studio is ready.');
 
@@ -47,27 +48,51 @@ test('an address the app uses, or another team has, is turned down with another 
     $user = User::factory()->create();
     Team::factory()->create(['slug' => 'halcyon']);
 
-    $this->actingAs($user)->post(route('teams.store'), ['name' => 'Halcyon', 'slug' => 'settings'])
+    $this->actingAs($user)
+        ->post(route('teams.store'), [
+            'name' => 'Halcyon',
+            'slug' => 'settings',
+        ])
         ->assertSessionHasErrors(['slug' => 'The app uses this word. Pick another.']);
 
-    $this->actingAs($user)->post(route('teams.store'), ['name' => 'Halcyon', 'slug' => 'halcyon'])
+    $this->actingAs($user)
+        ->post(route('teams.store'), [
+            'name' => 'Halcyon',
+            'slug' => 'halcyon',
+        ])
         ->assertSessionHasErrors(['slug' => 'Another team has this address. Try halcyon-2.']);
 
-    $this->actingAs($user)->getJson(route('teams.address', ['slug' => 'halcyon']))
-        ->assertExactJson(['available' => false, 'message' => 'Another team has this address. Try halcyon-2.']);
+    $this->actingAs($user)
+        ->getJson(route('teams.address', ['slug' => 'halcyon']))
+        ->assertExactJson([
+            'available' => false,
+            'message'   => 'Another team has this address. Try halcyon-2.',
+        ]);
 
-    $this->actingAs($user)->getJson(route('teams.address', ['slug' => 'acme']))
-        ->assertExactJson(['available' => true, 'message' => null]);
+    $this->actingAs($user)
+        ->getJson(route('teams.address', ['slug' => 'acme']))
+        ->assertExactJson([
+            'available' => true,
+            'message'   => null,
+        ]);
 });
 
 test('a team\'s own address is free for it in Settings, so saving the name alone works', function () {
     $user = User::factory()->create();
     $team = $user->currentTeam;
 
-    $this->actingAs($user)->getJson(route('teams.address', ['slug' => $team->slug, 'team' => $team->slug]))
+    $this->actingAs($user)
+        ->getJson(route('teams.address', [
+            'slug' => $team->slug,
+            'team' => $team->slug,
+        ]))
         ->assertJson(['available' => true]);
 
-    $this->actingAs($user)->patch(route('settings.team.update'), ['name' => 'Halcyon', 'slug' => $team->slug])
+    $this->actingAs($user)
+        ->patch(route('settings.team.update'), [
+            'name' => 'Halcyon',
+            'slug' => $team->slug,
+        ])
         ->assertSessionHasNoErrors();
 
     expect($team->fresh()->name)->toBe('Halcyon');
@@ -78,10 +103,17 @@ test('a new address keeps the old one working for a while, then lets it go', fun
     $team = $user->currentTeam;
     $old = $team->slug;
 
-    $this->actingAs($user)->patch(route('settings.team.update'), ['name' => 'Halcyon', 'slug' => 'halcyon'])
+    $this->actingAs($user)
+        ->patch(route('settings.team.update'), [
+            'name' => 'Halcyon',
+            'slug' => 'halcyon',
+        ])
         ->assertRedirect('/halcyon/settings/general');
 
-    $this->actingAs($user)->get("/{$old}/projects?view=all")->assertRedirect('/halcyon/projects?view=all')->assertStatus(301);
+    $this->actingAs($user)
+        ->get("/{$old}/projects?view=all")
+        ->assertRedirect('/halcyon/projects?view=all')
+        ->assertStatus(301);
 
     $this->travel(config('teams.old_address_days') + 1)->days();
 
@@ -111,10 +143,12 @@ test('every page shares the teams for the switcher, with the one open first amon
     $other = Team::factory()->ownedBy(User::factory()->create())->create(['name' => 'Acme']);
     $other->members()->attach($user, ['role' => TeamRole::Admin->value]);
 
-    $this->actingAs($user)->get(route('overview'))->assertInertia(fn ($page) => $page
-        ->where('team.current.name', "Amara's team")
-        ->where('team.current.role', 'owner')
-        ->has('team.teams', 2));
+    $this->actingAs($user)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page
+            ->where('team.current.name', "Amara's team")
+            ->where('team.current.role', 'owner')
+            ->has('team.teams', 2));
 });
 
 test('only the owner can delete a team, by typing its name, and its projects go with it', function () {
@@ -125,12 +159,16 @@ test('only the owner can delete a team, by typing its name, and its projects go 
     $admin = User::factory()->inTeam($team, TeamRole::Admin)->create();
     Project::factory()->for($owner, 'owner')->count(2)->create(['team_id' => $team->id]);
 
-    $this->actingAs($admin)->delete(route('settings.team.destroy'), ['name' => 'Halcyon'])->assertForbidden();
+    $this->actingAs($admin)
+        ->delete(route('settings.team.destroy'), ['name' => 'Halcyon'])
+        ->assertForbidden();
 
-    $this->actingAs($owner)->delete(route('settings.team.destroy'), ['name' => 'halcyon'])
+    $this->actingAs($owner)
+        ->delete(route('settings.team.destroy'), ['name' => 'halcyon'])
         ->assertSessionHasErrors(['name' => 'Type the team\'s name as it is written.']);
 
-    $this->actingAs($owner)->delete(route('settings.team.destroy'), ['name' => 'Halcyon'])
+    $this->actingAs($owner)
+        ->delete(route('settings.team.destroy'), ['name' => 'Halcyon'])
         ->assertRedirect(config('fortify.home'))
         ->assertSessionHas('success', 'Halcyon was deleted.');
 
@@ -146,8 +184,18 @@ test('members cannot change the team, and admins can', function () {
     $member = User::factory()->inTeam($team)->create();
     $admin = User::factory()->inTeam($team, TeamRole::Admin)->create();
 
-    $this->actingAs($member)->patch(route('settings.team.update'), ['name' => 'Renamed', 'slug' => $team->slug])->assertForbidden();
-    $this->actingAs($admin)->patch(route('settings.team.update'), ['name' => 'Renamed', 'slug' => $team->slug])->assertSessionHasNoErrors();
+    $this->actingAs($member)
+        ->patch(route('settings.team.update'), [
+            'name' => 'Renamed',
+            'slug' => $team->slug,
+        ])
+        ->assertForbidden();
+    $this->actingAs($admin)
+        ->patch(route('settings.team.update'), [
+            'name' => 'Renamed',
+            'slug' => $team->slug,
+        ])
+        ->assertSessionHasNoErrors();
 
     expect($team->fresh()->name)->toBe('Renamed');
 });
@@ -156,12 +204,16 @@ test('Settings has General and Members sections with the team in them', function
     $user = User::factory()->create(['name' => 'Amara Okafor']);
     User::factory()->inTeam($user->currentTeam, TeamRole::Admin)->create(['name' => 'Zainab Musa']);
 
-    $this->actingAs($user)->get(route('settings.show', 'members'))->assertInertia(fn ($page) => $page
-        ->where('settings.section', 'members')
-        ->has('settings.members.members', 2)
-        ->where('settings.members.members.0.name', 'Amara Okafor')
-        ->where('settings.members.members.0.role', 'owner'));
+    $this->actingAs($user)
+        ->get(route('settings.show', 'members'))
+        ->assertInertia(fn ($page) => $page
+            ->where('settings.section', 'members')
+            ->has('settings.members.members', 2)
+            ->where('settings.members.members.0.name', 'Amara Okafor')
+            ->where('settings.members.members.0.role', 'owner'));
 
-    $this->actingAs($user)->get(route('settings.show', 'general'))->assertInertia(fn ($page) => $page
-        ->where('settings.team.name', "Amara's team"));
+    $this->actingAs($user)
+        ->get(route('settings.show', 'general'))
+        ->assertInertia(fn ($page) => $page
+            ->where('settings.team.name', "Amara's team"));
 });

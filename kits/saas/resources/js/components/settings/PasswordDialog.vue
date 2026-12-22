@@ -27,7 +27,11 @@ const form = useXForm(
         password: z.string().min(1, 'Choose a password.'),
         sign_out_others: z.boolean(),
     }),
-    { current_password: '', password: '', sign_out_others: true },
+    {
+        current_password: '',
+        password: '',
+        sign_out_others: true,
+    },
 );
 
 const others = computed(

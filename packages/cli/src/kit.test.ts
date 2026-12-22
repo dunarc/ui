@@ -477,7 +477,8 @@ describe('the saas kit', () => {
             expect(built.files.has('resources/js/layouts/AuthLayout.vue')).toBe(true);
             expect([...built.files.keys()].some((path) => path.startsWith('resources/js/layouts/auth/'))).toBe(false);
         }
-    }, 30_000);
+        // Hundreds of builds, which slow down while every test file runs at once.
+    }, 120_000);
 
     it('gives each app the packages and env keys of what was picked, and none of the rest', () => {
         for (const variant of variants.filter((picks) => picks.ids === 'increments' && picks.choices['auth-layout'] === 'split')) {

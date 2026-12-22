@@ -99,7 +99,10 @@ const filters: XTableFilter<ProjectRow>[] = [
         label: 'Area',
         icon: Tag,
         type: 'multiselect',
-        options: props.areas.map((area) => ({ value: area, label: area })),
+        options: props.areas.map((area) => ({
+            value: area,
+            label: area,
+        })),
     },
     {
         key: 'due',
@@ -113,15 +116,43 @@ const filters: XTableFilter<ProjectRow>[] = [
 const table = useXTable<ProjectRow>({
     id: 'projects',
     columns: [
-        { key: 'name', label: 'Project', width: '34%', hideable: false },
-        { key: 'status', label: 'Status', width: '14%' },
-        { key: 'owner', label: 'Owner', width: '18%' },
+        {
+            key: 'name',
+            label: 'Project',
+            width: '34%',
+            hideable: false,
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            width: '14%',
+        },
+        {
+            key: 'owner',
+            label: 'Owner',
+            width: '18%',
+        },
         // @kit teams
-        { key: 'members', label: 'Team', width: '12%' },
+        {
+            key: 'members',
+            label: 'Team',
+            width: '12%',
+        },
         // @end
-        { key: 'due', label: 'Due', width: '13%' },
-        { key: 'progress', label: 'Progress', width: '15%' },
-    ].map((column) => ({ ...column, hideable: false })),
+        {
+            key: 'due',
+            label: 'Due',
+            width: '13%',
+        },
+        {
+            key: 'progress',
+            label: 'Progress',
+            width: '15%',
+        },
+    ].map((column) => ({
+        ...column,
+        hideable: false,
+    })),
     filters,
     search: false,
     selectable: true,
@@ -166,10 +197,26 @@ function onSearch(value: string | number | null): void {
 onBeforeUnmount(() => clearTimeout(timer));
 
 const sorts = [
-    { value: 'due', label: 'Due date', direction: 'asc' },
-    { value: 'name', label: 'Name', direction: 'asc' },
-    { value: 'updated', label: 'Last updated', direction: 'desc' },
-    { value: 'created', label: 'Newest', direction: 'desc' },
+    {
+        value: 'due',
+        label: 'Due date',
+        direction: 'asc',
+    },
+    {
+        value: 'name',
+        label: 'Name',
+        direction: 'asc',
+    },
+    {
+        value: 'updated',
+        label: 'Last updated',
+        direction: 'desc',
+    },
+    {
+        value: 'created',
+        label: 'Newest',
+        direction: 'desc',
+    },
 ] as const;
 
 const sort = computed({
@@ -202,8 +249,16 @@ const mode = computed({
     set: (value) => load(table.query(), {}, value),
 });
 const modes = [
-    { value: 'list', label: 'List', icon: List },
-    { value: 'board', label: 'Board', icon: Kanban },
+    {
+        value: 'list',
+        label: 'List',
+        icon: List,
+    },
+    {
+        value: 'board',
+        label: 'Board',
+        icon: Kanban,
+    },
 ];
 
 /* The board: a column per status. Moving a card sets its status. */
@@ -233,7 +288,10 @@ function move({ card, to }: XKanbanMove<Card>): void {
     router.patch(
         setStatus({ project: card.key }).url,
         { status: to },
-        { preserveScroll: true, preserveState: true },
+        {
+            preserveScroll: true,
+            preserveState: true,
+        },
     );
 }
 
@@ -257,8 +315,15 @@ function bulkAction(
 ): void {
     router.post(
         bulk().url,
-        { ids: table.selectedIds, action, ...fields },
-        { preserveScroll: true, onSuccess: () => table.clearSelection() },
+        {
+            ids: table.selectedIds,
+            action,
+            ...fields,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => table.clearSelection(),
+        },
     );
 }
 

@@ -18,15 +18,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('overview', HomeController::class)->name('home');
 
     // @end
-    Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
-    Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
+    Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])
+        ->name('notifications.open');
+    Route::post('notifications/read', [NotificationController::class, 'readAll'])
+        ->name('notifications.read');
 });
 
 // The link in the email that confirms a new address. It works while signed in, in any team.
-Route::get('settings/email/verify/{hash}', [EmailController::class, 'verify'])->middleware(['auth', 'verified', 'signed'])->name('settings.email.verify');
+Route::get('settings/email/verify/{hash}', [EmailController::class, 'verify'])
+    ->middleware(['auth', 'verified', 'signed'])
+    ->name('settings.email.verify');
 
 // The maintenance page's "Email me when it's back". bootstrap/app.php keeps it open while the app is down.
-Route::post('maintenance/notify', [MaintenanceSubscriberController::class, 'store'])->middleware('throttle:5,1')->name('maintenance.notify');
+Route::post('maintenance/notify', [MaintenanceSubscriberController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('maintenance.notify');
 
 // @kit teams
 require __DIR__.'/teams.php';

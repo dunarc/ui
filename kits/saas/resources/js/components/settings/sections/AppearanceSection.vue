@@ -43,12 +43,36 @@ const themes = [
 
 /** The first swatch is the app's own colour, from theme.css. */
 const accents = [
-    { value: null, name: 'Default', colour: 'var(--brand)' },
-    { value: '#1F6FCF', name: 'Ocean', colour: '#1F6FCF' },
-    { value: '#0E8A5F', name: 'Jade', colour: '#0E8A5F' },
-    { value: '#D9480F', name: 'Ember', colour: '#D9480F' },
-    { value: '#C2255C', name: 'Rose', colour: '#C2255C' },
-    { value: '#3F3F46', name: 'Ink', colour: '#3F3F46' },
+    {
+        value: null,
+        name: 'Default',
+        colour: 'var(--brand)',
+    },
+    {
+        value: '#1F6FCF',
+        name: 'Ocean',
+        colour: '#1F6FCF',
+    },
+    {
+        value: '#0E8A5F',
+        name: 'Jade',
+        colour: '#0E8A5F',
+    },
+    {
+        value: '#D9480F',
+        name: 'Ember',
+        colour: '#D9480F',
+    },
+    {
+        value: '#C2255C',
+        name: 'Rose',
+        colour: '#C2255C',
+    },
+    {
+        value: '#3F3F46',
+        name: 'Ink',
+        colour: '#3F3F46',
+    },
 ];
 
 const motions = [
@@ -73,8 +97,16 @@ const motions = [
 ] as const;
 
 const densities = [
-    { value: 'comfortable', label: 'Comfortable', icon: Menu },
-    { value: 'compact', label: 'Compact', icon: AlignJustify },
+    {
+        value: 'comfortable',
+        label: 'Comfortable',
+        icon: Menu,
+    },
+    {
+        value: 'compact',
+        label: 'Compact',
+        icon: AlignJustify,
+    },
 ];
 
 const isPreset = (accent: string | null) =>
@@ -90,7 +122,10 @@ const customChosen = computed(
 /** The chosen colour, or a colour wheel until one is chosen. */
 const customStyle = computed(() => {
     if (customChosen.value && appearance.accent) {
-        return { background: appearance.accent, color: appearance.accent };
+        return {
+            background: appearance.accent,
+            color: appearance.accent,
+        };
     }
 
     return {

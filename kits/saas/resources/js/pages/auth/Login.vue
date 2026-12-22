@@ -33,7 +33,11 @@ const schema = z.object({
     remember: z.boolean(),
 });
 
-const form = useXForm(schema, { email: '', password: '', remember: true });
+const form = useXForm(schema, {
+    email: '',
+    password: '',
+    remember: true,
+});
 
 const submit = () =>
     form.submit(store(), { onFinish: () => form.reset('password') });

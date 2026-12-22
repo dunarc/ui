@@ -30,7 +30,12 @@ final class ProjectList
     ];
 
     /** The orders the Sort menu offers, and the way each one starts. */
-    public const SORTS = ['due' => 'asc', 'name' => 'asc', 'updated' => 'desc', 'created' => 'desc'];
+    public const SORTS = [
+        'due'     => 'asc',
+        'name'    => 'asc',
+        'updated' => 'desc',
+        'created' => 'desc',
+    ];
 
     /** The fields a saved view keeps. */
     public const SAVED = ['search', 'status', 'area', 'due_preset', 'due_from', 'due_to', 'sort', 'direction'];
@@ -42,7 +47,8 @@ final class ProjectList
      */
     private function __construct(private User $user, public readonly array $query)
     {
-        $this->today = CarbonImmutable::now($user->timezone ?: config('app.timezone'))->startOfDay();
+        $this->today = CarbonImmutable::now($user->timezone ?: config('app.timezone'))
+            ->startOfDay();
     }
 
     /**
@@ -58,7 +64,9 @@ final class ProjectList
         }
 
         $query = [...($saved instanceof ProjectView ? $saved->query : []), ...$request->only(self::SAVED)];
-        $sort = array_key_exists((string) ($query['sort'] ?? ''), self::SORTS) ? (string) $query['sort'] : 'due';
+        $sort = array_key_exists((string) ($query['sort'] ?? ''), self::SORTS) ?
+            (string) $query['sort'] :
+            'due';
 
         return new self($user, [
             'view'       => $view,
@@ -69,7 +77,9 @@ final class ProjectList
             'due_from'   => self::day($query['due_from'] ?? null),
             'due_to'     => self::day($query['due_to'] ?? null),
             'sort'       => $sort,
-            'direction'  => in_array($query['direction'] ?? null, ['asc', 'desc'], true) ? $query['direction'] : self::SORTS[$sort],
+            'direction'  => in_array($query['direction'] ?? null, ['asc', 'desc'], true) ?
+                $query['direction'] :
+                self::SORTS[$sort],
             'mode'       => $request->query('mode') === 'board' ? 'board' : 'list',
             'per_page'   => max(5, min(50, $request->integer('per_page', 10))),
         ]);
@@ -117,13 +127,25 @@ final class ProjectList
         $views = [];
 
         foreach (self::VIEWS as $value => $label) {
-            $views[] = ['value' => $value, 'label' => $label, 'count' => $this->view($value)->count(), 'saved' => false, 'id' => null];
+            $views[] = [
+                'value' => $value,
+                'label' => $label,
+                'count' => $this->view($value)->count(),
+                'saved' => false,
+                'id'    => null,
+            ];
         }
 
         foreach ($this->user->projectViews as $saved) {
             $query = $this->view('all');
             $this->filter($query, $saved->query);
-            $views[] = ['value' => (string) $saved->id, 'label' => $saved->name, 'count' => $query->count(), 'saved' => true, 'id' => $saved->id];
+            $views[] = [
+                'value' => (string) $saved->id,
+                'label' => $saved->name,
+                'count' => $query->count(),
+                'saved' => true,
+                'id'    => $saved->id,
+            ];
         }
 
         return $views;
@@ -186,7 +208,9 @@ final class ProjectList
         $query
             ->when($search !== '', function (Builder $query) use ($search): void {
                 // A key such as HAL-142, or a name.
-                $number = preg_match('/^[A-Za-z]*-?(\d+)$/', $search, $match) === 1 ? (int) $match[1] : null;
+                $number = preg_match('/^[A-Za-z]*-?(\d+)$/', $search, $match) === 1 ?
+                    (int) $match[1] :
+                    null;
 
                 $query->where(fn (Builder $query) => $query
                     ->whereLike('name', "%{$search}%")
@@ -217,6 +241,8 @@ final class ProjectList
      */
     private static function day(mixed $value): ?string
     {
-        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? $value : null;
+        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ?
+            $value :
+            null;
     }
 }

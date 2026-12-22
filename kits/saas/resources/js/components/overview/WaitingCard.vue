@@ -23,7 +23,10 @@ const props = defineProps<{ items: WaitingItem[] }>();
 const queue =
     projects.url() +
     queryParams({
-        query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
+        query: {
+            status: ['planned', 'on_track', 'at_risk'],
+            sort: 'due',
+        },
     });
 
 const kinds = {
@@ -54,10 +57,12 @@ function target(item: WaitingItem): { href: string; icon: Component } {
         icon: kinds[item.badge].icon as Component,
     };
     // @kit teams
-    found =
-        item.kind === 'request'
-            ? { href: item.href ?? found.href, icon: UserPlus }
-            : found;
+    if (item.kind === 'request') {
+        found = {
+            href: item.href ?? found.href,
+            icon: UserPlus,
+        };
+    }
     // @end
 
     return found;

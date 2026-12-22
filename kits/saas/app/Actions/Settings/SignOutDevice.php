@@ -19,7 +19,8 @@ class SignOutDevice
      */
     public function handle(Request $request, User $user, string $key): bool
     {
-        $sessions = DB::connection(config('session.connection'))->table(config('session.table', 'sessions'));
+        $sessions = DB::connection(config('session.connection'))
+            ->table(config('session.table', 'sessions'));
 
         $id = $sessions->clone()
             ->where('user_id', $user->getAuthIdentifier())

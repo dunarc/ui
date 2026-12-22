@@ -125,9 +125,20 @@ const tab = computed({
 });
 const tabs = computed(() => {
     const list = [
-        { value: 'overview', label: 'Overview' },
-        { value: 'activity', label: 'Activity', count: props.activity.total },
-        { value: 'files', label: 'Files', count: props.files.total },
+        {
+            value: 'overview',
+            label: 'Overview',
+        },
+        {
+            value: 'activity',
+            label: 'Activity',
+            count: props.activity.total,
+        },
+        {
+            value: 'files',
+            label: 'Files',
+            count: props.files.total,
+        },
     ];
     // @kit teams
     list.push({
@@ -180,7 +191,10 @@ function pickFiles(event: Event): void {
     input.value = '';
 }
 
-const visit = { preserveScroll: true, preserveState: true };
+const visit = {
+    preserveScroll: true,
+    preserveState: true,
+};
 
 function changeStatus(stage: ProjectStage): void {
     router.patch(
@@ -261,10 +275,26 @@ const segments = computed(() => {
     const counts = props.history?.counts;
 
     return [
-        { value: 'all', label: 'All', count: counts?.all },
-        { value: 'comments', label: 'Comments', count: counts?.comments },
-        { value: 'changes', label: 'Changes', count: counts?.changes },
-        { value: 'files', label: 'Files', count: counts?.files },
+        {
+            value: 'all',
+            label: 'All',
+            count: counts?.all,
+        },
+        {
+            value: 'comments',
+            label: 'Comments',
+            count: counts?.comments,
+        },
+        {
+            value: 'changes',
+            label: 'Changes',
+            count: counts?.changes,
+        },
+        {
+            value: 'files',
+            label: 'Files',
+            count: counts?.files,
+        },
     ];
 });
 

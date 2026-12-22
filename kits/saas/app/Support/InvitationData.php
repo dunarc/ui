@@ -34,14 +34,6 @@ final class InvitationData
     }
 
     /**
-     * The invite remembered in the session is for this person, so it is taken.
-     */
-    public static function belongsTo(TeamInvitation $invitation, User $user): bool
-    {
-        return strtolower($invitation->email) === strtolower($user->email);
-    }
-
-    /**
      * Who invited them, to what, as which role.
      *
      * @return array<string, mixed>
@@ -55,10 +47,20 @@ final class InvitationData
         return [
             'email'    => $invitation->email,
             'role'     => $invitation->role->label(),
-            'inviter'  => $invitation->inviter ? ['name' => $invitation->inviter->name, 'avatar' => $invitation->inviter->avatar_url] : null,
-            'team'     => ['name' => $team->name, 'slug' => $team->slug, 'logo' => $team->logo_url],
+            'inviter'  => $invitation->inviter ? [
+                'name'   => $invitation->inviter->name,
+                'avatar' => $invitation->inviter->avatar_url,
+            ] : null,
+            'team'     => [
+                'name' => $team->name,
+                'slug' => $team->slug,
+                'logo' => $team->logo_url,
+            ],
             'members'  => $count,
-            'people'   => $people->map(fn (User $person): array => ['name' => $person->name, 'avatar' => $person->avatar_url])->all(),
+            'people'   => $people->map(fn (User $person): array => [
+                'name'   => $person->name,
+                'avatar' => $person->avatar_url,
+            ])->all(),
             'projects' => $team->projects()->count(),
             'expires'  => $invitation->expires_at->toIso8601String(),
         ];

@@ -67,7 +67,10 @@ class DeleteAccount
         $heir = $team->owner();
 
         if ($user->owns($team)) {
-            $heir = $team->members()->wherePivot('role', TeamRole::Admin->value)->orderByPivot('created_at')->first() ?? $others->first();
+            $heir = $team->members()
+                ->wherePivot('role', TeamRole::Admin->value)
+                ->orderByPivot('created_at')
+                ->first() ?? $others->first();
             app(TransferOwnership::class)->handle($team, $user, $heir);
         }
 

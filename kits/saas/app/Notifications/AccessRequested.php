@@ -24,7 +24,9 @@ class AccessRequested extends Notification
      */
     public function via(User $notifiable): array
     {
-        return $notifiable->wantsNotification(NotificationTopic::Join, 'email') ? ['database', 'mail'] : ['database'];
+        return $notifiable->wantsNotification(NotificationTopic::Join, 'email') ?
+            ['database', 'mail'] :
+            ['database'];
     }
 
     public function toMail(User $notifiable): MailMessage
@@ -56,14 +58,28 @@ class AccessRequested extends Notification
         return [
             'title'   => "**{$person->name}** asked to join **{$project->name}**",
             'quote'   => $this->request->note,
-            'avatar'  => ['name' => $person->name, 'src' => $person->avatar_url],
+            'avatar'  => [
+                'name' => $person->name,
+                'src'  => $person->avatar_url,
+            ],
             'href'    => route('notifications.open', $this->id),
             'url'     => route('projects.members', $project->routeParameters()),
             // The bell's buttons. Answering from the Members tab takes them away here too.
             'request' => $this->request->getKey(),
             'actions' => [
-                ['label' => 'Add to project', 'name' => 'add', 'primary' => true, 'url' => route('projects.requests.update', $parameters), 'method' => 'post'],
-                ['label' => 'Decline', 'name' => 'decline', 'url' => route('projects.requests.destroy', $parameters), 'method' => 'delete'],
+                [
+                    'label'   => 'Add to project',
+                    'name'    => 'add',
+                    'primary' => true,
+                    'url'     => route('projects.requests.update', $parameters),
+                    'method'  => 'post',
+                ],
+                [
+                    'label'  => 'Decline',
+                    'name'   => 'decline',
+                    'url'    => route('projects.requests.destroy', $parameters),
+                    'method' => 'delete',
+                ],
             ],
         ];
     }

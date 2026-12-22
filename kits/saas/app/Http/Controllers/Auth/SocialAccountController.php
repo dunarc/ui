@@ -56,7 +56,10 @@ class SocialAccountController extends Controller
         }
 
         return Inertia::render('auth/ConnectAccount', [
-            'provider' => ['value' => $pending['provider']->value, 'label' => $pending['provider']->label()],
+            'provider' => [
+                'value' => $pending['provider']->value,
+                'label' => $pending['provider']->label(),
+            ],
             'email'    => $pending['email'],
             'name'     => $pending['name'],
             'nickname' => $pending['nickname'],
@@ -103,7 +106,9 @@ class SocialAccountController extends Controller
     private function pending(Request $request): ?array
     {
         $pending = $request->session()->get('social.pending');
-        $provider = is_array($pending) ? SocialProvider::tryFrom((string) ($pending['provider'] ?? '')) : null;
+        $provider = is_array($pending) ?
+            SocialProvider::tryFrom((string) ($pending['provider'] ?? '')) :
+            null;
 
         if (! is_array($pending) || ! $provider) {
             return null;

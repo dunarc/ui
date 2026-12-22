@@ -22,7 +22,8 @@ final class ProjectData
 
     public function __construct(private User $user)
     {
-        $this->today = CarbonImmutable::now($user->timezone ?: config('app.timezone'))->startOfDay();
+        $this->today = CarbonImmutable::now($user->timezone ?: config('app.timezone'))
+            ->startOfDay();
     }
 
     /**
@@ -40,7 +41,10 @@ final class ProjectData
             'colour'   => $project->colour,
             'status'   => $project->statusDisplay($this->today),
             'stage'    => $project->status->value,
-            'owner'    => ['name' => $project->owner->name, 'avatar' => $project->owner->avatar_url],
+            'owner'    => [
+                'name'   => $project->owner->name,
+                'avatar' => $project->owner->avatar_url,
+            ],
             'due'      => $project->due_on?->format('M j'),
             'dueNote'  => $this->dueNote($project),
             'late'     => $project->isOverdue($this->today),
@@ -49,7 +53,10 @@ final class ProjectData
             'archived' => $project->archived_at !== null,
             // @kit teams
             // The people on it, for the Team column.
-            'members' => $project->members->map(fn (User $member): array => ['name' => $member->name, 'avatar' => $member->avatar_url])->all(),
+            'members' => $project->members->map(fn (User $member): array => [
+                'name'   => $member->name,
+                'avatar' => $member->avatar_url,
+            ])->all(),
             // @end
         ];
     }
@@ -67,20 +74,27 @@ final class ProjectData
             ...$this->row($project),
             'description' => $project->description,
             // Markdown from the edit page, with any HTML in it dropped.
-            'descriptionHtml' => $project->description ? Str::markdown($project->description, ['html_input' => 'strip', 'allow_unsafe_links' => false]) : null,
+            'descriptionHtml' => $project->description ? Str::markdown($project->description, [
+                'html_input'         => 'strip',
+                'allow_unsafe_links' => false,
+            ]) : null,
             'startsOn'        => $project->starts_on?->toDateString(),
             'dueOn'           => $project->due_on?->toDateString(),
             'startsLabel'     => $project->starts_on?->format('M j, Y'),
             'dueLabel'        => $project->due_on?->format('M j, Y'),
             'dueLong'         => $this->dueLong($project),
             'started'         => 'Started '.($project->starts_on ?? $created)?->format('M j').' by '.$project->owner->name,
-            'milestones'      => ['done' => (int) $project->completed_milestones_count, 'total' => (int) $project->milestones_count],
+            'milestones'      => [
+                'done'  => (int) $project->completed_milestones_count,
+                'total' => (int) $project->milestones_count,
+            ],
             // Comments and events, for the delete dialog.
             'events'          => (int) $project->activities_count,
             // How long it can be restored once deleted.
             'keepDays'        => (int) config('projects.keep_deleted_days'),
             'pinned'          => $project->pinnedBy()->whereKey($this->user->id)->exists(),
-            'archivedAt'      => $project->archived_at?->setTimezone($this->today->getTimezone())->format('M j'),
+            'archivedAt'      => $project->archived_at?->setTimezone($this->today->getTimezone())
+                ->format('M j'),
             // What the person reading can do, so the page offers only that.
             'can' => [
                 'update' => $this->user->can('update', $project),
@@ -91,7 +105,10 @@ final class ProjectData
             'visibilityLabel' => $project->visibility->label(),
             'ownerId'         => $project->owner_id,
             'memberIds'       => $project->members()->pluck('users.id')->all(),
-            'team'            => ['name' => $project->team->name, 'slug' => $project->team->slug],
+            'team'            => [
+                'name' => $project->team->name,
+                'slug' => $project->team->slug,
+            ],
             // @end
         ];
     }
@@ -126,15 +143,24 @@ final class ProjectData
 
         return [
             'id'        => $activity->id,
-            'actor'     => $activity->user ? ['name' => $activity->user->name, 'src' => $activity->user->avatar_url] : ['name' => 'Someone'],
-            'action'    => $mentionsYou ? ($named ? "mentioned you in **{$activity->project->name}**" : 'mentioned you') : $activity->sentence($named),
+            'actor'     => $activity->user ? [
+                'name' => $activity->user->name,
+                'src'  => $activity->user->avatar_url,
+            ] : ['name' => 'Someone'],
+            'action'    => $mentionsYou ?
+                ($named ? "mentioned you in **{$activity->project->name}**" : 'mentioned you') :
+                $activity->sentence($named),
             // Without the project's name, for the compact list on phones that names the project below.
             'short'     => $mentionsYou ? 'mentioned you' : $activity->sentence(false),
             'at'        => $activity->created_at->toIso8601String(),
             'you'       => $activity->user_id !== null && $activity->user_id === $this->user->id,
             'badge'     => $mentionsYou ? 'Mentions you' : null,
             'highlight' => $mentionsYou,
-            'project'   => ['key' => $activity->project->key, 'name' => $activity->project->name, 'colour' => $activity->project->colour],
+            'project'   => [
+                'key'    => $activity->project->key,
+                'name'   => $activity->project->name,
+                'colour' => $activity->project->colour,
+            ],
             'files'     => $activity->files->map(fn (ProjectFile $file): array => [
                 'name' => $file->name,
                 'href' => $this->fileUrl($file),
@@ -170,10 +196,16 @@ final class ProjectData
             'title'       => $file->title,
             'caption'     => $file->caption,
             'description' => $file->description,
-            'createdAt'   => $file->created_at?->setTimezone($this->today->getTimezone())->toIso8601String(),
-            'uploadedBy'  => $file->user ? ['name' => $file->user->name, 'avatar' => $file->user->avatar_url] : null,
+            'createdAt'   => $file->created_at?->setTimezone($this->today->getTimezone())
+                ->toIso8601String(),
+            'uploadedBy'  => $file->user ? [
+                'name'   => $file->user->name,
+                'avatar' => $file->user->avatar_url,
+            ] : null,
             'edited'      => $file->original_path !== null,
-            'badge'       => $file->activity?->event === ActivityEvent::Commented ? 'In a comment' : null,
+            'badge'       => $file->activity?->event === ActivityEvent::Commented ?
+                'In a comment' :
+                null,
         ];
     }
 
@@ -210,7 +242,9 @@ final class ProjectData
     public function dueNote(Project $project): ?string
     {
         if ($project->status === ProjectStatus::Done) {
-            return $project->completed_at ? 'Finished '.$project->completed_at->setTimezone($this->today->getTimezone())->format('M j') : 'Finished';
+            return $project->completed_at ?
+                'Finished '.$project->completed_at->setTimezone($this->today->getTimezone())->format('M j') :
+                'Finished';
         }
 
         if ($project->status === ProjectStatus::Planned && $project->starts_on && $project->starts_on->toDateString() > $this->today->toDateString()) {

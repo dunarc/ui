@@ -60,14 +60,22 @@ const view = computed({
 });
 
 const views = computed(() => [
-    { value: 'everything', label: 'Everything', count: props.views.everything },
+    {
+        value: 'everything',
+        label: 'Everything',
+        count: props.views.everything,
+    },
     {
         value: 'mentions',
         label: 'Mentions of you',
         count: props.views.mentions,
         countTone: props.views.mentions ? ('primary' as const) : undefined,
     },
-    { value: 'mine', label: 'Your own', count: props.views.mine },
+    {
+        value: 'mine',
+        label: 'Your own',
+        count: props.views.mine,
+    },
 ]);
 
 // The same views, shorter, as segments on phones.

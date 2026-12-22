@@ -12,7 +12,10 @@ import { store } from '@/routes/two-factor/login';
 
 const useRecovery = ref(false);
 const recoveryInput = useTemplateRef('recoveryInput');
-const form = useForm({ code: '', recovery_code: '' });
+const form = useForm({
+    code: '',
+    recovery_code: '',
+});
 
 const submit = () => form.submit(store(), { onError: () => form.reset() });
 

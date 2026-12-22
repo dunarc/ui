@@ -30,16 +30,28 @@ const shown = computed(() =>
 
 function toggle(milestone: Milestone, checked: boolean): void {
     router.patch(
-        update({ project: props.project, milestone: milestone.id }).url,
+        update({
+            project: props.project,
+            milestone: milestone.id,
+        }).url,
         { done: checked },
-        { preserveScroll: true, preserveState: true },
+        {
+            preserveScroll: true,
+            preserveState: true,
+        },
     );
 }
 
 function remove(milestone: Milestone): void {
     router.delete(
-        destroy({ project: props.project, milestone: milestone.id }).url,
-        { preserveScroll: true, preserveState: true },
+        destroy({
+            project: props.project,
+            milestone: milestone.id,
+        }).url,
+        {
+            preserveScroll: true,
+            preserveState: true,
+        },
     );
 }
 

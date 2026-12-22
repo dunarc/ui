@@ -6,22 +6,22 @@ use App\Models\Team;
 use App\Models\User;
 use App\Enums\TeamRole;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use App\Actions\Teams\RemoveMember;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\RedirectResponse;
 use App\Actions\Teams\ChangeMemberRole;
+use App\Http\Requests\Teams\RemoveMemberRequest;
+use App\Http\Requests\Teams\ChangeMemberRoleRequest;
 
 /**
  * Settings › Members: someone's role, or taking them out of the team. Owners and admins only.
  */
 class MemberController extends Controller
 {
-    public function update(Request $request, User $member, ChangeMemberRole $change): RedirectResponse
+    public function update(ChangeMemberRoleRequest $request, User $member, ChangeMemberRole $change): RedirectResponse
     {
         $team = $this->team($request, $member);
-        $request->validate(['role' => ['required', Rule::enum(TeamRole::class)->only(TeamRole::assignable())]]);
 
         $change->handle($team, $member, $request->enum('role', TeamRole::class) ?? TeamRole::Member);
 
@@ -31,7 +31,7 @@ class MemberController extends Controller
     /**
      * The projects they own go to the person picked in "Give them to".
      */
-    public function destroy(Request $request, User $member, RemoveMember $remove): RedirectResponse
+    public function destroy(RemoveMemberRequest $request, User $member, RemoveMember $remove): RedirectResponse
     {
         $team = $this->team($request, $member);
         $heir = $this->heir($request, $team, $member);
@@ -59,8 +59,9 @@ class MemberController extends Controller
 
     private function heir(Request $request, Team $team, User $member): User
     {
-        $request->validate(['give_to' => ['nullable', 'integer']]);
-        $heir = $request->filled('give_to') ? $team->members()->whereKey($request->integer('give_to'))->first() : $team->owner();
+        $heir = $request->filled('give_to') ?
+            $team->members()->whereKey($request->integer('give_to'))->first() :
+            $team->owner();
 
         abort_if($heir === null || $heir->is($member), 422, 'Pick someone who stays in the team.');
 

@@ -92,7 +92,11 @@ class SaveProjectFile
 
         $files->each(fn (ProjectFile $file) => $file->delete());
 
-        Activity::query()->whereKey($lines)->where('event', ActivityEvent::FilesAdded)->whereDoesntHave('files')->delete();
+        Activity::query()
+            ->whereKey($lines)
+            ->where('event', ActivityEvent::FilesAdded)
+            ->whereDoesntHave('files')
+            ->delete();
 
         return $files->count();
     }
@@ -131,7 +135,14 @@ class SaveProjectFile
 
         [$width, $height] = $this->dimensions($kind, (string) $upload->getContent());
 
-        return ['path' => $path, 'mime' => $mime, 'kind' => $kind, 'size' => (int) $upload->getSize(), 'width' => $width, 'height' => $height];
+        return [
+            'path'   => $path,
+            'mime'   => $mime,
+            'kind'   => $kind,
+            'size'   => (int) $upload->getSize(),
+            'width'  => $width,
+            'height' => $height,
+        ];
     }
 
     /**

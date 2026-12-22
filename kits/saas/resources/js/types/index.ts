@@ -232,6 +232,7 @@ export type Invite = {
 
 // @end
 /** What HandleInertiaRequests shares with every page. */
+
 export type SharedProps = {
     name: string;
     auth: {

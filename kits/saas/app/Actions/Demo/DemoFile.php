@@ -16,16 +16,27 @@ final class DemoFile
     public static function make(string $name, Project $project): array
     {
         return match (pathinfo($name, PATHINFO_EXTENSION)) {
-            'svg'   => ['contents' => self::logo($project, str_contains($name, 'mark')), 'mime' => 'image/svg+xml'],
-            'csv'   => ['contents' => self::sheet($name), 'mime' => 'text/csv'],
-            default => ['contents' => self::pdf($project->name, $name), 'mime' => 'application/pdf'],
+            'svg'   => [
+                'contents' => self::logo($project, str_contains($name, 'mark')),
+                'mime'     => 'image/svg+xml',
+            ],
+            'csv'   => [
+                'contents' => self::sheet($name),
+                'mime'     => 'text/csv',
+            ],
+            default => [
+                'contents' => self::pdf($project->name, $name),
+                'mime'     => 'application/pdf',
+            ],
         };
     }
 
     private static function logo(Project $project, bool $mark): string
     {
         $colour = htmlspecialchars($project->colour ?? '#5B5BD6');
-        $word = $mark ? '' : '<text x="76" y="41" font-family="sans-serif" font-size="26" font-weight="600" fill="#121211">Halcyon</text>';
+        $word = $mark ?
+            '' :
+            '<text x="76" y="41" font-family="sans-serif" font-size="26" font-weight="600" fill="#121211">Halcyon</text>';
         $width = $mark ? 64 : 220;
 
         return <<<SVG

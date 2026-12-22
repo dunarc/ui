@@ -21,7 +21,10 @@ final class LinkedAccounts
             ->get()
             ->map(fn (SocialAccount $account): array => [
                 'id'       => $account->id,
-                'provider' => ['value' => $account->provider->value, 'label' => $account->provider->label()],
+                'provider' => [
+                    'value' => $account->provider->value,
+                    'label' => $account->provider->label(),
+                ],
                 'handle'   => $account->email ?? $account->name,
                 'linkedAt' => $account->created_at?->toIso8601String(),
             ])

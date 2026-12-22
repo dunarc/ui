@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\Teams\SaveTeamRequest;
+use App\Http\Requests\Teams\DeleteTeamRequest;
 
 class TeamController extends Controller
 {
@@ -27,7 +28,10 @@ class TeamController extends Controller
             $team->update(['logo_path' => $request->file('logo')?->store('logos', 'public')]);
         }
 
-        return to_route('settings.show', ['team' => $team->slug, 'section' => 'members'])->with('success', "{$team->name} is ready.");
+        return to_route('settings.show', [
+            'team'    => $team->slug,
+            'section' => 'members',
+        ])->with('success', "{$team->name} is ready.");
     }
 
     /**
@@ -40,20 +44,19 @@ class TeamController extends Controller
 
         $update->handle($team, $request->string('name')->toString(), $request->string('slug')->toString());
 
-        return to_route('settings.show', ['team' => $team->slug, 'section' => 'general'])->with('success', 'Team saved.');
+        return to_route('settings.show', [
+            'team'    => $team->slug,
+            'section' => 'general',
+        ])->with('success', 'Team saved.');
     }
 
     /**
      * Delete the team, once its name is typed. The owner goes to another team of theirs next.
      */
-    public function destroy(Request $request, DeleteTeam $delete): RedirectResponse
+    public function destroy(DeleteTeamRequest $request, DeleteTeam $delete): RedirectResponse
     {
         $user = $this->user($request);
         $team = $user->currentTeamOrFail();
-        Gate::authorize('delete', $team);
-
-        $request->validate(['name' => ['required', 'string', 'in:'.$team->name]], ['name.in' => 'Type the team\'s name as it is written.']);
-
         $name = $team->name;
         $delete->handle($team, $user);
 

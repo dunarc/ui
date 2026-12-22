@@ -9,17 +9,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\Teams\UpdateTeamLogoRequest;
 
 /**
  * Settings › General › Logo.
  */
 class TeamLogoController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(UpdateTeamLogoRequest $request): RedirectResponse
     {
         $team = $this->team($request);
-        $request->validate(['logo' => ['required', 'image', 'mimes:webp,png,jpg,jpeg', 'max:5120', 'dimensions:min_width=128,min_height=128']]);
-
         $previous = $team->logo_path;
         $team->update(['logo_path' => $request->file('logo')?->store('logos', 'public')]);
 

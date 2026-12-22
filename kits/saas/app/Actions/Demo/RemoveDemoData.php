@@ -44,13 +44,20 @@ class RemoveDemoData
             ->when($team, fn ($query, Team $team) => $query->where('team_id', $team->getKey()))
             ->delete();
 
-        User::query()->whereIn('email', $emails)->get()->each(function (User $person) use ($team): void {
-            $team ? $person->teams()->detach($team->getKey()) : $person->teams()->detach();
+        User::query()
+            ->whereIn('email', $emails)
+            ->get()
+            ->each(function (User $person) use ($team): void {
+                if ($team) {
+                    $person->teams()->detach($team->getKey());
+                } else {
+                    $person->teams()->detach();
+                }
 
-            if (! $person->teams()->exists()) {
-                $person->delete();
-            }
-        });
+                if (! $person->teams()->exists()) {
+                    $person->delete();
+                }
+            });
     }
     // @end
 }

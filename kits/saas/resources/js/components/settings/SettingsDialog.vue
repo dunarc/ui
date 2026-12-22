@@ -168,7 +168,10 @@ const section = computed({
             url: show({ section: id }).url,
             props: (current) => ({
                 ...current,
-                settings: { ...props.settings, section: id },
+                settings: {
+                    ...props.settings,
+                    section: id,
+                },
             }),
             preserveState: true,
             preserveScroll: true,

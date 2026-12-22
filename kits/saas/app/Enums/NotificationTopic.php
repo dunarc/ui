@@ -65,14 +65,26 @@ enum NotificationTopic: string
     public function defaults(): array
     {
         return match ($this) {
-            self::Status => ['email' => false, 'app' => true],
+            self::Status  => [
+                'email' => false,
+                'app'   => true,
+            ],
             // @kit teams
-            self::Join => ['email' => true, 'app' => false],
+            self::Join    => [
+                'email' => true,
+                'app'   => false,
+            ],
             // @end
             // @kit billing
-            self::Billing => ['email' => true, 'app' => false],
+            self::Billing => [
+                'email' => true,
+                'app'   => false,
+            ],
             // @end
-            default => ['email' => true, 'app' => true],
+            default       => [
+                'email' => true,
+                'app'   => true,
+            ],
         };
     }
 }

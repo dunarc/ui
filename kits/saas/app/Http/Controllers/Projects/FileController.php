@@ -35,7 +35,8 @@ class FileController extends Controller
     {
         $data = new ProjectData($this->user($request));
         $tz = $data->today->getTimezone();
-        [$column, $direction] = self::SORTS[$request->string('sort')->toString()] ?? self::SORTS['newest'];
+        $sort = $request->string('sort')->toString();
+        [$column, $direction] = self::SORTS[$sort] ?? self::SORTS['newest'];
         $search = trim($request->string('search')->toString());
         $kinds = array_values(array_filter((array) $request->input('kinds', []), is_string(...)));
 

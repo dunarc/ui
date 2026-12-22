@@ -35,7 +35,10 @@ test('pages get the latest notifications', function () {
 
 test('opening a notification marks it as read and opens its page', function () {
     $user = User::factory()->create();
-    $id = notifyUser($user, ['title' => 'Hello', 'url' => '/overview?from=bell']);
+    $id = notifyUser($user, [
+        'title' => 'Hello',
+        'url'   => '/overview?from=bell',
+    ]);
 
     $this->actingAs($user)
         ->get(route('notifications.open', $id))

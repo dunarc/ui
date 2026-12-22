@@ -53,8 +53,12 @@ class SaveProjectRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'name' => is_string($this->input('name')) ? trim($this->input('name')) : $this->input('name'),
-            'area' => is_string($this->input('area')) ? (trim($this->input('area')) ?: null) : $this->input('area'),
+            'name' => is_string($this->input('name')) ?
+                trim($this->input('name')) :
+                $this->input('name'),
+            'area' => is_string($this->input('area')) ?
+                (trim($this->input('area')) ?: null) :
+                $this->input('area'),
         ]);
     }
 }

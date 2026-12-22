@@ -111,9 +111,20 @@ function startAgain(): void {
 }
 
 const templateColumns = [
-    { key: 'column', label: 'Column', class: 'w-[34%]' },
-    { key: 'needed', label: 'Needed', class: 'w-[18%]' },
-    { key: 'example', label: 'Example' },
+    {
+        key: 'column',
+        label: 'Column',
+        class: 'w-[34%]',
+    },
+    {
+        key: 'needed',
+        label: 'Needed',
+        class: 'w-[18%]',
+    },
+    {
+        key: 'example',
+        label: 'Example',
+    },
 ];
 
 // ---- Match columns
@@ -203,14 +214,33 @@ function joinNames(names: string[]): string {
 }
 
 const matchRows = computed(() =>
-    columns.value.map((column) => ({ ...column, id: column.index })),
+    columns.value.map((column) => ({
+        ...column,
+        id: column.index,
+    })),
 );
 
 const matchColumns = [
-    { key: 'name', label: 'Column in your file', class: 'w-[20%]' },
-    { key: 'samples', label: 'First values', class: 'w-[34%]' },
-    { key: 'field', label: 'Imports as', class: 'w-[28%]' },
-    { key: 'state', label: '', class: 'w-[18%]' },
+    {
+        key: 'name',
+        label: 'Column in your file',
+        class: 'w-[20%]',
+    },
+    {
+        key: 'samples',
+        label: 'First values',
+        class: 'w-[34%]',
+    },
+    {
+        key: 'field',
+        label: 'Imports as',
+        class: 'w-[28%]',
+    },
+    {
+        key: 'state',
+        label: '',
+        class: 'w-[18%]',
+    },
 ];
 
 function saveMatch(): void {
@@ -232,9 +262,21 @@ const preview = computed(() => props.import?.preview ?? null);
 const rowsTab = ref<'all' | 'ready' | 'problems'>('all');
 
 const rowTabs = computed(() => [
-    { value: 'all', label: 'All rows', count: preview.value?.total },
-    { value: 'ready', label: 'Ready', count: preview.value?.ready },
-    { value: 'problems', label: 'Problems', count: preview.value?.problems },
+    {
+        value: 'all',
+        label: 'All rows',
+        count: preview.value?.total,
+    },
+    {
+        value: 'ready',
+        label: 'Ready',
+        count: preview.value?.ready,
+    },
+    {
+        value: 'problems',
+        label: 'Problems',
+        count: preview.value?.problems,
+    },
 ]);
 
 const previewColumns = [
@@ -243,16 +285,36 @@ const previewColumns = [
         label: 'Row',
         class: 'w-[7%] font-mono text-xs text-muted-foreground',
     },
-    { key: 'name', label: 'Name', class: 'w-[25%]' },
-    { key: 'status', label: 'Status', class: 'w-[14%]' },
-    { key: 'area', label: 'Area', class: 'w-[13%] text-muted-foreground' },
+    {
+        key: 'name',
+        label: 'Name',
+        class: 'w-[25%]',
+    },
+    {
+        key: 'status',
+        label: 'Status',
+        class: 'w-[14%]',
+    },
+    {
+        key: 'area',
+        label: 'Area',
+        class: 'w-[13%] text-muted-foreground',
+    },
     {
         key: 'starts',
         label: 'Start',
         class: 'w-[17%] font-mono text-[0.8125rem]',
     },
-    { key: 'due', label: 'Due', class: 'w-[17%] font-mono text-[0.8125rem]' },
-    { key: 'mark', label: '', class: 'w-[7%]' },
+    {
+        key: 'due',
+        label: 'Due',
+        class: 'w-[17%] font-mono text-[0.8125rem]',
+    },
+    {
+        key: 'mark',
+        label: '',
+        class: 'w-[7%]',
+    },
 ];
 
 const shownRows = computed(() =>
@@ -272,7 +334,10 @@ const shownOf = computed(() => {
         : `${total === 1 ? 'The row' : `All ${total} rows`}, as they will look in your list.`;
 });
 
-const visit = { preserveScroll: true, preserveState: true };
+const visit = {
+    preserveScroll: true,
+    preserveState: true,
+};
 const fixes = ref<Record<number, string>>({});
 
 watch(
@@ -291,7 +356,11 @@ function saveFix(row: ImportProblem): void {
     if (props.import && value !== row.value) {
         router.patch(
             fixRow({ import: props.import.id }).url,
-            { row: row.number, field: row.field, value },
+            {
+                row: row.number,
+                field: row.field,
+                value,
+            },
             visit,
         );
     }
@@ -301,7 +370,10 @@ function leave(row: ImportProblem, skip: boolean): void {
     if (props.import) {
         router.patch(
             fixRow({ import: props.import.id }).url,
-            { row: row.number, skip },
+            {
+                row: row.number,
+                skip,
+            },
             visit,
         );
     }

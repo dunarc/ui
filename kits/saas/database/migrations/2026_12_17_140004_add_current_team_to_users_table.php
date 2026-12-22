@@ -13,7 +13,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignIdFor(Team::class, 'current_team_id')->nullable()->after('id')->constrained('teams')->nullOnDelete();
+            $table->foreignIdFor(Team::class, 'current_team_id')
+                ->nullable()
+                ->after('id')
+                ->constrained('teams')
+                ->nullOnDelete();
         });
     }
 

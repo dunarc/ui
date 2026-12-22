@@ -75,12 +75,41 @@ class TeamInvitation extends Model
         return $this->expires_at->isPast();
     }
 
+    public function isCancelled(): bool
+    {
+        return $this->cancelled_at !== null;
+    }
+
+    /**
+     * Accepted already, or the person opening it is in the team already.
+     */
+    public function isUsedBy(?User $user): bool
+    {
+        return $this->accepted_at !== null || ($user && $this->team->hasMember($user));
+    }
+
+    /**
+     * It was sent to this person's email.
+     */
+    public function isFor(User $user): bool
+    {
+        return strtolower($this->email) === strtolower($user->email);
+    }
+
+    /**
+     * Someone has an account with the email it was sent to.
+     */
+    public function hasAccount(): bool
+    {
+        return User::query()->where('email', $this->email)->exists();
+    }
+
     /**
      * Its link can still be used.
      */
     public function isOpen(): bool
     {
-        return $this->accepted_at === null && $this->cancelled_at === null && ! $this->hasExpired();
+        return $this->accepted_at === null && ! $this->isCancelled() && ! $this->hasExpired();
     }
 
     /**

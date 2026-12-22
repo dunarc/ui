@@ -57,6 +57,10 @@ enum TeamRole: string
      */
     public static function options(): array
     {
-        return array_map(fn (self $role): array => ['value' => $role->value, 'label' => $role->label(), 'description' => $role->note()], self::assignable());
+        return array_map(fn (self $role): array => [
+            'value'       => $role->value,
+            'label'       => $role->label(),
+            'description' => $role->note(),
+        ], self::assignable());
     }
 }

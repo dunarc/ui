@@ -19,7 +19,7 @@ class JoinInvitedTeam
         $user = $event->user;
         $invitation = InvitationData::fromSession();
 
-        if ($user instanceof User && $invitation && InvitationData::belongsTo($invitation, $user)) {
+        if ($user instanceof User && $invitation && $invitation->isFor($user)) {
             $this->accept->handle($invitation, $user);
             InvitationData::forget();
         }

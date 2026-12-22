@@ -19,7 +19,10 @@ class ChangeProjectPeople
             $project->members()->syncWithoutDetaching([$member->id]);
         }
 
-        AccessRequest::query()->where('project_id', $project->getKey())->where('user_id', $member->id)->delete();
+        AccessRequest::query()
+            ->where('project_id', $project->getKey())
+            ->where('user_id', $member->id)
+            ->delete();
     }
 
     public function removeMember(Project $project, User $member): void
@@ -35,7 +38,10 @@ class ChangeProjectPeople
     public function syncMembers(Project $project, array $ids): void
     {
         $project->members()->sync(array_values(array_diff($ids, [$project->owner_id])));
-        AccessRequest::query()->where('project_id', $project->getKey())->whereIn('user_id', $ids)->delete();
+        AccessRequest::query()
+            ->where('project_id', $project->getKey())
+            ->whereIn('user_id', $ids)
+            ->delete();
     }
 
     /**

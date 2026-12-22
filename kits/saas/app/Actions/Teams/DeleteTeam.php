@@ -21,7 +21,9 @@ class DeleteTeam
 
         DB::transaction(function () use ($team): void {
             // One at a time, so each takes its files off the disk.
-            $team->projects()->withTrashed()->each(fn (Project $project) => $project->forceDelete());
+            $team->projects()
+                ->withTrashed()
+                ->each(fn (Project $project) => $project->forceDelete());
             $team->delete();
         });
 

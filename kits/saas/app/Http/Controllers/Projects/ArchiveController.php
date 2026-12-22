@@ -18,7 +18,11 @@ class ArchiveController extends Controller
     {
         $archive->handle($project, $this->user($request));
 
-        return back()->with('undo', ['message' => "{$project->name} was archived", 'url' => route('projects.unarchive', $project), 'method' => 'delete']);
+        return back()->with('undo', [
+            'message' => "{$project->name} was archived",
+            'url'     => route('projects.unarchive', $project),
+            'method'  => 'delete',
+        ]);
     }
 
     /**

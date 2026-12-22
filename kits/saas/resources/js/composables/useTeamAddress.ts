@@ -53,7 +53,12 @@ export function useTeamAddress(
     async function check(value: string): Promise<void> {
         const ask = ++asked;
         const response = await fetch(
-            address.url({ query: { slug: value, team: team?.() } }),
+            address.url({
+                query: {
+                    slug: value,
+                    team: team?.(),
+                },
+            }),
             {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
@@ -76,9 +81,15 @@ export function useTeamAddress(
             message: string | null;
         };
         problem.value = answer.available ? null : answer.message;
-        status.value = answer.available
-            ? { label: 'Available', tone: 'success' }
-            : null;
+
+        if (answer.available) {
+            status.value = {
+                label: 'Available',
+                tone: 'success',
+            };
+        } else {
+            status.value = null;
+        }
     }
 
     return { checking, problem, status };

@@ -41,7 +41,10 @@ const runsTeam = computed(
 const overdueUrl =
     projects.url() +
     queryParams({
-        query: { status: ['planned', 'on_track', 'at_risk'], sort: 'due' },
+        query: {
+            status: ['planned', 'on_track', 'at_risk'],
+            sort: 'due',
+        },
     });
 const thisWeekUrl =
     projects.url() + queryParams({ query: { view: 'due-this-week' } });

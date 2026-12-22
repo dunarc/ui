@@ -23,7 +23,9 @@ class MaintenancePlan
     public static function current(): array
     {
         $plan = self::read();
-        $started = isset($plan['started_at']) ? Carbon::parse($plan['started_at']) : self::downSince();
+        $started = isset($plan['started_at']) ?
+            Carbon::parse($plan['started_at']) :
+            self::downSince();
         $retry = (int) (app()->maintenanceMode()->active() ? (app()->maintenanceMode()->data()['retry'] ?? 0) : 0);
 
         $steps = [];
@@ -48,7 +50,9 @@ class MaintenancePlan
             'steps'     => $steps,
             'progress'  => $current === null ? null : ($plan['progress'] ?? null),
             'startedAt' => $started?->toIso8601String(),
-            'backAt'    => $started && $retry > 0 ? $started->copy()->addSeconds($retry)->toIso8601String() : null,
+            'backAt'    => $started && $retry > 0 ?
+                $started->copy()->addSeconds($retry)->toIso8601String() :
+                null,
         ];
     }
 
@@ -60,7 +64,10 @@ class MaintenancePlan
         self::write([
             'message'    => $message,
             'started_at' => now()->toIso8601String(),
-            'steps'      => array_map(fn (string $label) => ['label' => $label, 'done_at' => null], $steps),
+            'steps'      => array_map(fn (string $label) => [
+                'label'   => $label,
+                'done_at' => null,
+            ], $steps),
             'progress'   => null,
         ]);
     }

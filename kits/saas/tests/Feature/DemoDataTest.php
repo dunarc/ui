@@ -14,7 +14,9 @@ test('the demo command fills the sample account', function () {
 
     $amara = User::query()->where('email', DemoSeeder::ACCOUNT['email'])->sole();
 
-    expect(Project::query()->visibleTo($amara)->where('is_demo', true)->count())->toBe(count(DemoSeeder::PROJECTS))
+    $visible = Project::query()->visibleTo($amara)->where('is_demo', true)->count();
+
+    expect($visible)->toBe(count(DemoSeeder::PROJECTS))
         ->and(Milestone::query()->count())->toBeGreaterThan(100)
         ->and(Activity::query()->count())->toBeGreaterThan(100);
 });
@@ -32,7 +34,10 @@ test('some sample projects have files, a few of them shared in comments, and eac
     $pdf = $files->firstWhere('name', 'brand-guide-v3.pdf');
     expect(ProjectFile::disk()->get($pdf->path))->toStartWith('%PDF-1.4');
 
-    $this->actingAs($amara)->get(route('projects.files.show', [$pdf->project, $pdf]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $this->actingAs($amara)
+        ->get(route('projects.files.show', [$pdf->project, $pdf]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
 });
 
 test('the demo command can fill an account by its email', function () {
@@ -72,7 +77,9 @@ test('projects are numbered in order, and keys follow the prefix', function () {
     config(['projects.prefix' => 'HAL']);
     $this->artisan('app:demo:load')->assertSuccessful();
 
-    expect(Project::query()->orderBy('number')->pluck('number')->all())->toBe(range(1, count(DemoSeeder::PROJECTS)))
+    $numbers = Project::query()->orderBy('number')->pluck('number')->all();
+
+    expect($numbers)->toBe(range(1, count(DemoSeeder::PROJECTS)))
         ->and(Project::query()->where('number', 1)->sole()->key)->toBe('HAL-1');
 });
 
@@ -106,10 +113,15 @@ describe('the overview card', function () {
 
         $response = $this->actingAs($user)->post(route('demo.store'))->assertOk();
         $lines = array_map(fn (string $line) => json_decode($line, true), array_filter(explode("\n", $response->streamedContent())));
+        $steps = collect($lines)->pluck('step')->unique()->values()->all();
 
         expect($response->headers->get('Content-Type'))->toBe('application/x-ndjson')
-            ->and(collect($lines)->pluck('step')->unique()->values()->all())->toBe(['projects', 'activity', 'finished'])
-            ->and(end($lines))->toBe(['step' => 'finished', 'done' => 24, 'total' => 24])
+            ->and($steps)->toBe(['projects', 'activity', 'finished'])
+            ->and(end($lines))->toBe([
+                'step'  => 'finished',
+                'done'  => 24,
+                'total' => 24,
+            ])
             ->and(Project::query()->visibleTo($user)->where('is_demo', true)->count())->toBe(24);
     });
 
@@ -120,7 +132,10 @@ describe('the overview card', function () {
         Project::factory()->demo()->for($other, 'owner')->create();
         $own = Project::factory()->for($user, 'owner')->create();
 
-        $this->actingAs($user)->delete(route('demo.destroy'))->assertRedirect()->assertSessionHas('success', 'Demo data removed.');
+        $this->actingAs($user)
+            ->delete(route('demo.destroy'))
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Demo data removed.');
 
         expect(Project::query()->visibleTo($user)->pluck('id')->all())->toBe([$own->id])
             ->and(Project::query()->visibleTo($other)->count())->toBe(1);
@@ -129,11 +144,18 @@ describe('the overview card', function () {
     test('Not now hides the card', function () {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get(route('overview'))->assertInertia(fn ($page) => $page->where('demo.card', true));
+        $this->actingAs($user)
+            ->get(route('overview'))
+            ->assertInertia(fn ($page) => $page->where('demo.card', true));
 
-        $this->actingAs($user)->post(route('demo.dismiss'))->assertRedirect()->assertCookie(DemoDataController::HIDDEN);
+        $this->actingAs($user)
+            ->post(route('demo.dismiss'))
+            ->assertRedirect()
+            ->assertCookie(DemoDataController::HIDDEN);
 
-        $this->actingAs($user)->withCookie(DemoDataController::HIDDEN, '1')->get(route('overview'))
+        $this->actingAs($user)
+            ->withCookie(DemoDataController::HIDDEN, '1')
+            ->get(route('overview'))
             ->assertInertia(fn ($page) => $page->where('demo.card', false));
     });
 
@@ -144,6 +166,8 @@ describe('the overview card', function () {
         $this->actingAs($user)->post(route('demo.store'))->assertNotFound();
         $this->actingAs($user)->delete(route('demo.destroy'))->assertNotFound();
         $this->actingAs($user)->post(route('demo.dismiss'))->assertNotFound();
-        $this->actingAs($user)->get(route('overview'))->assertInertia(fn ($page) => $page->where('demo', null));
+        $this->actingAs($user)
+            ->get(route('overview'))
+            ->assertInertia(fn ($page) => $page->where('demo', null));
     });
 });

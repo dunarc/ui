@@ -47,9 +47,24 @@ final class Overview
         $joined = $this->user->created_at?->setTimezone($this->now->getTimezone())->format('j F');
 
         return [
-            ['key' => 'account', 'title' => 'Create your account', 'note' => $joined ? "Done on {$joined}." : 'Done.', 'done' => true],
-            ['key' => 'project', 'title' => 'Start your first project', 'note' => 'Give it a name, an owner and a due date.', 'done' => false],
-            ['key' => 'photo', 'title' => 'Add your photo', 'note' => 'It shows next to your name, so people know who did what.', 'done' => $this->user->avatar_path !== null],
+            [
+                'key'   => 'account',
+                'title' => 'Create your account',
+                'note'  => $joined ? "Done on {$joined}." : 'Done.',
+                'done'  => true,
+            ],
+            [
+                'key'   => 'project',
+                'title' => 'Start your first project',
+                'note'  => 'Give it a name, an owner and a due date.',
+                'done'  => false,
+            ],
+            [
+                'key'   => 'photo',
+                'title' => 'Add your photo',
+                'note'  => 'It shows next to your name, so people know who did what.',
+                'done'  => $this->user->avatar_path !== null,
+            ],
         ];
     }
 
@@ -78,7 +93,9 @@ final class Overview
             'hasProjects' => $hasProjects,
             'setup'       => $hasProjects ? null : $this->setup(),
             'counts'      => [
-                'overdue'     => $this->open()->filter(fn (array $p): bool => $this->within($p['due'], null, $this->today->subDay()->toDateString()))->count(),
+                'overdue'     => $this->open()
+                    ->filter(fn (array $p): bool => $this->within($p['due'], null, $this->today->subDay()->toDateString()))
+                    ->count(),
                 'dueThisWeek' => $this->dueThisWeek()->count(),
             ],
             'figures'    => $this->figures($hasProjects),
@@ -114,7 +131,14 @@ final class Overview
     private function figures(bool $hasProjects): array
     {
         $tile = fn (string $key, string $label, string $unit = ''): array => [
-            'key' => $key, 'label' => $label, 'value' => null, 'unit' => $unit, 'delta' => null, 'tone' => 'flat', 'note' => null, 'bars' => [],
+            'key'   => $key,
+            'label' => $label,
+            'value' => null,
+            'unit'  => $unit,
+            'delta' => null,
+            'tone'  => 'flat',
+            'note'  => null,
+            'bars'  => [],
         ];
 
         $weeks = $this->buckets('weeks');
@@ -130,24 +154,35 @@ final class Overview
 
         $today = $this->today->toDateString();
 
-        $startedThisMonth = $this->dates->filter(fn (array $p): bool => $p['created'] >= $this->today->startOfMonth()->toDateString())->count();
+        $startedThisMonth = $this->dates->filter(fn (array $p): bool => $p['created'] >= $this->today->startOfMonth()->toDateString())
+            ->count();
         $due = $this->dueThisWeek();
         $atRisk = $due->where('status', ProjectStatus::AtRisk)->count();
         $completed = $this->completedBetween($this->today->subDays(29), $this->today)->count();
-        $before = $this->completedBetween($this->today->subDays(59), $this->today->subDays(30))->count();
+        $before = $this->completedBetween($this->today->subDays(59), $this->today->subDays(30))
+            ->count();
         $finished = $this->completedBetween($this->today->subDays(89), $this->today);
-        $late = $finished->filter(fn (array $p): bool => ! $this->onTime($p))->count();
+        $late = $finished->filter(fn (array $p): bool => ! $this->onTime($p))
+            ->count();
         $last = [
             ...$tile('onTime', 'On time', '%'),
-            'value' => $finished->isEmpty() ? null : (int) round(($finished->count() - $late) / $finished->count() * 100),
+            'value' => $finished->isEmpty() ?
+                null :
+                (int) round(($finished->count() - $late) / $finished->count() * 100),
             'delta' => $late > 0 ? "{$late} late" : 'none late',
             'tone'  => $late > 0 ? 'warn' : 'up',
-            'note'  => $finished->isEmpty() ? 'nothing finished yet' : "of {$finished->count()} finished",
+            'note'  => $finished->isEmpty() ?
+                'nothing finished yet' :
+                "of {$finished->count()} finished",
             'bars'  => $weeks->map(function (array $week): int {
                 $done = $this->completedBetween($this->date($week['start']), $this->date($week['end']));
 
-                return $done->isEmpty() ? 0 : (int) round($done->filter(fn (array $p): bool => $this->onTime($p))->count() / $done->count() * 100);
-            })->values()->all(),
+                return $done->isEmpty() ?
+                    0 :
+                    (int) round($done->filter(fn (array $p): bool => $this->onTime($p))->count() / $done->count() * 100);
+            })
+                ->values()
+                ->all(),
         ];
         // @kit teams
         // With teams, the last tile counts the people in the team instead.
@@ -163,7 +198,9 @@ final class Overview
                 'note'  => 'this month',
                 // How many were open at the end of each week.
                 'bars' => $weeks->map(fn (array $week): int => $this->dates->filter(fn (array $p): bool => $p['created'] <= $week['end']
-                    && ! $this->within($p['completed'], null, $week['end']))->count())->values()->all(),
+                    && ! $this->within($p['completed'], null, $week['end']))->count())
+                    ->values()
+                    ->all(),
             ],
             [
                 ...$tile('due', 'Due this week'),
@@ -171,7 +208,9 @@ final class Overview
                 'delta' => $atRisk > 0 ? "{$atRisk} at risk" : 'none at risk',
                 'tone'  => $atRisk > 0 ? 'warn' : 'flat',
                 'note'  => 'by Sunday',
-                'bars'  => $weeks->map(fn (array $week): int => $this->dates->filter(fn (array $p): bool => $this->within($p['due'], $week['start'], $week['end']))->count())->values()->all(),
+                'bars'  => $weeks->map(fn (array $week): int => $this->dates->filter(fn (array $p): bool => $this->within($p['due'], $week['start'], $week['end']))->count())
+                    ->values()
+                    ->all(),
             ],
             [
                 ...$tile('completed', 'Completed'),
@@ -179,7 +218,9 @@ final class Overview
                 'delta' => $this->change($completed, $before) ?? '+'.$completed,
                 'tone'  => $completed > $before ? 'up' : ($completed < $before ? 'down' : 'flat'),
                 'note'  => 'last 30 days',
-                'bars'  => $weeks->map(fn (array $week): int => $this->completedBetween($this->date($week['start']), $this->date($week['end']))->count())->values()->all(),
+                'bars'  => $weeks->map(fn (array $week): int => $this->completedBetween($this->date($week['start']), $this->date($week['end']))->count())
+                    ->values()
+                    ->all(),
             ],
             $last,
         ];
@@ -195,9 +236,12 @@ final class Overview
     private function membersTile(Collection $weeks): array
     {
         $team = $this->user->currentTeamOrFail();
-        $joined = DB::table('team_user')->where('team_id', $team->getKey())->pluck('created_at')
+        $joined = DB::table('team_user')
+            ->where('team_id', $team->getKey())
+            ->pluck('created_at')
             ->map(fn (mixed $at): string => $this->day(CarbonImmutable::parse((string) $at)) ?? $this->today->toDateString());
-        $thisMonth = $joined->filter(fn (string $day): bool => $day >= $this->today->startOfMonth()->toDateString())->count();
+        $thisMonth = $joined->filter(fn (string $day): bool => $day >= $this->today->startOfMonth()->toDateString())
+            ->count();
 
         return [
             'key'   => 'members',
@@ -207,7 +251,9 @@ final class Overview
             'delta' => '+'.$thisMonth,
             'tone'  => $thisMonth > 0 ? 'up' : 'flat',
             'note'  => 'in '.$this->today->format('F'),
-            'bars'  => $weeks->map(fn (array $week): int => $joined->filter(fn (string $day): bool => $day <= $week['end'])->count())->values()->all(),
+            'bars'  => $weeks->map(fn (array $week): int => $joined->filter(fn (string $day): bool => $day <= $week['end'])->count())
+                ->values()
+                ->all(),
         ];
     }
 
@@ -237,7 +283,9 @@ final class Overview
         return [[
             'id'      => 'requests',
             'key'     => $first->project->key,
-            'title'   => $count === 1 ? "{$first->user->name} asked to join {$first->project->name}" : (['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][$count - 2] ?? $count).' people asked to join',
+            'title'   => $count === 1 ?
+                "{$first->user->name} asked to join {$first->project->name}" :
+                (['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][$count - 2] ?? $count).' people asked to join',
             'meta'    => ($count === 1 ? $first->project->key : 'Projects').' · asked '.($asked?->isToday() ? 'today' : ($asked?->isYesterday() ? 'yesterday' : $asked?->format('M j'))),
             'badge'   => 'today',
             'urgency' => 52,
@@ -256,18 +304,26 @@ final class Overview
     {
         $periods = [];
 
-        foreach (['days' => 'day', 'weeks' => 'week', 'months' => 'month'] as $period => $unit) {
+        $units = [
+            'days'   => 'day',
+            'weeks'  => 'week',
+            'months' => 'month',
+        ];
+
+        foreach ($units as $period => $unit) {
             $buckets = $this->buckets($period);
             $points = $buckets->map(fn (array $bucket): array => [
                 'label'     => $bucket['label'],
                 'started'   => $this->startedBetween($bucket['start'], $bucket['end'])->count(),
-                'completed' => $this->completedBetween($this->date($bucket['start']), $this->date($bucket['end']))->count(),
+                'completed' => $this->completedBetween($this->date($bucket['start']), $this->date($bucket['end']))
+                    ->count(),
             ]);
 
             $started = (int) $points->sum('started');
             $first = $this->date($buckets->first()['start'] ?? $this->today->toDateString());
             $span = (int) $first->diffInDays($this->today) + 1;
-            $before = $this->startedBetween($first->subDays($span)->toDateString(), $first->subDay()->toDateString())->count();
+            $before = $this->startedBetween($first->subDays($span)->toDateString(), $first->subDay()->toDateString())
+                ->count();
             $best = $points->sortByDesc('started')->first();
 
             $periods[$period] = [
@@ -277,7 +333,10 @@ final class Overview
                 'started' => $started,
                 'change'  => $this->change($started, $before),
                 'average' => round($started / max(1, $buckets->count()), 1),
-                'best'    => ['value' => $best['started'] ?? 0, 'label' => $best['label'] ?? ''],
+                'best'    => [
+                    'value' => $best['started'] ?? 0,
+                    'label' => $best['label'] ?? '',
+                ],
             ];
         }
 
@@ -287,7 +346,9 @@ final class Overview
 
         return [
             ...$periods,
-            'onTime'        => $finished->isEmpty() ? null : (int) round($finished->filter(fn (array $p): bool => $this->onTime($p))->count() / $finished->count() * 100),
+            'onTime'        => $finished->isEmpty() ?
+                null :
+                (int) round($finished->filter(fn (array $p): bool => $this->onTime($p))->count() / $finished->count() * 100),
             'averageLength' => $lengths->isEmpty() ? null : (int) round((float) $lengths->avg()),
         ];
     }
@@ -345,7 +406,11 @@ final class Overview
      */
     private function recent(): array
     {
-        $query = fn (): Builder => $this->projects()->withProgress()->with('owner')->latest('updated_at')->limit(5);
+        $query = fn (): Builder => $this->projects()
+            ->withProgress()
+            ->with('owner')
+            ->latest('updated_at')
+            ->limit(5);
         $rows = $query()->where('updated_at', '>=', $this->now->subDays(7))->get();
         $recentOnly = $rows->isNotEmpty();
 
@@ -357,7 +422,10 @@ final class Overview
                 'name'     => $project->name,
                 'colour'   => $project->colour,
                 'status'   => $project->statusDisplay($this->today),
-                'owner'    => ['name' => $project->owner->name, 'avatar' => $project->owner->avatar_url],
+                'owner'    => [
+                    'name'   => $project->owner->name,
+                    'avatar' => $project->owner->avatar_url,
+                ],
                 'due'      => $project->due_on?->format('M j'),
                 'late'     => $project->isOverdue($this->today),
                 'progress' => $project->progress(),
@@ -407,7 +475,8 @@ final class Overview
     {
         $sunday = $this->today->endOfWeek(CarbonInterface::SUNDAY)->toDateString();
 
-        return $this->open()->filter(fn (array $p): bool => $this->within($p['due'], $this->today->toDateString(), $sunday));
+        return $this->open()
+            ->filter(fn (array $p): bool => $this->within($p['due'], $this->today->toDateString(), $sunday));
     }
 
     /**
@@ -481,12 +550,18 @@ final class Overview
             };
 
             $label = match (true) {
-                $back === 0          => ['days' => 'Today', 'weeks' => 'This week'][$period] ?? 'This month',
-                $period === 'months' => $from->format('M'),
-                default              => $from->format('M j'),
+                $back === 0 && $period === 'days'  => 'Today',
+                $back === 0 && $period === 'weeks' => 'This week',
+                $back === 0                        => 'This month',
+                $period === 'months'               => $from->format('M'),
+                default                            => $from->format('M j'),
             };
 
-            return ['start' => $from->toDateString(), 'end' => $to->toDateString(), 'label' => $label];
+            return [
+                'start' => $from->toDateString(),
+                'end'   => $to->toDateString(),
+                'label' => $label,
+            ];
         });
     }
 

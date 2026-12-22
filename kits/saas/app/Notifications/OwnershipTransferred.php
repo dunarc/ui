@@ -41,7 +41,10 @@ class OwnershipTransferred extends Notification
     {
         return [
             'title'  => "**{$this->from->name}** made you the owner of **{$this->team->name}**",
-            'avatar' => ['name' => $this->from->name, 'src' => $this->from->avatar_url],
+            'avatar' => [
+                'name' => $this->from->name,
+                'src'  => $this->from->avatar_url,
+            ],
             'href'   => route('notifications.open', $this->id),
             'url'    => $this->url(),
         ];
@@ -49,6 +52,9 @@ class OwnershipTransferred extends Notification
 
     private function url(): string
     {
-        return route('settings.show', ['team' => $this->team->slug, 'section' => 'general']);
+        return route('settings.show', [
+            'team'    => $this->team->slug,
+            'section' => 'general',
+        ]);
     }
 }

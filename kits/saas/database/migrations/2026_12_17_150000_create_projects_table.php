@@ -36,11 +36,17 @@ return new class extends Migration
             // Rows that `php artisan app:demo:load` added, so they can be removed again.
             $table->boolean('is_demo')->default(false);
             // The CSV import that made it, for "Undo this import".
-            $table->foreignIdFor(ProjectImport::class, 'import_id')->nullable()->constrained('project_imports')->nullOnDelete();
+            $table->foreignIdFor(ProjectImport::class, 'import_id')
+                ->nullable()
+                ->constrained('project_imports')
+                ->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
             // Who deleted it, for the page that offers to restore it. config/projects.php sets how long it is kept.
-            $table->foreignIdFor(User::class, 'deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignIdFor(User::class, 'deleted_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
 
             // Keys such as HAL-142 are numbered within the team, or for each person without teams.
             $table->unique([

@@ -44,10 +44,13 @@ class AccessAnswered extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title'  => $this->added
-                ? "**{$this->by->name}** added you to **{$this->project->name}**"
-                : "**{$this->by->name}** did not add you to **{$this->project->name}**",
-            'avatar' => ['name' => $this->by->name, 'src' => $this->by->avatar_url],
+            'title'  => $this->added ?
+                "**{$this->by->name}** added you to **{$this->project->name}**" :
+                "**{$this->by->name}** did not add you to **{$this->project->name}**",
+            'avatar' => [
+                'name' => $this->by->name,
+                'src'  => $this->by->avatar_url,
+            ],
             'href'   => route('notifications.open', $this->id),
             'url'    => $this->added ? $this->url() : url(config()->string('fortify.home')),
         ];

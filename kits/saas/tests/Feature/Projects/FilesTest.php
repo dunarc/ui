@@ -28,7 +28,8 @@ test('an upload is kept on the private disk and answers in the media library\'s 
     $project = Project::factory()->for($user, 'owner')->create();
 
     $this->actingAs($user)
-        ->postJson(route('projects.files.store', $project), ['file' => UploadedFile::fake()->image('moodboard.png', 640, 480)])
+        ->postJson(route('projects.files.store', $project), ['file' => UploadedFile::fake()
+            ->image('moodboard.png', 640, 480)])
         ->assertCreated()
         ->assertJson([
             'name'       => 'moodboard.png',
@@ -60,12 +61,14 @@ test('files added close together share one line in the activity', function () {
         ->and($lines[0]->sentence(false))->toBe('added 2 files')
         ->and($lines[1]->sentence())->toBe("added a file to **{$project->name}**");
 
-    $this->actingAs($user)->get(route('projects.show', $project))->assertInertia(fn ($page) => $page
-        ->where('files.total', 3)
-        ->has('files.recent', 3)
-        ->where('files.recent.0.name', 'notes.txt')
-        ->where('activity.items.1.files.0.name', 'brief.pdf')
-        ->where('activity.items.1.files.1.name', 'budget.xlsx'));
+    $this->actingAs($user)
+        ->get(route('projects.show', $project))
+        ->assertInertia(fn ($page) => $page
+            ->where('files.total', 3)
+            ->has('files.recent', 3)
+            ->where('files.recent.0.name', 'notes.txt')
+            ->where('activity.items.1.files.0.name', 'brief.pdf')
+            ->where('activity.items.1.files.1.name', 'budget.xlsx'));
 });
 
 test('the list searches, filters by kind and sorts', function () {
@@ -76,10 +79,16 @@ test('the list searches, filters by kind and sorts', function () {
     uploadTo($project, $user, UploadedFile::fake()->image('logo.png'))->update(['caption' => 'Final logo on white']);
     uploadTo($project, $user, UploadedFile::fake()->image('poster.jpg'));
 
-    $list = fn (array $query) => $this->actingAs($user)->getJson(route('projects.files.index', [$project, ...$query]))->assertOk();
+    $list = fn (array $query) => $this->actingAs($user)
+        ->getJson(route('projects.files.index', [$project, ...$query]))
+        ->assertOk();
 
-    $list(['search' => 'final logo'])->assertJsonCount(1, 'files')->assertJsonPath('files.0.name', 'logo.png');
-    $list(['kinds' => ['image'], 'sort' => 'name'])->assertJsonPath('total', 2)->assertJsonPath('files.0.name', 'logo.png');
+    $list(['search' => 'final logo'])->assertJsonCount(1, 'files')
+        ->assertJsonPath('files.0.name', 'logo.png');
+    $list([
+        'kinds' => ['image'],
+        'sort'  => 'name',
+    ])->assertJsonPath('total', 2)->assertJsonPath('files.0.name', 'logo.png');
     $list(['sort' => 'largest'])->assertJsonPath('files.0.name', 'brief.pdf');
     $list(['perPage' => 2])->assertJsonCount(2, 'files')->assertJsonPath('total', 3);
 });
@@ -90,16 +99,19 @@ test('a file opens in the browser when it can be shown, and downloads when not',
     $picture = uploadTo($project, $user, UploadedFile::fake()->image('logo.png'));
     $page = uploadTo($project, $user, UploadedFile::fake()->createWithContent('notes.html', '<script>alert(1)</script>'));
 
-    $this->actingAs($user)->get(route('projects.files.show', [$project, $picture]))
+    $this->actingAs($user)
+        ->get(route('projects.files.show', [$project, $picture]))
         ->assertOk()
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Content-Security-Policy', 'sandbox')
         ->assertHeader('Content-Disposition', 'inline; filename=logo.png');
 
-    $this->actingAs($user)->get(route('projects.files.show', [$project, $picture, 'download' => 1]))
+    $this->actingAs($user)
+        ->get(route('projects.files.show', [$project, $picture, 'download' => 1]))
         ->assertHeader('Content-Disposition', 'attachment; filename=logo.png');
 
-    $this->actingAs($user)->get(route('projects.files.show', [$project, $page]))
+    $this->actingAs($user)
+        ->get(route('projects.files.show', [$project, $page]))
         ->assertHeader('Content-Disposition', 'attachment; filename=notes.html');
 });
 
@@ -110,14 +122,27 @@ test('words change, an edited picture keeps its original until it is restored', 
     $first = $file->path;
 
     $this->actingAs($user)
-        ->patchJson(route('projects.files.update', [$project, $file]), ['alt' => 'The logo on white', 'caption' => 'Final'])
+        ->patchJson(route('projects.files.update', [$project, $file]), [
+            'alt'     => 'The logo on white',
+            'caption' => 'Final',
+        ])
         ->assertOk()
-        ->assertJson(['alt' => 'The logo on white', 'caption' => 'Final']);
+        ->assertJson([
+            'alt'     => 'The logo on white',
+            'caption' => 'Final',
+        ]);
 
     $this->actingAs($user)
-        ->postJson(route('projects.files.replace', [$project, $file]), ['file' => UploadedFile::fake()->image('blob.png', 200, 200), 'edited' => true])
+        ->postJson(route('projects.files.replace', [$project, $file]), [
+            'file'   => UploadedFile::fake()->image('blob.png', 200, 200),
+            'edited' => true,
+        ])
         ->assertOk()
-        ->assertJson(['name' => 'logo.png', 'width' => 200, 'edited' => true]);
+        ->assertJson([
+            'name'   => 'logo.png',
+            'width'  => 200,
+            'edited' => true,
+        ]);
 
     expect($file->refresh()->original_path)->toBe($first);
     Storage::disk('local')->assertExists([$first, $file->path]);
@@ -126,7 +151,10 @@ test('words change, an edited picture keeps its original until it is restored', 
     $this->actingAs($user)
         ->postJson(route('projects.files.restore', [$project, $file]))
         ->assertOk()
-        ->assertJson(['width' => 400, 'edited' => false]);
+        ->assertJson([
+            'width'  => 400,
+            'edited' => false,
+        ]);
 
     Storage::disk('local')->assertMissing($edited);
     expect($file->refresh()->path)->toBe($first);
@@ -138,11 +166,14 @@ test('deleting files removes them from the disk, and the line that only showed t
     $one = uploadTo($project, $user, UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'));
     $two = uploadTo($project, $user, UploadedFile::fake()->create('b.pdf', 10, 'application/pdf'));
 
-    $this->actingAs($user)->deleteJson(route('projects.files.destroy', $project), ['ids' => [(string) $one->id]])->assertJson(['deleted' => 1]);
+    $this->actingAs($user)
+        ->deleteJson(route('projects.files.destroy', $project), ['ids' => [(string) $one->id]])
+        ->assertJson(['deleted' => 1]);
     expect(Activity::query()->where('event', ActivityEvent::FilesAdded)->count())->toBe(1);
     Storage::disk('local')->assertMissing($one->path);
 
-    $this->actingAs($user)->deleteJson(route('projects.files.destroy', $project), ['ids' => [(string) $two->id]]);
+    $this->actingAs($user)
+        ->deleteJson(route('projects.files.destroy', $project), ['ids' => [(string) $two->id]]);
     expect(Activity::query()->count())->toBe(0);
 });
 
@@ -150,19 +181,24 @@ test('a comment can share files, which show in the Files tab marked as from a co
     $user = User::factory()->create();
     $project = Project::factory()->for($user, 'owner')->create();
 
-    $this->actingAs($user)->post(route('projects.comments.store', $project), [
-        'body'  => 'The palette, with the darker green.',
-        'files' => [UploadedFile::fake()->create('palette.ase', 4, 'application/octet-stream')],
-    ])->assertRedirect();
+    $this->actingAs($user)
+        ->post(route('projects.comments.store', $project), [
+            'body'  => 'The palette, with the darker green.',
+            'files' => [UploadedFile::fake()->create('palette.ase', 4, 'application/octet-stream')],
+        ])
+        ->assertRedirect();
 
-    $this->actingAs($user)->getJson(route('projects.files.index', $project))
+    $this->actingAs($user)
+        ->getJson(route('projects.files.index', $project))
         ->assertJsonPath('files.0.name', 'palette.ase')
         ->assertJsonPath('files.0.badge', 'In a comment');
 
-    $this->actingAs($user)->get(route('projects.show', $project))->assertInertia(fn ($page) => $page
-        ->where('activity.total', 1)
-        ->where('activity.items.0.action', 'commented')
-        ->where('activity.items.0.files.0.name', 'palette.ase'));
+    $this->actingAs($user)
+        ->get(route('projects.show', $project))
+        ->assertInertia(fn ($page) => $page
+            ->where('activity.total', 1)
+            ->where('activity.items.0.action', 'commented')
+            ->where('activity.items.0.files.0.name', 'palette.ase'));
 });
 
 test('an archived project\'s files open but do not change, and other people\'s files stay out of reach', function () {
@@ -172,11 +208,18 @@ test('an archived project\'s files open but do not change, and other people\'s f
     $project->update(['archived_at' => now()]);
 
     $this->actingAs($user)->get(route('projects.files.show', [$project, $file]))->assertOk();
-    $this->actingAs($user)->postJson(route('projects.files.store', $project), ['file' => UploadedFile::fake()->image('new.png')])->assertForbidden();
-    $this->actingAs($user)->deleteJson(route('projects.files.destroy', $project), ['ids' => [(string) $file->id]])->assertForbidden();
+    $this->actingAs($user)
+        ->postJson(route('projects.files.store', $project), ['file' => UploadedFile::fake()
+            ->image('new.png')])
+        ->assertForbidden();
+    $this->actingAs($user)
+        ->deleteJson(route('projects.files.destroy', $project), ['ids' => [(string) $file->id]])
+        ->assertForbidden();
 
     $stranger = User::factory()->create();
-    $this->actingAs($stranger)->get(route('projects.files.show', [$project, $file]))->assertNotFound();
+    $this->actingAs($stranger)
+        ->get(route('projects.files.show', [$project, $file]))
+        ->assertNotFound();
 });
 
 test('uploads larger than the limit are turned away with the limit in the message', function () {
@@ -185,7 +228,8 @@ test('uploads larger than the limit are turned away with the limit in the messag
     $project = Project::factory()->for($user, 'owner')->create();
 
     $this->actingAs($user)
-        ->postJson(route('projects.files.store', $project), ['file' => UploadedFile::fake()->create('huge.mov', 2048, 'video/quicktime')])
+        ->postJson(route('projects.files.store', $project), ['file' => UploadedFile::fake()
+            ->create('huge.mov', 2048, 'video/quicktime')])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['file' => 'Too large. The limit is 1 MB.']);
 });

@@ -97,7 +97,10 @@ export function useAppearance(): {
 
     /** Shows a choice without saving it, such as a colour while it is dragged. */
     const preview = (changes: Partial<Appearance>) =>
-        paint({ ...current, ...changes });
+        paint({
+            ...current,
+            ...changes,
+        });
 
     const reset = () => set({ ...DEFAULTS });
 
@@ -106,5 +109,11 @@ export function useAppearance(): {
             (key) => current[key] === DEFAULTS[key],
         );
 
-    return { appearance: current, set, preview, reset, isDefault };
+    return {
+        appearance: current,
+        set,
+        preview,
+        reset,
+        isDefault,
+    };
 }

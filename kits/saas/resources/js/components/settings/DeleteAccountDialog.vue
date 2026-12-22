@@ -18,10 +18,16 @@ const props = defineProps<{
     security: SettingsProps['security'];
 }>();
 
-const form = useXForm(z.object({ email: z.string(), password: z.string() }), {
-    email: '',
-    password: '',
-});
+const form = useXForm(
+    z.object({
+        email: z.string(),
+        password: z.string(),
+    }),
+    {
+        email: '',
+        password: '',
+    },
+);
 
 const typed = computed(
     () => form.email.trim().toLowerCase() === props.email.toLowerCase(),

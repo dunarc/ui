@@ -128,7 +128,9 @@ class SignInWithProvider
             'avatar'        => $account->getAvatar(),
             'token'         => $oauth ? $account->token : null,
             'refresh_token' => $oauth ? $account->refreshToken : null,
-            'expires_at'    => $oauth && $account->expiresIn ? now()->addSeconds((int) $account->expiresIn) : null,
+            'expires_at'    => $oauth && $account->expiresIn ?
+                now()->addSeconds((int) $account->expiresIn) :
+                null,
         ];
     }
 }

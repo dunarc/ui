@@ -40,8 +40,10 @@ test('the 404 page knows who is signed in', function () {
 });
 
 test('the 403 page shows the reason given', function () {
-    Route::middleware('web')->get('/_test/forbidden', fn () => abort(403, 'Only owners can see billing.'));
-    Route::middleware('web')->get('/_test/forbidden-plain', fn () => abort(403));
+    Route::middleware('web')
+        ->get('/_test/forbidden', fn () => abort(403, 'Only owners can see billing.'));
+    Route::middleware('web')
+        ->get('/_test/forbidden-plain', fn () => abort(403));
 
     $this->get('/_test/forbidden')
         ->assertForbidden()
@@ -53,7 +55,8 @@ test('the 403 page shows the reason given', function () {
 
 test('the 419 page says how long a page can sit open', function () {
     config(['session.lifetime' => 120]);
-    Route::middleware('web')->post('/_test/expired', fn () => throw new TokenMismatchException);
+    Route::middleware('web')
+        ->post('/_test/expired', fn () => throw new TokenMismatchException);
 
     $this->post('/_test/expired')
         ->assertStatus(419)
@@ -61,7 +64,8 @@ test('the 419 page says how long a page can sit open', function () {
 });
 
 test('the 429 page counts down from the time Laravel gives', function () {
-    Route::middleware(['web', 'throttle:1,1'])->get('/_test/busy', fn () => 'ok');
+    Route::middleware(['web', 'throttle:1,1'])
+        ->get('/_test/busy', fn () => 'ok');
 
     $this->get('/_test/busy')->assertOk();
 
@@ -74,8 +78,12 @@ test('the 429 page counts down from the time Laravel gives', function () {
 });
 
 test('the 500 page gives a reference that the log carries too', function () {
-    config(['app.debug' => false, 'app.name' => 'Halcyon']);
-    Route::middleware('web')->get('/_test/broken', fn () => throw new RuntimeException('Boom'));
+    config([
+        'app.debug' => false,
+        'app.name'  => 'Halcyon',
+    ]);
+    Route::middleware('web')
+        ->get('/_test/broken', fn () => throw new RuntimeException('Boom'));
 
     $this->get('/_test/broken')
         ->assertServerError()
@@ -86,7 +94,8 @@ test('the 500 page gives a reference that the log carries too', function () {
 
 test('while debugging, a server error shows Laravel\'s own page', function () {
     config(['app.debug' => true]);
-    Route::middleware('web')->get('/_test/broken', fn () => throw new RuntimeException('Boom'));
+    Route::middleware('web')
+        ->get('/_test/broken', fn () => throw new RuntimeException('Boom'));
 
     $this->get('/_test/broken')
         ->assertServerError()
@@ -106,7 +115,10 @@ test('the maintenance page shows the plan and when it should be back', function 
         'message' => 'We are moving to faster servers.',
         '--step'  => ['Back up everything', 'Upgrade the database', 'Check it all works'],
     ])->assertSuccessful();
-    $this->artisan('app:maintenance:plan', ['--next' => true, '--progress' => 64])->assertSuccessful();
+    $this->artisan('app:maintenance:plan', [
+        '--next'     => true,
+        '--progress' => 64,
+    ])->assertSuccessful();
 
     $this->get('/overview')
         ->assertServiceUnavailable()

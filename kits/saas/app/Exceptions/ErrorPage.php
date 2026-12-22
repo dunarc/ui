@@ -114,10 +114,16 @@ class ErrorPage
                 'access' => self::access($request),
                 // @end
             ],
-            404     => ['path' => '/'.ltrim($request->path(), '/'), 'suggestion' => self::suggestion($request)],
+            404     => [
+                'path'       => '/'.ltrim($request->path(), '/'),
+                'suggestion' => self::suggestion($request),
+            ],
             419     => ['minutes' => (int) config('session.lifetime')],
             429     => ['seconds' => max(1, (int) $response->headers->get('Retry-After', '60'))],
-            500     => ['reference' => self::reference(), 'at' => now()->toIso8601String()],
+            500     => [
+                'reference' => self::reference(),
+                'at'        => now()->toIso8601String(),
+            ],
             503     => ['plan' => MaintenancePlan::current()],
             default => [],
         };
@@ -139,14 +145,20 @@ class ErrorPage
         }
 
         $owner = $project->owner;
-        $asked = AccessRequest::query()->where('project_id', $project->getKey())->where('user_id', $user->id)->first();
+        $asked = AccessRequest::query()
+            ->where('project_id', $project->getKey())
+            ->where('user_id', $user->id)
+            ->first();
 
         return [
             'key'    => $project->key,
             'name'   => $project->name,
             'colour' => $project->colour,
             'team'   => $project->team->name,
-            'owner'  => ['name' => $owner->name, 'avatar' => $owner->avatar_url],
+            'owner'  => [
+                'name'   => $owner->name,
+                'avatar' => $owner->avatar_url,
+            ],
             // Asked already: the page says so, with the note, until the owner answers.
             'asked'  => $asked !== null,
             'note'   => $asked?->note,
@@ -160,7 +172,9 @@ class ErrorPage
     {
         $message = trim($exception->getMessage());
 
-        return in_array($message, ['', 'Forbidden', 'This action is unauthorized.'], true) ? null : $message;
+        return in_array($message, ['', 'Forbidden', 'This action is unauthorized.'], true) ?
+            null :
+            $message;
     }
 
     /** The closest address the app has, such as /overview for /overveiw. Only plain pages are offered. */

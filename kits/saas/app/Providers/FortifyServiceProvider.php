@@ -44,7 +44,9 @@ class FortifyServiceProvider extends ServiceProvider
             'passwordRules' => PasswordRules::forForm(),
             // @kit teams
             // From "Accept and create account" on an invite: the email is the one it was sent to.
-            'invite' => ($invitation = InvitationData::fromSession()) ? InvitationData::for($invitation) : null,
+            'invite' => ($invitation = InvitationData::fromSession()) ?
+                InvitationData::for($invitation) :
+                null,
             // @end
         ]));
 

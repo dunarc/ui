@@ -23,7 +23,10 @@ const form = useXForm(
         email: z.email('That does not look like an email address.'),
         password: z.string(),
     }),
-    { email: '', password: '' },
+    {
+        email: '',
+        password: '',
+    },
 );
 
 watch(open, (isOpen) => {

@@ -26,7 +26,10 @@ function team(string $name = 'Halcyon'): array
 function invite(User $by, string $email, TeamRole $role = TeamRole::Member): string
 {
     Notification::fake();
-    test()->actingAs($by)->post(route('settings.invitations.store'), ['emails' => [$email], 'role' => $role->value]);
+    test()->actingAs($by)->post(route('settings.invitations.store'), [
+        'emails' => [$email],
+        'role'   => $role->value,
+    ]);
 
     $token = '';
     Notification::assertSentOnDemand(InvitedToTeam::class, function (InvitedToTeam $sent) use (&$token) {
@@ -43,14 +46,21 @@ test('owners and admins change roles, but the owner keeps theirs', function () {
     $admin = User::factory()->inTeam($team, TeamRole::Admin)->create();
     $member = User::factory()->inTeam($team)->create(['name' => 'Kofi Mensah']);
 
-    $this->actingAs($member)->patch(route('settings.members.update', $admin), ['role' => 'member'])->assertForbidden();
+    $this->actingAs($member)
+        ->patch(route('settings.members.update', $admin), ['role' => 'member'])
+        ->assertForbidden();
 
-    $this->actingAs($admin)->patch(route('settings.members.update', $member), ['role' => 'admin'])
+    $this->actingAs($admin)
+        ->patch(route('settings.members.update', $member), ['role' => 'admin'])
         ->assertSessionHas('success', 'Kofi Mensah is now an Admin.');
     expect($member->fresh()->roleIn($team))->toBe(TeamRole::Admin);
 
-    $this->actingAs($admin)->patch(route('settings.members.update', $owner), ['role' => 'member'])->assertForbidden();
-    $this->actingAs($owner)->patch(route('settings.members.update', $member), ['role' => 'owner'])->assertSessionHasErrors('role');
+    $this->actingAs($admin)
+        ->patch(route('settings.members.update', $owner), ['role' => 'member'])
+        ->assertForbidden();
+    $this->actingAs($owner)
+        ->patch(route('settings.members.update', $member), ['role' => 'owner'])
+        ->assertSessionHasErrors('role');
 });
 
 test('removing someone gives their projects to the person picked and takes them off the rest', function () {
@@ -61,7 +71,8 @@ test('removing someone gives their projects to the person picked and takes them 
     $other = Project::factory()->for($owner, 'owner')->create(['team_id' => $team->id]);
     $other->members()->attach($kofi);
 
-    $this->actingAs($owner)->delete(route('settings.members.destroy', $kofi), ['give_to' => $zainab->id])
+    $this->actingAs($owner)
+        ->delete(route('settings.members.destroy', $kofi), ['give_to' => $zainab->id])
         ->assertSessionHas('success', 'Kofi Mensah was removed from Halcyon.');
 
     expect($team->hasMember($kofi))->toBeFalse()
@@ -82,10 +93,18 @@ test('the owner gives the team to someone else with their password, and becomes 
     [$team, $owner] = team();
     $zainab = User::factory()->inTeam($team)->create(['name' => 'Zainab Musa']);
 
-    $this->actingAs($owner)->put(route('settings.team.owner.update'), ['user_id' => $zainab->id, 'password' => 'wrong'])
+    $this->actingAs($owner)
+        ->put(route('settings.team.owner.update'), [
+            'user_id'  => $zainab->id,
+            'password' => 'wrong',
+        ])
         ->assertSessionHasErrors(['password' => 'That is not your password.']);
 
-    $this->actingAs($owner)->put(route('settings.team.owner.update'), ['user_id' => $zainab->id, 'password' => 'password'])
+    $this->actingAs($owner)
+        ->put(route('settings.team.owner.update'), [
+            'user_id'  => $zainab->id,
+            'password' => 'password',
+        ])
         ->assertSessionHas('success', 'Zainab Musa now owns Halcyon.');
 
     expect($zainab->fresh()->roleIn($team))->toBe(TeamRole::Owner)
@@ -100,7 +119,8 @@ test('members leave a team, but the owner gives it away first', function () {
 
     $this->actingAs($owner)->delete(route('settings.team.leave'))->assertForbidden();
 
-    $this->actingAs($kofi)->delete(route('settings.team.leave'))
+    $this->actingAs($kofi)
+        ->delete(route('settings.team.leave'))
         ->assertRedirect(config('fortify.home'))
         ->assertSessionHas('success', 'You left Halcyon.');
 
@@ -113,17 +133,29 @@ test('invites go to each address once, and people already in the team are named'
     [$team, $owner] = team();
     User::factory()->inTeam($team)->create(['email' => 'kofi@halcyon.studio']);
 
-    $this->actingAs($owner)->post(route('settings.invitations.store'), [
-        'emails' => ['zainab@halcyon.studio', 'Kofi@halcyon.studio', 'ifeoma@halcyon.studio'],
-        'role'   => 'admin',
-    ])->assertSessionHas('success', 'Invites sent to 2 people. kofi@halcyon.studio is already in the team.');
+    $this->actingAs($owner)
+        ->post(route('settings.invitations.store'), [
+            'emails' => ['zainab@halcyon.studio', 'Kofi@halcyon.studio', 'ifeoma@halcyon.studio'],
+            'role'   => 'admin',
+        ])
+        ->assertSessionHas('success', 'Invites sent to 2 people. kofi@halcyon.studio is already in the team.');
 
-    expect(TeamInvitation::query()->pending()->pluck('email')->all())->toEqualCanonicalizing(['zainab@halcyon.studio', 'ifeoma@halcyon.studio']);
+    $pending = TeamInvitation::query()->pending()->pluck('email')->all();
+
+    expect($pending)->toEqualCanonicalizing(['zainab@halcyon.studio', 'ifeoma@halcyon.studio']);
     Notification::assertSentOnDemandTimes(InvitedToTeam::class, 2);
 
-    $this->actingAs($owner)->post(route('settings.invitations.store'), ['emails' => ['not an email'], 'role' => 'member'])
+    $this->actingAs($owner)
+        ->post(route('settings.invitations.store'), [
+            'emails' => ['not an email'],
+            'role'   => 'member',
+        ])
         ->assertSessionHasErrors('emails.0');
-    $this->actingAs($owner)->post(route('settings.invitations.store'), ['emails' => ['a@b.co'], 'role' => 'owner'])
+    $this->actingAs($owner)
+        ->post(route('settings.invitations.store'), [
+            'emails' => ['a@b.co'],
+            'role'   => 'owner',
+        ])
         ->assertSessionHasErrors('role');
 });
 
@@ -131,7 +163,12 @@ test('members cannot invite people', function () {
     [$team] = team();
     $member = User::factory()->inTeam($team)->create();
 
-    $this->actingAs($member)->post(route('settings.invitations.store'), ['emails' => ['a@b.co'], 'role' => 'member'])->assertForbidden();
+    $this->actingAs($member)
+        ->post(route('settings.invitations.store'), [
+            'emails' => ['a@b.co'],
+            'role'   => 'member',
+        ])
+        ->assertForbidden();
 });
 
 test('an invite is sent again with a new link, and a cancelled one no longer opens', function () {
@@ -140,13 +177,16 @@ test('an invite is sent again with a new link, and a cancelled one no longer ope
     $invitation = TeamInvitation::query()->sole();
 
     Notification::fake();
-    $this->actingAs($owner)->post(route('settings.invitations.resend', $invitation))
+    $this->actingAs($owner)
+        ->post(route('settings.invitations.resend', $invitation))
         ->assertSessionHas('success', 'Invite sent again to zainab@halcyon.studio.');
     Notification::assertSentOnDemandTimes(InvitedToTeam::class, 1);
 
-    $this->get(route('invites.show', $first))->assertInertia(fn ($page) => $page->where('state', 'unknown'));
+    $this->get(route('invites.show', $first))
+        ->assertInertia(fn ($page) => $page->where('state', 'unknown'));
 
-    $this->actingAs($owner)->delete(route('settings.invitations.destroy', $invitation))
+    $this->actingAs($owner)
+        ->delete(route('settings.invitations.destroy', $invitation))
         ->assertSessionHas('success', 'The invite to zainab@halcyon.studio was cancelled.');
     expect(TeamInvitation::query()->pending()->count())->toBe(0);
 });
@@ -163,13 +203,20 @@ test('the invite page says what to do next for each visitor', function () {
         ->where('invite.email', 'zainab@halcyon.studio'));
 
     $zainab = User::factory()->create(['email' => 'zainab@halcyon.studio']);
-    $this->get(route('invites.show', $token))->assertInertia(fn ($page) => $page->where('state', 'sign-in'));
-    $this->actingAs($zainab)->get(route('invites.show', $token))->assertInertia(fn ($page) => $page->where('state', 'join'));
-    $this->actingAs(User::factory()->create())->get(route('invites.show', $token))->assertInertia(fn ($page) => $page->where('state', 'other'));
+    $this->get(route('invites.show', $token))
+        ->assertInertia(fn ($page) => $page->where('state', 'sign-in'));
+    $this->actingAs($zainab)
+        ->get(route('invites.show', $token))
+        ->assertInertia(fn ($page) => $page->where('state', 'join'));
+    $this->actingAs(User::factory()->create())
+        ->get(route('invites.show', $token))
+        ->assertInertia(fn ($page) => $page->where('state', 'other'));
 
     $this->travel(8)->days();
-    $this->get(route('invites.show', $token))->assertInertia(fn ($page) => $page->where('state', 'expired'));
-    $this->get(route('invites.show', 'nothing-like-it'))->assertInertia(fn ($page) => $page->where('state', 'unknown'));
+    $this->get(route('invites.show', $token))
+        ->assertInertia(fn ($page) => $page->where('state', 'expired'));
+    $this->get(route('invites.show', 'nothing-like-it'))
+        ->assertInertia(fn ($page) => $page->where('state', 'unknown'));
 });
 
 test('joining from the invite opens the team and tells the people who run it', function () {
@@ -178,7 +225,8 @@ test('joining from the invite opens the team and tells the people who run it', f
     $zainab = User::factory()->create(['email' => 'zainab@halcyon.studio']);
 
     Notification::fake();
-    $this->actingAs($zainab)->post(route('invites.accept', $token))
+    $this->actingAs($zainab)
+        ->post(route('invites.accept', $token))
         ->assertRedirect("/{$team->slug}/overview")
         ->assertSessionHas('success', 'You joined Halcyon.');
 
@@ -186,7 +234,9 @@ test('joining from the invite opens the team and tells the people who run it', f
         ->and($zainab->fresh()->current_team_id)->toBe($team->id);
     Notification::assertSentTo($owner, MemberJoined::class);
 
-    $this->actingAs($zainab)->get(route('invites.show', $token))->assertInertia(fn ($page) => $page->where('state', 'used'));
+    $this->actingAs($zainab)
+        ->get(route('invites.show', $token))
+        ->assertInertia(fn ($page) => $page->where('state', 'used'));
 });
 
 test('someone else signed in cannot take the invite', function () {
@@ -194,7 +244,9 @@ test('someone else signed in cannot take the invite', function () {
     $token = invite($owner, 'zainab@halcyon.studio');
     $kofi = User::factory()->create();
 
-    $this->actingAs($kofi)->post(route('invites.accept', $token))->assertRedirect(route('invites.show', $token));
+    $this->actingAs($kofi)
+        ->post(route('invites.accept', $token))
+        ->assertRedirect(route('invites.show', $token));
     expect($team->hasMember($kofi))->toBeFalse();
 });
 
@@ -224,7 +276,10 @@ test('signing in from an invite joins the team', function () {
     auth()->logout();
 
     $this->get(route('invites.show', $token));
-    $this->post(route('login.store'), ['email' => 'zainab@halcyon.studio', 'password' => 'password']);
+    $this->post(route('login.store'), [
+        'email'    => 'zainab@halcyon.studio',
+        'password' => 'password',
+    ]);
 
     expect($team->hasMember($zainab))->toBeTrue()
         ->and($zainab->fresh()->current_team_id)->toBe($team->id);
@@ -236,7 +291,11 @@ test('deleting an account gives each team it owns to an admin, and a team of one
     $alone = $owner->teams()->whereKeyNot($team->id)->sole();
     $owner->switchTeam($team);
 
-    $this->actingAs($owner)->delete(route('settings.account.destroy'), ['email' => $owner->email, 'password' => 'password'])
+    $this->actingAs($owner)
+        ->delete(route('settings.account.destroy'), [
+            'email'    => $owner->email,
+            'password' => 'password',
+        ])
         ->assertRedirect(route('login'));
 
     expect($zainab->fresh()->roleIn($team))->toBe(TeamRole::Owner)

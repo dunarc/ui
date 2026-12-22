@@ -13,19 +13,43 @@ export const shortcutGroups: { group: string; items: Shortcut[] }[] = [
     {
         group: 'General',
         items: [
-            { label: 'Search and jump', keys: ['mod', 'K'] },
-            { label: 'Open settings', keys: ['mod', ','] },
-            { label: 'Show shortcuts', keys: ['?'] },
-            { label: 'Switch theme', keys: ['mod', '⇧', 'L'] },
+            {
+                label: 'Search and jump',
+                keys: ['mod', 'K'],
+            },
+            {
+                label: 'Open settings',
+                keys: ['mod', ','],
+            },
+            {
+                label: 'Show shortcuts',
+                keys: ['?'],
+            },
+            {
+                label: 'Switch theme',
+                keys: ['mod', '⇧', 'L'],
+            },
         ],
     },
     {
         group: 'Go to',
         items: [
-            { label: 'Overview', keys: ['G', 'O'], sequence: true },
-            { label: 'Projects', keys: ['G', 'P'], sequence: true },
+            {
+                label: 'Overview',
+                keys: ['G', 'O'],
+                sequence: true,
+            },
+            {
+                label: 'Projects',
+                keys: ['G', 'P'],
+                sequence: true,
+            },
             // @kit teams
-            { label: 'Members', keys: ['G', 'M'], sequence: true },
+            {
+                label: 'Members',
+                keys: ['G', 'M'],
+                sequence: true,
+            },
             // @end
         ],
     },
@@ -43,18 +67,39 @@ export const shortcutGroups: { group: string; items: Shortcut[] }[] = [
     {
         group: 'Projects',
         items: [
-            { label: 'New project', keys: ['C'] },
-            { label: 'Edit the open project', keys: ['E'] },
-            { label: 'Duplicate the open project', keys: ['mod', 'D'] },
-            { label: 'Create the new project', keys: ['mod', '↵'] },
+            {
+                label: 'New project',
+                keys: ['C'],
+            },
+            {
+                label: 'Edit the open project',
+                keys: ['E'],
+            },
+            {
+                label: 'Duplicate the open project',
+                keys: ['mod', 'D'],
+            },
+            {
+                label: 'Create the new project',
+                keys: ['mod', '↵'],
+            },
         ],
     },
     {
         group: 'Forms',
         items: [
-            { label: 'Save', keys: ['mod', 'S'] },
-            { label: 'Close a dialog', keys: ['Esc'] },
-            { label: 'Next field', keys: ['Tab'] },
+            {
+                label: 'Save',
+                keys: ['mod', 'S'],
+            },
+            {
+                label: 'Close a dialog',
+                keys: ['Esc'],
+            },
+            {
+                label: 'Next field',
+                keys: ['Tab'],
+            },
         ],
     },
 ];

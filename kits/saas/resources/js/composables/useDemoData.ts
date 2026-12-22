@@ -39,7 +39,11 @@ function xsrfToken(): string {
 export function useDemoData() {
     const toast = useXToast();
     const state = ref<DemoState>('ready');
-    const progress = reactive({ projects: 0, activity: 0, total: 0 });
+    const progress = reactive({
+        projects: 0,
+        activity: 0,
+        total: 0,
+    });
 
     function take(line: Progress): void {
         progress.total = line.total;
@@ -54,7 +58,11 @@ export function useDemoData() {
 
     async function load(): Promise<void> {
         state.value = 'loading';
-        Object.assign(progress, { projects: 0, activity: 0, total: 0 });
+        Object.assign(progress, {
+            projects: 0,
+            activity: 0,
+            total: 0,
+        });
 
         try {
             const response = await fetch(store.url(), {
@@ -105,5 +113,10 @@ export function useDemoData() {
         }
     }
 
-    return { state, progress, load, close: () => (state.value = 'ready') };
+    return {
+        state,
+        progress,
+        load,
+        close: () => (state.value = 'ready'),
+    };
 }

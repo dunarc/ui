@@ -5,20 +5,20 @@ namespace App\Http\Controllers\Projects;
 use App\Models\User;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use App\Enums\ProjectVisibility;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Actions\Projects\ChangeProjectPeople;
+use App\Http\Requests\Projects\ProjectPersonRequest;
+use App\Http\Requests\Projects\ProjectVisibilityRequest;
 
 /**
  * The project's Members tab: who is on it, who owns it and who can see it.
  */
 class ProjectMemberController extends Controller
 {
-    public function store(Request $request, Project $project, ChangeProjectPeople $people): RedirectResponse
+    public function store(ProjectPersonRequest $request, Project $project, ChangeProjectPeople $people): RedirectResponse
     {
-        $request->validate(['user_id' => ['required', 'integer']]);
         $member = $this->teammate($request, $project, $request->integer('user_id'));
 
         $people->addMember($project, $member);
@@ -36,9 +36,8 @@ class ProjectMemberController extends Controller
     /**
      * "Make project owner". The owner before stays on it.
      */
-    public function owner(Request $request, Project $project, ChangeProjectPeople $people): RedirectResponse
+    public function owner(ProjectPersonRequest $request, Project $project, ChangeProjectPeople $people): RedirectResponse
     {
-        $request->validate(['user_id' => ['required', 'integer']]);
         $owner = $this->teammate($request, $project, $request->integer('user_id'));
 
         $people->changeOwner($project, $owner);
@@ -46,10 +45,8 @@ class ProjectMemberController extends Controller
         return back()->with('success', "{$owner->name} owns {$project->name} now.");
     }
 
-    public function visibility(Request $request, Project $project, ChangeProjectPeople $people): RedirectResponse
+    public function visibility(ProjectVisibilityRequest $request, Project $project, ChangeProjectPeople $people): RedirectResponse
     {
-        $request->validate(['visibility' => ['required', Rule::enum(ProjectVisibility::class)]]);
-
         $people->changeVisibility($project, $request->enum('visibility', ProjectVisibility::class) ?? ProjectVisibility::Team);
 
         return back()->with('success', 'Saved.');

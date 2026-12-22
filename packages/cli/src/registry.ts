@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,6 +26,14 @@ export function readRegistryFile(...path: string[]): string {
 
 export function hasRegistryFile(path: string): boolean {
     return existsSync(join(registryDir, path));
+}
+
+/** Every file in a registry folder and its subfolders, as paths inside that folder. */
+export function registryFiles(...path: string[]): string[] {
+    const folder = join(registryDir, ...path);
+    const entries = readdirSync(folder, { recursive: true, encoding: 'utf8' });
+
+    return entries.filter((entry) => statSync(join(folder, entry)).isFile()).sort();
 }
 
 export const items: RegistryItem[] = (JSON.parse(readRegistryFile('registry.json')) as { items: RegistryItem[] }).items;

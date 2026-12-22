@@ -29,7 +29,8 @@ class StartAuthenticatorReplacement
     {
         $secret = $this->provider->generateSecretKey();
 
-        $request->session()->put('two_factor.replacing', Fortify::currentEncrypter()->encrypt($secret));
+        $request->session()
+            ->put('two_factor.replacing', Fortify::currentEncrypter()->encrypt($secret));
 
         return [
             'svg'       => $this->qrCode($this->provider->qrCodeUrl(config('app.name'), $user->{Fortify::username()}, $secret)),

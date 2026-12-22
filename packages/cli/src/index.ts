@@ -395,12 +395,12 @@ withTheme(program.command('init'))
         // A code from the Create page already answers the theme questions.
         const answers = fresh && !decodePreset(flags.preset ?? '') ? await askTheme(theme) : theme;
         const agents = fresh ? await askClients(mcpQuestion) : [];
-        const { config, protectedIn, styleWritten, warnings } = await init(process.cwd(), { ...complete(answers), indent: flags.indent, ids: flags.ids, install: flags.install, force: flags.force });
+        const { config, protectedIn, writtenStyles, warnings } = await init(process.cwd(), { ...complete(answers), indent: flags.indent, ids: flags.ids, install: flags.install, force: flags.force });
 
         reportProtection(protectedIn);
 
-        if (styleWritten) {
-            prompts.log.info(`Wrote this project's code style for people and agents, with ${indentNames[config.indent ?? 4]}: ${styleFile}. Edit it as you like.`);
+        if (writtenStyles.length > 0) {
+            prompts.log.info(`Wrote this project's code style for people and agents, with ${indentNames[config.indent ?? 4]}: ${writtenStyles.join(', ')}. Edit it as you like.`);
         }
 
         warnings.forEach((warning) => prompts.log.warn(warning));

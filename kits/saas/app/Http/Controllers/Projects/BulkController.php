@@ -6,13 +6,13 @@ use App\Models\User;
 use App\Models\Project;
 use Illuminate\Support\Str;
 use App\Enums\ProjectStatus;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Actions\Projects\ArchiveProject;
 use App\Actions\Projects\RestoreProject;
 use App\Actions\Projects\ChangeProjectStatus;
 use App\Http\Requests\Projects\BulkProjectsRequest;
+use App\Http\Requests\Projects\RestoreProjectsRequest;
 
 class BulkController extends Controller
 {
@@ -24,7 +24,10 @@ class BulkController extends Controller
         /** @var User $user */
         $user = $request->user();
         $action = $request->string('action')->toString();
-        $projects = Project::query()->visibleTo($user)->whereIn('id', $request->array('ids'))->get();
+        $projects = Project::query()
+            ->visibleTo($user)
+            ->whereIn('id', $request->array('ids'))
+            ->get();
         $count = $projects->count();
         $named = $count.' '.Str::plural('project', $count);
 
@@ -41,8 +44,21 @@ class BulkController extends Controller
         $ids = $projects->modelKeys();
 
         return match ($action) {
-            'delete'  => back()->with('undo', ['message' => "{$named} deleted", 'url' => route('projects.bulk.restore'), 'method' => 'post', 'data' => ['ids' => $ids]]),
-            'archive' => back()->with('undo', ['message' => "{$named} archived", 'url' => route('projects.bulk'), 'method' => 'post', 'data' => ['ids' => $ids, 'action' => 'unarchive']]),
+            'delete'  => back()->with('undo', [
+                'message' => "{$named} deleted",
+                'url'     => route('projects.bulk.restore'),
+                'method'  => 'post',
+                'data'    => ['ids' => $ids],
+            ]),
+            'archive' => back()->with('undo', [
+                'message' => "{$named} archived",
+                'url'     => route('projects.bulk'),
+                'method'  => 'post',
+                'data'    => [
+                    'ids'    => $ids,
+                    'action' => 'unarchive',
+                ],
+            ]),
             default   => back()->with('success', "{$named} changed."),
         };
     }
@@ -50,15 +66,16 @@ class BulkController extends Controller
     /**
      * Undo after deleting several: they come back together.
      */
-    public function restore(Request $request, RestoreProject $restore): RedirectResponse
+    public function restore(RestoreProjectsRequest $request, RestoreProject $restore): RedirectResponse
     {
-        $request->validate(['ids' => ['required', 'array', 'max:200'], 'ids.*' => ['alpha_dash']]);
-
         /** @var User $user */
         $user = $request->user();
 
-        Project::onlyTrashed()->visibleTo($user)->whereIn('id', $request->array('ids'))->get()
-            ->each(fn (Project $project) => $restore->handle($project, $user));
+        $projects = Project::onlyTrashed()
+            ->visibleTo($user)
+            ->whereIn('id', $request->array('ids'))
+            ->get();
+        $projects->each(fn (Project $project) => $restore->handle($project, $user));
 
         return back();
     }

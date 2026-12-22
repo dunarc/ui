@@ -28,7 +28,10 @@ export function useSettings(): {
 
         router.push({
             url: settings.from,
-            props: (props) => ({ ...props, settings: undefined }),
+            props: (props) => ({
+                ...props,
+                settings: undefined,
+            }),
             preserveState: true,
             preserveScroll: true,
         });

@@ -25,7 +25,9 @@ class LoadDemoDataCommand extends Command
         }
 
         $email = $this->option('user');
-        $user = is_string($email) ? User::query()->where('email', $email)->first() : DemoSeeder::account();
+        $user = is_string($email) ?
+            User::query()->where('email', $email)->first() :
+            DemoSeeder::account();
 
         if (! $user) {
             $this->components->error("There is no account with the email {$email}. Sign up with it first, then run this again.");

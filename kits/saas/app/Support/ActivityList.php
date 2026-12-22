@@ -20,12 +20,20 @@ final class ActivityList
     /**
      * Kinds of line, as the segments and the Type filter name them.
      */
-    public const array TYPES = ['comments' => 'Comments', 'changes' => 'Changes', 'files' => 'Files'];
+    public const array TYPES = [
+        'comments' => 'Comments',
+        'changes'  => 'Changes',
+        'files'    => 'Files',
+    ];
 
     /**
      * How far back the When filter looks, in days.
      */
-    public const array PERIODS = [7 => 'Last 7 days', 30 => 'Last 30 days', 90 => 'Last 90 days'];
+    public const array PERIODS = [
+        7  => 'Last 7 days',
+        30 => 'Last 30 days',
+        90 => 'Last 90 days',
+    ];
 
     /**
      * How many lines show at first, and how many more each "Show older activity" adds.
@@ -46,11 +54,14 @@ final class ActivityList
      */
     public function query(): Builder
     {
-        return Activity::query()->when(
+        $query = Activity::query()->when(
             $this->project,
             fn (Builder $query, Project $project) => $query->whereBelongsTo($project),
-            fn (Builder $query) => $query->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user)->notArchived()),
+            fn (Builder $query) => $query->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user)
+                ->notArchived()),
         );
+
+        return $query;
     }
 
     /**
@@ -63,7 +74,9 @@ final class ActivityList
     public function page(Request $request): LengthAwarePaginator
     {
         $types = array_values(array_intersect((array) $request->input('type', []), array_keys(self::TYPES)));
-        $days = array_key_exists($request->string('when')->toString(), self::PERIODS) ? $request->integer('when') : null;
+        $days = array_key_exists($request->string('when')->toString(), self::PERIODS) ?
+            $request->integer('when') :
+            null;
         $projects = array_filter((array) $request->input('project', []), is_string(...));
         $people = array_filter((array) $request->input('person', []), fn ($id): bool => is_string($id) || is_int($id));
 
@@ -124,15 +137,19 @@ final class ActivityList
     {
         $since = now()->subDays(7);
         $recent = fn (): Builder => $this->query()->where('created_at', '>=', $since);
+        $projects = $this->project ?
+            [$this->project->id] :
+            Project::query()->visibleTo($this->user)->notArchived()->select('id');
+        $done = $this->project ? ActivityEvent::MilestoneCompleted : ActivityEvent::Completed;
 
         return [
             'comments' => $this->ofType($recent(), 'comments')->count(),
             'changes'  => $this->ofType($recent(), 'changes')->count(),
             'files'    => ProjectFile::query()
-                ->whereIn('project_id', $this->project ? [$this->project->id] : Project::query()->visibleTo($this->user)->notArchived()->select('id'))
+                ->whereIn('project_id', $projects)
                 ->where('created_at', '>=', $since)
                 ->count(),
-            'done' => $recent()->where('event', $this->project ? ActivityEvent::MilestoneCompleted : ActivityEvent::Completed)->count(),
+            'done'     => $recent()->where('event', $done)->count(),
         ];
     }
 
@@ -143,7 +160,7 @@ final class ActivityList
      */
     public function people(): array
     {
-        return array_values($this->query()
+        $people = $this->query()
             ->whereNotNull('user_id')
             ->selectRaw('user_id, count(*) as aggregate')
             ->groupBy('user_id')
@@ -158,7 +175,10 @@ final class ActivityList
                 'avatar' => $line->user->avatar_url,
                 'count'  => (int) $line->getAttribute('aggregate'),
                 'you'    => $line->user->is($this->user),
-            ])->all());
+            ])
+            ->all();
+
+        return array_values($people);
     }
 
     /**
@@ -168,7 +188,7 @@ final class ActivityList
      */
     public function busiest(): array
     {
-        return array_values($this->query()
+        $projects = $this->query()
             ->where('created_at', '>=', now()->subDays(7))
             ->selectRaw('project_id, count(*) as aggregate')
             ->groupBy('project_id')
@@ -181,7 +201,10 @@ final class ActivityList
                 'name'   => $line->project->name,
                 'colour' => $line->project->colour,
                 'count'  => (int) $line->getAttribute('aggregate'),
-            ])->all());
+            ])
+            ->all();
+
+        return array_values($projects);
     }
 
     /**
@@ -221,7 +244,8 @@ final class ActivityList
     {
         return match ($type) {
             'comments' => $query->where('event', ActivityEvent::Commented),
-            'files'    => $query->where(fn (Builder $query) => $query->where('event', ActivityEvent::FilesAdded)->orWhereHas('files')),
+            'files'    => $query->where(fn (Builder $query) => $query->where('event', ActivityEvent::FilesAdded)
+                ->orWhereHas('files')),
             default    => $query->whereNotIn('event', [ActivityEvent::Commented, ActivityEvent::FilesAdded]),
         };
     }

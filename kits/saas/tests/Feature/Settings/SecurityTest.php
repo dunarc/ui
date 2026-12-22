@@ -73,7 +73,10 @@ test('someone who signs in with Google can set a password', function () {
     $user = User::factory()->withoutPassword()->create();
 
     $this->actingAs($user)
-        ->post(route('settings.password.store'), ['password' => 'a-new-Passw0rd!', 'password_confirmation' => 'a-new-Passw0rd!'])
+        ->post(route('settings.password.store'), [
+            'password'              => 'a-new-Passw0rd!',
+            'password_confirmation' => 'a-new-Passw0rd!',
+        ])
         ->assertSessionHasNoErrors();
 
     expect($user->fresh()->hasPassword())->toBeTrue();
@@ -81,7 +84,10 @@ test('someone who signs in with Google can set a password', function () {
 
 test('a password cannot be set over one that exists', function () {
     $this->actingAs(User::factory()->create())
-        ->post(route('settings.password.store'), ['password' => 'a-new-Passw0rd!', 'password_confirmation' => 'a-new-Passw0rd!'])
+        ->post(route('settings.password.store'), [
+            'password'              => 'a-new-Passw0rd!',
+            'password_confirmation' => 'a-new-Passw0rd!',
+        ])
         ->assertForbidden();
 });
 
@@ -154,7 +160,10 @@ test('the account is deleted once its email is typed', function () {
     $user = User::factory()->create(['email' => 'amara@halcyon.studio']);
 
     $this->actingAs($user)
-        ->delete(route('settings.account.destroy'), ['email' => 'amara@halcyon.studio', 'password' => 'password'])
+        ->delete(route('settings.account.destroy'), [
+            'email'    => 'amara@halcyon.studio',
+            'password' => 'password',
+        ])
         ->assertRedirect(route('login'));
 
     $this->assertGuest();
@@ -166,7 +175,10 @@ test('the account is kept when the email typed is wrong', function () {
     $user = User::factory()->create(['email' => 'amara@halcyon.studio']);
 
     $this->actingAs($user)
-        ->delete(route('settings.account.destroy'), ['email' => 'amara@halcyon.studi', 'password' => 'password'])
+        ->delete(route('settings.account.destroy'), [
+            'email'    => 'amara@halcyon.studi',
+            'password' => 'password',
+        ])
         ->assertSessionHasErrors('email');
 
     expect($user->fresh())->not->toBeNull();

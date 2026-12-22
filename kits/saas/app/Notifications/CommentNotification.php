@@ -55,7 +55,10 @@ abstract class CommentNotification extends Notification
         return [
             'title'    => $this->title($project),
             'quote'    => Str::limit($this->comment->plainText(), 200),
-            'avatar'   => ['name' => $this->author->name, 'src' => $this->author->avatar_url],
+            'avatar'   => [
+                'name' => $this->author->name,
+                'src'  => $this->author->avatar_url,
+            ],
             'href'     => route('notifications.open', $this->id),
             'url'      => $this->url($project),
             'category' => $this->topic() === NotificationTopic::Mention ? 'mentions' : null,

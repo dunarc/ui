@@ -26,8 +26,13 @@ class ChangeProjectStatus
             'completed_at' => $status === ProjectStatus::Done ? now() : null,
         ]);
 
-        $status === ProjectStatus::Done
-            ? $project->record(ActivityEvent::Completed, $user)
-            : $project->record(ActivityEvent::StatusChanged, $user, ['from' => $from->value, 'to' => $status->value]);
+        if ($status === ProjectStatus::Done) {
+            $project->record(ActivityEvent::Completed, $user);
+        } else {
+            $project->record(ActivityEvent::StatusChanged, $user, [
+                'from' => $from->value,
+                'to'   => $status->value,
+            ]);
+        }
     }
 }

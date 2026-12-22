@@ -38,9 +38,15 @@ const author = computed(() => ({
     src: page.props.auth.user?.avatar,
 }));
 
-const visit = { preserveScroll: true, preserveState: true };
+const visit = {
+    preserveScroll: true,
+    preserveState: true,
+};
 
-const form = useForm({ body: '', files: [] as File[] });
+const form = useForm({
+    body: '',
+    files: [] as File[],
+});
 
 // The first problem with the words or with any of the files.
 const formError = computed(
@@ -74,7 +80,10 @@ function save(): void {
     }
 
     draft.patch(
-        update({ project: props.project, comment: editing.value }).url,
+        update({
+            project: props.project,
+            comment: editing.value,
+        }).url,
         {
             ...visit,
             onSuccess: () => (editing.value = null),
@@ -94,7 +103,10 @@ async function remove(item: ProjectActivity, event: MouseEvent): Promise<void> {
 
     if (confirmed && item.commentId !== undefined) {
         router.delete(
-            destroy({ project: props.project, comment: item.commentId }).url,
+            destroy({
+                project: props.project,
+                comment: item.commentId,
+            }).url,
             visit,
         );
     }

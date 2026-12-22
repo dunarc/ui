@@ -131,11 +131,18 @@ final class ImportRows
     public function date(string $value): array
     {
         if ($value === '') {
-            return ['date' => null, 'error' => null];
+            return [
+                'date'  => null,
+                'error' => null,
+            ];
         }
 
         $format = $this->import->date_format;
-        $example = ['dmy' => '19/12/2026', 'mdy' => '12/19/2026', 'ymd' => '2026-12-19'][$format] ?? '19/12/2026';
+        $example = match ($format) {
+            'mdy'   => '12/19/2026',
+            'ymd'   => '2026-12-19',
+            default => '19/12/2026',
+        };
 
         if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $value, $parts)) {
             [, $year, $month, $day] = $parts;
@@ -144,22 +151,34 @@ final class ImportRows
             [$day, $month] = $format === 'mdy' ? [$second, $first] : [$first, $second];
             $year = strlen($year) === 2 ? '20'.$year : $year;
         } else {
-            return ['date' => null, 'error' => "Not a date we can read. Write it as {$example}."];
+            return [
+                'date'  => null,
+                'error' => "Not a date we can read. Write it as {$example}.",
+            ];
         }
 
         [$year, $month, $day] = [(int) $year, (int) $month, (int) $day];
 
         if ($month < 1 || $month > 12) {
-            return ['date' => null, 'error' => "There is no month {$month}. Write it as {$example}."];
+            return [
+                'date'  => null,
+                'error' => "There is no month {$month}. Write it as {$example}.",
+            ];
         }
 
         if (! checkdate($month, $day, $year)) {
             $name = CarbonImmutable::create($year, $month)?->format('F') ?? 'That month';
 
-            return ['date' => null, 'error' => "{$name} has no ".self::ordinal($day).'.'];
+            return [
+                'date'  => null,
+                'error' => "{$name} has no ".self::ordinal($day).'.',
+            ];
         }
 
-        return ['date' => sprintf('%04d-%02d-%02d', $year, $month, $day), 'error' => null];
+        return [
+            'date'  => sprintf('%04d-%02d-%02d', $year, $month, $day),
+            'error' => null,
+        ];
     }
 
     /**
@@ -230,7 +249,11 @@ final class ImportRows
     {
         $problems = [];
         $add = function (string $field, string $message) use (&$problems, $raw): void {
-            $problems[] = ['field' => $field, 'value' => $raw[$field] ?? '', 'message' => $message];
+            $problems[] = [
+                'field'   => $field,
+                'value'   => $raw[$field] ?? '',
+                'message' => $message,
+            ];
         };
 
         $name = $raw['name'] ?? '';
@@ -267,7 +290,9 @@ final class ImportRows
 
     private static function ordinal(int $day): string
     {
-        $suffix = in_array($day % 100, [11, 12, 13], true) ? 'th' : (['th', 'st', 'nd', 'rd'][$day % 10] ?? 'th');
+        $suffix = in_array($day % 100, [11, 12, 13], true) ?
+            'th' :
+            (['th', 'st', 'nd', 'rd'][$day % 10] ?? 'th');
 
         return $day.$suffix;
     }

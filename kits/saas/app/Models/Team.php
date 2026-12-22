@@ -39,7 +39,11 @@ class Team extends Model
      */
     public function members(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->using(Membership::class)->as('membership')->withPivot('role')->withTimestamps();
+        return $this->belongsToMany(User::class)
+            ->using(Membership::class)
+            ->as('membership')
+            ->withPivot('role')
+            ->withTimestamps();
     }
 
     /**
@@ -98,7 +102,9 @@ class Team extends Model
      */
     public function runners(): Collection
     {
-        return $this->members()->wherePivotIn('role', [TeamRole::Owner->value, TeamRole::Admin->value])->get();
+        return $this->members()
+            ->wherePivotIn('role', [TeamRole::Owner->value, TeamRole::Admin->value])
+            ->get();
     }
 
     /**
@@ -137,8 +143,15 @@ class Team extends Model
             return false;
         }
 
-        $taken = self::query()->where('slug', $slug)->when($except, fn ($query) => $query->whereKeyNot($except->getKey()))->exists();
-        $held = TeamAddress::query()->where('slug', $slug)->recent()->when($except, fn ($query) => $query->where('team_id', '!=', $except->getKey()))->exists();
+        $taken = self::query()
+            ->where('slug', $slug)
+            ->when($except, fn ($query) => $query->whereKeyNot($except->getKey()))
+            ->exists();
+        $held = TeamAddress::query()
+            ->where('slug', $slug)
+            ->recent()
+            ->when($except, fn ($query) => $query->where('team_id', '!=', $except->getKey()))
+            ->exists();
 
         return ! $taken && ! $held;
     }
@@ -181,7 +194,9 @@ class Team extends Model
             $url = Storage::disk('public')->url($this->logo_path);
             $app = rtrim((string) config('app.url'), '/');
 
-            return $app !== '' && str_starts_with($url, $app.'/') ? substr($url, strlen($app)) : $url;
+            return $app !== '' && str_starts_with($url, $app.'/') ?
+                substr($url, strlen($app)) :
+                $url;
         });
     }
 
@@ -193,7 +208,9 @@ class Team extends Model
         static::updating(function (Team $team): void {
             if ($team->isDirty('slug') && is_string($old = $team->getOriginal('slug'))) {
                 TeamAddress::query()->where('slug', $team->slug)->delete();
-                TeamAddress::query()->updateOrCreate(['slug' => $old], ['team_id' => $team->getKey()])->touch();
+                TeamAddress::query()
+                    ->updateOrCreate(['slug' => $old], ['team_id' => $team->getKey()])
+                    ->touch();
             }
         });
 

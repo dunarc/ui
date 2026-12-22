@@ -79,13 +79,17 @@ const removing = ref<TeamMember | null>(null);
 const removeOpen = ref(false);
 const transferring = ref(false);
 
+const actionsColumn = {
+    key: 'actions',
+    label: 'Actions',
+    class: 'w-12 [&]:text-[0px]',
+};
+
 const columns = computed(() => [
     { key: 'person', label: 'Person' },
     { key: 'role', label: 'Role' },
     { key: 'lastActive', label: 'Last active' },
-    ...(runs.value
-        ? [{ key: 'actions', label: 'Actions', class: 'w-12 [&]:text-[0px]' }]
-        : []),
+    ...(runs.value ? [actionsColumn] : []),
 ]);
 
 const yes = '✓';
@@ -102,8 +106,18 @@ const rights = [
         admin: yes,
         member: 'If on them',
     },
-    { what: 'Make projects', owner: yes, admin: yes, member: yes },
-    { what: 'Edit a project', owner: yes, admin: yes, member: 'If on it' },
+    {
+        what: 'Make projects',
+        owner: yes,
+        admin: yes,
+        member: yes,
+    },
+    {
+        what: 'Edit a project',
+        owner: yes,
+        admin: yes,
+        member: 'If on it',
+    },
     {
         what: 'Delete or move a project',
         owner: yes,
@@ -130,10 +144,25 @@ const rights = [
     },
 ];
 const rightsColumns = [
-    { key: 'what', label: 'Can' },
-    { key: 'owner', label: 'Owner', align: 'center' as const },
-    { key: 'admin', label: 'Admin', align: 'center' as const },
-    { key: 'member', label: 'Member', align: 'center' as const },
+    {
+        key: 'what',
+        label: 'Can',
+    },
+    {
+        key: 'owner',
+        label: 'Owner',
+        align: 'center' as const,
+    },
+    {
+        key: 'admin',
+        label: 'Admin',
+        align: 'center' as const,
+    },
+    {
+        key: 'member',
+        label: 'Member',
+        align: 'center' as const,
+    },
 ];
 
 const online = (member: TeamMember) =>
@@ -159,7 +188,10 @@ function changeRole(member: TeamMember, role?: TeamRole): void {
         router.patch(
             updateMember({ member: member.id }).url,
             { role },
-            { preserveScroll: true, preserveState: true },
+            {
+                preserveScroll: true,
+                preserveState: true,
+            },
         );
     }
 }
@@ -193,7 +225,10 @@ function inviteMeta(invitation: TeamMembers['invitations'][number]): string {
     return parts.join(' · ');
 }
 
-const visit = { preserveScroll: true, preserveState: true };
+const visit = {
+    preserveScroll: true,
+    preserveState: true,
+};
 </script>
 
 <template>

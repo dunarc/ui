@@ -188,7 +188,9 @@ class Project extends Model
 
         $total = (int) $this->milestones_count;
 
-        return $total === 0 ? 0 : (int) round((int) $this->completed_milestones_count / $total * 100);
+        return $total === 0 ?
+            0 :
+            (int) round((int) $this->completed_milestones_count / $total * 100);
     }
 
     /**
@@ -209,7 +211,11 @@ class Project extends Model
     public function statusDisplay(CarbonInterface $today): array
     {
         if ($this->isOverdue($today)) {
-            return ['value' => 'overdue', 'label' => 'Overdue', 'colour' => StatusColour::Danger->value];
+            return [
+                'value'  => 'overdue',
+                'label'  => 'Overdue',
+                'colour' => StatusColour::Danger->value,
+            ];
         }
 
         return $this->status->toDisplay();
@@ -293,7 +299,8 @@ class Project extends Model
      */
     public function prunable(): Builder
     {
-        return static::onlyTrashed()->where('deleted_at', '<=', now()->subDays((int) config('projects.keep_deleted_days')));
+        return static::onlyTrashed()
+            ->where('deleted_at', '<=', now()->subDays((int) config('projects.keep_deleted_days')));
     }
 
     /**

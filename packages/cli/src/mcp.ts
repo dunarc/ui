@@ -13,7 +13,7 @@ import { publishedFile } from './merge';
 import { composerCommand, hash, installCommand, manager, packages, read, readConfig, type Config } from './project';
 import { items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
 import { search } from './search';
-import { styleFile } from './style';
+import { styleFiles } from './style';
 
 /** Settings whose name in config.ts is not the component's name in camel case. */
 export const settingNames: Record<string, string> = { loaders: 'loader', 'code-block': 'code' };
@@ -134,6 +134,13 @@ function one(place: Place): Place {
 /** Says where to run a command and where paths start, for an app below the root. */
 const inFolder = ({ folder }: Place) => (folder ? ` in ${folder}` : '');
 
+/** The code style skills the project has, such as coding-style and laravel-style. */
+function codeStyle(cwd: string, config: Config): string {
+    const present = styleFiles(config).filter((path) => existsSync(join(cwd, path)));
+
+    return present.length > 0 ? `. Code style: ${present.join(', ')}` : '';
+}
+
 function describeProject(cwd: string, version: string): string {
     const config = readConfig(cwd);
 
@@ -152,7 +159,7 @@ function describeProject(cwd: string, version: string): string {
         `Framework: ${framework}`,
         `Components folder: ${config.components} (import from ${config.importPath})`,
         `Settings: ${config.components}/config.ts`,
-        `Indentation: ${indentNames[config.indent ?? 4]}${config.laravel ? ' (PHP keeps 4 spaces)' : ''}${existsSync(join(cwd, styleFile)) ? `. Code style: ${styleFile}` : ''}`,
+        `Indentation: ${indentNames[config.indent ?? 4]}${config.laravel ? ' (PHP keeps 4 spaces)' : ''}${codeStyle(cwd, config)}`,
         `Installed (${installed.length}): ${installed.map((item) => item.name).join(', ') || 'none yet'}`,
         `Last written by ${NAME} ${config.version}. This server is ${version}.`,
         outdated.length > 0 ? `Newer versions are available for: ${outdated.join(', ')}. To get them: ${command(cwd, 'update')}` : 'Everything installed is up to date.',

@@ -21,10 +21,15 @@ class TeamAddressController extends Controller
         $user = $request->user();
         $slug = Str::lower(trim($request->string('slug')->toString()));
         // Settings › General asks about its own team, whose address is free for it.
-        $team = $request->filled('team') ? Team::query()->where('slug', $request->string('team')->toString())->first() : null;
+        $team = $request->filled('team') ?
+            Team::query()->where('slug', $request->string('team')->toString())->first() :
+            null;
         $except = $team && $user->runs($team) ? $team : null;
         $problem = TeamAddress::problem($slug, $except);
 
-        return response()->json(['available' => $problem === null, 'message' => $problem]);
+        return response()->json([
+            'available' => $problem === null,
+            'message'   => $problem,
+        ]);
     }
 }
