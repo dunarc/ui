@@ -9,9 +9,11 @@ use Stripe\PaymentMethod;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 use Laravel\Cashier\Coupon;
+use App\Billing\PaymentStep;
 use Laravel\Cashier\Cashier;
 use Illuminate\Support\Carbon;
 use App\Billing\BillingDetails;
+use App\Billing\BillingInvoice;
 use App\Billing\PaymentProblem;
 use Laravel\Cashier\Subscription;
 use Stripe\Exception\CardException;
@@ -170,12 +172,12 @@ trait Billable
     /**
      * Where to go to pay: Stripe Checkout, or the done page straight away when paying locally.
      */
-    public function startCheckout(Plan $plan, string $period, int $seats, ?string $code, string $doneUrl, string $backUrl): string
+    public function startCheckout(Plan $plan, string $period, int $seats, ?string $code, string $doneUrl, string $backUrl): PaymentStep
     {
         if ($this->paysLocally()) {
             $this->checkoutLocally($plan, $period, $seats);
 
-            return $doneUrl;
+            return PaymentStep::page($doneUrl);
         }
 
         $this->askStripe(fn () => $this->createOrGetStripeCustomer());
@@ -194,7 +196,7 @@ trait Billable
             'cancel_url'  => $backUrl,
         ]));
 
-        return (string) $checkout->asStripeCheckoutSession()->url;
+        return PaymentStep::page((string) $checkout->asStripeCheckoutSession()->url);
     }
 
     /**
@@ -288,14 +290,14 @@ trait Billable
     }
 
     /**
-     * Charges the card on file for an add-on at once, and keeps it.
+     * Charges the card on file for an add-on at once, and keeps it. True once it is kept.
      */
-    public function buyAddOn(AddOn $addOn, int $quantity): void
+    public function buyAddOn(AddOn $addOn, int $quantity): bool
     {
         if ($this->paysLocally()) {
             $this->buyAddOnLocally($addOn, $quantity);
 
-            return;
+            return true;
         }
 
         $invoice = $this->askStripe(fn () => $this->invoicePrice((string) $addOn->priceId(), $quantity))->asStripeInvoice();
@@ -311,12 +313,14 @@ trait Billable
             'pdf_url'     => $invoice->invoice_pdf,
             'paid_at'     => now(),
         ]);
+
+        return true;
     }
 
     /**
      * Stripe Checkout for an add-on paid with another card. The webhook keeps the add-on once it is paid.
      */
-    public function addOnCheckout(AddOn $addOn, int $quantity, string $doneUrl, string $backUrl): string
+    public function addOnCheckout(AddOn $addOn, int $quantity, string $doneUrl, string $backUrl): PaymentStep
     {
         $checkout = $this->askStripe(fn () => $this->checkout([(string) $addOn->priceId() => $quantity], [
             'success_url'      => $doneUrl,
@@ -328,32 +332,33 @@ trait Billable
             ],
         ]));
 
-        return (string) $checkout->asStripeCheckoutSession()->url;
+        return PaymentStep::page((string) $checkout->asStripeCheckoutSession()->url);
     }
 
     /**
      * Stripe's own page for changing the card, or null when paying locally, where there is no card.
      */
-    public function cardPage(string $backUrl): ?string
+    public function cardPage(string $backUrl): ?PaymentStep
     {
-        return $this->paysLocally() ? null : $this->askStripe(fn () => $this->billingPortalUrl($backUrl));
+        return $this->paysLocally() ? null : PaymentStep::page($this->askStripe(fn () => $this->billingPortalUrl($backUrl)));
     }
 
     /**
-     * Tries the failed payment again with the card on file. Throws when the bank says no again.
+     * Tries the failed payment again with the card on file. Throws when the bank says no again. Stripe pays it
+     * here, so there is no next step.
      */
-    public function retryPayment(): void
+    public function retryPayment(): ?PaymentStep
     {
         if ($this->paysLocally()) {
             $this->retryLocally();
 
-            return;
+            return null;
         }
 
         $failed = $this->failedInvoice();
 
         if ($failed === null || $failed->provider_id === null) {
-            return;
+            return null;
         }
 
         $this->askStripe(fn () => $this->findInvoice((string) $failed->provider_id)?->pay());
@@ -362,6 +367,16 @@ trait Billable
             'next_attempt_at' => null,
             'paid_at'         => now(),
         ])->save();
+
+        return null;
+    }
+
+    /**
+     * Stripe's PDF, which the webhook keeps with the invoice.
+     */
+    public function invoicePdf(BillingInvoice $invoice): ?string
+    {
+        return $invoice->pdf_url;
     }
 
     public function syncBillingDetails(): void

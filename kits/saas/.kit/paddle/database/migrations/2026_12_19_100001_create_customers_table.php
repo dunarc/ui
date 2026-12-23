@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
 /*
- * Laravel Cashier Paddle's customers: whoever pays, as Paddle knows them.
+ * Laravel Cashier Paddle's customers: whoever pays, as Paddle knows them. The pm_ columns are the kit's own.
  */
 return new class extends Migration
 {
@@ -32,6 +32,10 @@ return new class extends Migration
             $table->string('name');
             $table->string('email');
             $table->timestamp('trial_ends_at')->nullable();
+            // The card of the last payment, from Paddle's webhook, for Settings › Billing.
+            $table->string('pm_type')->nullable();
+            $table->string('pm_last_four', 4)->nullable();
+            $table->string('pm_expires', 5)->nullable();
             $table->timestamps();
         });
     }

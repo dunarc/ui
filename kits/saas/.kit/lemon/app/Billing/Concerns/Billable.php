@@ -7,8 +7,10 @@ use App\Billing\Plan;
 use App\Billing\AddOn;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
+use App\Billing\PaymentStep;
 use Illuminate\Support\Carbon;
 use App\Billing\BillingDetails;
+use App\Billing\BillingInvoice;
 use LemonSqueezy\Laravel\Subscription;
 use LemonSqueezy\Laravel\Billable as LemonSqueezyBillable;
 
@@ -98,11 +100,11 @@ trait Billable
         return $this->previewLocalCheckout($plan, $period, $seats, $code);
     }
 
-    public function startCheckout(Plan $plan, string $period, int $seats, ?string $code, string $doneUrl, string $backUrl): string
+    public function startCheckout(Plan $plan, string $period, int $seats, ?string $code, string $doneUrl, string $backUrl): PaymentStep
     {
         $this->checkoutLocally($plan, $period, $seats);
 
-        return $doneUrl;
+        return PaymentStep::page($doneUrl);
     }
 
     public function previewChange(Plan $plan, string $period, int $seats): Bill
@@ -125,26 +127,35 @@ trait Billable
         $this->resumeLocally();
     }
 
-    public function buyAddOn(AddOn $addOn, int $quantity): void
-    {
-        $this->buyAddOnLocally($addOn, $quantity);
-    }
-
-    public function addOnCheckout(AddOn $addOn, int $quantity, string $doneUrl, string $backUrl): string
+    public function buyAddOn(AddOn $addOn, int $quantity): bool
     {
         $this->buyAddOnLocally($addOn, $quantity);
 
-        return $doneUrl;
+        return true;
     }
 
-    public function cardPage(string $backUrl): ?string
+    public function addOnCheckout(AddOn $addOn, int $quantity, string $doneUrl, string $backUrl): PaymentStep
+    {
+        $this->buyAddOnLocally($addOn, $quantity);
+
+        return PaymentStep::page($doneUrl);
+    }
+
+    public function cardPage(string $backUrl): ?PaymentStep
     {
         return null;
     }
 
-    public function retryPayment(): void
+    public function retryPayment(): ?PaymentStep
     {
         $this->retryLocally();
+
+        return null;
+    }
+
+    public function invoicePdf(BillingInvoice $invoice): ?string
+    {
+        return $invoice->pdf_url;
     }
 
     public function syncBillingDetails(): void

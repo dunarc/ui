@@ -31,6 +31,9 @@ class BillingServiceProvider extends ServiceProvider
 
         Cashier::useCustomerModel($payer);
 
+        // A plan whose payment failed keeps going while Stripe tries again. It ends after the last try.
+        Cashier::keepPastDueSubscriptionsActive();
+
         // Stripe Tax adds VAT or sales tax from the billing address, when config/billing.php turns it on.
         if (config()->boolean('billing.tax')) {
             Cashier::calculateTaxes();

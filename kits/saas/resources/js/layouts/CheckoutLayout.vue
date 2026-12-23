@@ -3,6 +3,9 @@ import { ArrowLeft, Check } from '@dunarc/icons';
 import { usePage } from '@inertiajs/vue3';
 import { watch } from 'vue';
 import AppBrand from '@/components/AppBrand.vue';
+// @kit billing:paddle
+import PaymentOverlay from '@/components/billing/PaymentOverlay.vue';
+// @end
 import { XLink } from '@/components/x/link';
 import { useXToast, XToaster } from '@/components/x/toast';
 import { overview } from '@/routes';
@@ -101,5 +104,8 @@ watch(
             <slot />
         </main>
     </div>
+    <!-- @kit billing:paddle -->
+    <PaymentOverlay />
+    <!-- @end -->
     <XToaster />
 </template>

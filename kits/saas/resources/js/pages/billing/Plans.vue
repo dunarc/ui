@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Lock, Users } from '@dunarc/icons';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { longDay, withQuery } from '@/components/billing/billing';
 import CancelPlanDialog from '@/components/billing/CancelPlanDialog.vue';
@@ -24,19 +24,18 @@ import type { PlansPageProps } from '@/types/billing';
  * The plans, how often to pay and the seats. On the free plan a plan goes to Checkout. On a paid plan a change
  * opens a window with what it costs today, and the free plan opens the cancel window.
  */
-defineOptions({
-    layout: {
-        title: 'Plans',
-        trail: [
-            {
-                title: 'Billing',
-                href: settingsPage({ section: 'billing' }).url,
-            },
-        ],
-    },
-});
-
 const props = defineProps<PlansPageProps>();
+
+// Set here rather than in defineOptions: the team in the link comes from the page, which isn't there before.
+setLayoutProps({
+    title: 'Plans',
+    trail: [
+        {
+            title: 'Billing',
+            href: settingsPage({ section: 'billing' }).url,
+        },
+    ],
+});
 
 // ?period=month opens on monthly, as from "Only need a break?" in Settings.
 const asked = new URLSearchParams(window.location.search).get('period');

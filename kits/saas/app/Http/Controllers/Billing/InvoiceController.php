@@ -28,8 +28,10 @@ class InvoiceController extends Controller
         // Only an invoice of whoever pays here, so a number typed into the address shows nothing else.
         $found = $payer->billingInvoices()->findOrFail($invoice);
 
-        if ($found->pdf_url !== null) {
-            return redirect()->away($found->pdf_url);
+        $pdf = $payer->invoicePdf($found);
+
+        if ($pdf !== null) {
+            return redirect()->away($pdf);
         }
 
         return view('billing.invoice', [

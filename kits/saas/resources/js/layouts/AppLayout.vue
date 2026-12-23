@@ -12,6 +12,9 @@ import AccountMenu from '@/components/AccountMenu.vue';
 import AppBrand from '@/components/AppBrand.vue';
 // @kit billing
 import PastDueBanner from '@/components/billing/PastDueBanner.vue';
+// @kit billing:paddle
+import PaymentOverlay from '@/components/billing/PaymentOverlay.vue';
+// @end
 // @end
 import NewProjectDialog from '@/components/projects/NewProjectDialog.vue';
 // @kit teams
@@ -390,6 +393,9 @@ watch(
     <NewProjectDialog />
     <!-- @kit teams -->
     <CreateTeamDialog />
+    <!-- @end -->
+    <!-- @kit billing:paddle -->
+    <PaymentOverlay />
     <!-- @end -->
     <XConfirmPopupHost />
     <XNotificationAlerts />

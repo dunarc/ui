@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Billing;
 use App\Models\User;
 use Inertia\Inertia;
 use App\Billing\BillingData;
+use App\Billing\PaymentStep;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
@@ -13,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Response as InertiaResponse;
 use App\Http\Requests\Billing\CheckoutRequest;
 use App\Http\Requests\Billing\PickPlanRequest;
-use Symfony\Component\HttpFoundation\Response;
 use App\Http\Requests\Billing\CheckoutPreviewRequest;
 
 /**
@@ -64,9 +64,9 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Saves the billing details and goes to pay: the provider's page, or Payment done when paying locally.
+     * Saves the billing details and goes to pay: the provider's page or overlay, or Payment done when paying locally.
      */
-    public function store(CheckoutRequest $request): Response
+    public function store(CheckoutRequest $request): PaymentStep
     {
         $payer = $this->user($request);
         // @kit teams
@@ -75,7 +75,7 @@ class CheckoutController extends Controller
 
         $payer->saveBillingDetails($request->details());
 
-        $url = $payer->startCheckout(
+        return $payer->startCheckout(
             $request->plan(),
             $request->period(),
             $request->seats(),
@@ -83,8 +83,6 @@ class CheckoutController extends Controller
             route('billing.done'),
             $request->fullUrl(),
         );
-
-        return Inertia::location($url);
     }
 
     /**

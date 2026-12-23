@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Billing;
 
 use App\Models\User;
-use Inertia\Inertia;
+use App\Billing\PaymentStep;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\Billing\BuyAddOnRequest;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
- * An add-on bought once: with the card on file at once, or with another card on the provider's page.
+ * An add-on bought once: with the card on file at once, or with another card on the provider's page or overlay.
  */
 class AddOnController extends Controller
 {
-    public function store(BuyAddOnRequest $request): Response
+    public function store(BuyAddOnRequest $request): PaymentStep|RedirectResponse
     {
         $payer = $this->user($request);
         // @kit teams
@@ -26,12 +26,15 @@ class AddOnController extends Controller
         $back = route('settings.show', ['section' => 'billing']);
 
         if ($request->input('card') === 'new' && ! $payer->paysLocally()) {
-            return Inertia::location($payer->addOnCheckout($addOn, $quantity, $back, $back));
+            return $payer->addOnCheckout($addOn, $quantity, $back, $back);
         }
 
-        $payer->buyAddOn($addOn, $quantity);
+        $bought = $addOn->describe($quantity);
 
-        return back()->with('success', "Paid. {$addOn->describe($quantity)} is yours.");
+        // Some providers take the payment a moment later, and their webhook keeps the add-on then.
+        return back()->with('success', $payer->buyAddOn($addOn, $quantity) ?
+            "Paid. {$bought} is yours." :
+            "{$payer::billingProvider()} is taking the payment. {$bought} shows here once it goes through.");
     }
 
     private function user(Request $request): User

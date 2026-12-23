@@ -306,6 +306,9 @@
                     "composer": {
                         "laravel/cashier-paddle": "^2.8"
                     },
+                    "npm": {
+                        "@paddle/paddle-js": "^1.6.6"
+                    },
                     "env": {
                         "PADDLE_CLIENT_SIDE_TOKEN": "",
                         "PADDLE_API_KEY": "",
@@ -313,6 +316,10 @@
                         "PADDLE_SANDBOX": "true"
                     },
                     "routes": ["cashier.webhook"],
+                    "files": [
+                        "resources/js/components/billing/PaymentOverlay.vue",
+                        "resources/js/components/billing/paddle.ts"
+                    ],
                     "overlay": ".kit/paddle"
                 },
                 "lemon": {

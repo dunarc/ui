@@ -31,6 +31,14 @@ final readonly class AddOn
         return is_array($config) ? new self($key, $config) : null;
     }
 
+    /**
+     * The add-on a payment provider's price belongs to, or null for any other price.
+     */
+    public static function forPrice(string $id): ?self
+    {
+        return collect(self::all())->first(fn (self $addOn): bool => $addOn->priceId() === $id);
+    }
+
     public function name(): string
     {
         return is_string($this->config['name'] ?? null) ? $this->config['name'] : ucfirst($this->key);

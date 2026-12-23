@@ -70,6 +70,13 @@ test('the second try does not send the note again', function () {
     Notification::assertNothingSent();
 });
 
+test('the plan keeps going while Stripe tries again', function () {
+    $user = customer();
+    payerOf($user)->subscription()?->forceFill(['stripe_status' => 'past_due'])->save();
+
+    expect(payerOf($user)->refresh()->plan()->key)->toBe('pro');
+});
+
 test('once the invoice is paid the banner goes', function () {
     $user = customer();
 
