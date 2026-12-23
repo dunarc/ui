@@ -215,7 +215,7 @@ export type XComponentDefaults = {
         includedText?: string;
         excludedText?: string;
     };
-    progress?: { size?: 'sm' | 'md'; variant?: 'bar' | 'ring' };
+    progress?: { size?: 'sm' | 'md'; variant?: 'bar' | 'ring' | 'blocks' };
     pulseGrid?: {
         /** The width and height of each square, in pixels. */
         size?: number;

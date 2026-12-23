@@ -31,6 +31,7 @@ Your code, in your indentation, and a code style your AI tool follows.
 - User select takes `multiple`, and shows each person as a chip with their picture. Select has a `chip` slot for drawing chips your own way.
 - Input takes `status`, a short word at the end of the box with a tick or a warning, such as "Available" once an address is checked.
 - Autocomplete takes `check` with `multiple`. A chip that fails it shows in red, and the field is marked as not valid until it is removed, which suits a box of email addresses.
+- Progress has `variant="blocks"`: one block for each unit of `max`, filled up to the value, such as seats in a plan.
 
 ## 0.5.0
 

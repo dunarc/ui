@@ -14,8 +14,8 @@ const props = withDefaults(
         /** Any CSS colour in place of the tone, such as a project's own colour. */
         color?: string;
         size?: 'sm' | 'md';
-        /** A bar, or a ring such as beside a figure. */
-        variant?: 'bar' | 'ring';
+        /** A bar, a ring such as beside a figure, or one block for each of `max`, such as seats. */
+        variant?: 'bar' | 'ring' | 'blocks';
         /** A moving shine, while work is still running. */
         active?: boolean;
         /** What is progressing, for screen readers. */
@@ -57,6 +57,22 @@ const circumference = 2 * Math.PI * 20;
             />
         </svg>
         <span v-if="$slots.default" class="absolute inset-0 grid place-items-center text-xs font-medium tabular-nums"><slot /></span>
+    </ProgressRoot>
+    <ProgressRoot
+        v-else-if="variant === 'blocks'"
+        :model-value="clamped"
+        :max="max"
+        :aria-label="label"
+        :class="cn('x-progress grid w-full gap-0.75', props.class)"
+        :style="{ gridTemplateColumns: `repeat(${Math.max(1, Math.round(max))}, minmax(0, 1fr))` }"
+    >
+        <span
+            v-for="block in Math.max(1, Math.round(max))"
+            :key="block"
+            aria-hidden="true"
+            :class="cn('rounded-xs transition-colors duration-(--x-motion-duration-slow) motion-reduce:transition-none', size === 'sm' ? 'h-1.5' : 'h-2', block > clamped ? 'bg-border-strong' : !color && toneClass[tone])"
+            :style="block <= clamped && color ? { background: color } : undefined"
+        />
     </ProgressRoot>
     <ProgressRoot
         v-else

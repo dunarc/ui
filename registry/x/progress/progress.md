@@ -18,7 +18,7 @@ import { XProgress } from '@/components/x/progress';
 | `tone` | `primary`, `success` or `danger` |
 | `color` | Any CSS colour in place of the tone, such as a project's own |
 | `size` | `sm` or `md` |
-| `variant` | `bar`, or `ring` for a circle beside a figure |
+| `variant` | `bar`, `ring` for a circle beside a figure, or `blocks` for one block per unit |
 | `active` | A moving shine while work is running |
 | `label` | Required. Read by screen readers |
 
@@ -40,6 +40,27 @@ import { XProgress } from '@/components/x/progress';
             <span class="text-xs text-muted-foreground">Progress</span>
             <span class="font-mono text-xl font-medium">72%</span>
         </span>
+    </div>
+</template>
+```
+
+## Blocks
+
+`variant="blocks"` draws one block for each unit of `max`, filled up to `value`, for things counted one by one, such as seats in a plan. Keep `max` small enough for the blocks to stay readable, about 40 at most.
+
+```vue
+<script setup lang="ts">
+import { XProgress } from '@/components/x/progress';
+</script>
+
+<template>
+    <div class="flex w-56 flex-col gap-2.5 rounded-card border border-border p-3.5">
+        <div class="flex items-baseline justify-between text-[0.8125rem]">
+            <span class="font-medium">Seats</span>
+            <span class="font-mono text-muted-foreground">8 / 10</span>
+        </div>
+        <XProgress variant="blocks" :value="8" :max="10" label="Seats used" />
+        <span class="text-[0.8125rem] text-muted-foreground">2 left on Pro</span>
     </div>
 </template>
 ```

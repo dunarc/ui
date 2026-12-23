@@ -112,6 +112,7 @@ describe('accessibility', () => {
         ['XAvatar', XAvatar, { name: 'Ada Lovelace' }],
         ['XProgress', XProgress, { value: 40, label: 'Uploading' }],
         ['XProgress as a ring', XProgress, { value: 40, label: 'Uploading', variant: 'ring' }],
+        ['XProgress as blocks', XProgress, { value: 8, max: 10, label: 'Seats used', variant: 'blocks' }],
         ['XValueStepper', XValueStepper, { value: 'December' }],
         ['XPassword', XPassword, { ...common, rules: { min: 12, numbers: true }, strength: true, generate: true, modelValue: 'harbour' }],
         ['XPassword repeat', XPassword, { label: 'Repeat password', match: 'Harbour7!', modelValue: 'Harbour7!' }],
@@ -241,6 +242,16 @@ describe('XProgress', () => {
 
         expect(bar.attributes('style')).toContain('background: rgb(0, 168, 136)');
         expect(bar.classes()).not.toContain('bg-primary');
+        wrapper.unmount();
+    });
+
+    it('draws one block for each unit, filled up to the value', () => {
+        const wrapper = mount(XProgress, { props: { value: 8, max: 10, label: 'Seats used', variant: 'blocks' } });
+        const blocks = wrapper.findAll('.x-progress > span');
+
+        expect(blocks).toHaveLength(10);
+        expect(blocks.filter((block) => block.classes().includes('bg-primary-ink'))).toHaveLength(8);
+        expect(blocks.filter((block) => block.classes().includes('bg-border-strong'))).toHaveLength(2);
         wrapper.unmount();
     });
 });
