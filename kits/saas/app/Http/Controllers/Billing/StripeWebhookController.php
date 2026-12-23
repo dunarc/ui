@@ -90,14 +90,15 @@ class StripeWebhookController extends WebhookController
 
         // The owners and admins of the team, or the person who pays.
         $told = [$payer];
-        $url = route('settings.show', ['section' => 'billing']);
+        $page = ['section' => 'billing'];
         // @kit teams
         $told = $payer->runners()->all();
-        $url = route('settings.show', [
+        $page = [
             'team'    => $payer->slug,
             'section' => 'billing',
-        ]);
+        ];
         // @end
+        $url = route('settings.show', $page);
 
         if ($attempts === 1 || $next === null) {
             foreach ($told as $person) {

@@ -170,10 +170,11 @@ final class BillingData
                 'used'  => $payer->storageUsed(),
                 'limit' => $payer->storageLimit(),
             ],
-            'card'     => $payer->card(),
-            'details'  => $payer->billingDetails($payer->name, $user->email)->toPage(),
-            'addOns'   => array_map(fn (AddOn $addOn): array => $addOn->toPage(), AddOn::all()),
-            'invoices' => $payer->billingInvoices()
+            'card'        => $payer->card(),
+            'chargesCard' => $payer::chargesCardOnFile(),
+            'details'     => $payer->billingDetails($payer->name, $user->email)->toPage(),
+            'addOns'      => array_map(fn (AddOn $addOn): array => $addOn->toPage(), AddOn::all()),
+            'invoices'    => $payer->billingInvoices()
                 ->limit(24)
                 ->get()
                 ->map(fn (BillingInvoice $invoice): array => $invoice->toRow())

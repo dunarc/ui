@@ -52,6 +52,14 @@ trait Billable
     }
 
     /**
+     * Paddle charges the card on file for an add-on, on the subscription.
+     */
+    public static function chargesCardOnFile(): bool
+    {
+        return true;
+    }
+
+    /**
      * True without both of Paddle's keys: the server's API key, and the client-side token its overlay opens with.
      */
     public function paysLocally(): bool
@@ -359,7 +367,7 @@ trait Billable
 
         $transaction = $this->askPaddle(fn () => $subscription->paymentMethodUpdateTransaction());
 
-        return PaymentStep::overlay('Waiting for Paddle to save the card', $backUrl, $this->paddleSettings([
+        return PaymentStep::overlay('paddle', 'Waiting for Paddle to save the card', $backUrl, $this->paddleSettings([
             'transactionId' => $transaction['id'],
         ]));
     }
@@ -538,7 +546,7 @@ trait Billable
             $options['customer']['address'] = $address;
         }
 
-        return PaymentStep::overlay($waiting, $done, $this->paddleSettings([...$options, ...$extra]));
+        return PaymentStep::overlay('paddle', $waiting, $done, $this->paddleSettings([...$options, ...$extra]));
     }
 
     /**

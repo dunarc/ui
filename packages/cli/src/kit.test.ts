@@ -300,6 +300,45 @@ describe('files', () => {
         expect(built.files.has('app/Billing/Stripe.php')).toBe(false);
     });
 
+    it('lets options of one choice share a file, kept while any of them is picked', () => {
+        const billing = kit.choices.billing!;
+        const shared: Kit = {
+            ...kit,
+            choices: {
+                ...kit.choices,
+                billing: {
+                    ...billing,
+                    options: {
+                        ...billing.options,
+                        paddle: { ...billing.options.paddle!, files: ['app/Billing/Overlay.php'] },
+                        lemon: { label: 'Lemon Squeezy', files: ['app/Billing/Overlay.php'] },
+                    },
+                },
+            },
+        };
+        const source = readKit(kitFolder({ 'kit.json': JSON.stringify(shared), 'app/Billing/Overlay.php': '<?php\n' }));
+        const has = (provider: string) => buildKit(source, completePicks(shared, { features: ['billing'], choices: { billing: provider } })).files.has('app/Billing/Overlay.php');
+
+        expect(has('paddle')).toBe(true);
+        expect(has('lemon')).toBe(true);
+        expect(has('stripe')).toBe(false);
+    });
+
+    it('refuses a file shared by options of different choices', () => {
+        const billing = kit.choices.billing!;
+        const layout = kit.choices['auth-layout']!;
+        const broken = {
+            ...kit,
+            choices: {
+                ...kit.choices,
+                billing: { ...billing, options: { ...billing.options, paddle: { ...billing.options.paddle!, files: ['app/Models/User.php'] } } },
+                'auth-layout': { ...layout, options: { ...layout.options, card: { ...layout.options.card!, files: ['app/Models/User.php'] } } },
+            },
+        };
+
+        expect(() => buildKit(readKit(kitFolder({ 'kit.json': JSON.stringify(broken) })), picks())).toThrow('kit.json: app/Models/User.php belongs to both billing:paddle and auth-layout:card.');
+    });
+
     it('says which file has a broken marker', () => {
         expect(() => build({}, { 'routes/broken.php': '<?php\n// @kit admin\n// @end\n' })).toThrow('routes/broken.php:2: the kit has no feature or choice called "admin".');
     });

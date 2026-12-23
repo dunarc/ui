@@ -8,8 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Where someone goes to pay or to add a card: the provider's own page, such as Stripe Checkout, or the provider's
- * overlay over the page they are on, such as Paddle's. The overlay's settings reach the page as flash data, and
- * resources/js/components/billing/PaymentOverlay.vue opens it.
+ * overlay over the page they are on, such as Paddle's or Lemon Squeezy's. The overlay's settings reach the page as
+ * flash data, and resources/js/components/billing/PaymentOverlay.vue opens it.
  */
 final readonly class PaymentStep implements Responsable
 {
@@ -27,13 +27,15 @@ final readonly class PaymentStep implements Responsable
     }
 
     /**
-     * @param  string  $waiting  Shown under the overlay, such as "Waiting for Paddle to confirm the payment".
+     * @param  string  $provider  Whose script opens the overlay: paddle or lemon.
+     * @param  string  $waiting  Shown while the page waits, such as "Waiting for Paddle to confirm the payment".
      * @param  string  $done  Where the page goes once the provider says it is paid.
      * @param  array<string, mixed>  $settings  What the provider's script opens the overlay with.
      */
-    public static function overlay(string $waiting, string $done, array $settings): self
+    public static function overlay(string $provider, string $waiting, string $done, array $settings): self
     {
         return new self(null, [
+            'provider' => $provider,
             'waiting'  => $waiting,
             'done'     => $done,
             'settings' => $settings,

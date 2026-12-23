@@ -179,6 +179,7 @@ test('continue to payment opens Paddle\'s overlay with everything filled in', fu
             'code'    => 'LAUNCH20',
         ])
         ->assertRedirect(route('billing.checkout', ['plan' => 'pro']))
+        ->assertInertiaFlash('payment.provider', 'paddle')
         ->assertInertiaFlash('payment.waiting', 'Waiting for Paddle to confirm the payment')
         ->assertInertiaFlash('payment.done', route('billing.done'))
         ->assertInertiaFlash('payment.settings.token', 'test_client_token')

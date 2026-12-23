@@ -333,6 +333,10 @@
                         "LEMON_SQUEEZY_STORE": ""
                     },
                     "routes": ["lemon-squeezy.webhook"],
+                    "files": [
+                        "resources/js/components/billing/PaymentOverlay.vue",
+                        "resources/js/components/billing/lemon.ts"
+                    ],
                     "overlay": ".kit/lemon"
                 }
             }

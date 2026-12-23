@@ -25,7 +25,9 @@ class AddOnController extends Controller
         $quantity = $request->integer('quantity');
         $back = route('settings.show', ['section' => 'billing']);
 
-        if ($request->input('card') === 'new' && ! $payer->paysLocally()) {
+        $elsewhere = $request->input('card') === 'new' || ! $payer::chargesCardOnFile();
+
+        if ($elsewhere && ! $payer->paysLocally()) {
             return $payer->addOnCheckout($addOn, $quantity, $back, $back);
         }
 

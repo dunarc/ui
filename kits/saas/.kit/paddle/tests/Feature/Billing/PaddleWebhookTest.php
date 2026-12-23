@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Billing\AddOn;
 use App\Billing\Plans;
 use Laravel\Paddle\Subscription;
+use Illuminate\Support\Facades\URL;
 use App\Notifications\PaymentFailed;
 use Illuminate\Support\Facades\Notification;
 
@@ -15,6 +16,10 @@ beforeEach(function () {
         'billing.free_plan'      => 'starter',
         'cashier.webhook_secret' => null,
     ]);
+    // @kit teams
+    // A webhook comes with no team open, unlike the other requests in the tests.
+    URL::defaults(['team' => null]);
+    // @end
     Notification::fake();
 });
 

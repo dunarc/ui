@@ -79,6 +79,17 @@ function billingItems(): XSettingsGroup['items'] {
     ];
 }
 
+/** Billing under Account, where it sits when the person pays. With teams the open team pays, so it sits under the team. */
+function accountBillingItems(): XSettingsGroup['items'] {
+    // @kit teams
+    if (props.settings.team) {
+        return [];
+    }
+
+    // @end
+    return billingItems();
+}
+
 // @end
 // @kit teams
 /** The open team's own sections, under its name. */
@@ -156,9 +167,7 @@ const groups = computed<XSettingsGroup[]>(() => [
                 keywords: ['email', 'summary', 'quiet'],
             },
             // @kit billing
-            // @kit !teams
-            ...billingItems(),
-            // @end
+            ...accountBillingItems(),
             // @end
         ],
     },

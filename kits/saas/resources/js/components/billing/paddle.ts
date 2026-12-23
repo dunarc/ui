@@ -17,10 +17,14 @@ let loading: Promise<Paddle | undefined> | null = null;
 let onEvent: ((event: PaddleEventData) => void) | null = null;
 
 /**
- * Opens Paddle's checkout over the page. Paddle.js comes from Paddle the first time, so pages that never pay
- * never load it. Resolves true once Paddle takes the payment, or false when the overlay is closed first.
+ * Opens Paddle's checkout over the page, and calls wait() at once, so the page says what it waits for under the
+ * overlay. Paddle.js comes from Paddle the first time, so pages that never pay never load it. Resolves true once
+ * Paddle takes the payment, or false when the overlay is closed first.
  */
-export async function openPaddle(overlay: PaddleOverlay): Promise<boolean> {
+export async function openPaddle(
+    overlay: PaddleOverlay,
+    wait: () => void,
+): Promise<boolean> {
     loading ??= initializePaddle({
         token: overlay.token,
         environment: overlay.sandbox ? 'sandbox' : 'production',
@@ -45,5 +49,6 @@ export async function openPaddle(overlay: PaddleOverlay): Promise<boolean> {
         };
 
         paddle.Checkout.open(overlay.checkout);
+        wait();
     });
 }

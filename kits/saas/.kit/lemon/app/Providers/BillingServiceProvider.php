@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Support\Facades\Event;
 use LemonSqueezy\Laravel\LemonSqueezy;
 use Illuminate\Support\ServiceProvider;
+use App\Listeners\KeepLemonSqueezyRecords;
 
 /**
  * Sets up billing with Lemon Squeezy's Laravel package. The kit's other payment providers bring their own version of this file.
@@ -30,5 +32,9 @@ class BillingServiceProvider extends ServiceProvider
         $payer::created(function ($payer): void {
             $payer->startTrial();
         });
+
+        // The package answers Lemon Squeezy's webhook at /lemon-squeezy/webhook, and checks its signature once
+        // LEMON_SQUEEZY_SIGNING_SECRET is in .env. Its events give the kit the invoices, seats and add-ons.
+        Event::subscribe(KeepLemonSqueezyRecords::class);
     }
 }

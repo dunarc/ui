@@ -228,7 +228,7 @@ function confirm(): void {
                 class="flex items-center gap-2 text-sm text-muted-foreground"
             >
                 <CreditCard class="size-4" aria-hidden="true" />
-                You add a card on {{ provider }}'s page, then come back here.
+                You pay on {{ provider }}'s page, then come back here.
             </p>
         </div>
 

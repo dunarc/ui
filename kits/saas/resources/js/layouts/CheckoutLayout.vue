@@ -3,7 +3,7 @@ import { ArrowLeft, Check } from '@dunarc/icons';
 import { usePage } from '@inertiajs/vue3';
 import { watch } from 'vue';
 import AppBrand from '@/components/AppBrand.vue';
-// @kit billing:paddle
+// @kit !billing:stripe
 import PaymentOverlay from '@/components/billing/PaymentOverlay.vue';
 // @end
 import { XLink } from '@/components/x/link';
@@ -104,7 +104,7 @@ watch(
             <slot />
         </main>
     </div>
-    <!-- @kit billing:paddle -->
+    <!-- @kit !billing:stripe -->
     <PaymentOverlay />
     <!-- @end -->
     <XToaster />

@@ -471,6 +471,9 @@ export function withCommandPrefix(content: string, name: string): string {
 /** Files that are re-indented. PHP keeps 4 spaces, and YAML 2. */
 const reindented = (path: string): boolean => !/\.(?:php|ya?ml)$/.test(path) && !/(?:^|\/)composer\.json$/.test(path);
 
+/** True when two parts are options of the same choice, such as billing:paddle and billing:lemon. */
+const sameChoice = (one: string, other: string): boolean => one.includes(':') && other.includes(':') && one.split(':')[0] === other.split(':')[0];
+
 /** True when a part is an option of a choice that belongs to the feature. */
 const insideFeature = (kit: Kit, feature: string, part: string): boolean => kit.choices[part.split(':')[0]!]?.feature === feature && part.includes(':');
 
@@ -478,7 +481,7 @@ const insideFeature = (kit: Kit, feature: string, part: string): boolean => kit.
 export function buildKit(source: KitSource, picks: KitPicks, name?: string): BuiltKit {
     const { kit } = source;
     const parts = kitParts(kit, picks);
-    const owners = new Map<string, string>();
+    const owners = new Map<string, string[]>();
 
     for (const { name: part, part: { files = [] } } of parts) {
         for (const glob of files) {
@@ -489,20 +492,25 @@ export function buildKit(source: KitSource, picks: KitPicks, name?: string): Bui
             }
 
             for (const path of matched) {
-                const owner = owners.get(path);
+                const current = owners.get(path) ?? [];
 
-                // An option can claim files inside its own feature's folders, such as the Stripe files of billing.
-                if (owner && owner !== part && !insideFeature(kit, owner, part)) {
-                    throw new Error(`kit.json: ${path} belongs to both ${owner} and ${part}.`);
+                if (current.length === 0 || current.includes(part)) {
+                    owners.set(path, [...new Set([...current, part])]);
+                } else if (current.every((owner) => sameChoice(owner, part))) {
+                    // Options of one choice can share a file, such as the overlay both Paddle and Lemon Squeezy open.
+                    owners.set(path, [...current, part]);
+                } else if (current.length === 1 && insideFeature(kit, current[0]!, part)) {
+                    // An option can claim files inside its own feature's folders, such as the Stripe files of billing.
+                    owners.set(path, [part]);
+                } else {
+                    throw new Error(`kit.json: ${path} belongs to both ${current.join(', ')} and ${part}.`);
                 }
-
-                owners.set(path, part);
             }
         }
     }
 
     const on = new Set(parts.filter(({ on }) => on).map(({ name }) => name));
-    const files = new Map<string, Buffer>([...source.files].filter(([path]) => !owners.has(path) || on.has(owners.get(path)!)));
+    const files = new Map<string, Buffer>([...source.files].filter(([path]) => owners.get(path)?.some((owner) => on.has(owner)) ?? true));
 
     for (const { part } of parts.filter(({ on, part }) => on && part.overlay)) {
         const overlay = source.overlays.get(part.overlay!);

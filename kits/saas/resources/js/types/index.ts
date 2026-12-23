@@ -363,6 +363,8 @@ export type BillingSettings = {
     /** Bytes. No limit is null. */
     storage: { used: number; limit: number | null };
     card: BillingCard | null;
+    /** The card on file can pay for an add-on at once. Lemon Squeezy takes every one-off payment on its own page. */
+    chargesCard: boolean;
     details: BillingDetails;
     addOns: BillingAddOn[];
     invoices: BillingInvoiceRow[];

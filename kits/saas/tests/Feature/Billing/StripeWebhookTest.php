@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Billing\Plans;
 use App\Enums\TeamRole;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use App\Notifications\PaymentFailed;
 use Illuminate\Support\Facades\Notification;
 
@@ -14,6 +15,10 @@ beforeEach(function () {
         'billing.free_plan'      => 'starter',
         'cashier.webhook.secret' => null,
     ]);
+    // @kit teams
+    // A webhook comes with no team open, unlike the other requests in the tests.
+    URL::defaults(['team' => null]);
+    // @end
     Notification::fake();
 });
 

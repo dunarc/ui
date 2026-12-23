@@ -7,8 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
 /*
- * Lemon Squeezy's subscriptions, kept in step by its webhook. quantity is the number of seats, and cancel_reason
- * why they cancelled, which the kit adds.
+ * Lemon Squeezy's subscriptions, kept in step by its webhook. The kit adds quantity, the number of seats, item_id,
+ * the subscription item that holds them, and cancel_reason, why they cancelled.
  */
 return new class extends Migration
 {
@@ -35,6 +35,8 @@ return new class extends Migration
             $table->string('product_id');
             $table->string('variant_id');
             $table->integer('quantity')->nullable();
+            // The subscription's item, whose quantity changes with the seats.
+            $table->string('item_id')->nullable();
             $table->string('card_brand')->nullable();
             $table->string('card_last_four')->nullable();
             $table->string('pause_mode')->nullable();

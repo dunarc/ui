@@ -3,17 +3,36 @@ import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, ref } from 'vue';
 import { XLoader } from '@/components/x/loaders';
 import { useXToast } from '@/components/x/toast';
+// @kit billing:lemon
+import { openLemon, type LemonOverlay } from './lemon';
+// @end
+// @kit billing:paddle
 import { openPaddle, type PaddleOverlay } from './paddle';
+// @end
 
 /*
  * Opens the payment provider's overlay when the server asks for it, as Checkout's Continue to payment does. The
- * server sends it as flash data from app/Billing/PaymentStep.php. Under the overlay a note says what the page
- * waits for, and once the payment is taken the page goes on to where it says.
+ * server sends it as flash data from app/Billing/PaymentStep.php. A note says what the page waits for, and once
+ * the payment is taken the page goes on to where it says.
  */
 type Payment = {
+    provider: string;
     waiting: string;
     done: string;
-    settings: PaddleOverlay;
+    settings: unknown;
+};
+
+/** Each provider's script: it opens the overlay, calls wait() when the note should show, and says if it was paid. */
+const providers: Record<
+    string,
+    (settings: unknown, wait: () => void) => Promise<boolean>
+> = {
+    // @kit billing:lemon
+    lemon: (settings, wait) => openLemon(settings as LemonOverlay, wait),
+    // @end
+    // @kit billing:paddle
+    paddle: (settings, wait) => openPaddle(settings as PaddleOverlay, wait),
+    // @end
 };
 
 const toast = useXToast();
@@ -21,10 +40,17 @@ const toast = useXToast();
 const waiting = ref<string | null>(null);
 
 async function open(payment: Payment): Promise<void> {
-    waiting.value = payment.waiting;
+    const provider = providers[payment.provider];
+
+    if (!provider) {
+        return;
+    }
 
     try {
-        const paid = await openPaddle(payment.settings);
+        const paid = await provider(
+            payment.settings,
+            () => (waiting.value = payment.waiting),
+        );
 
         if (!paid) {
             waiting.value = null;
@@ -35,7 +61,7 @@ async function open(payment: Payment): Promise<void> {
         router.visit(payment.done, { onFinish: () => (waiting.value = null) });
     } catch {
         waiting.value = null;
-        toast.error("Paddle's checkout did not open. Try again in a moment.");
+        toast.error('The checkout did not open. Try again in a moment.');
     }
 }
 
