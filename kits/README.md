@@ -40,7 +40,7 @@ To fill the kit with the sample people, run `php artisan app:demo:load`. Sign in
 }
 ```
 
-A file that no feature lists is part of every app. An option can own files inside its feature's folders, such as the Stripe files of billing. `overlay` names a folder, such as `.kit/paddle`, that mirrors the app's paths and is copied over the app when that option is picked. Use it for code whose packages cannot be installed next to the kit's own, as with Paddle beside Stripe. `moves` puts a file in another file's place, which is how a sign-in layout becomes `AuthLayout.vue`.
+A file that no feature lists is part of every app. An option can own files inside its feature's folders, such as the Stripe files of billing. Options of one choice can share a file, which stays while any of them is picked: Paddle and Lemon Squeezy share the payment overlay. `overlay` names a folder, such as `.kit/paddle`, that mirrors the app's paths and is copied over the app when that option is picked. Use it for code whose packages cannot be installed next to the kit's own, as with Paddle beside Stripe. `moves` puts a file in another file's place, which is how a sign-in layout becomes `AuthLayout.vue`.
 
 `composer`, `npm` and `env` are added for what was picked and removed for the rest. `routes` lists route names, which CI looks for in each app it makes. `exclude` lists what is never copied, and it has to match what Git ignores: a unit test checks that.
 
@@ -70,4 +70,17 @@ Route::get('teams', [TeamController::class, 'index'])->name('teams.index');
 
 In TypeScript and Vue, put the imports that marked code uses inside the same markers. PHP does not need that, because Pint removes unused imports when the app is made.
 
-The generator refuses a name the kit does not have, a block with no `@end`, and a marker that shares its line with code. A unit test builds every combination of features, options and ID types, and CI makes four real apps with the CLI (`npm run test:kit off`, `teams-stripe`, `teams-paddle-social-admin` and `lemon-centered`). A marker left in any of them fails the job.
+The kit itself keeps every block, so it runs with both sides of `teams` at once. Write the `!teams` side so the other one can take over after it, as a value the teams block changes, and never as a list entry or a call that would also run in the kit:
+
+```php
+$page = ['section' => 'billing'];
+// @kit teams
+$page = [
+    'team'    => $payer->slug,
+    'section' => 'billing',
+];
+// @end
+$url = route('settings.show', $page);
+```
+
+The generator refuses a name the kit does not have, a block with no `@end`, and a marker that shares its line with code. A unit test builds every combination of features, options and ID types, and CI makes seven real apps with the CLI (`npm run test:kit off`, `teams-stripe`, `stripe-demo`, `teams-paddle-social-admin`, `paddle-demo`, `lemon-centered` and `teams-lemon-demo`), so each payment provider runs with and without teams, and the demo data loads with each. A marker left in any of them fails the job.
