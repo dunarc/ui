@@ -3,10 +3,16 @@ import { Activity, Folder, Home, Plus, Search } from '@dunarc/icons';
 // @kit teams
 import { Users } from '@dunarc/icons';
 // @end
+// @kit billing
+import { CreditCard } from '@dunarc/icons';
+// @end
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import AccountMenu from '@/components/AccountMenu.vue';
 import AppBrand from '@/components/AppBrand.vue';
+// @kit billing
+import PastDueBanner from '@/components/billing/PastDueBanner.vue';
+// @end
 import NewProjectDialog from '@/components/projects/NewProjectDialog.vue';
 // @kit teams
 import CreateTeamDialog from '@/components/teams/CreateTeamDialog.vue';
@@ -17,6 +23,9 @@ import { XButton } from '@/components/x/button';
 import { XCommandPalette, XSearchTrigger } from '@/components/x/command';
 import { XConfirmPopupHost } from '@/components/x/confirm-popup';
 // @kit billing
+// @kit teams
+import { XLink } from '@/components/x/link';
+// @end
 import { XProgress } from '@/components/x/progress';
 // @end
 import {
@@ -36,6 +45,12 @@ import { useAppCommands } from '@/composables/useAppCommands';
 import { useAppShortcuts } from '@/composables/useAppShortcuts';
 import { useNewProject } from '@/composables/useNewProject';
 import { activity, overview } from '@/routes';
+// @kit billing
+// @kit teams
+import { plans } from '@/routes/billing';
+// @end
+import { show as billingSettings } from '@/routes/settings';
+// @end
 import { read } from '@/routes/notifications';
 import { index as projects, show as project } from '@/routes/projects';
 // @kit teams
@@ -102,6 +117,16 @@ const seatsLeft = computed(() => {
         : `${left} ${left === 1 ? unit : `${unit}s`} left`;
 });
 // @end
+/* Billing in the side menu, for owners and admins, or the person who pays without teams. */
+const billingItem = computed(() => {
+    const item = {
+        label: 'Billing',
+        href: billingSettings({ section: 'billing' }).url,
+        icon: CreditCard,
+    };
+
+    return page.props.billing?.manage ? [item] : [];
+});
 // @end
 let crumbs = 'min-w-0';
 // @kit teams
@@ -139,6 +164,9 @@ const groups = computed<XNavGroup[]>(() => {
                 href: activity().url,
                 icon: Activity,
             },
+            // @kit billing
+            ...billingItem.value,
+            // @end
         ],
     };
 
@@ -257,6 +285,12 @@ watch(
         :current="page.url"
         @tab="onTab"
     >
+        <!-- @kit billing -->
+        <template v-if="page.props.billing?.failed" #banner>
+            <PastDueBanner :failed="page.props.billing.failed" />
+        </template>
+
+        <!-- @end -->
         <template #logo="{ collapsed }">
             <AppBrand :href="overview().url" :mark-only="collapsed" />
         </template>
@@ -323,10 +357,19 @@ watch(
                     :max="seats.limit"
                     :label="`${seats.taken} of ${seats.limit} ${seats.perSeat ? 'seats' : 'places'} taken`"
                 />
-                <span class="text-xs text-muted-foreground"
-                    >{{ seatsLeft }} on
-                    {{ page.props.team?.current.plan }}</span
+                <span
+                    class="flex items-center justify-between gap-2 text-xs text-muted-foreground"
                 >
+                    <span
+                        >{{ seatsLeft }} on
+                        {{ page.props.team?.current.plan }}</span
+                    >
+                    <XLink
+                        :href="plans().url"
+                        class="font-medium text-primary-ink hover:underline"
+                        >Manage plan</XLink
+                    >
+                </span>
             </section>
             <!-- @end -->
             <!-- @end -->

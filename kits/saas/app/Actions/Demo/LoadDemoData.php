@@ -119,9 +119,14 @@ class LoadDemoData
 
         $plan = Plans::find(DemoSeeder::PLAN['plan']);
 
-        if ($plan !== null && $payer->subscribedPrice() === null) {
-            $payer->startDemoSubscription($plan, DemoSeeder::PLAN['period'], $seats);
+        if ($plan === null || $payer->subscribedPrice() !== null) {
+            return;
         }
+
+        // A month before the yearly renewal, with a year of invoices behind it, for Settings › Billing.
+        $renews = now()->addMonth()->startOfDay();
+        $payer->startDemoSubscription($plan, DemoSeeder::PLAN['period'], $seats, $renews);
+        $payer->addDemoHistory($plan, DemoSeeder::PLAN['period'], $seats, $renews);
     }
 
     // @end

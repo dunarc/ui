@@ -2,7 +2,8 @@
 
 /*
  * The plans people can pick, and what each one allows. Amounts are in the smallest unit of the currency,
- * such as cents. They are only shown: the payment provider's own price, named by `id`, is what charges.
+ * such as cents: monthly is one month, yearly the whole year. They are only shown: the payment provider's own
+ * price, named by `id`, is what charges.
  *
  * A plan charges per seat ('per' => 'seat') or one price for the whole team ('per' => 'team'). A flat plan
  * limits members with limits.members instead of seats. Without teams every plan is flat, for one person.
@@ -22,6 +23,10 @@ return [
 
     'currency' => env('BILLING_CURRENCY', 'usd'),
 
+    // Stripe only: let Stripe Tax add VAT or sales tax from the billing address. Turn it on in Stripe first.
+    // Paddle and Lemon Squeezy always work out the tax themselves.
+    'tax' => (bool) env('BILLING_TAX', false),
+
     'plans' => [
         'starter' => [
             'name'   => 'Starter',
@@ -33,6 +38,14 @@ return [
                 'history_days' => 7,
             ],
             'allows' => [],
+            // The list on the plan's card.
+            'features_title' => 'Includes',
+            'features'       => [
+                'Up to 3 members',
+                '5 projects',
+                '2 GB for files',
+                'Comments and mentions',
+            ],
         ],
 
         'pro' => [
@@ -44,7 +57,7 @@ return [
                 'id'     => env('BILLING_PRO_MONTHLY', 'price_pro_monthly'),
             ],
             'yearly'  => [
-                'amount' => 2400,
+                'amount' => 28800,
                 'id'     => env('BILLING_PRO_YEARLY', 'price_pro_yearly'),
             ],
             'limits'  => [
@@ -53,7 +66,15 @@ return [
                 'storage_gb_per_seat' => 15,
                 'history_days'        => 365,
             ],
-            'allows'  => ['admins', 'milestones', 'import'],
+            'allows'         => ['admins', 'milestones', 'import'],
+            'features_title' => 'Everything in Starter, plus',
+            'features'       => [
+                'Unlimited members and projects',
+                '15 GB for files, per seat',
+                'Milestones on every project',
+                'Import projects from a CSV file',
+                'Admins who can manage the team',
+            ],
         ],
 
         'business' => [
@@ -65,7 +86,7 @@ return [
                 'id'     => env('BILLING_BUSINESS_MONTHLY', 'price_business_monthly'),
             ],
             'yearly'  => [
-                'amount' => 4400,
+                'amount' => 52800,
                 'id'     => env('BILLING_BUSINESS_YEARLY', 'price_business_yearly'),
             ],
             'limits'  => [
@@ -74,7 +95,14 @@ return [
                 'storage_gb_per_seat' => 50,
                 'history_days'        => null,
             ],
-            'allows'  => ['admins', 'milestones', 'import', 'invoices'],
+            'allows'         => ['admins', 'milestones', 'import', 'invoices'],
+            'features_title' => 'Everything in Pro, plus',
+            'features'       => [
+                '50 GB for files, per seat',
+                'Activity history, kept forever',
+                'Pay by invoice',
+                'A named person for help',
+            ],
         ],
     ],
 
@@ -93,6 +121,119 @@ return [
             'note'   => 'An hour with our team',
             'amount' => 15000,
             'id'     => env('BILLING_SETUP_CALL', 'price_setup_call'),
+        ],
+    ],
+
+    // The "Compare every feature" table on the plans page: what each plan has, by plan key. true is a tick,
+    // false a dash, and text is shown as it is.
+    'compare' => [
+        [
+            'label' => 'Usage',
+            'rows'  => [
+                [
+                    'label'  => 'Members',
+                    'values' => [
+                        'starter'  => 'Up to 3',
+                        'pro'      => 'Unlimited',
+                        'business' => 'Unlimited',
+                    ],
+                ],
+                [
+                    'label'  => 'Projects',
+                    'values' => [
+                        'starter'  => '5',
+                        'pro'      => 'Unlimited',
+                        'business' => 'Unlimited',
+                    ],
+                ],
+                [
+                    'label'  => 'File storage',
+                    'values' => [
+                        'starter'  => '2 GB',
+                        'pro'      => '15 GB a seat',
+                        'business' => '50 GB a seat',
+                    ],
+                ],
+            ],
+        ],
+        [
+            'label' => 'Projects',
+            'rows'  => [
+                [
+                    'label'  => 'Board and list views',
+                    'values' => [
+                        'starter'  => true,
+                        'pro'      => true,
+                        'business' => true,
+                    ],
+                ],
+                [
+                    'label'  => 'Comments and mentions',
+                    'values' => [
+                        'starter'  => true,
+                        'pro'      => true,
+                        'business' => true,
+                    ],
+                ],
+                [
+                    'label'  => 'Milestones',
+                    'values' => [
+                        'starter'  => false,
+                        'pro'      => true,
+                        'business' => true,
+                    ],
+                ],
+                [
+                    'label'  => 'Import from a CSV file',
+                    'values' => [
+                        'starter'  => false,
+                        'pro'      => true,
+                        'business' => true,
+                    ],
+                ],
+            ],
+        ],
+        [
+            'label' => 'Team',
+            'rows'  => [
+                [
+                    'label'  => 'Roles',
+                    'values' => [
+                        'starter'  => 'Owner, member',
+                        'pro'      => 'Owner, admin, member',
+                        'business' => 'Owner, admin, member',
+                    ],
+                ],
+                [
+                    'label'  => 'Activity history',
+                    'values' => [
+                        'starter'  => '7 days',
+                        'pro'      => '1 year',
+                        'business' => 'Forever',
+                    ],
+                ],
+            ],
+        ],
+        [
+            'label' => 'Billing and help',
+            'rows'  => [
+                [
+                    'label'  => 'Pay by invoice, by bank transfer',
+                    'values' => [
+                        'starter'  => false,
+                        'pro'      => false,
+                        'business' => true,
+                    ],
+                ],
+                [
+                    'label'  => 'Help',
+                    'values' => [
+                        'starter'  => 'Email',
+                        'pro'      => 'Email, within a day',
+                        'business' => 'A named person, within 4 hours',
+                    ],
+                ],
+            ],
         ],
     ],
 

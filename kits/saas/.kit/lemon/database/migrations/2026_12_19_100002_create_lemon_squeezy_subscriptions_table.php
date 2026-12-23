@@ -7,7 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
 /*
- * Lemon Squeezy's subscriptions, kept in step by its webhook. quantity is the number of seats, which the kit adds.
+ * Lemon Squeezy's subscriptions, kept in step by its webhook. quantity is the number of seats, and cancel_reason
+ * why they cancelled, which the kit adds.
  */
 return new class extends Migration
 {
@@ -41,6 +42,8 @@ return new class extends Migration
             $table->timestamp('trial_ends_at')->nullable();
             $table->timestamp('renews_at')->nullable();
             $table->timestamp('ends_at')->nullable();
+            // Why they cancelled, from the cancel window, if they said.
+            $table->string('cancel_reason')->nullable();
             $table->timestamps();
         });
     }

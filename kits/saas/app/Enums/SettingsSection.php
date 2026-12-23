@@ -16,6 +16,9 @@ enum SettingsSection: string
     case General = 'general';
     case Members = 'members';
     // @end
+    // @kit billing
+    case Billing = 'billing';
+    // @end
 
     /**
      * The name people see.
@@ -31,6 +34,9 @@ enum SettingsSection: string
             // @kit teams
             self::General => 'General',
             self::Members => 'Members',
+            // @end
+            // @kit billing
+            self::Billing => 'Billing',
             // @end
         };
     }

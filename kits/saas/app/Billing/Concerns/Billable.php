@@ -2,17 +2,46 @@
 
 namespace App\Billing\Concerns;
 
+use App\Billing\Bill;
 use App\Billing\Plan;
+use App\Billing\AddOn;
+use Stripe\PaymentMethod;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
+use Laravel\Cashier\Coupon;
+use Laravel\Cashier\Cashier;
+use Illuminate\Support\Carbon;
+use App\Billing\BillingDetails;
+use App\Billing\PaymentProblem;
 use Laravel\Cashier\Subscription;
+use Stripe\Exception\CardException;
+use Stripe\Exception\ApiErrorException;
+use Stripe\Subscription as StripeSubscription;
 use Laravel\Cashier\Billable as CashierBillable;
+use Laravel\Cashier\Exceptions\IncompletePayment;
+use Laravel\Cashier\PaymentMethod as CashierPaymentMethod;
 
 /**
  * Pays through Stripe with Laravel Cashier. The kit's other payment providers bring their own version of this file.
+ *
+ * Before the Stripe keys are in .env, and on the demo's subscription, PaysLocally makes each change here instead.
  */
 trait Billable
 {
-    use CashierBillable, HasPlan;
+    use CashierBillable, HasPlan, KeepsBillingRecords, PaysLocally;
+
+    /**
+     * The provider's name, as the pages say it: "Payments run through Stripe".
+     */
+    public static function billingProvider(): string
+    {
+        return 'Stripe';
+    }
+
+    public function paysLocally(): bool
+    {
+        return blank(config('cashier.secret')) || $this->onDemoSubscription();
+    }
 
     public function subscribedPrice(): ?string
     {
@@ -28,10 +57,345 @@ trait Billable
         return $subscription?->valid() ? $subscription->quantity : null;
     }
 
+    public function renewsAt(): ?CarbonInterface
+    {
+        $subscription = $this->subscription();
+        $renews = $subscription?->valid() ? $subscription->getAttribute('renews_at') : null;
+
+        return $renews !== null ? Carbon::parse($renews) : null;
+    }
+
     /**
-     * A subscription for the demo data. Stripe never hears of it, and its ids say so.
+     * When a cancelled plan stops, or null while it keeps going.
      */
-    public function startDemoSubscription(Plan $plan, string $period, int $seats): void
+    public function endsAt(): ?CarbonInterface
+    {
+        $subscription = $this->subscription();
+
+        return $subscription?->onGracePeriod() ? $subscription->ends_at : null;
+    }
+
+    /**
+     * The card on file, such as ['brand' => 'visa', 'last4' => '4242', 'expires' => '08/28'].
+     *
+     * @return array{brand: string, last4: string, expires: string|null}|null
+     */
+    public function card(): ?array
+    {
+        if (blank($this->getAttribute('pm_last_four'))) {
+            return $this->onDemoSubscription() ? self::demoCard() : null;
+        }
+
+        return [
+            'brand'   => (string) $this->getAttribute('pm_type'),
+            'last4'   => (string) $this->getAttribute('pm_last_four'),
+            'expires' => $this->getAttribute('pm_expires'),
+        ];
+    }
+
+    public function previewCheckout(Plan $plan, string $period, int $seats, BillingDetails $details, ?string $code): Bill
+    {
+        if ($this->paysLocally()) {
+            return $this->previewLocalCheckout($plan, $period, $seats, $code);
+        }
+
+        $promotion = $code !== null ? $this->askStripe(fn () => $this->findActivePromotionCode($code)) : null;
+        $params = [
+            'currency'             => config()->string('billing.currency'),
+            'automatic_tax'        => ['enabled' => config()->boolean('billing.tax')],
+            'customer_details'     => ['address' => self::stripeAddressOf($details)],
+            'subscription_details' => [
+                'items' => [
+                    [
+                        'price'    => (string) $plan->priceId($period),
+                        'quantity' => $plan->perSeat() ? $seats : 1,
+                    ],
+                ],
+            ],
+        ];
+
+        if ($this->hasStripeId()) {
+            $params['customer'] = $this->stripeId();
+        }
+
+        if ($promotion !== null) {
+            $params['discounts'] = [['promotion_code' => $promotion->asStripePromotionCode()->id]];
+        }
+
+        $invoice = $this->askStripe(fn () => Cashier::stripe()->invoices->createPreview($params));
+        $subtotal = $invoice->subtotal;
+        $discount = (int) collect($invoice->total_discount_amounts ?? [])->sum('amount');
+        $tax = max(0, $invoice->total - $subtotal + $discount);
+        $rate = $subtotal - $discount > 0 ? $tax / ($subtotal - $discount) : 0;
+        $lines = [
+            [
+                'kind'   => 'item',
+                'label'  => self::itemLine($plan, $period, $seats),
+                'amount' => $subtotal,
+            ],
+        ];
+
+        if ($promotion !== null) {
+            $lines[] = [
+                'kind'   => 'discount',
+                'label'  => $code,
+                'note'   => self::couponNote($promotion->coupon(), $period),
+                'amount' => -$discount,
+            ];
+        }
+
+        if ($tax > 0) {
+            $lines[] = [
+                'kind'   => 'tax',
+                'label'  => 'Tax, '.round($rate * 100, 2).'%',
+                'amount' => $tax,
+            ];
+        }
+
+        // The next payment loses a discount that was for the first one only.
+        $kept = $promotion?->coupon()->duration() === 'forever' ? $discount : 0;
+
+        return new Bill(
+            lines: $lines,
+            due: $invoice->total,
+            currency: config()->string('billing.currency'),
+            then: (int) round(($subtotal - $kept) * (1 + $rate)),
+            from: self::periodFrom(now()->toImmutable(), $period),
+            taxLater: ! config()->boolean('billing.tax'),
+            code: $promotion !== null ? $code : null,
+            codeError: $code !== null && $promotion === null ? 'This code does not work. Check it and try again.' : null,
+        );
+    }
+
+    /**
+     * Where to go to pay: Stripe Checkout, or the done page straight away when paying locally.
+     */
+    public function startCheckout(Plan $plan, string $period, int $seats, ?string $code, string $doneUrl, string $backUrl): string
+    {
+        if ($this->paysLocally()) {
+            $this->checkoutLocally($plan, $period, $seats);
+
+            return $doneUrl;
+        }
+
+        $this->askStripe(fn () => $this->createOrGetStripeCustomer());
+        $this->syncBillingDetails();
+
+        $subscription = $this->newSubscription('default', (string) $plan->priceId($period))
+            ->quantity($plan->perSeat() ? $seats : 1);
+        $promotion = $code !== null ? $this->askStripe(fn () => $this->findActivePromotionCode($code)) : null;
+
+        if ($promotion !== null) {
+            $subscription->withPromotionCode($promotion->asStripePromotionCode()->id);
+        }
+
+        $checkout = $this->askStripe(fn () => $subscription->checkout([
+            'success_url' => $doneUrl.(str_contains($doneUrl, '?') ? '&' : '?').'checkout={CHECKOUT_SESSION_ID}',
+            'cancel_url'  => $backUrl,
+        ]));
+
+        return (string) $checkout->asStripeCheckoutSession()->url;
+    }
+
+    /**
+     * What changing plan, period or seats costs today, as Stripe works it out to the second.
+     */
+    public function previewChange(Plan $plan, string $period, int $seats): Bill
+    {
+        $subscription = $this->subscription();
+
+        if ($this->paysLocally() || $subscription === null) {
+            return $this->previewLocalChange($plan, $period, $seats);
+        }
+
+        $current = $this->plan();
+        $invoice = $this->askStripe(fn () => $subscription->alwaysInvoice()->previewInvoice([
+            (string) $plan->priceId($period) => ['quantity' => $plan->perSeat() ? $seats : 1],
+        ]));
+        $lines = [];
+
+        foreach ($invoice?->invoiceLineItems() ?? [] as $line) {
+            $span = ($line->startDateAsCarbon()?->format('M j') ?? '').' to '.($line->endDateAsCarbon()?->format('M j') ?? '');
+            $amount = (int) $line->asStripeInvoiceLineItem()->amount;
+            $lines[] = [
+                'kind'   => $amount < 0 ? 'credit' : 'item',
+                'label'  => $amount < 0 ? "Unused {$current->name()}, {$span}" : "{$plan->name()}, {$span}",
+                'amount' => $amount,
+            ];
+        }
+
+        $renews = $period === $this->billingPeriod() ?
+            $this->renewsAt() :
+            self::periodFrom(now()->toImmutable(), $period);
+
+        return new Bill(
+            lines: $lines,
+            due: max(0, $invoice?->rawTotal() ?? 0),
+            currency: config()->string('billing.currency'),
+            then: $plan->total($period, $seats),
+            from: $renews,
+        );
+    }
+
+    /**
+     * Moves to another plan, period or number of seats, and charges the difference to the day at once.
+     */
+    public function changePlan(Plan $plan, string $period, int $seats): void
+    {
+        $subscription = $this->subscription();
+
+        if ($this->paysLocally() || $subscription === null) {
+            $this->changePlanLocally($plan, $period, $seats);
+
+            return;
+        }
+
+        $this->askStripe(fn () => $subscription->alwaysInvoice()->swap([
+            (string) $plan->priceId($period) => ['quantity' => $plan->perSeat() ? $seats : 1],
+        ]));
+        self::keepRenewalInStep($subscription, $subscription->asStripeSubscription());
+    }
+
+    /**
+     * Cancels at the end of the paid period. Nothing changes until then.
+     */
+    public function cancelPlan(?string $reason): void
+    {
+        $subscription = $this->subscription();
+
+        if ($this->paysLocally() || $subscription === null) {
+            $this->cancelLocally($reason);
+
+            return;
+        }
+
+        $this->askStripe(fn () => $subscription->cancel());
+        $subscription->forceFill(['cancel_reason' => $reason])->save();
+    }
+
+    public function resumePlan(): void
+    {
+        $subscription = $this->subscription();
+
+        if ($this->paysLocally() || $subscription === null) {
+            $this->resumeLocally();
+
+            return;
+        }
+
+        $this->askStripe(fn () => $subscription->resume());
+        $subscription->forceFill(['cancel_reason' => null])->save();
+    }
+
+    /**
+     * Charges the card on file for an add-on at once, and keeps it.
+     */
+    public function buyAddOn(AddOn $addOn, int $quantity): void
+    {
+        if ($this->paysLocally()) {
+            $this->buyAddOnLocally($addOn, $quantity);
+
+            return;
+        }
+
+        $invoice = $this->askStripe(fn () => $this->invoicePrice((string) $addOn->priceId(), $quantity))->asStripeInvoice();
+
+        $this->recordAddOn($addOn, $quantity, $invoice->id);
+        $this->recordInvoice([
+            'provider_id' => $invoice->id,
+            'number'      => $invoice->number,
+            'description' => $addOn->describe($quantity),
+            'amount'      => $invoice->total,
+            'one_off'     => true,
+            'status'      => 'paid',
+            'pdf_url'     => $invoice->invoice_pdf,
+            'paid_at'     => now(),
+        ]);
+    }
+
+    /**
+     * Stripe Checkout for an add-on paid with another card. The webhook keeps the add-on once it is paid.
+     */
+    public function addOnCheckout(AddOn $addOn, int $quantity, string $doneUrl, string $backUrl): string
+    {
+        $checkout = $this->askStripe(fn () => $this->checkout([(string) $addOn->priceId() => $quantity], [
+            'success_url'      => $doneUrl,
+            'cancel_url'       => $backUrl,
+            'invoice_creation' => ['enabled' => true],
+            'metadata'         => [
+                'add_on'   => $addOn->key,
+                'quantity' => $quantity,
+            ],
+        ]));
+
+        return (string) $checkout->asStripeCheckoutSession()->url;
+    }
+
+    /**
+     * Stripe's own page for changing the card, or null when paying locally, where there is no card.
+     */
+    public function cardPage(string $backUrl): ?string
+    {
+        return $this->paysLocally() ? null : $this->askStripe(fn () => $this->billingPortalUrl($backUrl));
+    }
+
+    /**
+     * Tries the failed payment again with the card on file. Throws when the bank says no again.
+     */
+    public function retryPayment(): void
+    {
+        if ($this->paysLocally()) {
+            $this->retryLocally();
+
+            return;
+        }
+
+        $failed = $this->failedInvoice();
+
+        if ($failed === null || $failed->provider_id === null) {
+            return;
+        }
+
+        $this->askStripe(fn () => $this->findInvoice((string) $failed->provider_id)?->pay());
+        $failed->forceFill([
+            'status'          => 'paid',
+            'next_attempt_at' => null,
+            'paid_at'         => now(),
+        ])->save();
+    }
+
+    public function syncBillingDetails(): void
+    {
+        if ($this->hasStripeId() && ! $this->paysLocally()) {
+            $this->askStripe(fn () => $this->syncStripeCustomerDetails());
+        }
+    }
+
+    /**
+     * The name on Stripe's invoices: the billing name, or the payer's own.
+     */
+    public function stripeName(): ?string
+    {
+        return $this->getAttribute('billing_name') ?: $this->getAttribute('name');
+    }
+
+    public function stripeEmail(): ?string
+    {
+        return $this->getAttribute('billing_email') ?: $this->getAttribute('email');
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    public function stripeAddress(): array
+    {
+        return self::stripeAddressOf(BillingDetails::of($this, '', ''));
+    }
+
+    /**
+     * A subscription for the demo data, and for paying locally. Stripe never hears of it, and its ids say so.
+     */
+    public function startDemoSubscription(Plan $plan, string $period, int $seats, ?CarbonInterface $renewsAt = null): void
     {
         $price = (string) $plan->priceId($period);
 
@@ -41,6 +405,7 @@ trait Billable
             'stripe_status' => 'active',
             'stripe_price'  => $price,
             'quantity'      => $seats,
+            'renews_at'     => $renewsAt ?? self::periodFrom(now()->toImmutable(), $period),
         ]);
         $this->subscriptions()->save($subscription);
 
@@ -69,5 +434,128 @@ trait Billable
             ->where('stripe_id', 'like', 'sub_demo_%')
             ->when($payer, fn ($query, self $payer) => $query->where($payer->getForeignKey(), $payer->getKey()))
             ->delete();
+    }
+
+    /**
+     * Copies when the paid period ends from Stripe's subscription, for Settings › Billing.
+     */
+    public static function keepRenewalInStep(Subscription $subscription, StripeSubscription $stripe): void
+    {
+        // Newer Stripe API versions keep the period on each item rather than on the subscription.
+        $end = $stripe->items->data[0]->current_period_end ?? $stripe->current_period_end ?? null;
+
+        if (is_int($end)) {
+            $subscription->forceFill(['renews_at' => Carbon::createFromTimestamp($end)])->save();
+        }
+    }
+
+    protected function updateLocalSubscription(Plan $plan, string $period, int $seats, CarbonInterface $renewsAt): void
+    {
+        $subscription = $this->subscription();
+
+        if ($subscription === null) {
+            return;
+        }
+
+        $price = (string) $plan->priceId($period);
+        $quantity = $plan->perSeat() ? $seats : 1;
+
+        $subscription->forceFill([
+            'stripe_price'  => $price,
+            'quantity'      => $quantity,
+            'renews_at'     => $renewsAt,
+            'ends_at'       => null,
+            'cancel_reason' => null,
+        ])->save();
+        $subscription->items()->update([
+            'stripe_product' => 'prod_demo_'.$plan->key,
+            'stripe_price'   => $price,
+            'quantity'       => $quantity,
+        ]);
+
+        $this->unsetRelation('subscriptions');
+    }
+
+    protected function endLocalSubscriptionAt(?CarbonInterface $endsAt, ?string $reason): void
+    {
+        $this->subscription()?->forceFill([
+            'ends_at'       => $endsAt,
+            'cancel_reason' => $reason,
+        ])->save();
+
+        $this->unsetRelation('subscriptions');
+    }
+
+    /**
+     * Keeps the card's expiry with its brand and last four digits.
+     */
+    protected function fillPaymentMethodDetails(CashierPaymentMethod|PaymentMethod|null $paymentMethod): static
+    {
+        $method = $paymentMethod instanceof CashierPaymentMethod ? $paymentMethod->asStripePaymentMethod() : $paymentMethod;
+        $card = $method?->type === 'card' ? $method->card : null;
+
+        $this->forceFill([
+            'pm_type'      => $card->brand ?? $method?->type,
+            'pm_last_four' => $card->last4 ?? null,
+            'pm_expires'   => $card !== null ? sprintf('%02d/%02d', $card->exp_month, $card->exp_year % 100) : null,
+        ]);
+
+        return $this;
+    }
+
+    /**
+     * Runs a call to Stripe, and turns what can go wrong into a PaymentProblem the page shows.
+     *
+     * @template TResult
+     *
+     * @param  callable(): TResult  $call
+     * @return TResult
+     */
+    private function askStripe(callable $call): mixed
+    {
+        try {
+            return $call();
+        } catch (IncompletePayment $exception) {
+            // The bank asks to confirm, as with 3D Secure: Cashier's page does that, then comes back here.
+            throw PaymentProblem::confirm(route('cashier.payment', [
+                'id'       => $exception->payment->asStripePaymentIntent()->id,
+                'redirect' => url()->previous(),
+            ]));
+        } catch (CardException $exception) {
+            throw new PaymentProblem($exception->getError()->message ?? 'The card was declined.');
+        } catch (ApiErrorException $exception) {
+            report($exception);
+
+            throw new PaymentProblem('Stripe could not be reached. Try again in a moment.');
+        }
+    }
+
+    /**
+     * The address Stripe works the tax out from.
+     *
+     * @return array<string, string|null>
+     */
+    private static function stripeAddressOf(BillingDetails $details): array
+    {
+        return array_filter([
+            'line1'   => $details->address ?: null,
+            'city'    => $details->city ?: null,
+            'country' => $details->country ?: null,
+        ]);
+    }
+
+    /**
+     * "20% off the first year", under the code in the summary.
+     */
+    private static function couponNote(Coupon $coupon, string $period): string
+    {
+        $off = $coupon->isPercentage() ? "{$coupon->percentOff()}% off" : "{$coupon->amountOff()} off";
+        $months = $coupon->asStripeCoupon()->duration_in_months;
+
+        return match ($coupon->duration()) {
+            'forever'   => "{$off}, for good",
+            'repeating' => "{$off} for {$months} months",
+            default     => "{$off} the first ".($period === 'yearly' ? 'year' : 'month'),
+        };
     }
 }

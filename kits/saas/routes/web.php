@@ -61,6 +61,9 @@ $pages->group(function () {
 
     require __DIR__.'/projects.php';
     require __DIR__.'/settings.php';
+    // @kit billing
+    require __DIR__.'/billing.php';
+    // @end
 });
 
 // An address the app does not have. Going through here, not Laravel's own 404, means the page knows who is signed in.

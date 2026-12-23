@@ -4,6 +4,8 @@ import { router, useForm } from '@inertiajs/vue3';
 // @kit billing
 import { usePage } from '@inertiajs/vue3';
 import { XAlert } from '@/components/x/alert';
+import { XLink } from '@/components/x/link';
+import { plans } from '@/routes/billing';
 import type { SharedProps } from '@/types';
 // @end
 import { computed, ref } from 'vue';
@@ -293,7 +295,18 @@ const visit = {
             </XButton>
         </form>
         <!-- @kit billing -->
-        <XAlert v-if="seatsNote" tone="warning">{{ seatsNote }}</XAlert>
+        <XAlert v-if="seatsNote" tone="warning">
+            {{ seatsNote }}
+            <XLink
+                :href="plans().url"
+                class="font-medium underline underline-offset-2"
+                >{{
+                    page.props.team?.current.seats?.perSeat
+                        ? 'Add seats'
+                        : 'See plans'
+                }}</XLink
+            >
+        </XAlert>
         <!-- @end -->
     </XSettingsSection>
 

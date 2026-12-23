@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Team;
 use App\Models\User;
 use App\Billing\Plans;
 use App\Enums\TeamRole;
@@ -15,19 +14,6 @@ beforeEach(function () {
     // TestCase gives everyone Business, so other tests never meet a limit. These tests are about the limits.
     config(['billing.free_plan' => 'starter']);
 });
-
-/**
- * Whoever pays for this person's work: their team with teams, otherwise the person.
- */
-function payerOf(User $user)
-{
-    $payer = $user;
-    // @kit teams
-    $payer = $user->currentTeamOrFail();
-    // @end
-
-    return $payer;
-}
 
 test('everyone is on the free plan until they pay', function () {
     $user = User::factory()->create();

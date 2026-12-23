@@ -6,6 +6,9 @@ import { setUrlDefaults } from '@/wayfinder';
 // @end
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+// @kit billing
+import CheckoutLayout from '@/layouts/CheckoutLayout.vue';
+// @end
 import ErrorLayout from '@/layouts/ErrorLayout.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -23,6 +26,13 @@ void createInertiaApp({
         if (name.startsWith('auth/')) {
             return AuthLayout;
         }
+        // @kit billing
+
+        // Checkout and Payment done, without the side menu.
+        if (name === 'billing/Checkout' || name === 'billing/Done') {
+            return CheckoutLayout;
+        }
+        // @end
 
         return name.startsWith('errors/') ? ErrorLayout : AppLayout;
     },

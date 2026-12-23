@@ -1,0 +1,57 @@
+{
+    "id": "evt_1QfFailedRenewal0001",
+    "object": "event",
+    "api_version": "2025-03-31.basil",
+    "created": 1799827200,
+    "type": "invoice.payment_failed",
+    "data": {
+        "object": {
+            "id": "in_1QfRenewal00000001",
+            "object": "invoice",
+            "customer": "cus_Halcyon0000001",
+            "number": "HAL-0007",
+            "currency": "usd",
+            "amount_due": 288000,
+            "amount_paid": 0,
+            "attempt_count": 1,
+            "next_payment_attempt": 1800086400,
+            "billing_reason": "subscription_cycle",
+            "status": "open",
+            "invoice_pdf": "https://pay.stripe.com/invoice/acct_1/test_inv/pdf",
+            "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1/test_inv",
+            "parent": {
+                "type": "subscription_details",
+                "subscription_details": {
+                    "subscription": "sub_1QfHalcyon000001"
+                }
+            },
+            "lines": {
+                "object": "list",
+                "data": [
+                    {
+                        "id": "il_1QfRenewal0000001",
+                        "object": "line_item",
+                        "amount": 288000,
+                        "currency": "usd",
+                        "description": "10 × Pro (at $288.00 / year)",
+                        "quantity": 10,
+                        "period": {
+                            "start": 1799827200,
+                            "end": 1831363200
+                        },
+                        "pricing": {
+                            "type": "price_details",
+                            "price_details": {
+                                "price": "price_pro_yearly",
+                                "product": "prod_Pro0000001"
+                            }
+                        }
+                    }
+                ]
+            },
+            "status_transitions": {
+                "paid_at": null
+            }
+        }
+    }
+}

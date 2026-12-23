@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Project;
 use Inertia\Middleware;
 use App\Support\TeamData;
+use App\Billing\BillingData;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\DatabaseNotification;
@@ -51,6 +52,11 @@ class HandleInertiaRequests extends Middleware
             // @kit billing
             // The plan where they work, so pages can leave out what it does not include, such as milestones on Starter.
             'plan' => fn () => self::plan($user),
+            // Whether they see Billing in the side menu, and a payment that failed, for the banner over every page.
+            'billing' => fn () => $user ? [
+                'manage' => $user->can('manage-billing'),
+                'failed' => BillingData::failed($user),
+            ] : null,
             // @end
             // The sidebar opens as it was left. XSidebar saves this cookie.
             'sidebarOpen' => $request->cookie('sidebar_state', 'true') === 'true',

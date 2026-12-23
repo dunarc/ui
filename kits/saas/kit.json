@@ -109,7 +109,8 @@
         "app/Actions/Phone/NormalizePhoneNumber.php",
         "app/Rules/PhoneNumber.php",
         "app/Enums/Concerns/DisplaysStatus.php",
-        "app/Enums/StatusColour.php"
+        "app/Enums/StatusColour.php",
+        "app/Support/MoneyDisplay.php"
     ],
     "uuid": [
         "database/migrations/**",
@@ -204,9 +205,30 @@
             "description": "Plans, checkout and invoices",
             "files": [
                 "app/Billing",
+                "app/Http/Controllers/Billing",
+                "app/Http/Requests/Billing",
+                "app/Notifications/PaymentFailed.php",
                 "app/Providers/BillingServiceProvider.php",
                 "config/billing.php",
+                "database/migrations/*_add_billing_details_columns.php",
+                "database/migrations/*_create_billing_invoices_table.php",
+                "database/migrations/*_create_billing_add_ons_table.php",
+                "resources/js/components/billing",
+                "resources/js/components/settings/sections/BillingSection.vue",
+                "resources/js/layouts/CheckoutLayout.vue",
+                "resources/js/pages/billing",
+                "resources/js/types/billing.ts",
+                "resources/views/billing",
+                "routes/billing.php",
                 "tests/Feature/Billing"
+            ],
+            "components": [
+                "confetti",
+                "country-select",
+                "money",
+                "number-field",
+                "pricing",
+                "value-stepper"
             ]
         },
         "social": {
@@ -270,6 +292,9 @@
                     },
                     "routes": ["cashier.webhook", "cashier.payment"],
                     "files": [
+                        "app/Http/Controllers/Billing/StripeWebhookController.php",
+                        "tests/Feature/Billing/StripeWebhookTest.php",
+                        "tests/Feature/Billing/events",
                         "app/Billing/Concerns/Billable.php",
                         "database/migrations/*_add_billing_columns.php",
                         "database/migrations/*_create_subscriptions_table.php",

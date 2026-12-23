@@ -1,3 +1,6 @@
+// @kit billing
+import type { XBillingPeriod } from '@/components/x/pricing';
+// @end
 import type { ProjectMenu } from '@/types/projects';
 
 /** The key of a record such as a project: a number, or a UUID when the app was made with UUIDs. */
@@ -108,6 +111,10 @@ export type SettingsProps = {
     // @kit teams
     team: TeamGeneral | null;
     members: TeamMembers | null;
+    // @end
+    // @kit billing
+    /** Null for people who don't manage billing. */
+    billing: BillingSettings | null;
     // @end
 };
 
@@ -255,6 +262,118 @@ export type PlanSummary = {
     allows: string[];
 };
 
+/** A card on file, such as Visa •••• 4242. */
+export type BillingCard = {
+    brand: string;
+    last4: string;
+    /** Such as 08/28. */
+    expires: string | null;
+};
+
+/** The name and address on invoices. */
+export type BillingDetails = {
+    name: string;
+    email: string;
+    country: string;
+    address: string;
+    city: string;
+    taxId: string | null;
+};
+
+/** A line of a bill: the plan, a discount, the credit for unused time, or tax. Amounts are minor units. */
+export type BillLine = {
+    kind: 'item' | 'discount' | 'credit' | 'tax';
+    label: string;
+    note?: string | null;
+    amount: number;
+};
+
+/** What a checkout or a change costs, from app/Billing/Bill.php. */
+export type Bill = {
+    lines: BillLine[];
+    /** Due today. */
+    due: number;
+    currency: string;
+    /** What each later payment costs, from `from`. */
+    then: number | null;
+    from: string | null;
+    /** Tax is added on the provider's page. */
+    taxLater: boolean;
+    code: string | null;
+    codeError: string | null;
+};
+
+/** The payment that failed, from BillingData::failed(). */
+export type FailedPayment = {
+    plan: string;
+    description: string;
+    amount: number;
+    currency: string;
+    attempts: number;
+    /** Null after the last try. */
+    nextAttemptAt: string | null;
+    failedAt: string;
+    card: BillingCard | null;
+    /** The provider has a page to pay this invoice with another card. */
+    canPayElsewhere: boolean;
+};
+
+/** An add-on bought once, such as more storage. */
+export type BillingAddOn = {
+    key: string;
+    name: string;
+    note: string;
+    /** For one, in minor units. */
+    amount: number;
+    storageGb: number;
+    /** More than one can be bought at a time. */
+    many: boolean;
+};
+
+export type BillingInvoiceRow = {
+    id: number;
+    date: string;
+    description: string;
+    oneOff: boolean;
+    amount: number;
+    currency: string;
+    status: 'paid' | 'open' | 'failed';
+};
+
+/** What moving to the free plan keeps and takes away, for the cancel window. */
+export type BillingLeaving = {
+    free: string;
+    keeps: string;
+    loses: string[];
+};
+
+/** Settings › Billing, from BillingData::settings(). */
+export type BillingSettings = {
+    plan: PlanSummary & {
+        free: boolean;
+        perSeat: boolean;
+        period: XBillingPeriod | null;
+        /** One payment, for one seat on a plan priced per seat. */
+        price: number | null;
+    };
+    seats: { taken: number; bought: number } | null;
+    next: { amount: number; date: string } | null;
+    /** The day a cancelled plan ends. */
+    endsAt: string | null;
+    /** Bytes. No limit is null. */
+    storage: { used: number; limit: number | null };
+    card: BillingCard | null;
+    details: BillingDetails;
+    addOns: BillingAddOn[];
+    invoices: BillingInvoiceRow[];
+    failed: FailedPayment | null;
+    leaving: BillingLeaving;
+    currency: string;
+    provider: string;
+    /** No provider keys yet, or the demo's plan: changes are made here, without paying. */
+    local: boolean;
+};
+
 // @end
 
 export type SharedProps = {
@@ -270,6 +389,12 @@ export type SharedProps = {
     // @kit billing
     /** The plan where they work. Null before sign-in. */
     plan: PlanSummary | null;
+    /** Null before sign-in. */
+    billing: {
+        /** Owners and admins, or the person who pays without teams. */
+        manage: boolean;
+        failed: FailedPayment | null;
+    } | null;
     // @end
     /** Only at a /settings address, where the settings dialog opens over the page. */
     settings?: SettingsProps;

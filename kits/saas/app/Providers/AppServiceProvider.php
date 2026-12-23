@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -23,5 +25,17 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => app()->isProduction()
             ? Password::min(12)->mixedCase()->numbers()->symbols()->uncompromised()
             : Password::min(8));
+        // @kit billing
+
+        // Who sees and changes billing: the team's owners and admins, or the person who pays without teams.
+        Gate::define('manage-billing', function (User $user): bool {
+            $allowed = true;
+            // @kit teams
+            $allowed = $user->currentTeam !== null && $user->runs($user->currentTeam);
+            // @end
+
+            return $allowed;
+        });
+        // @end
     }
 }

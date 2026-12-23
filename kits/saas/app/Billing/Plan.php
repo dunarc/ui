@@ -41,7 +41,8 @@ final readonly class Plan
     }
 
     /**
-     * The amount for one month or one year, in the smallest unit of the currency. Per seat, it is one seat's.
+     * What one payment costs, for a month or for the whole year, in the smallest unit of the currency. Per seat,
+     * it is one seat's.
      */
     public function price(string $period): ?int
     {
@@ -109,5 +110,70 @@ final readonly class Plan
         $perSeat = $this->limit('storage_gb_per_seat');
 
         return $perSeat !== null ? $perSeat * max(1, $seats) : $this->limit('storage_gb');
+    }
+
+    /**
+     * One payment for a number of seats: the plan's price for each seat, or its one price.
+     */
+    public function total(string $period, int $seats): int
+    {
+        $price = $this->price($period) ?? 0;
+
+        return $this->perSeat() ? $price * max(1, $seats) : $price;
+    }
+
+    /**
+     * The plan as a card on the plans page, in the shape XPlanCards takes.
+     *
+     * @return array<string, mixed>
+     */
+    public function toCard(): array
+    {
+        $features = $this->config['features'] ?? [];
+        $title = $this->config['features_title'] ?? null;
+        $card = [
+            'id'            => $this->key,
+            'name'          => $this->name(),
+            'description'   => $this->blurb(),
+            'perSeat'       => $this->perSeat(),
+            'featuresTitle' => is_string($title) ? $title : null,
+            'features'      => is_array($features) ?
+                array_values(array_filter($features, is_string(...))) :
+                [],
+        ];
+
+        if ($this->isFree()) {
+            return [
+                ...$card,
+                'price'   => [
+                    'month' => 0,
+                    'year'  => 0,
+                ],
+                'summary' => $this->freeSummary(),
+            ];
+        }
+
+        return [
+            ...$card,
+            'price' => array_filter([
+                'month' => $this->price('monthly'),
+                'year'  => $this->price('yearly'),
+            ], is_int(...)),
+        ];
+    }
+
+    /**
+     * "Up to 3 members and 5 projects", under a free plan's price.
+     */
+    private function freeSummary(): string
+    {
+        $members = $this->limit('members');
+        $projects = $this->limit('projects');
+        $parts = array_filter([
+            $members !== null ? "Up to {$members} members" : null,
+            $projects !== null ? "{$projects} projects" : null,
+        ]);
+
+        return implode(' and ', $parts);
     }
 }

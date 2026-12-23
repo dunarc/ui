@@ -8,6 +8,7 @@ use Illuminate\Database\Migrations\Migration;
 
 /*
  * Laravel Cashier Paddle's subscriptions, kept in step with Paddle by its webhook.
+ * renews_at and cancel_reason are the kit's own, for Settings › Billing.
  */
 return new class extends Migration
 {
@@ -34,6 +35,10 @@ return new class extends Migration
             $table->timestamp('trial_ends_at')->nullable();
             $table->timestamp('paused_at')->nullable();
             $table->timestamp('ends_at')->nullable();
+            // When the period paid for ends and the next payment is due.
+            $table->timestamp('renews_at')->nullable();
+            // Why they cancelled, from the cancel window, if they said.
+            $table->string('cancel_reason')->nullable();
             $table->timestamps();
         });
     }

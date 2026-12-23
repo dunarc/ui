@@ -32,6 +32,7 @@ class RemoveDemoData
         $class = Team::class;
         // @end
         $class::endDemoSubscriptions($payer);
+        $class::removeDemoHistory($payer);
         // @end
         // @kit teams
 

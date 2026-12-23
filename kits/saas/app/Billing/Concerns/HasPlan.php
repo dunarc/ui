@@ -24,6 +24,11 @@ trait HasPlan
     abstract public function subscribedSeats(): ?int;
 
     /**
+     * The extra storage bought as add-ons, in gigabytes.
+     */
+    abstract public function addOnStorageGb(): int;
+
+    /**
      * True during the trial that needs no card, kept in trial_ends_at on whoever pays.
      */
     public function onFreeTrial(): bool
@@ -119,13 +124,13 @@ trait HasPlan
     }
 
     /**
-     * The file storage of the plan, in bytes. Null means there is no limit.
+     * The file storage of the plan and any storage bought on top, in bytes. Null means there is no limit.
      */
     public function storageLimit(): ?int
     {
         $gigabytes = $this->plan()->storageGb($this->seats() ?? 1);
 
-        return $gigabytes !== null ? $gigabytes * 1024 ** 3 : null;
+        return $gigabytes !== null ? ($gigabytes + $this->addOnStorageGb()) * 1024 ** 3 : null;
     }
 
     /**

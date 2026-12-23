@@ -3,6 +3,9 @@ import { Bell, Check, Keyboard, Palette, Shield, User } from '@dunarc/icons';
 // @kit teams
 import { Home, Users } from '@dunarc/icons';
 // @end
+// @kit billing
+import { CreditCard } from '@dunarc/icons';
+// @end
 import { router } from '@inertiajs/vue3';
 import { computed, useTemplateRef, watch } from 'vue';
 import { z } from 'zod';
@@ -24,6 +27,9 @@ import { update as updateTeam } from '@/routes/settings/team';
 import type { ProfileFields, SettingsProps } from '@/types';
 import ConfirmPasswordDialog from './ConfirmPasswordDialog.vue';
 import AppearanceSection from './sections/AppearanceSection.vue';
+// @kit billing
+import BillingSection from './sections/BillingSection.vue';
+// @end
 // @kit teams
 import GeneralSection from './sections/GeneralSection.vue';
 import MembersSection from './sections/MembersSection.vue';
@@ -42,6 +48,38 @@ const props = defineProps<{ settings: SettingsProps }>();
 const { close } = useSettings();
 const appearance = useAppearance();
 
+// @kit billing
+/** Billing, for owners and admins, or the person who pays without teams. */
+function billingItems(): XSettingsGroup['items'] {
+    const billing = props.settings.billing;
+
+    if (!billing) {
+        return [];
+    }
+
+    return [
+        {
+            id: 'billing',
+            label: 'Billing',
+            description: 'Your plan, payment method and invoices.',
+            icon: CreditCard,
+            href: show({ section: 'billing' }).url,
+            badge: billing.plan.name,
+            badgeTone: 'primary',
+            keywords: [
+                'plan',
+                'card',
+                'invoice',
+                'seats',
+                'upgrade',
+                'cancel',
+                'storage',
+            ],
+        },
+    ];
+}
+
+// @end
 // @kit teams
 /** The open team's own sections, under its name. */
 function teamGroups(): XSettingsGroup[] {
@@ -79,6 +117,9 @@ function teamGroups(): XSettingsGroup[] {
                     href: show({ section: 'members' }).url,
                     keywords: ['invite', 'people', 'roles', 'admin', 'remove'],
                 },
+                // @kit billing
+                ...billingItems(),
+                // @end
             ],
         },
     ];
@@ -114,6 +155,11 @@ const groups = computed<XSettingsGroup[]>(() => [
                 href: show({ section: 'notifications' }).url,
                 keywords: ['email', 'summary', 'quiet'],
             },
+            // @kit billing
+            // @kit !teams
+            ...billingItems(),
+            // @end
+            // @end
         ],
     },
     // @kit teams
@@ -179,6 +225,18 @@ const section = computed({
 });
 
 const current = computed(() => props.settings.section || 'profile');
+// @kit billing
+
+/** Whoever pays: the team that is open, or the person without teams. */
+const payer = computed(() => {
+    let name = props.settings.profile.name;
+    // @kit teams
+    name = props.settings.team?.name ?? name;
+    // @end
+
+    return name;
+});
+// @end
 
 /* Profile: the fields save together, through the bar under the dialog. */
 const fieldsFrom = (profile: SettingsProps['profile']): ProfileFields => ({
@@ -337,6 +395,9 @@ const idleText = computed(() => {
     texts.general = 'Saved for everyone in the team';
     texts.members = 'Changes here take effect straight away';
     // @end
+    // @kit billing
+    texts.billing = 'Changes here take effect straight away';
+    // @end
 
     return texts[current.value];
 });
@@ -399,6 +460,11 @@ function reset(): void {
         </template>
         <template v-if="settings.team && settings.members" #members>
             <MembersSection :team="settings.team" :members="settings.members" />
+        </template>
+        <!-- @end -->
+        <!-- @kit billing -->
+        <template v-if="settings.billing" #billing>
+            <BillingSection :billing="settings.billing" :payer="payer" />
         </template>
         <!-- @end -->
         <template #appearance><AppearanceSection /></template>

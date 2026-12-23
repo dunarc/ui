@@ -5,6 +5,7 @@ namespace App\Support;
 use stdClass;
 use App\Models\User;
 use App\Enums\DailySummary;
+use App\Billing\BillingData;
 use Illuminate\Http\Request;
 use App\Enums\SettingsSection;
 use App\Enums\NotificationTopic;
@@ -40,6 +41,10 @@ final class SettingsData
             // Team › General and Members, for the team in the address.
             'team'    => $user->currentTeam ? TeamData::general($user->currentTeam, $user) : null,
             'members' => $user->currentTeam ? TeamData::members($user->currentTeam, $user) : null,
+            // @end
+            // @kit billing
+            // Settings › Billing, for owners and admins, or the person who pays without teams.
+            'billing' => $user->can('manage-billing') ? BillingData::settings($user) : null,
             // @end
         ];
     }
