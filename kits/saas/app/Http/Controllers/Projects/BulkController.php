@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Project;
 use Illuminate\Support\Str;
 use App\Enums\ProjectStatus;
@@ -75,6 +76,9 @@ class BulkController extends Controller
             ->visibleTo($user)
             ->whereIn('id', $request->array('ids'))
             ->get();
+        // @kit billing
+        Limits::projects($user, $projects->count());
+        // @end
         $projects->each(fn (Project $project) => $restore->handle($project, $user));
 
         return back();

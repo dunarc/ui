@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Project;
 use App\Http\Controllers\Controller;
 use App\Actions\Projects\MoveProject;
@@ -22,6 +23,9 @@ class MoveProjectController extends Controller
         $to = $user->teams()->where('slug', $request->string('team')->toString())->first();
         abort_if($to === null || $to->is($project->team), 422, 'Pick another team of yours.');
 
+        // @kit billing
+        Limits::projectsIn($to);
+        // @end
         $from = $project->key;
         $move->handle($project, $to, $user);
 

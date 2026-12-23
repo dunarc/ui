@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Projects;
 use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Billing\Limits;
 use App\Models\Project;
 use App\Enums\ProjectStatus;
 use Illuminate\Http\Request;
@@ -49,6 +50,9 @@ class ImportController extends Controller
 
     public function create(Request $request): Response
     {
+        // @kit billing
+        Limits::require($this->user($request), 'import', 'CSV import');
+        // @end
 
         return $this->page('upload', null);
     }
@@ -60,6 +64,9 @@ class ImportController extends Controller
     {
         /** @var UploadedFile $file */
         $file = $request->file('file');
+        // @kit billing
+        Limits::require($this->user($request), 'import', 'CSV import');
+        // @end
         ['header' => $header, 'rows' => $rows] = CsvFile::read($file);
 
         $import = new ProjectImport([
@@ -140,6 +147,10 @@ class ImportController extends Controller
         if ((new ImportRows($import))->ready() === []) {
             return back()->with('error', 'No rows are ready to import. Fix one first.');
         }
+        // @kit billing
+        Limits::require($this->user($request), 'import', 'CSV import');
+        Limits::projects($this->user($request), count((new ImportRows($import))->ready()));
+        // @end
 
         $projects->run($import, $this->user($request));
 

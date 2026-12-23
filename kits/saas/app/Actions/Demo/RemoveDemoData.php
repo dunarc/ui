@@ -22,6 +22,17 @@ class RemoveDemoData
             ->get()
             ->each(fn (Project $project) => $project->forceDelete())
             ->count();
+        // @kit billing
+
+        // The demo's subscription goes too: this account's, or every one.
+        $payer = $user;
+        $class = User::class;
+        // @kit teams
+        $payer = $user?->currentTeam;
+        $class = Team::class;
+        // @end
+        $class::endDemoSubscriptions($payer);
+        // @end
         // @kit teams
 
         $this->removePeople($user);

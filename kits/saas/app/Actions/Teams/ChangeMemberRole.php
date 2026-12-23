@@ -4,6 +4,7 @@ namespace App\Actions\Teams;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Billing\Limits;
 use App\Enums\TeamRole;
 
 /**
@@ -13,6 +14,9 @@ class ChangeMemberRole
 {
     public function handle(Team $team, User $member, TeamRole $role): void
     {
+        // @kit billing
+        Limits::role($team, $role);
+        // @end
         $team->members()->updateExistingPivot($member->id, ['role' => $role->value]);
         $member->forgetTeamRoles();
     }

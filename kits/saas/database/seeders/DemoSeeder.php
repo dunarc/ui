@@ -23,6 +23,19 @@ class DemoSeeder extends Seeder
         'name'  => 'Amara Okafor',
         'email' => 'amara@halcyon.studio',
     ];
+    // @kit billing
+
+    /**
+     * The plan the demo account is on: Pro, paid yearly, with 10 seats for the team (one without teams).
+     *
+     * @var array{plan: string, period: string, seats: int}
+     */
+    public const array PLAN = [
+        'plan'   => 'pro',
+        'period' => 'yearly',
+        'seats'  => 10,
+    ];
+    // @end
 
     // @kit teams
     /**

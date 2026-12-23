@@ -4,6 +4,7 @@ namespace App\Actions\Teams;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Billing\Limits;
 use App\Enums\TeamRole;
 use App\Models\TeamInvitation;
 use App\Notifications\InvitedToTeam;
@@ -27,6 +28,14 @@ class InviteMembers
             ->all();
         $members = array_values($members);
         $sent = [];
+        // @kit billing
+        Limits::role($team, $role);
+        $waiting = $team->invitations()
+            ->where('expires_at', '>', now())
+            ->whereIn('email', array_map(strtolower(...), $emails))
+            ->count();
+        Limits::members($team, count($emails) - count($members) - $waiting);
+        // @end
 
         foreach ($emails as $email) {
             if (in_array(strtolower($email), $members, true)) {

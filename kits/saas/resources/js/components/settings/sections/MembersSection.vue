@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { ChevronDown, Mail, MoreHorizontal } from '@dunarc/icons';
 import { router, useForm } from '@inertiajs/vue3';
+// @kit billing
+import { usePage } from '@inertiajs/vue3';
+import { XAlert } from '@/components/x/alert';
+import type { SharedProps } from '@/types';
+// @end
 import { computed, ref } from 'vue';
 import RemoveMemberDialog from '@/components/teams/RemoveMemberDialog.vue';
 import TransferOwnershipDialog from '@/components/teams/TransferOwnershipDialog.vue';
@@ -34,6 +39,29 @@ const runs = computed(
     () => props.team.role === 'owner' || props.team.role === 'admin',
 );
 const owns = computed(() => props.team.role === 'owner');
+// @kit billing
+
+/* A warning under the invite box once two seats or fewer are left. Invites still open take a seat. */
+const page = usePage<SharedProps>();
+const seatsNote = computed(() => {
+    const seats = page.props.team?.current.seats;
+    const plan = page.props.team?.current.plan;
+
+    if (!seats || seats.left > 2) {
+        return null;
+    }
+
+    const unit = seats.perSeat ? 'seat' : 'place';
+
+    if (seats.left === 0) {
+        return seats.perSeat
+            ? `No seats left on ${plan}. Add seats to invite more people.`
+            : `${plan} has room for ${seats.limit} members. Move to a bigger plan to invite more people.`;
+    }
+
+    return `${seats.left} ${seats.left === 1 ? unit : `${unit}s`} left on ${plan}.`;
+});
+// @end
 
 /* Invite people. */
 const invite = useForm<{ emails: string[]; role: Exclude<TeamRole, 'owner'> }>({
@@ -264,6 +292,9 @@ const visit = {
                 Send invites
             </XButton>
         </form>
+        <!-- @kit billing -->
+        <XAlert v-if="seatsNote" tone="warning">{{ seatsNote }}</XAlert>
+        <!-- @end -->
     </XSettingsSection>
 
     <XSettingsSection>

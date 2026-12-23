@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TeamRole;
 use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
+use App\Billing\Concerns\Billable;
 use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $name
  * @property string $slug
  * @property string|null $logo_path
+ * @property Carbon|null $trial_ends_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read string|null $logo_url
@@ -29,6 +31,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Guarded(['id'])]
 class Team extends Model
 {
+    // @kit billing
+    use Billable;
+
+    // @end
     /** @use HasFactory<TeamFactory> */
     use HasFactory;
 
@@ -179,6 +185,16 @@ class Team extends Model
         return false;
     }
 
+    // @kit billing
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['trial_ends_at' => 'datetime'];
+    }
+
+    // @end
     /**
      * The logo's address, or null for initials.
      *

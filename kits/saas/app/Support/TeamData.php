@@ -31,6 +31,10 @@ final class TeamData
                 'role'    => $user->roleIn($team)?->value,
                 'members' => $team->members()->count(),
                 'invites' => $team->invitations()->where('expires_at', '>', now())->count(),
+                // @kit billing
+                'plan'  => $team->plan()->name(),
+                'seats' => self::seats($team),
+                // @end
             ],
             // By name, which ⌃1 to ⌃9 follow.
             'teams' => $user->teams()
@@ -45,6 +49,32 @@ final class TeamData
         ];
     }
 
+    // @kit billing
+    /**
+     * The seats card in the side menu and the line above the invite box: seats on a plan priced per seat, or the
+     * member limit of a flat plan. Null when the plan has room for any number of people.
+     *
+     * @return array{taken: int, limit: int, left: int, perSeat: bool}|null
+     */
+    public static function seats(Team $team): ?array
+    {
+        $limit = $team->memberLimit();
+
+        if ($limit === null) {
+            return null;
+        }
+
+        $taken = $team->seatsTaken();
+
+        return [
+            'taken'   => $taken,
+            'limit'   => $limit,
+            'left'    => max(0, $limit - $taken),
+            'perSeat' => $team->plan()->perSeat(),
+        ];
+    }
+
+    // @end
     /**
      * @return array{slug: string, name: string, logo: string|null}
      */

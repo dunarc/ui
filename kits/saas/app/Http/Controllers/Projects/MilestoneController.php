@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Project;
 use App\Models\Milestone;
 use Illuminate\Http\Request;
@@ -18,6 +19,9 @@ class MilestoneController extends Controller
      */
     public function store(SaveMilestoneRequest $request, Project $project, SaveMilestone $save): RedirectResponse
     {
+        // @kit billing
+        Limits::require($this->user($request), 'milestones', 'milestones');
+        // @end
         $save->add($project, $this->user($request), $request->string('title')->toString(), $request->input('due_on'));
 
         return back();
@@ -28,6 +32,9 @@ class MilestoneController extends Controller
      */
     public function update(SaveMilestoneRequest $request, Project $project, Milestone $milestone, SaveMilestone $save): RedirectResponse
     {
+        // @kit billing
+        Limits::require($this->user($request), 'milestones', 'milestones');
+        // @end
         if ($request->has('title')) {
             $milestone->update(['title' => $request->string('title')->toString()]);
         }

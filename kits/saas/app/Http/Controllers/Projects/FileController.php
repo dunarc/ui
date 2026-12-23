@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Project;
 use App\Models\ProjectFile;
 use Carbon\CarbonImmutable;
@@ -64,6 +65,9 @@ class FileController extends Controller
     {
         /** @var UploadedFile $upload */
         $upload = $request->file('file');
+        // @kit billing
+        Limits::storage($this->user($request), (int) $upload->getSize());
+        // @end
         $file = $save->add($project, $this->user($request), $upload);
 
         return $this->file($request, $project, $file, 201);
@@ -102,6 +106,9 @@ class FileController extends Controller
     {
         /** @var UploadedFile $upload */
         $upload = $request->file('file');
+        // @kit billing
+        Limits::storage($this->user($request), max(0, (int) $upload->getSize() - $file->size));
+        // @end
 
         return $this->file($request, $project, $save->replace($file, $upload, $request->boolean('edited')));
     }

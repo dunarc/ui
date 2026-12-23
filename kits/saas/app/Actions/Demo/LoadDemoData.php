@@ -4,6 +4,7 @@ namespace App\Actions\Demo;
 
 use Generator;
 use App\Models\User;
+use App\Billing\Plans;
 use App\Models\Comment;
 use App\Models\Project;
 use App\Models\Activity;
@@ -56,6 +57,9 @@ class LoadDemoData
         // @kit teams
         $this->people = $this->team($user, $now);
         // @end
+        // @kit billing
+        $this->subscribe($user);
+        // @end
         $history = [];
 
         foreach (DemoSeeder::PROJECTS as $index => $sample) {
@@ -100,6 +104,27 @@ class LoadDemoData
         ];
     }
 
+    // @kit billing
+    /**
+     * Puts the account on the demo's plan, unless it pays for one already.
+     */
+    private function subscribe(User $user): void
+    {
+        $payer = $user;
+        $seats = 1;
+        // @kit teams
+        $payer = $user->currentTeamOrFail();
+        $seats = DemoSeeder::PLAN['seats'];
+        // @end
+
+        $plan = Plans::find(DemoSeeder::PLAN['plan']);
+
+        if ($plan !== null && $payer->subscribedPrice() === null) {
+            $payer->startDemoSubscription($plan, DemoSeeder::PLAN['period'], $seats);
+        }
+    }
+
+    // @end
     /**
      * Saves one project and its milestones, and returns what happened to it, oldest first.
      *

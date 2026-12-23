@@ -16,6 +16,10 @@ import {
 import { ArrowLeftRight, Lock } from '@dunarc/icons';
 // @end
 import { Head, Link, router, setLayoutProps } from '@inertiajs/vue3';
+// @kit billing
+import { usePage } from '@inertiajs/vue3';
+import type { SharedProps } from '@/types';
+// @end
 import {
     computed,
     onBeforeUnmount,
@@ -95,6 +99,15 @@ watchEffect(() =>
 const readonly = computed(() => props.project.archived);
 /** Comments are for everyone who can open it; the rest is for people who can change it. */
 const locked = computed(() => readonly.value || !props.project.can.update);
+/** Milestones can be read, but not changed, on a plan without them. */
+const milestonesLocked = computed(() => {
+    let off = false;
+    // @kit billing
+    off = !usePage<SharedProps>().props.plan?.allows.includes('milestones');
+    // @end
+
+    return locked.value || off;
+});
 
 const tabPages: Record<string, (key: string) => { url: string }> = {
     overview: (key) => show({ project: key }),
@@ -568,7 +581,7 @@ onBeforeUnmount(() => {
                         <ProjectMilestones
                             :project="project.key"
                             :milestones
-                            :readonly="locked"
+                            :readonly="milestonesLocked"
                         />
 
                         <section

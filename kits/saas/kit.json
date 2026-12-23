@@ -118,7 +118,8 @@
         "app/Models/**",
         "!app/Models/User.php",
         "!app/Models/Membership.php",
-        "resources/js/types/index.ts"
+        "resources/js/types/index.ts",
+        "!database/migrations/2026_12_19_1000*"
     ],
     "features": {
         "teams": {
@@ -200,7 +201,13 @@
         },
         "billing": {
             "label": "Billing",
-            "description": "Plans, checkout and invoices"
+            "description": "Plans, checkout and invoices",
+            "files": [
+                "app/Billing",
+                "app/Providers/BillingServiceProvider.php",
+                "config/billing.php",
+                "tests/Feature/Billing"
+            ]
         },
         "social": {
             "label": "Social sign-in",
@@ -261,7 +268,13 @@
                         "STRIPE_SECRET": "",
                         "STRIPE_WEBHOOK_SECRET": ""
                     },
-                    "routes": ["cashier.webhook", "cashier.payment"]
+                    "routes": ["cashier.webhook", "cashier.payment"],
+                    "files": [
+                        "app/Billing/Concerns/Billable.php",
+                        "database/migrations/*_add_billing_columns.php",
+                        "database/migrations/*_create_subscriptions_table.php",
+                        "database/migrations/*_create_subscription_items_table.php"
+                    ]
                 },
                 "paddle": {
                     "label": "Paddle",
@@ -274,7 +287,8 @@
                         "PADDLE_WEBHOOK_SECRET": "",
                         "PADDLE_SANDBOX": "true"
                     },
-                    "routes": ["cashier.webhook"]
+                    "routes": ["cashier.webhook"],
+                    "overlay": ".kit/paddle"
                 },
                 "lemon": {
                     "label": "Lemon Squeezy",
@@ -286,7 +300,8 @@
                         "LEMON_SQUEEZY_SIGNING_SECRET": "",
                         "LEMON_SQUEEZY_STORE": ""
                     },
-                    "routes": ["lemon-squeezy.webhook"]
+                    "routes": ["lemon-squeezy.webhook"],
+                    "overlay": ".kit/lemon"
                 }
             }
         },

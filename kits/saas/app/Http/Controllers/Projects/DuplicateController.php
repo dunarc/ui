@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -15,6 +16,9 @@ class DuplicateController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        // @kit billing
+        Limits::projects($user);
+        // @end
 
         $copy = $duplicate->handle($project->load('milestones'), $user);
 

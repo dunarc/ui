@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Comment;
 use App\Models\Project;
 use Illuminate\Http\Request;
@@ -22,6 +23,9 @@ class CommentController extends Controller
     {
         /** @var list<UploadedFile> $files */
         $files = array_values($request->file('files', []));
+        // @kit billing
+        Limits::storage($this->user($request), array_sum(array_map(fn (UploadedFile $file): int => (int) $file->getSize(), $files)));
+        // @end
         $save->post($project, $this->user($request), $request->string('body')->toString(), $files);
 
         return back();

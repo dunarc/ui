@@ -16,6 +16,9 @@ import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XButton } from '@/components/x/button';
 import { XCommandPalette, XSearchTrigger } from '@/components/x/command';
 import { XConfirmPopupHost } from '@/components/x/confirm-popup';
+// @kit billing
+import { XProgress } from '@/components/x/progress';
+// @end
 import {
     fromLaravel,
     useXNotifications,
@@ -81,6 +84,25 @@ const home = computed(() => {
 
     return name;
 });
+// @kit billing
+// @kit teams
+/* The seats card at the bottom of the side menu, for owners and admins while the plan counts people. */
+const seats = computed(() => {
+    const current = page.props.team?.current;
+    const runs = current?.role === 'owner' || current?.role === 'admin';
+
+    return runs ? (current?.seats ?? null) : null;
+});
+const seatsLeft = computed(() => {
+    const left = seats.value?.left ?? 0;
+    const unit = seats.value?.perSeat ? 'seat' : 'place';
+
+    return left === 0
+        ? `No ${unit}s left`
+        : `${left} ${left === 1 ? unit : `${unit}s`} left`;
+});
+// @end
+// @end
 let crumbs = 'min-w-0';
 // @kit teams
 crumbs = 'min-w-0 max-lg:hidden';
@@ -280,6 +302,34 @@ watch(
         <slot />
 
         <template #footer="{ collapsed }">
+            <!-- @kit billing -->
+            <!-- @kit teams -->
+            <section
+                v-if="seats && !collapsed"
+                aria-labelledby="seats-title"
+                class="mb-3 flex flex-col gap-2.5 rounded-card border border-border bg-card p-3.5"
+            >
+                <div class="flex items-baseline justify-between">
+                    <h2 id="seats-title" class="text-[0.8125rem] font-medium">
+                        {{ seats.perSeat ? 'Seats' : 'Members' }}
+                    </h2>
+                    <span class="font-mono text-xs text-muted-foreground"
+                        >{{ seats.taken }} / {{ seats.limit }}</span
+                    >
+                </div>
+                <XProgress
+                    variant="blocks"
+                    :value="seats.taken"
+                    :max="seats.limit"
+                    :label="`${seats.taken} of ${seats.limit} ${seats.perSeat ? 'seats' : 'places'} taken`"
+                />
+                <span class="text-xs text-muted-foreground"
+                    >{{ seatsLeft }} on
+                    {{ page.props.team?.current.plan }}</span
+                >
+            </section>
+            <!-- @end -->
+            <!-- @end -->
             <AccountMenu :collapsed />
         </template>
     </XSidebar>

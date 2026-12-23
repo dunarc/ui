@@ -23,6 +23,11 @@ abstract class TestCase extends BaseTestCase
 
         // Project files go to a disk in memory, never into storage/.
         Storage::fake(config()->string('projects.files.disk'));
+        // @kit billing
+
+        // Everyone gets a plan without limits, so tests of other things never meet one. tests/Feature/Billing puts Starter back.
+        config(['billing.free_plan' => 'business']);
+        // @end
     }
     // @kit teams
 

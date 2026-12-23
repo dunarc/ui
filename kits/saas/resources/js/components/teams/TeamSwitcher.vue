@@ -35,6 +35,15 @@ const settings = useSettings();
 const sheetOpen = ref(false);
 
 const current = computed(() => teams.current());
+/** Under the team's name: "8 members", or "Pro plan · 8 members" with billing. */
+const subtitle = computed(() => {
+    let text = memberCount(current.value?.members ?? 0);
+    // @kit billing
+    text = `${current.value?.plan} plan · ${text}`;
+    // @end
+
+    return text;
+});
 const runs = computed(
     () => current.value?.role === 'owner' || current.value?.role === 'admin',
 );
@@ -91,7 +100,7 @@ function go(run: () => void): void {
                             current.name
                         }}</span>
                         <span class="truncate text-xs text-muted-foreground">{{
-                            memberCount(current.members)
+                            subtitle
                         }}</span>
                     </span>
                     <ChevronsUpDown
@@ -200,7 +209,7 @@ function go(run: () => void): void {
                             >
                             <span
                                 class="truncate text-xs text-muted-foreground"
-                                >{{ memberCount(current.members) }}</span
+                                >{{ subtitle }}</span
                             >
                         </span>
                         <ChevronsUpDown

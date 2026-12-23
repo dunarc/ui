@@ -152,11 +152,26 @@ export type TeamSwitcher = {
         members: number;
         /** Invites not yet taken. */
         invites: number;
+        // @kit billing
+        /** The plan's name, such as "Pro". */
+        plan: string;
+        seats: TeamSeats | null;
+        // @end
     };
     /** Every team of theirs by name, the open one too. ⌃1 to ⌃9 follow this order. */
     teams: (TeamSummary & { role: string; members: number })[];
 };
 
+// @kit billing
+/** Seats on a plan priced per seat, or the member limit of a flat plan. Invites still open take a seat. */
+export type TeamSeats = {
+    taken: number;
+    limit: number;
+    left: number;
+    perSeat: boolean;
+};
+
+// @end
 /** Someone in the team, for pickers such as a project's owner. */
 export type TeamPerson = {
     id: number;
@@ -232,6 +247,15 @@ export type Invite = {
 
 // @end
 /** What HandleInertiaRequests shares with every page. */
+// @kit billing
+/** A plan from config/billing.php, and what it allows, such as 'milestones' or 'import'. */
+export type PlanSummary = {
+    key: string;
+    name: string;
+    allows: string[];
+};
+
+// @end
 
 export type SharedProps = {
     name: string;
@@ -243,6 +267,10 @@ export type SharedProps = {
     flash: Flash;
     /** The side menu's projects. Null before sign-in. */
     menu: ProjectMenu | null;
+    // @kit billing
+    /** The plan where they work. Null before sign-in. */
+    plan: PlanSummary | null;
+    // @end
     /** Only at a /settings address, where the settings dialog opens over the page. */
     settings?: SettingsProps;
     // @kit teams

@@ -48,6 +48,10 @@ class HandleInertiaRequests extends Middleware
                 TeamData::switcher($user, $user->currentTeam) :
                 null,
             // @end
+            // @kit billing
+            // The plan where they work, so pages can leave out what it does not include, such as milestones on Starter.
+            'plan' => fn () => self::plan($user),
+            // @end
             // The sidebar opens as it was left. XSidebar saves this cookie.
             'sidebarOpen' => $request->cookie('sidebar_state', 'true') === 'true',
             // The side menu's count beside Projects, and the projects pinned under it.
@@ -93,4 +97,19 @@ class HandleInertiaRequests extends Middleware
             ->limit(20)
             ->get(['id', 'data', 'read_at', 'created_at']);
     }
+    // @kit billing
+
+    /**
+     * @return array{key: string, name: string, allows: list<string>}|null
+     */
+    private static function plan(?User $user): ?array
+    {
+        $payer = $user;
+        // @kit teams
+        $payer = $user?->currentTeam;
+        // @end
+
+        return $payer?->plan()->toPage();
+    }
+    // @end
 }

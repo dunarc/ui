@@ -3,9 +3,11 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Billing\Limits;
 use App\Models\Project;
 use App\Models\Activity;
 use App\Models\ProjectFile;
+use Carbon\CarbonImmutable;
 use App\Enums\ActivityEvent;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,6 +62,10 @@ final class ActivityList
             fn (Builder $query) => $query->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user)
                 ->notArchived()),
         );
+        // @kit billing
+        // The plan keeps activity for so many days, such as 7 on Starter.
+        $query->when(Limits::historyStart($this->user), fn (Builder $query, CarbonImmutable $start) => $query->where('created_at', '>=', $start));
+        // @end
 
         return $query;
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Projects;
 use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Billing\Limits;
 use App\Models\Project;
 use App\Models\Activity;
 use App\Support\Mentions;
@@ -72,6 +73,9 @@ class ProjectController extends Controller
     {
         /** @var array{name: string, description?: string|null, status: string, area?: string|null, starts_on?: string|null, due_on?: string|null} $fields */
         $fields = $request->validated();
+        // @kit billing
+        Limits::projects($this->user($request));
+        // @end
         $project = $create->handle($this->user($request), $fields);
         // @kit teams
         $this->savePeople($request, $project);
