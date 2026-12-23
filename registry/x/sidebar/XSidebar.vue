@@ -35,6 +35,8 @@ defineSlots<{
     switcher?: (props: { collapsed: boolean }) => unknown;
     /** Bottom of the sidebar, such as the account menu. */
     footer?: (props: { collapsed: boolean }) => unknown;
+    /** Above the header, across the page, such as for a payment that failed. */
+    banner?: () => unknown;
     /** The bar above the page, after the menu button. */
     header?: () => unknown;
     default?: () => unknown;
@@ -76,6 +78,7 @@ watch(() => props.current, () => (mobileOpen.value = false));
         </XDrawer>
 
         <div class="flex min-w-0 flex-1 flex-col">
+            <div v-if="$slots.banner" class="x-sidebar-banner shrink-0"><slot name="banner" /></div>
             <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6"><XSidebarTrigger /><slot name="header" /></header>
             <main :id="mainId" tabindex="-1" :class="cn('min-w-0 flex-1 p-4 outline-none md:p-6', tabs?.length && 'max-lg:pb-28')"><slot /></main>
         </div>

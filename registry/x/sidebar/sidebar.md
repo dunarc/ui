@@ -112,6 +112,24 @@ const tabs: XSidebarTab[] = [
 
 The bar only shows below the large breakpoint, and the page gets room under it.
 
+## A banner over every page
+
+The `banner` slot sits above the header, across the page, such as for a payment that failed. It scrolls away with the page, and the header stays at the top. Leave it empty and it takes no space.
+
+```vue
+<template>
+    <XSidebar :groups="groups" :current="page.url">
+        <template v-if="failed" #banner>
+            <div role="alert" class="flex items-center gap-3 border-b border-destructive-ink/20 bg-destructive-ink/10 px-4 py-2.5 text-sm md:px-6">
+                The payment for Pro did not go through.
+                <XButton as-child size="sm" severity="danger" class="ms-auto"><XLink href="/settings/billing">Update card</XLink></XButton>
+            </div>
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
+
 ## Motion
 
 The highlight glides to the current page when it changes, and groups open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one menu still, put it inside an element with `data-motion="none"`.

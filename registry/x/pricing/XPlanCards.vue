@@ -42,6 +42,8 @@ const cards = computed(() =>
     props.plans.map((plan, index) => {
         const isCurrent = index === currentIndex.value;
         const yours = isCurrent && props.current!.period === props.period;
+        // The current plan with its own action, such as "Change to 10 seats", can be chosen again.
+        const settled = yours && !plan.action;
         const each = monthlyPrice(plan, props.period);
         const charge = plan.price?.[props.period];
         const free = charge === 0;
@@ -82,20 +84,21 @@ const cards = computed(() =>
         }
 
         // The featured plan stands out, or else the next plan up from the current one.
-        const emphasis = !yours && (plan.featured || (!hasFeatured.value && currentIndex.value !== -1 && index === currentIndex.value + 1));
+        const emphasis = (yours && !settled) || (!yours && (plan.featured || (!hasFeatured.value && currentIndex.value !== -1 && index === currentIndex.value + 1)));
 
         return {
             plan,
             nameId: `${id}-${index}`,
             isCurrent,
             yours,
+            settled,
             price: plan.priceText ?? (each === undefined ? '—' : money(each)),
             unit,
             total,
             was,
             action,
             emphasis,
-            off: yours || Boolean(plan.unavailable) || (!plan.priceText && charge === undefined),
+            off: settled || Boolean(plan.unavailable) || (!plan.priceText && charge === undefined),
             reason: plan.unavailable ?? '',
         };
     }),
@@ -157,8 +160,8 @@ const included = (feature: XPlanFeature) => typeof feature === 'string' || featu
                     <XButton
                         v-else
                         block
-                        :severity="card.yours ? 'secondary' : card.emphasis ? 'primary' : 'neutral'"
-                        :scheme="card.yours || card.emphasis ? 'solid' : 'outline'"
+                        :severity="card.settled ? 'secondary' : card.emphasis ? 'primary' : 'neutral'"
+                        :scheme="card.settled || card.emphasis ? 'solid' : 'outline'"
                         :disabled="card.off"
                         :loading="busy === card.plan.id"
                         @click="emit('choose', card.plan, period)"

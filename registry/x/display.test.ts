@@ -604,6 +604,15 @@ describe('XSidebar', () => {
         await flushPromises();
         expect([...document.querySelectorAll('[role=dialog] .team')].map((team) => team.textContent)).toEqual(['Halcyon Studio']);
     });
+
+    it('puts the banner above the header, and leaves no space without one', () => {
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const banner = () => h('div', { role: 'alert' }, 'The payment did not go through.');
+        const html = show(XSidebar, { props, slots: { banner, header: () => 'Breadcrumb' } }).html();
+
+        expect(html.indexOf('The payment did not go through.')).toBeLessThan(html.indexOf('Breadcrumb'));
+        expect(show(XSidebar, { props }).find('.x-sidebar-banner').exists()).toBe(false);
+    });
 });
 
 describe('charts', () => {
