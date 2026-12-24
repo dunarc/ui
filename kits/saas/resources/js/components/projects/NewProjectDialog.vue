@@ -322,7 +322,7 @@ useShortcut(
             <!-- @end -->
             <span
                 v-if="user && !teamChips"
-                class="inline-flex h-8 items-center gap-2 rounded-lg border border-border pr-3 pl-1.5 text-[0.8125rem]"
+                class="inline-flex h-control-sm items-center gap-2 rounded-button border border-border pr-3 pl-1.5 text-sm"
                 title="The owner. You can hand it on later."
             >
                 <XAvatar
