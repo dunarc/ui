@@ -38,7 +38,7 @@ const days = (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`;
     <div
         class="relative isolate flex justify-center overflow-hidden px-2 py-12 md:py-16"
     >
-        <XDotGrid :gap="22" fade="center" class="-z-1" />
+        <XDotGrid :gap="22" fade="center" scrim class="-z-1" />
         <div
             class="flex w-full max-w-140 flex-col items-center gap-5.5 text-center"
         >

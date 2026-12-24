@@ -49,6 +49,8 @@ export type XComponentDefaults = {
         glow?: boolean;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
@@ -76,6 +78,8 @@ export type XComponentDefaults = {
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     glyphField?: {
         /** The size of the characters, in pixels. */
@@ -90,6 +94,8 @@ export type XComponentDefaults = {
         interactive?: boolean;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     horizonGrid?: {
         /** How far the grid is tilted back, in degrees. Higher lies flatter. */
@@ -102,6 +108,8 @@ export type XComponentDefaults = {
         speed?: number;
         /** Where it stays visible, besides the fade into the horizon it always has. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     hoverCard?: { side?: Side; align?: Align; /** Milliseconds. */ delay?: number };
     hoverGrid?: {
@@ -115,6 +123,8 @@ export type XComponentDefaults = {
         squareOpacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
     kpiTile?: {
@@ -143,6 +153,8 @@ export type XComponentDefaults = {
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     /** Also the spinner inside buttons. */
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
@@ -233,6 +245,8 @@ export type XComponentDefaults = {
         dashed?: boolean | string;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     saveBar?: {
         /** `sticky` floats at the bottom of the form it ends. `fixed` floats at the bottom of the window. `inline` is a plain row, such as a dialog footer. */
@@ -268,6 +282,8 @@ export type XComponentDefaults = {
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     starSwarm?: {
         /** How many stars. */
@@ -290,6 +306,8 @@ export type XComponentDefaults = {
         collide?: 'none' | 'bounce' | 'merge';
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
     stripes?: {
@@ -305,6 +323,8 @@ export type XComponentDefaults = {
         width?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     table?: {
         /** Bulk actions in a floating XSelectionBar instead of the strip above the rows. */

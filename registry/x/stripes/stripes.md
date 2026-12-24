@@ -93,6 +93,7 @@ Set any of them for the whole app with `stripes` in `config.ts`. A prop on the c
 | `opacity` | How strong the lines are, from 0 to 1. | `0.18` |
 | `width` | Line thickness, in pixels. | `1` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

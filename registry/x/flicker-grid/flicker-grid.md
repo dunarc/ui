@@ -92,6 +92,7 @@ Set any of them for the whole app with `flickerGrid` in `config.ts`. A prop on t
 | `chance` | The share of squares that change each second, from 0 to 1. | `0.3` |
 | `opacity` | The brightest a square gets, from 0 to 1. | `0.3` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

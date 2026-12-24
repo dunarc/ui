@@ -2,7 +2,7 @@
 import { computed, useId, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, fadeClasses, seeded, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, fadeClasses, scrimClass, seeded, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -17,9 +17,11 @@ const props = withDefaults(
         glow?: boolean;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { gap: 16, size: 1, opacity: 0.35, glow: false, fade: 'none', ...xConfig.components.dotGrid },
+    { gap: 16, size: 1, opacity: 0.35, glow: false, fade: 'none', scrim: false, ...xConfig.components.dotGrid },
 );
 
 const id = useId();
@@ -47,7 +49,7 @@ const glowing = computed(() => {
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-dot-grid', backgroundClass, fadeClasses[fade], props.class)">
+    <div ref="root" aria-hidden="true" :class="cn('x-dot-grid', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <svg class="absolute inset-0 size-full">
             <defs>
                 <pattern :id="id" :width="gap" :height="gap" patternUnits="userSpaceOnUse">

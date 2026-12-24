@@ -18,7 +18,7 @@ const newProject = useNewProject();
     <div
         class="relative isolate flex min-h-[calc(100dvh-12rem)] items-center justify-center overflow-hidden px-2 py-12"
     >
-        <XDotGrid :gap="22" fade="center" class="-z-1" />
+        <XDotGrid :gap="22" fade="center" scrim class="-z-1" />
         <XEmptyState
             title-as="h1"
             title="Start your first project"
@@ -89,6 +89,7 @@ const newProject = useNewProject();
                             size="lg"
                             severity="secondary"
                             scheme="outline"
+                            class="bg-card"
                         >
                             <Link :href="importMethod().url">
                                 <Upload class="size-4" />

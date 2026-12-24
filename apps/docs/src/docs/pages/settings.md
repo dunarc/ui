@@ -61,21 +61,21 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `confirmPopup` | `confirmLabel`, `cancelLabel`, `side`, `align` |
 | `datePicker` | `hourCycle`, `minuteStep` |
 | `dialog` | `size`, `variant` |
-| `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade` |
+| `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade`, `scrim` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
 | `emptyState` | `iconVariant`, `pattern` |
 | `filePicker` | `title`, `maxSize`, and `variant`, which is `default` or `large` |
 | `filterChips` | `addText`, `clearText`, `searchFrom` |
-| `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade` |
-| `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade` |
-| `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade` |
+| `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade`, `scrim` |
+| `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade`, `scrim` |
+| `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade`, `scrim` |
 | `hoverCard` | `side`, `align`, `delay` |
-| `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade` |
+| `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade`, `scrim` |
 | `imageMarkup` | `size` |
 | `kanban` | `columnWidth`, `counts`, `addable` |
 | `kpiTile` | `variant`, `valueFirst`, `empty` |
-| `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade` |
+| `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade`, `scrim` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
 | `mediaLibrary` | `perPage`, `maxSize`, `ratios`, also for the chooser, `columns` for the page's grid, and `variant` |
@@ -85,17 +85,17 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `popover` | `side`, `align` |
 | `pricing` | `currency` and `labels` for the cards; `monthlyText`, `yearlyText` and `saveText` for the switch; `featureText`, `includedText` and `excludedText` for the table |
 | `progress` | `size`, `variant` |
-| `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade` |
+| `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade`, `scrim` |
 | `saveBar` | `position`, which is `sticky`, `fixed` or `inline`; `shortcut`, ⌘S to save; `guard`, the browser asks before leaving with changes |
 | `select` | `placeholder` |
 | `selectionBar` | `position`, which is `fixed` or `sticky` |
 | `separator` | `variant` |
 | `settingsDialog` | `title`; `search`, whether the menu has a search box; `searchText`, `emptyText`, `closeText` and `backText` |
 | `slider` | `showValue` |
-| `starfield` | `speed`, `parallax`, `opacity`, `fade` |
-| `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade` |
+| `starfield` | `speed`, `parallax`, `opacity`, `fade`, `scrim` |
+| `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade`, `scrim` |
 | `statusBadge` | `scheme`, `size` |
-| `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade` |
+| `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade`, `scrim` |
 | `table` | `selectionBar`, bulk actions in a floating bar instead of the strip; `filterChips`, filters as chips beside the search |
 | `tabs` | `variant` |
 | `textarea` | `rows`, `toolbarHint` |

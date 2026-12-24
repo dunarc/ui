@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, fadeClasses, seeded, useBackgroundPointer, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, fadeClasses, scrimClass, seeded, useBackgroundPointer, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
 import { motionOf } from '@/components/x/lib/motion';
 import { cn } from '@/components/x/lib/utils';
 
@@ -16,9 +16,11 @@ const props = withDefaults(
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { speed: 50, parallax: 0.05, opacity: 1, fade: 'none', ...xConfig.components.starfield },
+    { speed: 50, parallax: 0.05, opacity: 1, fade: 'none', scrim: false, ...xConfig.components.starfield },
 );
 
 /** The sky is a tile this big, repeated once below itself so the loop never shows a seam. */
@@ -50,7 +52,7 @@ const shift = computed(() => {
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-starfield', backgroundClass, fadeClasses[fade], props.class)" :style="{ opacity }">
+    <div ref="root" aria-hidden="true" :class="cn('x-starfield', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)" :style="{ opacity }">
         <div class="x-starfield-sky absolute -inset-16" :style="shift">
             <div
                 v-for="layer in layers"

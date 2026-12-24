@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, colorOf, fadeClasses, useBackgroundCanvas, useBackgroundLoop, useBackgroundPointer, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, colorOf, fadeClasses, scrimClass, useBackgroundCanvas, useBackgroundLoop, useBackgroundPointer, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -27,9 +27,11 @@ const props = withDefaults(
         collide?: 'none' | 'bounce' | 'merge';
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { count: 75, size: 2, opacity: 0.75, glow: 15, speed: 0.3, reach: 100, pull: 'attract', strength: 75, collide: 'none', fade: 'none', ...xConfig.components.starSwarm },
+    { count: 75, size: 2, opacity: 0.75, glow: 15, speed: 0.3, reach: 100, pull: 'attract', strength: 75, collide: 'none', fade: 'none', scrim: false, ...xConfig.components.starSwarm },
 );
 
 type Star = { x: number; y: number; driftX: number; driftY: number; pushX: number; pushY: number; radius: number; light: number };
@@ -151,7 +153,7 @@ const { redraw } = useBackgroundLoop(root, (seconds, still) => {
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-star-swarm', backgroundClass, fadeClasses[fade], props.class)">
+    <div ref="root" aria-hidden="true" :class="cn('x-star-swarm', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <canvas ref="canvas" class="absolute inset-0 size-full" />
     </div>
 </template>

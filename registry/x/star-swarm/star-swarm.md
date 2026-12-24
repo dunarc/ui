@@ -97,6 +97,7 @@ Set any of them for the whole app with `starSwarm` in `config.ts`. A prop on the
 | `strength` | How strongly the pointer pulls or pushes. | `75` |
 | `collide` | What stars do when they touch: pass through, bounce apart, or merge into a bigger star. | `none` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

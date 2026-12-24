@@ -92,6 +92,7 @@ Set any of them for the whole app with `hoverGrid` in `config.ts`. A prop on the
 | `opacity` | How strong the lines are, from 0 to 1. | `0.14` |
 | `squareOpacity` | How strong the square under the pointer is, from 0 to 1. | `0.22` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility
