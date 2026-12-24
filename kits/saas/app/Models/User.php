@@ -16,6 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
@@ -183,6 +184,38 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(ProjectView::class)->oldest('id');
     }
+    // @kit admin
+
+    /**
+     * Their place in the owner admin, when they are an admin.
+     *
+     * @return HasOne<Admin, $this>
+     */
+    public function admin(): HasOne
+    {
+        return $this->hasOne(Admin::class);
+    }
+
+    /**
+     * The suspension that keeps them out, when an admin suspended them.
+     *
+     * @return HasOne<Suspension, $this>
+     */
+    public function suspension(): HasOne
+    {
+        return $this->hasOne(Suspension::class);
+    }
+
+    /**
+     * What admins noted about them, newest first.
+     *
+     * @return HasMany<AdminNote, $this>
+     */
+    public function adminNotes(): HasMany
+    {
+        return $this->hasMany(AdminNote::class)->latest('id');
+    }
+    // @end
 
     /**
      * Whether they chose a password. Someone who only signed in with Google or GitHub has a random one they cannot use.
@@ -199,6 +232,24 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return filled($this->two_factor_secret) && $this->two_factor_confirmed_at !== null;
     }
+    // @kit admin
+
+    /**
+     * Whether they can open the owner admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->admin !== null;
+    }
+
+    /**
+     * Whether an admin suspended them.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspension !== null;
+    }
+    // @end
 
     /**
      * Theme, accent, motion and density, with the defaults filled in.

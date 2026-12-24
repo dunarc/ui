@@ -90,6 +90,7 @@ const SettingsDialog = defineAsyncComponent(
     () => import('@/components/settings/SettingsDialog.vue'),
 );
 
+// From the cookie, read on the server for each page, so the server and the browser draw the same width.
 const sidebarOpen = ref(page.props.sidebarOpen);
 
 /** The first step of the breadcrumb, and the classes of the breadcrumb itself. */

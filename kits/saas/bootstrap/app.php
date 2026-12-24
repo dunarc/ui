@@ -2,8 +2,10 @@
 
 use Illuminate\Http\Request;
 use App\Exceptions\ErrorPage;
+use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\SetCurrentTeam;
+use App\Http\Middleware\SignOutSuspended;
 use App\Http\Middleware\HandleInertiaRequests;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -29,12 +31,24 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
-        // @kit teams
+        // @kit admin
 
+        // Someone an admin suspended is signed out on their next request.
+        $middleware->web(append: [SignOutSuspended::class]);
+        // @end
+
+        // alias() replaces the list each time, so the names are gathered first.
+        $aliases = [];
+        // @kit teams
         // Opens the team in the address before a project in it is looked up.
-        $middleware->alias(['team' => SetCurrentTeam::class]);
+        $aliases['team'] = SetCurrentTeam::class;
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentTeam::class);
         // @end
+        // @kit admin
+        // /admin is for the people in the admins table.
+        $aliases['admin'] = EnsureAdmin::class;
+        // @end
+        $middleware->alias($aliases);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The log entry carries the reference the 500 page shows.

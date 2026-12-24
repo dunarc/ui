@@ -271,7 +271,52 @@
         },
         "admin": {
             "label": "Owner admin",
-            "description": "Users, teams and payments for you, the owner"
+            "description": "Users, teams and payments for you, the owner",
+            "files": [
+                "app/Actions/Admin",
+                "app/Console/Commands/AddAdminCommand.php",
+                "app/Enums/AuditKind.php",
+                "app/Http/Controllers/Admin",
+                "app/Http/Middleware/EnsureAdmin.php",
+                "app/Http/Middleware/SignOutSuspended.php",
+                "app/Http/Requests/Admin",
+                "app/Models/Admin.php",
+                "app/Models/AdminAudit.php",
+                "app/Models/AdminNote.php",
+                "app/Models/Suspension.php",
+                "app/Notifications/TwoFactorTurnedOff.php",
+                "app/Support/Admin",
+                "routes/admin.php",
+                "database/factories/AdminFactory.php",
+                "database/migrations/*_create_admins_table.php",
+                "database/migrations/*_create_admin_audits_table.php",
+                "database/migrations/*_create_admin_notes_table.php",
+                "database/migrations/*_create_suspensions_table.php",
+                "resources/js/components/admin",
+                "resources/js/layouts/AdminLayout.vue",
+                "resources/js/pages/admin",
+                "resources/js/types/admin.ts",
+                "tests/Feature/Admin"
+            ],
+            "routes": [
+                "admin.home",
+                "admin.audit",
+                "admin.search",
+                "admin.users.index",
+                "admin.users.export",
+                "admin.users.show",
+                "admin.users.destroy",
+                "admin.users.admin.store",
+                "admin.users.admin.destroy",
+                "admin.users.notes.store",
+                "admin.users.password-reset",
+                "admin.users.suspension.store",
+                "admin.users.suspension.destroy",
+                "admin.users.two-factor.destroy"
+            ],
+            "env": {
+                "APP_DEPLOYED_AT": ""
+            }
         }
     },
     "choices": {

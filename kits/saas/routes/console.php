@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Project;
+use App\Models\AdminAudit;
 use App\Models\ProjectImport;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -12,4 +13,9 @@ Artisan::command('inspire', function () {
 
 // Deleted projects are kept for the days in config/projects.php, then removed for good. Imports left
 // half done go after a day.
-Schedule::command('model:prune', ['--model' => [Project::class, ProjectImport::class]])->daily();
+$pruned = [Project::class, ProjectImport::class];
+// @kit admin
+// The audit log keeps two years.
+$pruned[] = AdminAudit::class;
+// @end
+Schedule::command('model:prune', ['--model' => $pruned])->daily();

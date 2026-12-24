@@ -73,6 +73,18 @@ class UserFactory extends Factory
         ]);
     }
 
+    // @kit admin
+    /**
+     * An admin of the owner admin, with two-factor on as /admin needs.
+     */
+    public function admin(): static
+    {
+        return $this->withTwoFactor()->afterCreating(function (User $user): void {
+            $user->admin()->create();
+        });
+    }
+
+    // @end
     /**
      * Two-factor sign-in is on, with the codes Fortify makes.
      */

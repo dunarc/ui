@@ -22,3 +22,17 @@ function payerOf(User $user)
     return $payer;
 }
 // @end
+// @kit admin
+
+/**
+ * An admin, signed in, who gave their password again a moment ago, as /admin asks.
+ */
+function signedInAdmin(): User
+{
+    $admin = User::factory()->admin()->create(['name' => 'Amara Okafor']);
+
+    test()->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()]);
+
+    return $admin;
+}
+// @end

@@ -41,6 +41,10 @@ class HandleInertiaRequests extends Middleware
                     'avatar' => $user->avatar_url,
                     // Settings › Appearance. The page applies it before it shows, in app.blade.php.
                     'appearance' => $user->appearance(),
+                    // @kit admin
+                    // Admins get a link to the owner admin in their menu.
+                    'admin' => $user->isAdmin(),
+                    // @end
                 ] : null,
             ],
             // @kit teams

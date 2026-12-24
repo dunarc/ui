@@ -4,6 +4,9 @@ import { usePage } from '@inertiajs/vue3';
 import type { SharedProps } from '@/types';
 import { setUrlDefaults } from '@/wayfinder';
 // @end
+// @kit admin
+import AdminLayout from '@/layouts/AdminLayout.vue';
+// @end
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 // @kit billing
@@ -31,6 +34,14 @@ void createInertiaApp({
         // Checkout and Payment done, without the side menu.
         if (name === 'billing/Checkout' || name === 'billing/Done') {
             return CheckoutLayout;
+        }
+        // @end
+
+        // @kit admin
+
+        // The owner admin, with a side menu of its own.
+        if (name.startsWith('admin/')) {
+            return AdminLayout;
         }
         // @end
 

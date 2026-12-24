@@ -42,6 +42,10 @@ require __DIR__.'/teams.php';
 require __DIR__.'/social.php';
 // @end
 
+// @kit admin
+require __DIR__.'/admin.php';
+// @end
+
 // The app's pages, for people who are signed in.
 $pages = Route::middleware(['auth', 'verified']);
 // @kit teams

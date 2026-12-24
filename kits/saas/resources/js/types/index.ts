@@ -1,6 +1,9 @@
 // @kit billing
 import type { XBillingPeriod } from '@/components/x/pricing';
 // @end
+// @kit admin
+import type { AdminFrame } from '@/types/admin';
+// @end
 import type { ProjectMenu } from '@/types/projects';
 
 /** The key of a record such as a project: a number, or a UUID when the app was made with UUIDs. */
@@ -22,6 +25,10 @@ export type User = {
     email: string;
     avatar: string | null;
     appearance: Appearance;
+    // @kit admin
+    /** Whether they can open the owner admin. */
+    admin: boolean;
+    // @end
 };
 
 /** A device in Settings › Security. */
@@ -383,6 +390,10 @@ export type SharedProps = {
     auth: {
         user: User | null;
     };
+    // @kit admin
+    /** On owner admin pages only. */
+    admin?: AdminFrame;
+    // @end
     sidebarOpen: boolean;
     notifications: DatabaseNotification[];
     flash: Flash;

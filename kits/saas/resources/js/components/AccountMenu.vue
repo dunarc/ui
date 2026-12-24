@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { LogOut, Monitor, Settings } from '@dunarc/icons';
+// @kit admin
+import { ShieldCheck } from '@dunarc/icons';
+// @end
 import { router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { XAvatar } from '@/components/x/avatar';
@@ -17,12 +20,26 @@ import type { XThemePreference } from '@/components/x/theme-toggle';
 import { useAppearance } from '@/composables/useAppearance';
 import { useSettings } from '@/composables/useSettings';
 import { logout } from '@/routes';
+// @kit admin
+import { home as adminHome } from '@/routes/admin';
+// @end
 
 /* The signed-in person at the foot of the sidebar, with their menu. */
-defineProps<{ collapsed: boolean }>();
+withDefaults(
+    defineProps<{
+        collapsed: boolean;
+        /** The line under the name. Their email by default; the owner admin shows their role. */
+        subtitle?: string;
+    }>(),
+    { subtitle: undefined },
+);
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+// @kit admin
+// Inside the admin the way back is "Back to the app", so the link in is not shown again.
+const inAdmin = computed(() => page.url.startsWith('/admin'));
+// @end
 const { appearance, set } = useAppearance();
 const settings = useSettings();
 const mod = useModifierKey();
@@ -67,7 +84,7 @@ const themes: { value: XThemePreference; label: string }[] = [
                     }}</span>
                     <span
                         class="truncate text-xs font-normal text-muted-foreground"
-                        >{{ user.email }}</span
+                        >{{ subtitle ?? user.email }}</span
                     >
                 </span>
             </XButton>
@@ -80,6 +97,15 @@ const themes: { value: XThemePreference; label: string }[] = [
         >
             Settings
         </XDropdownMenuItem>
+        <!-- @kit admin -->
+        <XDropdownMenuItem
+            v-if="user.admin && !inAdmin"
+            :icon="ShieldCheck"
+            @select="router.visit(adminHome().url)"
+        >
+            Owner admin
+        </XDropdownMenuItem>
+        <!-- @end -->
         <XDropdownMenuSub label="Theme" :icon="Monitor">
             <XDropdownMenuRadio
                 v-model="theme"
