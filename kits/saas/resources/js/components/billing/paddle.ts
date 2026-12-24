@@ -41,8 +41,15 @@ export async function openPaddle(
     return new Promise((resolve) => {
         onEvent = (event) => {
             if (event.name === CheckoutEventNames.CHECKOUT_COMPLETED) {
-                paddle.Checkout.close();
+                // Said first: Paddle.js keeps whatever its event callback throws to itself, so a close() that
+                // fails must not stop the page from going on.
                 resolve(true);
+
+                try {
+                    paddle.Checkout.close();
+                } catch {
+                    // Paddle is closing its own overlay already.
+                }
             } else if (event.name === CheckoutEventNames.CHECKOUT_CLOSED) {
                 resolve(false);
             }
