@@ -171,7 +171,6 @@ final class BillingData
                 'limit' => $payer->storageLimit(),
             ],
             'card'        => $payer->card(),
-            'chargesCard' => $payer::chargesCardOnFile(),
             'details'     => $payer->billingDetails($payer->name, $user->email)->toPage(),
             'addOns'      => array_map(fn (AddOn $addOn): array => $addOn->toPage(), AddOn::all()),
             'invoices'    => $payer->billingInvoices()

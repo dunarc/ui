@@ -56,8 +56,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Stripe only: Stripe Tax adds VAT or sales tax from the billing address.
-    | Turn it on in Stripe first. Paddle and Lemon Squeezy always work out
-    | the tax themselves.
+    | Turn it on in Stripe first. Paddle always works out the tax itself.
     |
     */
 

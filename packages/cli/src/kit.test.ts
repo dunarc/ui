@@ -506,7 +506,7 @@ describe('the saas kit', () => {
     });
 
     it('builds every combination of features, payments, layouts and IDs with no marker left', () => {
-        expect(variants.length).toBe(subsets.length * 3 * 4 * 2);
+        expect(variants.length).toBe(subsets.length * 2 * 4 * 2);
 
         for (const variant of variants) {
             const built = buildKit(source, variant, 'acme');

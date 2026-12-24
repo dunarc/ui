@@ -471,7 +471,7 @@ export function withCommandPrefix(content: string, name: string): string {
 /** Files that are re-indented. PHP keeps 4 spaces, and YAML 2. */
 const reindented = (path: string): boolean => !/\.(?:php|ya?ml)$/.test(path) && !/(?:^|\/)composer\.json$/.test(path);
 
-/** True when two parts are options of the same choice, such as billing:paddle and billing:lemon. */
+/** True when two parts are options of the same choice, such as billing:paddle and billing:stripe. */
 const sameChoice = (one: string, other: string): boolean => one.includes(':') && other.includes(':') && one.split(':')[0] === other.split(':')[0];
 
 /** True when a part is an option of a choice that belongs to the feature. */
@@ -497,7 +497,7 @@ export function buildKit(source: KitSource, picks: KitPicks, name?: string): Bui
                 if (current.length === 0 || current.includes(part)) {
                     owners.set(path, [...new Set([...current, part])]);
                 } else if (current.every((owner) => sameChoice(owner, part))) {
-                    // Options of one choice can share a file, such as the overlay both Paddle and Lemon Squeezy open.
+                    // Options of one choice can share a file, such as a script two providers both use.
                     owners.set(path, [...current, part]);
                 } else if (current.length === 1 && insideFeature(kit, current[0]!, part)) {
                     // An option can claim files inside its own feature's folders, such as the Stripe files of billing.

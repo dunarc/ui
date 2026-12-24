@@ -3,9 +3,6 @@ import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { XLoader } from '@/components/x/loaders';
 import { useXToast } from '@/components/x/toast';
-// @kit billing:lemon
-import { openLemon, type LemonOverlay } from './lemon';
-// @end
 // @kit billing:paddle
 import { openPaddle, type PaddleOverlay } from './paddle';
 // @end
@@ -27,9 +24,6 @@ const providers: Record<
     string,
     (settings: unknown, wait: () => void) => Promise<boolean>
 > = {
-    // @kit billing:lemon
-    lemon: (settings, wait) => openLemon(settings as LemonOverlay, wait),
-    // @end
     // @kit billing:paddle
     paddle: (settings, wait) => openPaddle(settings as PaddleOverlay, wait),
     // @end

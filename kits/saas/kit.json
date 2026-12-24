@@ -377,23 +377,6 @@
                         "resources/js/components/billing/paddle.ts"
                     ],
                     "overlay": ".kit/paddle"
-                },
-                "lemon": {
-                    "label": "Lemon Squeezy",
-                    "composer": {
-                        "lemonsqueezy/laravel": "^1.9"
-                    },
-                    "env": {
-                        "LEMON_SQUEEZY_API_KEY": "",
-                        "LEMON_SQUEEZY_SIGNING_SECRET": "",
-                        "LEMON_SQUEEZY_STORE": ""
-                    },
-                    "routes": ["lemon-squeezy.webhook"],
-                    "files": [
-                        "resources/js/components/billing/PaymentOverlay.vue",
-                        "resources/js/components/billing/lemon.ts"
-                    ],
-                    "overlay": ".kit/lemon"
                 }
             }
         },

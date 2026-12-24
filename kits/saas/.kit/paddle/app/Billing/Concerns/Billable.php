@@ -52,14 +52,6 @@ trait Billable
     }
 
     /**
-     * Paddle charges the card on file for an add-on, on the subscription.
-     */
-    public static function chargesCardOnFile(): bool
-    {
-        return true;
-    }
-
-    /**
      * True without both of Paddle's keys: the server's API key, and the client-side token its overlay opens with.
      */
     public function paysLocally(): bool

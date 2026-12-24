@@ -40,14 +40,6 @@ trait Billable
         return 'Stripe';
     }
 
-    /**
-     * Stripe charges the card on file for an add-on at once.
-     */
-    public static function chargesCardOnFile(): bool
-    {
-        return true;
-    }
-
     public function paysLocally(): bool
     {
         return blank(config('cashier.secret')) || $this->onDemoSubscription();
