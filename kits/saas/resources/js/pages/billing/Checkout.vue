@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Check, Sparkles, TicketPercent } from '@dunarc/icons';
+import { ArrowRight, Check, Star, TicketPercent } from '@dunarc/icons';
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { z } from 'zod';
@@ -173,18 +173,44 @@ function pay(): void {
                 :options="periods"
                 :columns="2"
             >
-                <template #option="{ option }">
-                    <span class="flex w-full items-center gap-2">
-                        <span class="font-medium">{{ option.label }}</span>
+                <template #option="{ option, selected }">
+                    <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <span class="flex w-full items-center gap-2.5">
+                            <span
+                                aria-hidden="true"
+                                :class="[
+                                    'size-4.5 shrink-0 rounded-full border-border-strong',
+                                    selected
+                                        ? 'border-[5px] border-primary'
+                                        : 'border-[1.5px]',
+                                ]"
+                            ></span>
+                            <span class="font-medium">{{ option.label }}</span>
+                            <span
+                                v-if="option.value === 'year' && yearlySaves"
+                                class="ms-auto rounded-full bg-success-ink/10 px-2 py-0.5 text-[0.6875rem] font-medium text-success-ink"
+                                >Save {{ yearlySaves }}</span
+                            >
+                        </span>
+                        <!-- Two parts that stay whole, so a long total wraps between them and never inside one. -->
                         <span
-                            v-if="option.value === 'year' && yearlySaves"
-                            class="ms-auto rounded-full bg-success-ink/10 px-2 py-0.5 text-[0.6875rem] font-medium text-success-ink"
-                            >Save {{ yearlySaves }}</span
+                            class="flex flex-wrap gap-x-1.5 ps-7 text-[0.8125rem] text-muted-foreground"
                         >
+                            <template
+                                v-for="(part, index) in (
+                                    option.description ?? ''
+                                ).split(' · ')"
+                                :key="index"
+                            >
+                                <span v-if="index > 0" aria-hidden="true"
+                                    >·</span
+                                >
+                                <span class="whitespace-nowrap">{{
+                                    part
+                                }}</span>
+                            </template>
+                        </span>
                     </span>
-                    <span class="text-[0.8125rem] text-muted-foreground">{{
-                        option.description
-                    }}</span>
                 </template>
             </XRadioCards>
 
@@ -239,12 +265,12 @@ function pay(): void {
                 class="overflow-hidden rounded-2xl border border-border bg-card"
             >
                 <div
-                    class="flex items-center gap-3.5 border-b border-border bg-primary/[0.04] px-6 py-5.5"
+                    class="flex items-center gap-3.5 border-b border-border bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-primary)_16%,transparent),transparent_60%)] px-6 py-5.5"
                 >
                     <span
                         class="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground"
                     >
-                        <Sparkles class="size-5" aria-hidden="true" />
+                        <Star class="size-5" aria-hidden="true" />
                     </span>
                     <span class="flex flex-col gap-0.5">
                         <span class="font-semibold">{{ plan.name }}</span>
@@ -303,7 +329,7 @@ function pay(): void {
                         v-else
                         severity="primary"
                         scheme="link"
-                        class="self-start"
+                        class="self-start px-0"
                         @click="addingCode = true"
                     >
                         <TicketPercent class="size-4" aria-hidden="true" />
