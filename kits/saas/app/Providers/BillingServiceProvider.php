@@ -8,7 +8,6 @@ use Laravel\Cashier\Cashier;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Http\Controllers\PaymentController;
-use App\Http\Controllers\Billing\StripeWebhookController;
 
 /**
  * Sets up Laravel Cashier for Stripe. The kit's other payment providers bring their own version of this file.
@@ -17,7 +16,7 @@ class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // The kit adds Cashier's routes itself, below, so its own webhook handler can answer Stripe.
+        // The kit adds Cashier's routes itself, below, so its webhook inbox can answer Stripe.
         Cashier::ignoreRoutes();
     }
 
@@ -44,13 +43,14 @@ class BillingServiceProvider extends ServiceProvider
             $payer->startTrial();
         });
 
-        // Stripe's webhook, and Cashier's page for a payment the bank asks to confirm. Like Cashier's own,
-        // they sit outside the web group, so the webhook needs no CSRF token: Stripe signs it instead.
+        // Cashier's page for a payment the bank asks to confirm. Like Cashier's own, it sits outside the web group.
         Route::prefix(config()->string('cashier.path', 'stripe'))
             ->name('cashier.')
             ->group(function () {
                 Route::get('payment/{id}', [PaymentController::class, 'show'])->name('payment');
-                Route::post('webhook', [StripeWebhookController::class, 'handleWebhook'])->name('webhook');
             });
+
+        // Stripe's webhook, from config/webhooks.php: each event is kept and answered at once, then handled on the queue.
+        $this->loadRoutesFrom(base_path('routes/webhooks.php'));
     }
 }

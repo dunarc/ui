@@ -4,6 +4,7 @@ namespace App\Support\Admin;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Models\WebhookEvent;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -63,11 +64,17 @@ final class AdminFrame
         }
 
         $deployed = config('app.deployed_at');
-
-        return [
+        $system = [
             'waiting'    => $waiting,
             'failed'     => $failed,
             'deployedAt' => is_string($deployed) && $deployed !== '' ? Carbon::parse($deployed)->toIso8601String() : null,
+            'webhooks'   => null,
         ];
+        // @kit billing
+        // Webhook events that ran out of tries, to replay with php artisan app:webhooks:replay --failed.
+        $system['webhooks'] = WebhookEvent::query()->failed()->count();
+        // @end
+
+        return $system;
     }
 }

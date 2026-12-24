@@ -77,8 +77,15 @@ test('a payment for the plan is kept as an invoice', function () {
 test('a failed renewal is kept and the people who pay hear of it once', function () {
     $user = lemonCustomer();
 
-    $this->postJson(route('lemon-squeezy.webhook'), lemonEvent('subscription_payment_failed', $user))->assertOk();
-    $this->postJson(route('lemon-squeezy.webhook'), lemonEvent('subscription_payment_failed', $user))->assertOk();
+    $first = lemonEvent('subscription_payment_failed', $user);
+    // Lemon Squeezy tries again days later, and the invoice it sends then has a later updated_at.
+    $second = $first;
+    $second['data']['attributes']['updated_at'] = '2027-01-18T09:00:04.000000Z';
+
+    $this->postJson(route('lemon-squeezy.webhook'), $first)->assertOk();
+    $this->postJson(route('lemon-squeezy.webhook'), $second)->assertOk();
+    // The same event sent again is not another try.
+    $this->postJson(route('lemon-squeezy.webhook'), $second)->assertOk();
 
     expect(payerOf($user)->failedInvoice())
         ->amount->toBe(288000)

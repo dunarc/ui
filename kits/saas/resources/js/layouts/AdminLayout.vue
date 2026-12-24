@@ -87,7 +87,7 @@ function ago(iso: string): string {
 }
 
 const system = computed(() => {
-    const { waiting, failed, deployedAt } = frame.value.system;
+    const { waiting, failed, deployedAt, webhooks } = frame.value.system;
     const lines: { label: string; value: string }[] = [];
 
     if (waiting !== null) {
@@ -101,11 +101,18 @@ const system = computed(() => {
         lines.push({ label: 'Failed jobs', value: failed.toLocaleString() });
     }
 
+    if (webhooks !== null) {
+        lines.push({
+            label: 'Failed webhooks',
+            value: webhooks.toLocaleString(),
+        });
+    }
+
     if (deployedAt) {
         lines.push({ label: 'Last deploy', value: ago(deployedAt) });
     }
 
-    return { lines, healthy: !failed };
+    return { lines, healthy: !failed && !webhooks };
 });
 
 // A message sent with a redirect shows once, as a toast.

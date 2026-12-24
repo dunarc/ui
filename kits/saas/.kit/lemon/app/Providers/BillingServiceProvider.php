@@ -18,6 +18,9 @@ class BillingServiceProvider extends ServiceProvider
     {
         // The kit has its own copies of the package's tables, with a quantity for seats.
         LemonSqueezy::ignoreMigrations();
+
+        // The kit adds the webhook route itself, in boot(), so its webhook inbox can answer Lemon Squeezy.
+        LemonSqueezy::ignoreRoutes();
     }
 
     public function boot(): void
@@ -33,8 +36,9 @@ class BillingServiceProvider extends ServiceProvider
             $payer->startTrial();
         });
 
-        // The package answers Lemon Squeezy's webhook at /lemon-squeezy/webhook, and checks its signature once
-        // LEMON_SQUEEZY_SIGNING_SECRET is in .env. Its events give the kit the invoices, seats and add-ons.
+        // Lemon Squeezy's webhook, from config/webhooks.php: each event is kept and answered at once, then the
+        // package handles it on the queue. Its events give the kit the invoices, seats and add-ons.
+        $this->loadRoutesFrom(base_path('routes/webhooks.php'));
         Event::subscribe(KeepLemonSqueezyRecords::class);
     }
 }

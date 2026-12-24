@@ -1,31 +1,84 @@
 <?php
 
-/*
- * The plans people can pick, and what each one allows. Amounts are in the smallest unit of the currency,
- * such as cents: monthly is one month, yearly the whole year. They are only shown: the payment provider's own
- * price, named by `id`, is what charges.
- *
- * A plan charges per seat ('per' => 'seat') or one price for the whole team ('per' => 'team'). A flat plan
- * limits members with limits.members instead of seats. Without teams every plan is flat, for one person.
- */
 return [
 
-    // 'bought': the owner picks how many seats, and invites stop when they are full.
-    // 'auto': the seats follow the number of members, and each join or leave changes the bill.
+    /*
+    |--------------------------------------------------------------------------
+    | Seats
+    |--------------------------------------------------------------------------
+    |
+    | With "bought", the owner picks how many seats to pay for, and invites
+    | stop once they are full. With "auto", the seats follow the number of
+    | members, so each person who joins or leaves changes the bill.
+    |
+    */
+
     'seats' => env('BILLING_SEATS', 'bought'),
 
-    // Days of the trial plan that new teams get without a card. 0 turns trials off.
+    /*
+    |--------------------------------------------------------------------------
+    | Trial
+    |--------------------------------------------------------------------------
+    |
+    | The days of the trial plan that a new team gets without a card. Set
+    | the days to 0 to turn trials off.
+    |
+    */
+
     'trial_days' => (int) env('BILLING_TRIAL_DAYS', 0),
     'trial_plan' => 'pro',
 
-    // The plan of everyone who does not pay. It needs no price.
+    /*
+    |--------------------------------------------------------------------------
+    | Free Plan
+    |--------------------------------------------------------------------------
+    |
+    | The plan of everyone who does not pay. It needs no price.
+    |
+    */
+
     'free_plan' => 'starter',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Currency
+    |--------------------------------------------------------------------------
+    |
+    | The currency of every price below, as a three-letter code.
+    |
+    */
 
     'currency' => env('BILLING_CURRENCY', 'usd'),
 
-    // Stripe only: let Stripe Tax add VAT or sales tax from the billing address. Turn it on in Stripe first.
-    // Paddle and Lemon Squeezy always work out the tax themselves.
+    /*
+    |--------------------------------------------------------------------------
+    | Tax
+    |--------------------------------------------------------------------------
+    |
+    | Stripe only: Stripe Tax adds VAT or sales tax from the billing address.
+    | Turn it on in Stripe first. Paddle and Lemon Squeezy always work out
+    | the tax themselves.
+    |
+    */
+
     'tax' => (bool) env('BILLING_TAX', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Plans
+    |--------------------------------------------------------------------------
+    |
+    | The plans people can pick, and what each one allows. Amounts are in the
+    | smallest unit of the currency, such as cents: monthly is one month and
+    | yearly is the whole year. They are only shown, as the payment provider
+    | charges its own price, named by "id".
+    |
+    | A plan charges per seat ("per" => "seat") or one price for the whole
+    | team ("per" => "team"). A flat plan limits members with limits.members
+    | instead of seats. Without teams, every plan is flat, for one person.
+    | The features are the list on the plan's card.
+    |
+    */
 
     'plans' => [
         'starter' => [
@@ -37,8 +90,7 @@ return [
                 'storage_gb'   => 2,
                 'history_days' => 7,
             ],
-            'allows' => [],
-            // The list on the plan's card.
+            'allows'         => [],
             'features_title' => 'Includes',
             'features'       => [
                 'Up to 3 members',
@@ -106,7 +158,15 @@ return [
         ],
     ],
 
-    // Paid once, and kept by the team whatever its plan.
+    /*
+    |--------------------------------------------------------------------------
+    | Add-ons
+    |--------------------------------------------------------------------------
+    |
+    | Things a team pays for once and keeps, whatever its plan.
+    |
+    */
+
     'add_ons' => [
         'storage' => [
             'name'       => '100 GB more storage',
@@ -124,8 +184,17 @@ return [
         ],
     ],
 
-    // The "Compare every feature" table on the plans page: what each plan has, by plan key. true is a tick,
-    // false a dash, and text is shown as it is.
+    /*
+    |--------------------------------------------------------------------------
+    | Compare Plans
+    |--------------------------------------------------------------------------
+    |
+    | The "Compare every feature" table on the plans page: what each plan
+    | has, by plan key. True shows a tick, false a dash, and text is shown
+    | as it is.
+    |
+    */
+
     'compare' => [
         [
             'label' => 'Usage',

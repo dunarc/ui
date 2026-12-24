@@ -5,9 +5,7 @@ namespace App\Providers;
 use App\Models\Team;
 use App\Models\User;
 use Laravel\Paddle\Cashier;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
-use App\Http\Controllers\Billing\PaddleWebhookController;
 
 /**
  * Sets up billing with Laravel Cashier Paddle. The kit's other payment providers bring their own version of this file.
@@ -16,7 +14,7 @@ class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // The kit adds Cashier's webhook route itself, below, so its own handler can answer Paddle.
+        // The kit adds the webhook route itself, below, so its webhook inbox can answer Paddle.
         Cashier::ignoreRoutes();
     }
 
@@ -36,12 +34,8 @@ class BillingServiceProvider extends ServiceProvider
             $payer->startTrial();
         });
 
-        // Paddle's webhook. Like Cashier's own, it sits outside the web group, so it needs no CSRF token:
-        // Paddle signs it instead, once PADDLE_WEBHOOK_SECRET is in .env.
-        Route::prefix(config()->string('cashier.path', 'paddle'))
-            ->name('cashier.')
-            ->group(function () {
-                Route::post('webhook', PaddleWebhookController::class)->name('webhook');
-            });
+        // Paddle's webhook, from config/webhooks.php: each event is kept and answered at once, then handled on the
+        // queue. Paddle signs it, once PADDLE_WEBHOOK_SECRET is in .env.
+        $this->loadRoutesFrom(base_path('routes/webhooks.php'));
     }
 }

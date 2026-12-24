@@ -2,6 +2,7 @@
 
 use App\Models\Project;
 use App\Models\AdminAudit;
+use App\Models\WebhookEvent;
 use App\Models\ProjectImport;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -17,5 +18,9 @@ $pruned = [Project::class, ProjectImport::class];
 // @kit admin
 // The audit log keeps two years.
 $pruned[] = AdminAudit::class;
+// @end
+// @kit billing
+// Handled webhook events go after the days in config/webhooks.php.
+$pruned[] = WebhookEvent::class;
 // @end
 Schedule::command('model:prune', ['--model' => $pruned])->daily();

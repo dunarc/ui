@@ -16,8 +16,17 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
     // @kit admin
 
-    // When this version went live, for "Last deploy" in the owner admin. A deploy script can set it, such as
-    // APP_DEPLOYED_AT="$(date -u +%FT%TZ)". Left empty, the admin leaves the line out.
+    /*
+    |--------------------------------------------------------------------------
+    | Deployed At
+    |--------------------------------------------------------------------------
+    |
+    | When this version went live, shown as "Last deploy" in the owner admin.
+    | A deploy script can set it, such as APP_DEPLOYED_AT="$(date -u +%FT%TZ)".
+    | Left empty, the admin leaves the line out.
+    |
+    */
+
     'deployed_at' => env('APP_DEPLOYED_AT'),
     // @end
 

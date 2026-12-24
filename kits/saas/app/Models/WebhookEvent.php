@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Database\Factories\WebhookEventFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+/**
+ * One event a service sent to a webhook, such as Stripe's invoice.paid. It is kept before it is handled, so nothing
+ * is lost once the service hears back. Handled events go after the days in config/webhooks.php; failed ones stay.
+ *
+ * @property string $source
+ * @property string $event_id
+ * @property string $type
+ * @property string|null $customer
+ * @property array<string, mixed> $payload
+ * @property Carbon|null $occurred_at
+ * @property int $attempts
+ * @property Carbon|null $processed_at
+ * @property Carbon|null $failed_at
+ * @property string|null $error
+ * @property Carbon $created_at
+ */
+#[Guarded(['id'])]
+class WebhookEvent extends Model
+{
+    /** @use HasFactory<WebhookEventFactory> */
+    use HasFactory;
+
+    use MassPrunable;
+
+    public function isProcessed(): bool
+    {
+        return $this->processed_at !== null;
+    }
+
+    public function hasFailed(): bool
+    {
+        return $this->failed_at !== null;
+    }
+
+    /**
+     * An older event of the same customer that is still waiting, which goes first.
+     */
+    public function waitsForAnOlderOne(): bool
+    {
+        if ($this->customer === null || $this->occurred_at === null) {
+            return false;
+        }
+
+        return static::query()
+            ->whereKeyNot($this->getKey())
+            ->where('source', $this->source)
+            ->where('customer', $this->customer)
+            ->whereNull('processed_at')
+            ->whereNull('failed_at')
+            ->where('occurred_at', '<', $this->occurred_at)
+            ->exists();
+    }
+
+    /**
+     * Handled events older than the days in config/webhooks.php. Failed ones stay until they are replayed.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $days = config('webhooks.delete_after_days');
+
+        if ($days === null || $days === '') {
+            return self::query()->whereRaw('1 = 0');
+        }
+
+        return self::query()
+            ->whereNull('failed_at')
+            ->where('processed_at', '<', now()->subDays((int) $days));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function failed(Builder $query): void
+    {
+        $query->whereNotNull('failed_at');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'payload'      => 'array',
+            'attempts'     => 'integer',
+            'occurred_at'  => 'datetime',
+            'processed_at' => 'datetime',
+            'failed_at'    => 'datetime',
+        ];
+    }
+}

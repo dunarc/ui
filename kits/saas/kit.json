@@ -220,7 +220,17 @@
                 "resources/js/types/billing.ts",
                 "resources/views/billing",
                 "routes/billing.php",
-                "tests/Feature/Billing"
+                "tests/Feature/Billing",
+                "app/Actions/Webhooks",
+                "app/Console/Commands/ReplayWebhooksCommand.php",
+                "app/Http/Controllers/Webhooks",
+                "app/Jobs/ProcessWebhookEvent.php",
+                "app/Models/WebhookEvent.php",
+                "app/Webhooks",
+                "config/webhooks.php",
+                "database/factories/WebhookEventFactory.php",
+                "database/migrations/*_create_webhook_events_table.php",
+                "routes/webhooks.php"
             ],
             "components": [
                 "confetti",
@@ -343,7 +353,8 @@
                         "app/Billing/Concerns/Billable.php",
                         "database/migrations/*_add_billing_columns.php",
                         "database/migrations/*_create_subscriptions_table.php",
-                        "database/migrations/*_create_subscription_items_table.php"
+                        "database/migrations/*_create_subscription_items_table.php",
+                        "app/Billing/Webhooks/StripeWebhooks.php"
                     ]
                 },
                 "paddle": {
