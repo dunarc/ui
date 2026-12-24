@@ -83,7 +83,7 @@ provide(navMenuKey, {
 
 const rowClass = cn(
     navRowClass,
-    'relative z-1 min-h-10 gap-3 px-3 font-medium aria-[current=page]:bg-muted aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
+    'relative z-1 min-h-10 gap-3 px-3 font-medium aria-[current=page]:bg-muted aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent [[data-hover-highlight]_&]:hover:bg-transparent',
 );
 
 /** Arrow keys move between the rows that show; right and left open and close parents. */
@@ -123,8 +123,9 @@ function onKeydown(event: KeyboardEvent): void {
 
 <template>
     <nav :aria-label="label" :class="cn('relative isolate flex flex-col gap-5', props.class)" @keydown="onKeydown">
-        <!-- Glides to the current page when it changes. -->
+        <!-- One glides to the current page when it changes, the other follows the pointer over the rows. -->
         <XHighlight selector="[aria-current='page']" class="rounded-lg" />
+        <XHighlight selector="[data-highlighted]" follow="[data-nav-row]" class="rounded-lg" />
         <div v-for="(group, groupIndex) in allGroups" :key="groupIndex" class="flex flex-col gap-1">
             <p v-if="group.label && !collapsed" class="px-3 pb-1 text-xs font-medium text-muted-foreground">{{ group.label }}</p>
             <hr v-else-if="collapsed && groupIndex > 0" class="mx-2 mb-2 border-border" />

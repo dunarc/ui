@@ -217,4 +217,4 @@ The dialog is named by its title, and the menu is a navigation landmark with the
 
 ## Motion
 
-The dialog opens like [XDialog](/components/dialog), springing into place when the `motion` setting is `full`. With `none`, or when the visitor asks for reduced motion, it appears at once. See [Project settings](/docs/settings#motion).
+The dialog opens like [XDialog](/components/dialog), springing into place when the `motion` setting is `full`. In the side menu, the current section's highlight glides to the one you pick, and a softer one follows the pointer. With `none`, or when the visitor asks for reduced motion, it appears at once and nothing glides. See [Project settings](/docs/settings#motion).

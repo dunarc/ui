@@ -23,7 +23,7 @@ const currentOnly = computed(() => kind.value === 'hook' || (branched.value && m
 
 const rowClass = cn(
     navRowClass,
-    'relative z-1 h-9 gap-2 px-3 aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
+    'relative z-1 h-9 gap-2 px-3 aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent [[data-hover-highlight]_&]:hover:bg-transparent',
 );
 
 /**

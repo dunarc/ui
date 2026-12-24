@@ -165,6 +165,24 @@ describe('XNavMenu', () => {
         expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(square.style.background);
     });
 
+    it('marks the row under the pointer for the highlight that follows it, stays on it across a gap, and lets go when the pointer leaves', async () => {
+        show({});
+        await flushPromises();
+
+        const nav = document.querySelector('nav')!;
+        const over = (element: Element) => element.dispatchEvent(new Event('pointerover', { bubbles: true }));
+        const marked = () => rows().filter((element) => element.hasAttribute('data-highlighted'));
+
+        over(row('Tooltip'));
+        expect(marked()).toEqual([row('Tooltip')]);
+
+        over(row('Tooltip').closest('ul')!);
+        expect(marked()).toEqual([row('Tooltip')]);
+
+        nav.dispatchEvent(new Event('pointerleave'));
+        expect(marked()).toEqual([]);
+    });
+
     it('shows a round dot in its colour for a link with a dot', async () => {
         show({ items: [{ label: 'Failed payments', href: '/admin/payments', dot: '#C92A2A' }], current: '/admin' });
         await flushPromises();

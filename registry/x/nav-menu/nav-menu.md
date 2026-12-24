@@ -193,7 +193,7 @@ Each item is `{ label, href?, icon?, badge?, badgeTone?, external?, children? }`
 
 ## Motion
 
-The highlight glides to the current page when it changes, and parents open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
+The highlight glides to the current page when it changes, a second one follows the pointer from row to row, and parents open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
 
 ## Accessibility
 
