@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { XLoader } from '@/components/x/loaders';
 import { useXToast } from '@/components/x/toast';
 // @kit billing:lemon
@@ -38,6 +38,12 @@ const providers: Record<
 const toast = useXToast();
 
 const waiting = ref<string | null>(null);
+
+// A teleport is not drawn on the server, and the browser's first pass has to match what the server drew. The note
+// only shows once a provider's overlay is waiting, which is after the page is up.
+const ready = ref(false);
+
+onMounted(() => (ready.value = true));
 
 async function open(payment: Payment): Promise<void> {
     const provider = providers[payment.provider];
@@ -77,7 +83,7 @@ onBeforeUnmount(stop);
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport v-if="ready" to="body">
         <div
             v-if="waiting"
             class="pointer-events-none fixed inset-x-0 bottom-8 z-50 flex justify-center px-4"
