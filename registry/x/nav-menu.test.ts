@@ -165,6 +165,16 @@ describe('XNavMenu', () => {
         expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(square.style.background);
     });
 
+    it('shows a round dot in its colour for a link with a dot', async () => {
+        show({ items: [{ label: 'Failed payments', href: '/admin/payments', dot: '#C92A2A' }], current: '/admin' });
+        await flushPromises();
+
+        const dot = row('Failed payments').querySelector<HTMLElement>('[aria-hidden=true] > span')!;
+
+        expect(['#C92A2A', 'rgb(201, 42, 42)']).toContain(dot.style.background);
+        expect(dot.className).toContain('rounded-full');
+    });
+
     it('shows icons and a menu to the side when collapsed', async () => {
         show({ collapsed: true });
         await flushPromises();

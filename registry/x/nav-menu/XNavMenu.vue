@@ -173,6 +173,7 @@ function onKeydown(event: KeyboardEvent): void {
                             >
                                 <XIcon :icon="item.icon" v-if="item.icon" class="size-5 shrink-0" aria-hidden="true" />
                                 <span v-else-if="item.color" class="grid size-5 shrink-0 place-items-center" aria-hidden="true"><span class="size-2.5 rounded-[3px]" :style="{ background: item.color }" /></span>
+                                <span v-else-if="item.dot" class="grid size-5 shrink-0 place-items-center" aria-hidden="true"><span class="size-[7px] rounded-full" :style="{ background: item.dot }" /></span>
                                 <template v-if="!collapsed">
                                     <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                     <XBadge v-if="item.badge !== undefined" :tone="item.badgeTone">{{ item.badge }}</XBadge>

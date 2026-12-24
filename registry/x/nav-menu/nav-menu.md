@@ -111,7 +111,7 @@ Children can have children of their own. Every level draws its own indicator, an
 
 ## Colours
 
-`color` puts a small square in that colour where the icon goes. Use it for links to things that have a colour of their own, such as pinned projects or labels.
+`color` puts a small square in that colour where the icon goes. Use it for links to things that have a colour of their own, such as pinned projects or labels. `dot` puts a small round dot there instead, for a state such as how urgent a list is.
 
 ```vue
 <script setup lang="ts">
@@ -126,11 +126,18 @@ const groups: XNavGroup[] = [
             { label: 'Lagos launch', href: '/projects/HAL-137', color: '#C9541A' },
         ],
     },
+    {
+        label: 'Needs a look',
+        items: [
+            { label: 'Failed payments', href: '/admin/payments?status=failed', dot: 'var(--color-destructive)', badge: 3 },
+            { label: 'Unconfirmed emails', href: '/admin/users?show=unconfirmed', dot: 'var(--color-border-strong)', badge: 41 },
+        ],
+    },
 ];
 </script>
 
 <template>
-    <XNavMenu :groups="groups" current="/projects/HAL-139" label="Pinned projects" class="w-64" />
+    <XNavMenu :groups="groups" current="/projects/HAL-139" label="Pinned projects and lists" class="w-64" />
 </template>
 ```
 

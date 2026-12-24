@@ -10,9 +10,16 @@ const groups: XNavGroup[] = [
             { label: 'Lagos launch', href: '/projects/HAL-137', color: '#C9541A' },
         ],
     },
+    {
+        label: 'Needs a look',
+        items: [
+            { label: 'Failed payments', href: '/admin/payments?status=failed', dot: 'var(--color-destructive)', badge: 3 },
+            { label: 'Unconfirmed emails', href: '/admin/users?show=unconfirmed', dot: 'var(--color-border-strong)', badge: 41 },
+        ],
+    },
 ];
 </script>
 
 <template>
-    <XNavMenu :groups="groups" current="/projects/HAL-139" label="Pinned projects" class="w-64" />
+    <XNavMenu :groups="groups" current="/projects/HAL-139" label="Pinned projects and lists" class="w-64" />
 </template>
