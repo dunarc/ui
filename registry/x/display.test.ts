@@ -605,6 +605,18 @@ describe('XSidebar', () => {
         expect([...document.querySelectorAll('[role=dialog] .team')].map((team) => team.textContent)).toEqual(['Halcyon Studio']);
     });
 
+    it('saves the width it was switched to, with the v-model on or off', async () => {
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const saved = () => document.cookie.match(/sidebar_state=(\w+)/)?.[1];
+        const wrapper = show(XSidebar, { props: { ...props, open: true, 'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }) } });
+
+        await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click');
+        expect(saved()).toBe('false');
+
+        await wrapper.get('button[aria-label="Expand sidebar"]').trigger('click');
+        expect(saved()).toBe('true');
+    });
+
     it('puts the banner above the header, and leaves no space without one', () => {
         const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
         const banner = () => h('div', { role: 'alert' }, 'The payment did not go through.');

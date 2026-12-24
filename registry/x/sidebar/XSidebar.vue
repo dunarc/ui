@@ -48,9 +48,11 @@ const mobileOpen = ref(false);
 const mainId = useId();
 
 function toggle(): void {
-    open.value = !open.value;
+    // The new value is kept in hand, as a v-model hands it back only after the next render.
+    const next = !open.value;
+    open.value = next;
     // The name Laravel's starter kits read, so the server renders the saved width.
-    document.cookie = `sidebar_state=${open.value};path=/;max-age=604800;SameSite=Lax`;
+    document.cookie = `sidebar_state=${next};path=/;max-age=604800;SameSite=Lax`;
 }
 
 provide(sidebarKey, { open, mobileOpen, toggle });
