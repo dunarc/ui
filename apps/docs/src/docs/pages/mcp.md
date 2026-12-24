@@ -112,6 +112,7 @@ Ask in your own words. The agent picks the tools itself:
 | `get_add_command` | Writes the `add` command in your project's package manager |
 | `get_settings` | Shows what can be set in `config.ts`, and what your project sets |
 | `search_icons` | Finds icons in `@dunarc/icons`, with the import line |
+| `get_patterns` | Shows how components fit together, such as text over a background |
 | `get_checklist` | Gets the design rules to check a page against |
 | `add_components` | Adds components and installs their packages. Only there when you allow it |
 

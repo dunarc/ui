@@ -63,7 +63,7 @@ describe('tools', () => {
         const { client } = await connect(folder());
         const { tools } = await client.listTools();
 
-        expect(tools.map((tool) => tool.name)).toEqual(['get_project', 'diff_component', 'list_components', 'search_components', 'view_component', 'get_examples', 'get_add_command', 'get_settings', 'search_icons', 'get_checklist']);
+        expect(tools.map((tool) => tool.name)).toEqual(['get_project', 'diff_component', 'list_components', 'search_components', 'view_component', 'get_examples', 'get_add_command', 'get_settings', 'search_icons', 'get_patterns', 'get_checklist']);
         expect(tools.every((tool) => tool.annotations?.readOnlyHint && tool.description)).toBe(true);
     });
 
@@ -162,6 +162,24 @@ describe('tools', () => {
         expect(text).toContain('**Flat.**');
         expect(text).toContain('360px');
         expect(text).not.toContain('{{');
+    });
+
+    it('asks for a clean area under text over a background, and for a look at the page', async () => {
+        const { call } = await connect(await project());
+        const { text } = await call('get_checklist');
+
+        expect(text).toContain('Text over a background is readable.');
+        expect(text).toContain('scrim');
+        expect(text).toContain('a screenshot shows it easy to read');
+    });
+
+    it('gives the patterns, starting with text over a background', async () => {
+        const { call } = await connect(await project());
+        const { text } = await call('get_patterns');
+
+        expect(text).toContain('## Text over a background');
+        expect(text).toContain('<XDotGrid :gap="22" fade="center" scrim');
+        expect(text).toContain('bg-card');
     });
 });
 
