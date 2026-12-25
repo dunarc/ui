@@ -22,7 +22,12 @@ const library = path('../../registry/x');
 // Core items, such as the Lucide icon map, have no component page.
 const coreFolders = new Set(registry.items.filter((item) => item.category === 'Core').flatMap((item) => item.files.map((file) => file.split('/')[0])));
 const folders = readdirSync(library, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !coreFolders.has(entry.name)).map((entry) => entry.name);
-const docs = readdirSync(path('./src/docs/pages')).map((file) => `/docs/${file.replace('.md', '')}`);
+/** The file of each guide page. The patterns page lives with the AI files, as the MCP server reads it too. */
+const guideFiles = new Map([
+    ...readdirSync(path('./src/docs/pages')).map((file): [string, string] => [`/docs/${file.replace('.md', '')}`, path(`./src/docs/pages/${file}`)]),
+    ['/docs/patterns', path('../../registry/ai/patterns.md')],
+]);
+const docs = [...guideFiles.keys()];
 
 /** The page of each component, by the names its folder exports. */
 const links = Object.fromEntries(
@@ -60,7 +65,7 @@ const iconUses: Plugin = {
     },
 };
 
-const guideOf = (page: string) => parseGuide(readFileSync(path(`./src${page.replace('/docs/', '/docs/pages/')}.md`), 'utf8'), { links });
+const guideOf = (page: string) => parseGuide(readFileSync(guideFiles.get(page)!, 'utf8'), { links });
 
 /** Every docs and component page as Markdown, by its address. */
 const markdown: Record<string, () => string> = {
