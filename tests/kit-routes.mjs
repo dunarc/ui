@@ -26,6 +26,14 @@ const parts = [
             on: (picked[choice] ?? initial) === option && (!feature || features.includes(feature)),
         })),
     ),
+    // Routes that need two features, such as the admin's payments with billing.
+    ...Object.entries(kit.features).flatMap(([name, part]) =>
+        Object.entries(part.with ?? {}).map(([other, together]) => ({
+            name: `${name} with ${other}`,
+            part: together,
+            on: features.includes(name) && features.includes(other),
+        })),
+    ),
 ];
 const wanted = new Set(parts.filter(({ on }) => on).flatMap(({ part }) => part.routes ?? []));
 const problems = parts.flatMap(({ name, part, on }) =>
