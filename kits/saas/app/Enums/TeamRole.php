@@ -26,7 +26,11 @@ enum TeamRole: string
     public function note(): string
     {
         return match ($this) {
+            // @kit billing
             self::Owner  => 'Everything, including billing and deleting the team',
+            // @else
+            // + self::Owner  => 'Everything, including deleting the team',
+            // @end
             self::Admin  => 'Everything except deleting the team',
             self::Member => 'Makes projects and works on the ones they are on',
         };
