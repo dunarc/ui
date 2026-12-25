@@ -572,5 +572,22 @@ describe('the saas kit', () => {
         const built = buildKit(source, completePicks(saas, {}), 'acme-crm');
 
         expect(built.files.get('.env.example')?.toString()).toMatch(/^APP_NAME="Acme Crm"$/m);
+        expect(built.files.get('README.md')).toMatch(/^# Acme Crm\n/);
+    });
+
+    it('writes a README about what was picked, with the app\'s own commands', () => {
+        const readme = (picks: Parameters<typeof completePicks>[1]) => buildKit(source, completePicks(saas, picks), 'acme').files.get('README.md') as string;
+        const plain = readme({});
+        const stripe = readme({ features: ['billing'] });
+        const paddle = readme({ features: ['billing', 'admin'], choices: { billing: 'paddle' }, indent: 2 });
+
+        expect(plain).toContain('php artisan acme:demo:load');
+        expect(plain).not.toMatch(/Stripe|Paddle|Webhooks|Owner admin|GitHub sign-in/);
+        expect(stripe).toContain('stripe listen --forward-to');
+        expect(stripe).not.toMatch(/Paddle|Owner admin/);
+        expect(paddle).toContain('`adjustment.created` and `adjustment.updated`');
+        expect(paddle).toContain('php artisan acme:admin:add');
+        expect(paddle).toContain('\n    BILLING_PRO_MONTHLY=pri_...');
+        expect(paddle).not.toMatch(/Stripe|\*\*Teams\*\*/);
     });
 });
