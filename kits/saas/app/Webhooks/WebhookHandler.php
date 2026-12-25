@@ -6,6 +6,8 @@ use LogicException;
 use Carbon\CarbonInterface;
 use App\Models\WebhookEvent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * What the webhook inbox needs to know about one service: how to check its signature, how to tell its events apart,
@@ -93,6 +95,21 @@ abstract class WebhookHandler
         $form = $request->request->all();
 
         return $form === [] && $body !== '' ? ['body' => $body] : $form;
+    }
+
+    /**
+     * For a service whose secret is not in .env, so its signature can't be checked. That is fine while building the
+     * app. In production anyone could send a made-up event, so it is refused, and the service sends it again later.
+     */
+    protected function allowUnsigned(string $key): void
+    {
+        if (! app()->isProduction()) {
+            return;
+        }
+
+        Log::error("A webhook was refused, because {$key} is missing from .env.");
+
+        throw new AccessDeniedHttpException("{$key} is missing from .env.");
     }
 
     /**

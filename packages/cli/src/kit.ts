@@ -481,6 +481,13 @@ export function withAppName(content: string, name: string): string {
     return title ? content.replace(/^APP_NAME=.*$/m, `APP_NAME="${title}"`) : content;
 }
 
+/** Puts the app's name in place of the kit's, as the README's title. */
+export function withReadmeTitle(content: string, name: string): string {
+    const title = appTitle(name);
+
+    return title ? content.replace(/^# .*$/m, `# ${title}`) : content;
+}
+
 /** The kit names its Artisan commands app:domain:action. A new app uses its own name, as the code style asks. */
 export function withCommandPrefix(content: string, name: string): string {
     const prefix = prefixOf(name);
@@ -488,8 +495,8 @@ export function withCommandPrefix(content: string, name: string): string {
     return prefix === 'app' ? content : content.replace(/(?<![\w:-])app:([a-z][a-z-]*:[a-z][a-z-]*)\b/g, `${prefix}:$1`);
 }
 
-/** Files that are re-indented. PHP keeps 4 spaces, and YAML 2. */
-const reindented = (path: string): boolean => !/\.(?:php|ya?ml)$/.test(path) && !/(?:^|\/)composer\.json$/.test(path);
+/** Files that are re-indented. PHP keeps 4 spaces, and YAML 2. In Markdown, spaces say what belongs to a list. */
+const reindented = (path: string): boolean => !/\.(?:php|ya?ml|md)$/.test(path) && !/(?:^|\/)composer\.json$/.test(path);
 
 /** True when two parts are options of the same choice, such as billing:paddle and billing:stripe. */
 const sameChoice = (one: string, other: string): boolean => one.includes(':') && other.includes(':') && one.split(':')[0] === other.split(':')[0];
@@ -597,6 +604,8 @@ export function buildKit(source: KitSource, picks: KitPicks, name?: string): Bui
             if (name) {
                 content = withAppName(content, name);
             }
+        } else if (path === 'README.md' && name) {
+            content = withReadmeTitle(content, name);
         }
 
         if (name && /\.(?:php|md)$/.test(path)) {
