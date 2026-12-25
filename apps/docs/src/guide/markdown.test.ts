@@ -15,7 +15,7 @@ it('writes a component page with its install command, code and tables', () => {
 });
 
 it('only adds .md to pages that have a Markdown version', () => {
-    const guide = parseGuide('# A\n\nSee [a](/create), [b](/docs/themes), [c](/docs) and [d](https://example.com).');
+    const guide = parseGuide('# A\n\nSee [a](/create), [b](/docs/themes), [c](/docs), [e](/starter-kits/saas), [f](/starter-kits/saas/docs/teams) and [d](https://example.com).');
 
-    expect(toMarkdown({ title: 'A', guide })).toContain('See [a](https://ui.dunarc.com/create), [b](https://ui.dunarc.com/docs/themes.md), [c](https://ui.dunarc.com/docs.md) and [d](https://example.com).');
+    expect(toMarkdown({ title: 'A', guide })).toContain('See [a](https://ui.dunarc.com/create), [b](https://ui.dunarc.com/docs/themes.md), [c](https://ui.dunarc.com/docs.md), [e](https://ui.dunarc.com/starter-kits/saas), [f](https://ui.dunarc.com/starter-kits/saas/docs/teams.md) and [d](https://example.com).');
 });

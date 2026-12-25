@@ -37,6 +37,7 @@ export function usePageHead({ title, description, path, trail, schema = [] }: Pa
             { property: 'og:image:alt', content: fullTitle },
             { name: 'twitter:card', content: 'summary_large_image' },
         ],
-        script: graph.length > 0 ? [{ type: 'application/ld+json', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) }] : [],
+        // The key lets a page that opens over another one, such as a kit's docs, take the place of its data.
+        script: graph.length > 0 ? [{ key: 'schema', type: 'application/ld+json', innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) }] : [],
     });
 }

@@ -1,8 +1,8 @@
 import { SITE } from '../site/links.ts';
 import type { Guide, GuideBlock, GuidePart } from './types';
 
-/** Pages that have a Markdown version: the docs and every component. */
-const hasMarkdown = /^\/(docs(\/[\w-]+){0,2}|components\/[\w-]+)$/;
+/** Pages that have a Markdown version: the docs, the docs of each starter kit, and every component. */
+const hasMarkdown = /^\/(docs(\/[\w-]+){0,2}|starter-kits\/[\w-]+\/docs(\/[\w-]+)?|components\/[\w-]+)$/;
 
 /** A link inside the site leads to the Markdown version of that page, so an AI tool can read on. */
 const address = (href: string) => (href.startsWith('/') ? `${SITE}${href}${hasMarkdown.test(href) ? '.md' : ''}` : href);

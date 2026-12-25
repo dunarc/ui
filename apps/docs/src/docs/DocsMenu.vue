@@ -3,7 +3,9 @@ import { computed, useTemplateRef } from 'vue';
 import { focusClass } from '@/components/x/lib/control';
 import { highlightClass, useXHighlight } from '@/components/x/lib/highlight';
 import { cn } from '@/components/x/lib/utils';
-import { menu } from '../site/catalog';
+import { menu, type MenuGroup } from '../site/catalog';
+
+withDefaults(defineProps<{ groups?: MenuGroup[] }>(), { groups: () => menu });
 
 const list = useTemplateRef<HTMLElement>('list');
 const bar = useXHighlight(list, '[aria-current=page]');
@@ -21,7 +23,7 @@ const barStyle = computed(() => ({
 <template>
     <div ref="list" class="relative isolate flex flex-col gap-6">
         <span aria-hidden="true" :class="cn(highlightClass, 'z-1 rounded-full bg-foreground')" :style="barStyle" />
-        <div v-for="group in menu" :key="group.title" class="flex flex-col gap-2">
+        <div v-for="group in groups" :key="group.title" class="flex flex-col gap-2">
             <p class="flex items-center gap-2.5 text-[0.8125rem] font-medium text-muted-foreground">
                 <span class="flex size-6 shrink-0 items-center justify-center rounded-[0.4375rem] bg-muted"><component :is="group.icon" class="size-3.5" :stroke-width="1.5" aria-hidden="true" /></span>
                 {{ group.title }}

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
+import { BookOpen } from '@dunarc/icons';
+import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { XBreadcrumb } from '@/components/x/breadcrumb';
 import { XButton } from '@/components/x/button';
 import BrandLogo from '../site/BrandLogo.vue';
@@ -7,7 +9,9 @@ import type { Brand } from '../site/brandLogos';
 import { usePageHead } from '../site/head';
 import SiteGlow from '../site/SiteGlow.vue';
 import { demoScreens, phoneSize } from './demo';
+import { kitDocs } from './docs';
 import KitDemo from './KitDemo.vue';
+import KitDocs from './KitDocs.vue';
 import KitFeature from './KitFeature.vue';
 import KitGuides from './KitGuides.vue';
 import KitPicture from './KitPicture.vue';
@@ -16,6 +20,16 @@ import SaasDialog from './SaasDialog.vue';
 import { saasGuides, type GuideId } from './saasGuides';
 
 const open = ref(false);
+const route = useRoute();
+const router = useRouter();
+const home = '/starter-kits/saas';
+const readingDocs = computed(() => Boolean(route.meta.sheet));
+
+/** An address of the docs is built without the page behind them, so search engines and AI tools only get the text it is about. */
+const behind = ref(!readingDocs.value);
+
+onMounted(() => (behind.value = true));
+
 const picks = ref(startPicks());
 const guide = ref<GuideId>('run');
 const guides = computed(() => saasGuides(projectName(picks.value.name)));
@@ -40,7 +54,7 @@ const facts: Fact[] = [
     { title: 'Price', text: 'Free, under the MIT licence' },
 ];
 
-/** Closes the dialog and goes to a guide, once the dialog has let go of the page. */
+/** Closes the dialog and goes to a guide, once the dialog has let go of the page. The docs close first, when they are open. */
 const wanted = ref<GuideId>();
 
 function follow(id: GuideId): void {
@@ -54,6 +68,13 @@ async function afterClose(event: Event): Promise<void> {
     }
 
     event.preventDefault();
+
+    if (readingDocs.value) {
+        await router.push(home);
+
+        return;
+    }
+
     guide.value = wanted.value;
     wanted.value = undefined;
     await nextTick();
@@ -66,7 +87,7 @@ const h2 = 'text-[2.125rem] leading-tight font-semibold tracking-[-0.035em] max-
 usePageHead({
     title: 'SaaS app starter kit',
     description: 'A working Laravel and Vue app with sign-in, projects and settings. Add teams, Stripe or Paddle payments and an owner admin, then make it with one command.',
-    path: '/starter-kits/saas',
+    path: home,
     trail: [{ title: 'Starter kits', href: '/starter-kits' }],
 });
 </script>
@@ -74,10 +95,11 @@ usePageHead({
 <template>
     <div>
         <SiteGlow
+            v-if="behind"
             class="inset-x-0 top-0 h-190 opacity-90 mask-[linear-gradient(to_bottom,#000_25%,rgb(0_0_0/.5)_55%,transparent)]"
             :bands="[{ left: -6, width: 26, opacity: 0.15 }, { left: 32, width: 18, opacity: 0.1 }, { left: 62, width: 30, opacity: 0.2 }]"
         />
-        <div class="container-page pt-10 pb-32 max-md:pt-5">
+        <div v-if="behind" class="container-page pt-10 pb-32 max-md:pt-5">
             <XBreadcrumb :items="[{ title: 'Starter kits', href: '/starter-kits' }, { title: 'SaaS app' }]" />
             <div class="mt-7 grid items-start gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1fr)_18.75rem]">
                 <div class="flex min-w-0 flex-col gap-22">
@@ -85,7 +107,10 @@ usePageHead({
                         <div>
                             <h1 class="text-[3.75rem] leading-[1.1] font-semibold tracking-[-0.045em] max-md:text-[2.625rem]">SaaS app</h1>
                             <p class="mt-4 max-w-160 text-lg leading-[1.55] text-muted-foreground max-md:text-[1.0625rem]">A working app with sign-in, projects, settings and a history of what changed. Add teams, payments and an owner admin if you need them.</p>
-                            <XButton block class="mt-5.5 xl:hidden" @click="open = true">Use this kit</XButton>
+                            <div class="mt-5.5 flex flex-col gap-2.5 xl:hidden">
+                                <XButton block @click="open = true">Use this kit</XButton>
+                                <XButton as-child block severity="secondary"><RouterLink :to="`${home}/docs`"><BookOpen class="size-4" :stroke-width="1.5" />Documentation</RouterLink></XButton>
+                            </div>
                         </div>
                         <KitDemo :screens="demoScreens" folder="saas" app="The SaaS app" />
                     </section>
@@ -133,7 +158,10 @@ usePageHead({
                 </div>
 
                 <aside aria-label="About this kit" class="rounded-card border border-border bg-card xl:sticky xl:top-8">
-                    <div class="border-b border-border p-5 max-xl:hidden"><XButton block @click="open = true">Use this kit</XButton></div>
+                    <div class="flex flex-col gap-2.5 border-b border-border p-5 max-xl:hidden">
+                        <XButton block @click="open = true">Use this kit</XButton>
+                        <XButton as-child block severity="secondary"><RouterLink :to="`${home}/docs`"><BookOpen class="size-4" :stroke-width="1.5" />Documentation</RouterLink></XButton>
+                    </div>
                     <dl class="flex flex-col divide-y divide-border">
                         <div v-for="fact in facts" :key="fact.title" class="flex flex-col gap-1 px-5 py-3.5">
                             <dt class="text-[0.8125rem] text-muted-foreground">{{ fact.title }}</dt>
@@ -146,6 +174,7 @@ usePageHead({
                 </aside>
             </div>
         </div>
+        <KitDocs title="SaaS app" :home="home" :groups="kitDocs.saas!" @use="open = true" @close-auto-focus="afterClose" />
         <SaasDialog v-model:open="open" v-model:picks="picks" @guide="follow" @close-auto-focus="afterClose" />
     </div>
 </template>
