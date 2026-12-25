@@ -32,12 +32,12 @@ const choices = computed(() => [
 </script>
 
 <template>
-    <RadioGroupRoot v-model="period" :aria-label="label" orientation="horizontal" loop :class="cn('x-plan-period inline-flex w-fit max-w-full gap-0.5 rounded-xl bg-muted p-1', props.class)">
+    <RadioGroupRoot v-model="period" :aria-label="label" orientation="horizontal" loop :class="cn('x-plan-period inline-flex w-fit max-w-full gap-0.5 rounded-lg bg-muted p-1', props.class)">
         <RadioGroupItem
             v-for="choice in choices"
             :key="choice.value"
             :value="choice.value"
-            class="inline-flex h-9 min-w-0 items-center gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring data-[state=checked]:border-border data-[state=checked]:bg-card data-[state=checked]:text-foreground"
+            class="inline-flex h-9 min-w-0 items-center gap-2 rounded-[calc(var(--radius)-0.25rem)] border border-transparent px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring data-[state=checked]:border-border data-[state=checked]:bg-card data-[state=checked]:text-foreground"
         >
             {{ choice.text }}
             <span v-if="choice.note" class="inline-flex h-5 items-center rounded-full bg-success-ink/10 px-2 text-xs font-medium text-success-ink">{{ choice.note }}</span>
