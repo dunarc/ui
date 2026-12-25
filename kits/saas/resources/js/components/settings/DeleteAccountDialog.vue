@@ -38,6 +38,14 @@ const outcomes = computed(() => {
         'Your profile, photo and settings are removed straight away.',
     ];
     let accounts = '';
+    // @kit billing
+
+    if (props.security.endsPlan) {
+        lines.push(
+            'Your paid plan is cancelled now, so nothing is charged again. The days already paid for are not refunded.',
+        );
+    }
+    // @end
 
     // @kit social
     accounts = props.security.linkedAccounts

@@ -404,6 +404,7 @@
                     "files": [
                         "app/Http/Controllers/Billing/StripeWebhookController.php",
                         "tests/Feature/Billing/StripeWebhookTest.php",
+                        "tests/Feature/Billing/StripeDeleteTest.php",
                         "tests/Feature/Billing/events",
                         "app/Billing/Concerns/Billable.php",
                         "database/migrations/*_add_billing_columns.php",

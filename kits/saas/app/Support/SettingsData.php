@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Enums\SettingsSection;
 use App\Enums\NotificationTopic;
 use Illuminate\Support\Facades\DB;
+use App\Actions\Settings\DeleteAccount;
 
 /**
  * What the settings dialog shows. Pages get it as the `settings` prop, only at a /settings address.
@@ -89,6 +90,9 @@ final class SettingsData
             // How long a password check lasts, for "We will not ask again for 3 hours".
             'confirmHours' => max(1, intdiv((int) config('auth.password_timeout'), 3600)),
             'devices'      => self::devices($request, $user),
+            // @kit billing
+            'endsPlan' => DeleteAccount::endsPlan($user),
+            // @end
             // @kit social
             'linkedAccounts' => LinkedAccounts::for($user),
             // @end

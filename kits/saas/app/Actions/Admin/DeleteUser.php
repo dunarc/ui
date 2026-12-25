@@ -26,6 +26,10 @@ class DeleteUser
             throw ValidationException::withMessages(['reason' => $blocked]);
         }
 
+        // @kit billing
+        // Before the audit log says it was done, as a plan that can't be cancelled keeps the account.
+        $this->delete->endPlans($user);
+        // @end
         $this->audit->handle($admin, AuditKind::Lock, "Deleted the account of {$user->name}, {$user->email}", $reason, $user);
         $this->delete->handle($user);
     }

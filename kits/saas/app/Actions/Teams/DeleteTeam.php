@@ -17,6 +17,10 @@ class DeleteTeam
 {
     public function handle(Team $team, User $by): void
     {
+        // @kit billing
+        // First, as a plan that can't be cancelled must stop the delete.
+        $team->endPlans();
+        // @end
         $members = $team->members()->whereKeyNot($by->id)->get();
 
         DB::transaction(function () use ($team): void {
