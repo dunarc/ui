@@ -83,6 +83,13 @@ describe('XPlanCards', () => {
         expect(wrapper.emitted('choose')).toEqual([[plans[1], 'month']]);
     });
 
+    it('leaves the seats out of the total for one seat', () => {
+        const wrapper = cards({ period: 'year', seats: 1 });
+
+        expect(wrapper.text()).toContain('$288 a year');
+        expect(wrapper.text()).not.toContain('1 seats');
+    });
+
     it('turns the current plan back on when it has its own action, such as a change of seats', async () => {
         const wrapper = cards({
             plans: [plans[0]!, { ...plans[1]!, action: 'Change to 12 seats' }, plans[2]!],

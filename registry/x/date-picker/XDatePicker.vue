@@ -243,7 +243,7 @@ const minuteOptions = computed(() =>
 </script>
 
 <template>
-    <XField v-slot="{ control }" :id="id" :label="label" :hint="hint" :error="error" :required="required">
+    <XField v-slot="{ control }" :id="id" :label="label" :hint="hint" :error="error" :required="required" :class="$slots.trigger && 'w-auto'">
         <PopoverRoot v-model:open="open">
             <PopoverTrigger v-if="$slots.trigger" as-child>
                 <slot name="trigger" :display="display" :placeholder="placeholder || placeholders[mode]" :open="open" />

@@ -47,7 +47,8 @@ const cards = computed(() =>
         const each = monthlyPrice(plan, props.period);
         const charge = plan.price?.[props.period];
         const free = charge === 0;
-        const seats = plan.perSeat && props.seats ? props.seats : undefined;
+        // One seat costs what the price says, so it is not spelled out.
+        const seats = plan.perSeat && props.seats && props.seats > 1 ? props.seats : undefined;
 
         let unit = '';
         let total = plan.summary ?? '';

@@ -738,8 +738,8 @@ describe('XAvatar', () => {
     it('takes a colour for its initials, which wins over colorful', () => {
         const style = (mount(XAvatar, { props: { name: 'Brand refresh', color: '#1F6FCF', colorful: true } }).element as HTMLElement).style;
 
-        expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(style.color);
-        expect(style.color).not.toBe('rgb(255, 255, 255)');
+        // Mixed towards the text colour, so the initials read well on their own tint in light and dark.
+        expect(style.color).toBe('color-mix(in oklab, #1F6FCF 70%, var(--color-foreground))');
     });
 });
 

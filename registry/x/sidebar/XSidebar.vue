@@ -80,12 +80,13 @@ watch(() => props.current, () => (mobileOpen.value = false));
 </script>
 
 <template>
-    <div class="x-sidebar flex min-h-dvh w-full flex-col" :style="{ '--x-sidebar-top': `${topHeight}px` }">
+    <div :class="cn('x-sidebar flex min-h-dvh w-full flex-col', tabs?.length && 'max-lg:[--x-sidebar-tabs:4.375rem]')" :style="{ '--x-sidebar-top': `${topHeight}px` }">
+        <!-- --x-sidebar-tabs is the height of the tab bar on phones, so a bar that floats at the bottom sits above it. -->
         <div v-if="$slots.top" ref="top" class="x-sidebar-top sticky top-0 z-40 shrink-0"><slot name="top" /></div>
         <div class="flex w-full flex-1">
             <a :href="`#${mainId}`" class="sr-only z-50 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
 
-            <aside :class="cn('sticky top-(--x-sidebar-top) hidden h-[calc(100dvh-var(--x-sidebar-top))] shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
+            <aside aria-label="Sidebar" :class="cn('sticky top-(--x-sidebar-top) hidden h-[calc(100dvh-var(--x-sidebar-top))] shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
                 <div v-if="$slots.logo" :class="cn('flex h-16 shrink-0 items-center overflow-hidden px-6', !open && 'justify-center px-0')"><slot name="logo" :collapsed="!open" /></div>
                 <div v-if="$slots.switcher" :class="cn('shrink-0 px-3 pt-1', !open && 'flex justify-center')"><slot name="switcher" :collapsed="!open" /></div>
                 <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" :indicator="indicator" :branches="branches" /></div>

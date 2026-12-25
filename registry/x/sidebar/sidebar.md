@@ -44,7 +44,7 @@ XSidebar already pads the page, so pages inside it need no padding of their own.
 <!-- add avatar button dropdown-menu -->
 <XDropdownMenu side="top" align="start">
     <template #trigger>
-        <XButton severity="neutral" scheme="ghost" :icon="collapsed" :block="!collapsed" :class="!collapsed && 'px-2'" :aria-label="`Account menu for ${user.name}`">
+        <XButton severity="neutral" scheme="ghost" :icon="collapsed" :block="!collapsed" :class="!collapsed && 'px-2'" :aria-label="`${user.name}, account menu`">
             <XAvatar decorative size="sm" :name="user.name" :src="user.avatar" />
             <span v-if="!collapsed" class="min-w-0 flex-1 truncate text-left">{{ user.name }}</span>
         </XButton>
@@ -66,7 +66,7 @@ The `switcher` slot sits under the logo, above the links, and at the top of the 
         <template #switcher="{ collapsed }">
             <XDropdownMenu align="start">
                 <template #trigger>
-                    <XButton severity="neutral" scheme="outline" :icon="collapsed" :block="!collapsed" :aria-label="`Switch team, now ${team.name}`">
+                    <XButton severity="neutral" scheme="outline" :icon="collapsed" :block="!collapsed" :aria-label="`${team.name}, switch team`">
                         <XAvatar decorative size="sm" shape="square" :name="team.name" :src="team.logo" />
                         <span v-if="!collapsed" class="min-w-0 flex-1 truncate text-left">{{ team.name }}</span>
                     </XButton>
@@ -83,7 +83,7 @@ Give each option in `teams` an `avatar` and a `description`, such as "Owner · 8
 
 ## Tabs on phones
 
-On phones the menu hides behind a button. `tabs` adds a bar along the bottom with the pages people use most, so they are one tap away. A tab can link to a page, show the person's picture, open the side menu with `menu`, or be the large button in the middle with `primary`. A tab without `href` fires `tab`, so the large button can open a dialog.
+On phones the menu hides behind a button. `tabs` adds a bar along the bottom with the pages people use most, so they are one tap away. A tab can link to a page, show the person's picture, open the side menu with `menu`, or be the large button in the middle with `primary`. A tab without `href` fires `tab`, so the large button can open a dialog. `XSaveBar` and `XSelectionBar` float above the tabs.
 
 ```vue
 <script setup lang="ts">

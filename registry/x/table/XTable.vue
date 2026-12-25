@@ -43,9 +43,11 @@ const props = withDefaults(
         selectionBar?: boolean;
         /** Filters as XFilterChips beside the search, changed in place, instead of the Filters button and its panel. */
         filterChips?: boolean;
+        /** Leaves out the row with the search, filters and column buttons, for a page that draws its own above the table. */
+        hideToolbar?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { itemLabel: 'results', emptyIcon: () => xIcons.empty, selectionBar: false, filterChips: false, ...xConfig.components.table },
+    { itemLabel: 'results', emptyIcon: () => xIcons.empty, selectionBar: false, filterChips: false, hideToolbar: false, ...xConfig.components.table },
 );
 
 const emit = defineEmits<{ 'row-click': [row: T] }>();
@@ -175,7 +177,7 @@ watch(lastPage, leaveEmptyPage);
 
 <template>
     <section :aria-busy="loading || table.loading || undefined" :class="cn('x-table min-w-0 overflow-hidden rounded-card border border-card-border bg-card text-card-foreground', scrollFocusClass, props.class)">
-        <div v-if="title || searchOptions || table.filters.length || hideable.length || sortable.length || $slots.toolbar" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
+        <div v-if="!hideToolbar && (title || searchOptions || table.filters.length || hideable.length || sortable.length || $slots.toolbar)" class="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:gap-4">
             <h2 v-if="title" class="shrink-0 text-base font-semibold">{{ title }}</h2>
             <div v-if="searchOptions" class="min-w-0 flex-1 lg:max-w-md">
                 <XInput :model-value="typed" type="search" class="h-control-sm min-h-10" :aria-label="searchOptions.placeholder ?? 'Search'" :placeholder="searchOptions.placeholder ?? 'Search'" @update:model-value="onSearch"><template #leading><XIcon name="search" /></template></XInput>
@@ -206,12 +208,12 @@ watch(lastPage, leaveEmptyPage);
             <slot name="bulk-actions" :ids="table.selectedIds" :clear="table.clearSelection" />
             <XButton size="sm" severity="neutral" scheme="ghost" class="ml-auto" @click="table.clearSelection">Clear</XButton>
         </div>
-        <div v-else-if="table.active.length && !filterChips" class="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+        <div v-else-if="table.active.length && !filterChips && !hideToolbar" class="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
             <XChip v-for="filter in table.active" :key="filter.label" :label="filter.label" removable @remove="table.setFilters({ ...table.filterValues, [filter.key]: filter.without })" />
             <XButton size="xs" severity="neutral" scheme="ghost" @click="table.setFilters({})">Clear all</XButton>
         </div>
 
-        <XTableFilters v-if="table.filters.length && !filterChips" v-model:open="filtersOpen" :table="table" :item-label="itemLabel" :count="(values) => matching(values).length" />
+        <XTableFilters v-if="table.filters.length && !filterChips && !hideToolbar" v-model:open="filtersOpen" :table="table" :item-label="itemLabel" :count="(values) => matching(values).length" />
 
         <div v-if="loading" class="flex flex-col" aria-hidden="true">
             <div v-for="row in 5" :key="row" class="flex items-center gap-6 border-b border-border px-5 py-4 last:border-b-0"><XSkeleton class="flex-2" /><XSkeleton v-for="cell in Math.min(4, Math.max(0, table.visibleColumns.length - 1))" :key="cell" class="hidden flex-1 lg:block" /></div>
@@ -223,7 +225,7 @@ watch(lastPage, leaveEmptyPage);
             <template v-if="$slots.empty" #action><slot name="empty" /></template>
         </XEmptyState>
 
-        <div v-else role="region" tabindex="0" data-scroll :aria-label="title ?? itemLabel" :class="cn('overflow-x-auto outline-none transition-opacity', table.loading && 'pointer-events-none opacity-50')">
+        <div v-else role="region" tabindex="0" data-scroll :aria-label="title ?? itemLabel" :class="cn('relative overflow-x-auto outline-none transition-opacity', table.loading && 'pointer-events-none opacity-50')">
             <table role="table" :aria-label="title ?? itemLabel" class="block w-full border-collapse lg:table">
                 <thead role="rowgroup" class="hidden lg:table-header-group">
                     <tr role="row" class="border-b border-border text-xs text-muted-foreground">

@@ -26,6 +26,8 @@ const props = withDefaults(
         src?: string | null;
         /** `row`, `setting`, `centered`, `drop-zone`, `logo`, `cover` or `presets`. */
         variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
+        /** Square suits a logo in the `setting` look: its picture and the crop are square. The `logo` look is always square, and the others are round. */
+        shape?: 'circle' | 'square';
         /** `simple` crops in a small window; `studio` adds the picture at three sizes, a zoom slider and a quarter turn. Covers always use `simple`. */
         cropStyle?: 'simple' | 'studio';
         /** The smallest picture, in pixels across. Smaller ones are turned away, and zooming in stops there. */
@@ -50,7 +52,7 @@ const props = withDefaults(
         disabled?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { variant: 'row', cropStyle: 'simple', maxSize: 5, minPixels: 0, label: 'Photo', presets: () => xAvatarPresets, ...xConfig.components.avatarField },
+    { variant: 'row', shape: 'circle', cropStyle: 'simple', maxSize: 5, minPixels: 0, label: 'Photo', presets: () => xAvatarPresets, ...xConfig.components.avatarField },
 );
 
 const emit = defineEmits<{
@@ -75,7 +77,7 @@ const chosen = ref<number>();
 const problem = ref('');
 const hintId = useId();
 
-const isLogo = computed(() => props.variant === 'logo');
+const isLogo = computed(() => props.variant === 'logo' || (props.variant === 'setting' && props.shape === 'square'));
 const thing = computed(() => (isLogo.value ? 'logo' : 'photo'));
 const message = computed(() => problem.value || props.error);
 const uploading = computed(() => props.progress !== undefined && props.progress !== null);
@@ -244,7 +246,7 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
 
             <!-- Setting: the photo with a camera mark, the label and hint beside it, and the buttons at the end, for a settings page. -->
             <div v-else-if="variant === 'setting'" class="flex flex-wrap items-center gap-4.5">
-                <XAvatarFieldPicture :name="name" :src="src" :progress="progress" :saved="saved" :invalid="Boolean(message)" decorative class="size-19 text-2xl">
+                <XAvatarFieldPicture :name="name" :src="src" :progress="progress" :saved="saved" :invalid="Boolean(message)" decorative :class="cn('size-19 text-2xl', isLogo && 'rounded-[1.125rem]')">
                     <span v-if="!saved && progress == null" class="absolute -end-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full bg-foreground text-background ring-3 ring-[color:var(--x-avatar-surface,var(--background))]" aria-hidden="true">
                         <XIcon name="camera" class="size-3.5" />
                     </span>
@@ -377,7 +379,7 @@ const smallButton = { size: 'sm', severity: 'neutral', scheme: 'outline' } as co
                 <XButton @click="save">Save {{ target === 'cover' ? 'cover' : thing }}</XButton>
             </template>
         </XDialog>
-        <XDialog v-model:open="removing" size="sm" @close-auto-focus="afterRemoveQuestion" :title="`Remove this ${thing}?`" :description="isLogo ? 'The placeholder will show instead.' : 'Your initials will show instead.'">
+        <XDialog v-model:open="removing" size="sm" @close-auto-focus="afterRemoveQuestion" :title="`Remove this ${thing}?`" :description="variant === 'logo' ? 'The placeholder will show instead.' : isLogo ? 'The initials will show instead.' : 'Your initials will show instead.'">
             <template #footer>
                 <XButton severity="neutral" scheme="outline" @click="removing = false">Cancel</XButton>
                 <XButton severity="danger" @click="confirmRemove">Remove {{ thing }}</XButton>

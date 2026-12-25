@@ -286,7 +286,7 @@ const rowClass = cn(
                         </XButton>
                     </header>
 
-                    <div ref="body" role="region" :aria-labelledby="headingId" class="x-settings-body @container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-7 sm:px-8">
+                    <div ref="body" role="region" tabindex="0" :aria-labelledby="headingId" class="x-settings-body @container focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-7 sm:px-8">
                         <slot :name="current.id" :item="current"><slot :item="current" /></slot>
                     </div>
 

@@ -357,7 +357,7 @@ defineExpose({ focus: () => field.value?.focus() });
                         <div ref="mirror" aria-hidden="true" :class="cn('pointer-events-none absolute inset-0 overflow-hidden break-words whitespace-pre-wrap', textClass)">
                             <template v-for="(piece, index) in shown" :key="index">
                                 <span v-if="piece.marker" data-caret />
-                                <span v-else-if="piece.mention" class="x-mention rounded-sm bg-primary-ink/10 text-primary-ink shadow-[0_0_0_2px_color-mix(in_oklab,var(--primary-ink)_10%,transparent)] box-decoration-clone">{{ piece.text }}</span>
+                                <span v-else-if="piece.mention" class="x-mention rounded-sm bg-primary-ink/8 text-primary-ink shadow-[0_0_0_2px_color-mix(in_oklab,var(--primary-ink)_8%,transparent)] box-decoration-clone">{{ piece.text }}</span>
                                 <template v-else>{{ piece.text }}</template>
                             </template>{{ '\u200b' }}
                         </div>

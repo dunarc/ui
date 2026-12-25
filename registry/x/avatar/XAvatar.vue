@@ -15,7 +15,7 @@ const props = withDefaults(
         shape?: 'circle' | 'square';
         /** Give each name its own background colour. */
         colorful?: boolean;
-        /** Any CSS colour, such as a project's own. It colours the initials on a light tint of itself, and wins over `colorful`. */
+        /** Any CSS colour, such as a project's own. It tints the background, and the initials in a shade that is easy to read, and wins over `colorful`. */
         color?: string;
         /** Set when the name is already written beside it, so it is not read twice. */
         decorative?: boolean;
@@ -47,10 +47,10 @@ const initials = computed(() => {
     return letters.join('').toUpperCase() || '?';
 });
 
-/** The colour given, or with `colorful` the same colour for the same name, dark enough for white text. */
+/** A tint of the colour given, with initials mixed towards the text colour to stay readable. Or with `colorful` the same colour for the same name, dark enough for white text. */
 const color = computed(() => {
     if (props.color) {
-        return { backgroundColor: `color-mix(in oklab, ${props.color} 16%, var(--color-card))`, color: props.color };
+        return { backgroundColor: `color-mix(in oklab, ${props.color} 16%, var(--color-card))`, color: `color-mix(in oklab, ${props.color} 70%, var(--color-foreground))` };
     }
 
     const hue = [...props.name.trim().toLowerCase()].reduce((total, letter) => (total * 31 + letter.codePointAt(0)!) % 360, 7);
