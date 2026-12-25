@@ -617,6 +617,17 @@ describe('XSidebar', () => {
         expect(saved()).toBe('true');
     });
 
+    it('puts the top bar over the sidebar too, and only when there is one', () => {
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const top = () => h('div', { role: 'status' }, 'You are signed in as Kofi.');
+        const wrapper = show(XSidebar, { props, slots: { top } });
+        const html = wrapper.html();
+
+        expect(html.indexOf('You are signed in as Kofi.')).toBeLessThan(html.indexOf('<aside'));
+        expect(wrapper.get('.x-sidebar-top').classes()).toContain('sticky');
+        expect(show(XSidebar, { props }).find('.x-sidebar-top').exists()).toBe(false);
+    });
+
     it('puts the banner above the header, and leaves no space without one', () => {
         const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
         const banner = () => h('div', { role: 'alert' }, 'The payment did not go through.');

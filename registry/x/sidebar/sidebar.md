@@ -130,6 +130,21 @@ The `banner` slot sits above the header, across the page, such as for a payment 
 </template>
 ```
 
+## A bar across everything
+
+The `top` slot spans the whole page, the sidebar too, and stays in view as the page scrolls. The sidebar and the header sit below it. Use it for something that must not be missed, such as an admin who is signed in as someone else.
+
+```vue
+<template>
+    <XSidebar :groups :current="page.url">
+        <template v-if="impersonating" #top>
+            <ImpersonationBar :impersonating />
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
+
 ## Motion
 
 The highlight glides to the current page when it changes, and groups open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion. To keep one menu still, put it inside an element with `data-motion="none"`.
