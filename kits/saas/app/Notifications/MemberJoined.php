@@ -5,18 +5,14 @@ namespace App\Notifications;
 use App\Models\Team;
 use App\Models\User;
 use App\Enums\TeamRole;
-use Illuminate\Bus\Queueable;
 use App\Enums\NotificationTopic;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * For owners and admins, when someone takes an invite. Settings › Notifications chooses where it goes.
  */
-class MemberJoined extends Notification
+class MemberJoined extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public Team $team, public User $member, public TeamRole $role) {}
 
     /**

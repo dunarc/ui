@@ -27,6 +27,6 @@ class DeleteTeam
             $team->delete();
         });
 
-        Notification::send($members, new TeamDeleted($team->name, $by));
+        Notification::send($members, new TeamDeleted($team->name, $by->name));
     }
 }

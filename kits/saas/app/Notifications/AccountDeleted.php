@@ -2,17 +2,13 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * The one email after someone deletes their account in Settings › Security.
  */
-class AccountDeleted extends Notification
+class AccountDeleted extends QueuedNotification
 {
-    use Queueable;
-
     /**
      * @return list<string>
      */

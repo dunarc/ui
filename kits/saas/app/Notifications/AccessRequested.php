@@ -4,19 +4,15 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Models\AccessRequest;
-use Illuminate\Bus\Queueable;
 use App\Enums\NotificationTopic;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * To a project's owner, when someone asks to be added. It waits in the bell with Add and Decline, and goes by email as
  * the "Someone joins the team" choice in Settings › Notifications says.
  */
-class AccessRequested extends Notification
+class AccessRequested extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public AccessRequest $request) {}
 
     /**

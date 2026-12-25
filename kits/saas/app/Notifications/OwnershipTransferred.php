@@ -4,17 +4,13 @@ namespace App\Notifications;
 
 use App\Models\Team;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * To the new owner of a team. It always goes out, like the emails about security.
  */
-class OwnershipTransferred extends Notification
+class OwnershipTransferred extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public Team $team, public User $from) {}
 
     /**

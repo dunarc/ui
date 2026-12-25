@@ -4,20 +4,16 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Billing\Money;
-use Illuminate\Bus\Queueable;
 use App\Billing\BillingInvoice;
 use App\Enums\NotificationTopic;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * For owners and admins, or the person who pays, when a payment does not go through. Settings › Notifications
  * chooses where it goes.
  */
-class PaymentFailed extends Notification
+class PaymentFailed extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public string $payer, public string $plan, public BillingInvoice $invoice, public string $url) {}
 
     /**

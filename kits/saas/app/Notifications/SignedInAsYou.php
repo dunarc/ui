@@ -2,17 +2,13 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * The email after an admin signed in as someone, saying who and why, so nobody looks at an account unnoticed.
  */
-class SignedInAsYou extends Notification
+class SignedInAsYou extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(private string $admin, private string $reason) {}
 
     /**

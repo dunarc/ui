@@ -222,3 +222,12 @@ function fakeStripeService(object $stripe, string $name, Closure $found): object
         }
     };
 }
+
+test('cashier:webhook asks Stripe for every event the kit follows', function () {
+    expect(config('cashier.webhook.events'))->toContain(
+        'customer.subscription.created',
+        'invoice.paid',
+        'invoice.payment_failed',
+        'checkout.session.completed',
+    );
+});

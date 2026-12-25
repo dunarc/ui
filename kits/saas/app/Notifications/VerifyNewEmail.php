@@ -3,18 +3,14 @@
 namespace App\Notifications;
 
 use App\Models\User;
-use Illuminate\Bus\Queueable;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * Sent to a new address from Settings › Profile. The address only takes over once this link is opened.
  */
-class VerifyNewEmail extends Notification
+class VerifyNewEmail extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public User $user) {}
 
     /**
