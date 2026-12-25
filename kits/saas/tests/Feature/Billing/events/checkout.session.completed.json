@@ -1,0 +1,23 @@
+{
+    "id": "evt_1QfStorageAddOn0001",
+    "object": "event",
+    "api_version": "2025-03-31.basil",
+    "created": 1799830000,
+    "type": "checkout.session.completed",
+    "data": {
+        "object": {
+            "id": "cs_test_StorageAddOn0000001",
+            "object": "checkout.session",
+            "customer": "cus_Halcyon0000001",
+            "mode": "payment",
+            "payment_status": "paid",
+            "status": "complete",
+            "amount_total": 8000,
+            "currency": "usd",
+            "metadata": {
+                "add_on": "storage",
+                "quantity": "2"
+            }
+        }
+    }
+}

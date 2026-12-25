@@ -2,7 +2,7 @@
 import { onBeforeUnmount, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, colorOf, fadeClasses, rgbaOf, useBackgroundCanvas, useBackgroundLoop, useBackgroundPointer, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, colorOf, fadeClasses, scrimClass, rgbaOf, useBackgroundCanvas, useBackgroundLoop, useBackgroundPointer, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -19,6 +19,8 @@ const props = withDefaults(
         interactive?: boolean;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
     {
@@ -27,7 +29,7 @@ const props = withDefaults(
         glow: undefined,
         dim: 0.06,
         interactive: true,
-        fade: 'none',
+        fade: 'none', scrim: false,
         ...xConfig.components.glyphField,
     },
 );
@@ -235,7 +237,7 @@ onBeforeUnmount(() => gl?.getExtension('WEBGL_lose_context')?.loseContext());
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-glyph-field', backgroundClass, fadeClasses[fade], props.class)">
+    <div ref="root" aria-hidden="true" :class="cn('x-glyph-field', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <canvas ref="canvas" class="absolute inset-0 size-full" :style="{ color: glow }" />
     </div>
 </template>

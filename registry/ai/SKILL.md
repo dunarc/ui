@@ -14,7 +14,7 @@ Components live in `{{components}}`, one folder each. The project owns this code
 3. Read the guide beside each component you will use: `{{components}}/<name>/<name>.md`.
 4. If you need something that is not there, run `{{cli}} list`. If it is listed, run `{{cli}} add <name>`. This also installs the packages it needs.
 5. If the library does not have it, build it in the project. See "Building a new component".
-6. If the DunarcUI MCP server is connected, use its tools to find components, read guides and look up icons.
+6. If the DunarcUI MCP server is connected, use its tools to find components, read guides and look up icons. Its `get_patterns` tool shows how components fit together, such as text over a background.
 
 ```ts
 import { XButton } from '@/components/x/button';
@@ -27,6 +27,7 @@ import { XButton } from '@/components/x/button';
 - **Coloured text** uses the readable version: `text-primary-ink`, `text-success-ink`, `text-warning-ink`, `text-destructive-ink` or `text-info-ink`. `bg-primary` always pairs with `text-primary-foreground`.
 - **Sizes follow the theme.** Use `h-control`, `h-control-sm`, `px-control-x`, `size-control-icon` for an icon inside a control, `rounded-lg` and `rounded-card`. Never hard-code a control height such as `h-12`.
 - **Brand changes** go in `{{theme}}`, never in a component. The app name, logo, country, currency and backdrop blur are in `{{components}}/config.ts`. So are default props for a whole project, such as `components: { drawer: { floating: false } }`. `{{components}}/lib/define-config.ts` lists them all.
+- **Text over a background is readable.** Content on `XDotGrid`, `XStarfield` or any other background sits on a clean area: turn on `scrim`, give an outline button over it `bg-card`, and look at a screenshot before calling it done. Dots between the letters of a paragraph are a bug even when the code is right. If the DunarcUI MCP server is connected, `get_patterns` has the example.
 - **Mobile first.** Every screen works at 360px wide, then grows with `sm:`, `md:` and `lg:`.
 - **Motion** follows `motion` in `{{components}}/config.ts`: `subtle`, `full` or `none`. For your own transitions, use its properties instead of fixed numbers, such as `duration-(--x-motion-duration) ease-motion` or `ease-spring duration-(--x-motion-spring-duration)`, so they turn down with the setting and with reduced motion. Effects such as `reveal`, `shine-border` or `confetti`, and backgrounds such as `dot-grid` or `starfield`, are opt-in: add them only where the user asks for them, never across a whole app.
 - **Dark mode** comes from the tokens. If you need a `dark:` class, you are probably missing a token.

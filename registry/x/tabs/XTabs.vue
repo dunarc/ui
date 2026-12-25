@@ -6,6 +6,7 @@ import { xConfig } from '@/components/x/config';
 import { focusClass } from '@/components/x/lib/control';
 import { highlightClass, useXHighlight } from '@/components/x/lib/highlight';
 import { motionOf } from '@/components/x/lib/motion';
+import { solidClass } from '@/components/x/lib/tone';
 import { cn } from '@/components/x/lib/utils';
 import { XTooltip } from '@/components/x/tooltip';
 import type { XTabsItem } from './types';
@@ -115,6 +116,10 @@ function reveal(smooth: boolean): void {
 
 onMounted(() => reveal(false));
 watch(active, () => nextTick(() => reveal(true)));
+
+/** A plain number, or a small filled pill when the item gives a tone. */
+const countClass = (item: XTabsItem) =>
+    cn('text-xs tabular-nums', item.countTone && ['grid h-4.5 min-w-4.5 place-items-center rounded-full border px-1.25 font-mono text-[0.6875rem]', solidClass[item.countTone]]);
 </script>
 
 <template>
@@ -142,14 +147,14 @@ watch(active, () => nextTick(() => reveal(true)));
                         <TabsTrigger :value="item.value" :disabled="item.disabled" :aria-describedby="hintId(item)" :class="tabClass">
                             <XIcon :icon="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
                             {{ item.label }}
-                            <span v-if="item.count !== undefined" class="text-xs tabular-nums">{{ item.count }}</span>
+                            <span v-if="item.count !== undefined" :class="countClass(item)">{{ item.count }}</span>
                         </TabsTrigger>
                     </span>
                 </XTooltip>
                 <TabsTrigger v-else :value="item.value" :disabled="item.disabled" :class="tabClass">
                     <XIcon :icon="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
                     {{ item.label }}
-                    <span v-if="item.count !== undefined" class="text-xs tabular-nums">{{ item.count }}</span>
+                    <span v-if="item.count !== undefined" :class="countClass(item)">{{ item.count }}</span>
                 </TabsTrigger>
             </template>
         </TabsList>

@@ -1,0 +1,50 @@
+{
+    "event_id": "evt_01jhalcyon00000000000003",
+    "event_type": "subscription.updated",
+    "occurred_at": "2027-01-15T09:00:07.000000Z",
+    "notification_id": "ntf_01jhalcyon00000000000003",
+    "data": {
+        "id": "sub_01jhalcyon00000000000001",
+        "status": "active",
+        "customer_id": "ctm_01jhalcyon00000000000001",
+        "address_id": "add_01jhalcyon00000000000001",
+        "business_id": null,
+        "currency_code": "USD",
+        "collection_mode": "automatic",
+        "custom_data": {
+            "subscription_type": "default"
+        },
+        "started_at": "2026-01-15T09:00:00.000000Z",
+        "first_billed_at": "2026-01-15T09:00:00.000000Z",
+        "next_billed_at": "2028-01-15T09:00:00.000000Z",
+        "paused_at": null,
+        "canceled_at": null,
+        "current_billing_period": {
+            "starts_at": "2027-01-15T09:00:00.000000Z",
+            "ends_at": "2028-01-15T09:00:00.000000Z"
+        },
+        "billing_cycle": {
+            "interval": "year",
+            "frequency": 1
+        },
+        "scheduled_change": null,
+        "items": [
+            {
+                "status": "active",
+                "quantity": 10,
+                "recurring": true,
+                "created_at": "2026-01-15T09:00:00.000000Z",
+                "updated_at": "2027-01-15T09:00:07.000000Z",
+                "previously_billed_at": "2027-01-15T09:00:00.000000Z",
+                "next_billed_at": "2028-01-15T09:00:00.000000Z",
+                "price": {
+                    "id": "price_pro_yearly",
+                    "product_id": "pro_01jhalcyon00000000000001",
+                    "description": "Pro yearly"
+                }
+            }
+        ],
+        "created_at": "2026-01-15T09:00:00.000000Z",
+        "updated_at": "2027-01-15T09:00:07.000000Z"
+    }
+}

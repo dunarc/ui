@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, fadeClasses, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, fadeClasses, scrimClass, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -17,9 +17,11 @@ const props = withDefaults(
         speed?: number;
         /** Where it stays visible, besides the fade into the horizon it always has. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { angle: 65, size: 60, opacity: 0.5, speed: 1, fade: 'none', ...xConfig.components.horizonGrid },
+    { angle: 65, size: 60, opacity: 0.5, speed: 1, fade: 'none', scrim: false, ...xConfig.components.horizonGrid },
 );
 
 const style = computed(() => ({
@@ -31,7 +33,7 @@ const style = computed(() => ({
 </script>
 
 <template>
-    <div aria-hidden="true" :class="cn('x-horizon-grid', backgroundClass, fadeClasses[fade], props.class)">
+    <div aria-hidden="true" :class="cn('x-horizon-grid', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <div class="x-horizon-grid-view absolute inset-0" :style="style">
             <div class="x-horizon-grid-plane absolute inset-0">
                 <div class="x-horizon-grid-lines absolute" />

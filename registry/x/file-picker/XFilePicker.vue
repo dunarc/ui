@@ -30,6 +30,10 @@ const props = withDefaults(
         title?: string;
         /** What is allowed, such as "PDF or photo, up to 5 MB". */
         description?: string;
+        /** `large` is a bigger drop zone with a line to choose a file, for a page that is about one file, such as an import. */
+        variant?: 'default' | 'large';
+        /** The button's text, or the large drop zone's line, where the words between two stars stand out. */
+        browseText?: string;
         id?: string;
         label?: string;
         hint?: string;
@@ -38,7 +42,7 @@ const props = withDefaults(
         disabled?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { multiple: true, title: 'Drop files here', existing: () => [], ...xConfig.components.filePicker },
+    { multiple: true, title: 'Drop files here', existing: () => [], variant: 'default', browseText: undefined, ...xConfig.components.filePicker },
 );
 
 const emit = defineEmits<{
@@ -47,7 +51,15 @@ const emit = defineEmits<{
     remove: [file: File];
     /** Pressed "Try again" on a failed upload. */
     retry: [file: File];
+    /** Pressed Remove on a file in `existing` marked `removable`. Delete it from the server here. */
+    removeExisting: [file: XExistingFile];
 }>();
+
+const large = computed(() => props.variant === 'large');
+/** Every second part sits between two stars, and stands out. */
+const browseParts = computed(() =>
+    (props.browseText ?? (large.value ? 'or **choose a file** from your computer' : 'Browse files')).split('**').map((text, index) => ({ text, strong: index % 2 === 1 })),
+);
 
 const input = useTemplateRef<HTMLInputElement>('input');
 const dragging = ref(false);
@@ -160,6 +172,7 @@ const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-borde
             :class="
                 cn(
                     'x-file-picker relative flex flex-col items-center rounded-card border border-dashed border-border-strong bg-card px-6 py-8 text-center text-sm transition-colors has-focus-visible:border-solid has-focus-visible:border-ring',
+                    large && 'gap-3 border-[1.5px] bg-background px-6 py-11',
                     (error || rejectionMessage) && 'border-destructive',
                     dragging && 'border-solid border-ring bg-muted',
                     disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-muted/50',
@@ -180,18 +193,30 @@ const rowClass = 'flex min-w-0 items-center gap-3 rounded-lg border border-borde
                 :disabled="disabled"
                 @change="onChange"
             />
-            <XIcon name="upload" class="mb-3 size-5 text-muted-foreground" />
-            <span class="font-medium">{{ title }}</span>
-            <span v-if="description" class="mt-1 text-xs text-muted-foreground">{{ description }}</span>
-            <span :class="cn(xButtonVariants({ severity: 'neutral', scheme: 'outline', size: 'sm' }), 'mt-4')" aria-hidden="true">Browse files</span>
+            <template v-if="large">
+                <span class="grid size-13 place-items-center rounded-2xl bg-primary/10 text-primary-ink"><XIcon name="upload" class="size-6" /></span>
+                <span class="text-base font-semibold">{{ title }}</span>
+                <span class="text-muted-foreground" aria-hidden="true">
+                    <template v-for="(part, at) in browseParts" :key="at"><span v-if="part.strong" class="font-medium text-primary-ink">{{ part.text }}</span><template v-else>{{ part.text }}</template></template>
+                </span>
+                <span v-if="description" class="text-xs text-muted-foreground">{{ description }}</span>
+            </template>
+            <template v-else>
+                <XIcon name="upload" class="mb-3 size-5 text-muted-foreground" />
+                <span class="font-medium">{{ title }}</span>
+                <span v-if="description" class="mt-1 text-xs text-muted-foreground">{{ description }}</span>
+                <span :class="cn(xButtonVariants({ severity: 'neutral', scheme: 'outline', size: 'sm' }), 'mt-4')" aria-hidden="true">{{ browseParts.map((part) => part.text).join('') }}</span>
+            </template>
         </label>
         <ul v-if="existing.length || files.length" class="flex flex-col gap-2" aria-label="Files">
-            <li v-for="file in existing" :key="file.id" :class="rowClass">
+            <li v-for="file in existing" :key="file.id" :class="cn(rowClass, large && 'gap-3 px-3.5 py-3')">
                 <XFileThumb :name="file.name" :src="file.thumbnail" />
                 <span class="flex min-w-0 flex-1 flex-col">
                     <span class="truncate font-medium">{{ file.name }}</span>
-                    <span class="text-xs text-muted-foreground tabular-nums">{{ ['Saved', describeFile(file.name, file.size)].filter(Boolean).join(' · ') }}</span>
+                    <span class="text-xs text-muted-foreground tabular-nums">{{ file.meta ?? ['Saved', describeFile(file.name, file.size)].filter(Boolean).join(' · ') }}</span>
                 </span>
+                <span v-if="file.status" class="flex shrink-0 items-center gap-1.5 text-[0.8125rem] text-success-ink"><XIcon name="check" class="size-4" />{{ file.status }}</span>
+                <XButton v-if="file.removable" size="sm" severity="neutral" scheme="ghost" class="shrink-0 text-muted-foreground" :disabled="disabled" :aria-label="`Remove ${file.name}`" @click="emit('removeExisting', file)">Remove</XButton>
             </li>
             <li v-for="{ key, file, state, text, percent } in rows" :key="key" :class="cn(rowClass, state === 'failed' && 'border-destructive-ink/25')">
                 <XFileThumb :name="file.name" :file="file" :state="state" />

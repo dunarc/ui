@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -77,7 +77,7 @@ describe('the library files', () => {
 
         for (const path of files.filter((file) => /\.(vue|ts|js)$/.test(file) && !file.includes('.test.') && !allowed.includes(file))) {
             const content = readFileSync(join(registryDir, path), 'utf8');
-            const scripts = path.endsWith('.vue') ? [...content.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((match) => match[1]!) : [content];
+            const scripts = path.endsWith('.vue') ? [...content.matchAll(/<script[^>]*>([\s\S]*?)<\/script[^>]*>/gi)].map((match) => match[1]!) : [content];
 
             for (const code of scripts) {
                 const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, code);
@@ -241,22 +241,41 @@ describe('indentation settings', () => {
     });
 });
 
-describe('the coding-style skill', () => {
-    it('is written once, with the Laravel rules and the chosen IDs', async () => {
-        const cwd = project();
-        const { styleWritten } = await init(cwd, { ...initOptions, indent: 2, ids: 'uuid' });
-        const skill = text(cwd, styleFile);
+describe('the code style skills', () => {
+    const laravelStyle = '.agents/skills/laravel-style';
 
-        expect(styleWritten).toBe(true);
+    it('are written once: coding-style for every file, and laravel-style for PHP', async () => {
+        const cwd = project();
+        const { writtenStyles } = await init(cwd, { ...initOptions, indent: 2, ids: 'uuid' });
+        const skill = text(cwd, styleFile);
+        const models = text(cwd, `${laravelStyle}/rules/models.md`);
+
+        expect(writtenStyles).toEqual([styleFile, `${laravelStyle}/SKILL.md`]);
         expect(skill).toContain('**2 spaces**');
         expect(skill).toContain('PHP always uses 4 spaces');
-        expect(skill).toContain('UUIDv7');
-        expect(skill).not.toContain('auto-incrementing');
-        expect(skill).toContain('`shop:orders:close-stale`');
-        expect(skill).not.toMatch(/\{\{|<!-- (laravel|uuid|increments) -->/);
+        expect(skill).toContain('PHP has its own skill, laravel-style.');
+        expect(skill).toContain('[rules/vue-typescript.md](rules/vue-typescript.md)');
+        expect(skill).not.toContain('Form Request');
+        expect(text(cwd, '.agents/skills/coding-style/rules/objects.md')).toContain('ids: selected.value,');
+        expect(text(cwd, '.agents/skills/coding-style/rules/objects.md')).toContain('...(runs.value ? [actionsColumn] : []),');
+
+        expect(text(cwd, `${laravelStyle}/SKILL.md`)).toContain('[rules/controllers.md](rules/controllers.md)');
+        expect(text(cwd, `${laravelStyle}/rules/arrays.md`)).toContain("'url'     => route('projects.bulk'),");
+        expect(text(cwd, `${laravelStyle}/rules/arrays.md`)).toContain("$invitation->isUsedBy($user) => 'used',");
+        expect(text(cwd, `${laravelStyle}/rules/chains.md`)).toContain("    ->withPivot('role')");
+        expect(text(cwd, `${laravelStyle}/rules/chains.md`)).toContain('    ->and($theirs->fresh()->owner_id)->toBe($zainab->id)');
+        expect(models).toContain('UUIDv7');
+        expect(models).not.toContain('auto-incrementing');
+        expect(text(cwd, `${laravelStyle}/rules/commands.md`)).toContain('`shop:orders:close-stale`');
         // Its PHP examples keep 4 spaces.
-        expect(skill).toContain("'status' => [\n    'required',");
+        expect(text(cwd, `${laravelStyle}/rules/form-requests.md`)).toContain("'status' => [\n    'required',");
+
+        for (const file of ['SKILL.md', 'rules/formatting.md', 'rules/models.md']) {
+            expect(text(cwd, `${laravelStyle}/${file}`)).not.toMatch(/\{\{|<!-- \/?(laravel|uuid|increments|phpstan) -->/);
+        }
+
         expect(text(cwd, 'AGENTS.md')).toContain(styleFile);
+        expect(text(cwd, 'AGENTS.md')).toContain(`Read \`${laravelStyle}/SKILL.md\` too before writing or reviewing PHP.`);
 
         writeFileSync(join(cwd, styleFile), `${skill}\nMine.\n`);
         await init(cwd, { ...initOptions, force: true });
@@ -267,22 +286,25 @@ describe('the coding-style skill', () => {
         expect(text(cwd, styleFile)).toContain('Mine.');
     });
 
-    it('leaves Laravel out of other projects, and finds UUIDs already in use', async () => {
+    it('leave Laravel out of other projects, and find UUIDs already in use', async () => {
         const vue = mkdtempSync(join(tmpdir(), 'dunarc-'));
 
         mkdirSync(join(vue, 'src'), { recursive: true });
         writeFileSync(join(vue, 'package.json'), JSON.stringify({ dependencies: { vue: '^3.5.0', tailwindcss: '^4.0.0' } }));
         writeFileSync(join(vue, 'src/style.css'), "@import 'tailwindcss';\n");
         writeFileSync(join(vue, 'vite.config.ts'), "export default { resolve: { alias: { '@': '/src' } } };\n");
-        await init(vue, initOptions);
+        const { writtenStyles } = await init(vue, initOptions);
 
-        expect(text(vue, styleFile)).not.toContain('## Laravel');
+        expect(writtenStyles).toEqual([styleFile]);
+        expect(existsSync(join(vue, laravelStyle))).toBe(false);
+        expect(text(vue, styleFile)).not.toMatch(/laravel|PHP/i);
         expect(text(vue, styleFile)).toContain('**4 spaces**');
+        expect(text(vue, 'AGENTS.md')).not.toContain('laravel-style');
 
         const laravel = project({ 'app/Models/Order.php': '<?php\n\nclass Order extends Model\n{\n    use HasUuids;\n}\n' });
 
         await init(laravel, initOptions);
-        expect(text(laravel, styleFile)).toContain('UUIDv7');
+        expect(text(laravel, `${laravelStyle}/rules/models.md`)).toContain('UUIDv7');
     });
 });
 

@@ -36,6 +36,7 @@ const groups: XNavGroup[] = [
 | `label` | Names the navigation for screen readers |
 | `indicator` | How children show they belong to their parent: `line`, `dots`, `curve`, `arrow` or `hook`. See the nav menu |
 | `branches` | For curves and arrows: `all`, or `current` for only the path to the current page |
+| `tabs` | A bar of up to five tabs along the bottom of phones. See below |
 
 XSidebar already pads the page, so pages inside it need no padding of their own. The `logo` slot shows on large screens, and the `footer` slot everywhere. In a Laravel starter kit this replaces the content of `layouts/app/AppSidebarLayout.vue`. `AccountMenu` is your own file, because every app signs out differently:
 
@@ -54,6 +55,95 @@ XSidebar already pads the page, so pages inside it need no padding of their own.
 ```
 
 Give every top-level item an icon, because it is all that shows when collapsed. `children` can have children of their own, and parents above the current page open by themselves. Use XSidebar once, in the layout. `useSidebar()` gives `open`, `mobileOpen` and `toggle`. For Laravel to render the saved width, share the cookie and pass it as `open`, as the starter kits do with `sidebarOpen`.
+
+## A team switcher
+
+The `switcher` slot sits under the logo, above the links, and at the top of the menu on phones. It suits a team or workspace switcher: a button that opens a dropdown menu of teams. The slot gets `collapsed`, so the button can shrink to the team's logo.
+
+```vue
+<template>
+    <XSidebar :groups="groups" :current="page.url">
+        <template #switcher="{ collapsed }">
+            <XDropdownMenu align="start">
+                <template #trigger>
+                    <XButton severity="neutral" scheme="outline" :icon="collapsed" :block="!collapsed" :aria-label="`Switch team, now ${team.name}`">
+                        <XAvatar decorative size="sm" shape="square" :name="team.name" :src="team.logo" />
+                        <span v-if="!collapsed" class="min-w-0 flex-1 truncate text-left">{{ team.name }}</span>
+                    </XButton>
+                </template>
+                <XDropdownMenuRadio v-model="teamId" label="Your teams" :options="teams" />
+            </XDropdownMenu>
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
+
+Give each option in `teams` an `avatar` and a `description`, such as "Owner · 8 members", and the menu shows them beside each team.
+
+## Tabs on phones
+
+On phones the menu hides behind a button. `tabs` adds a bar along the bottom with the pages people use most, so they are one tap away. A tab can link to a page, show the person's picture, open the side menu with `menu`, or be the large button in the middle with `primary`. A tab without `href` fires `tab`, so the large button can open a dialog.
+
+```vue
+<script setup lang="ts">
+import { Folder, Home, Plus } from '@dunarc/icons';
+import { usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { XSidebar, type XSidebarTab } from '@/components/x/sidebar';
+
+const page = usePage();
+const creating = ref(false);
+
+const tabs: XSidebarTab[] = [
+    { label: 'Overview', href: '/overview', icon: Home },
+    { label: 'Projects', href: '/projects', icon: Folder },
+    { label: 'New project', icon: Plus, primary: true },
+    { label: 'You', avatar: { name: 'Amara Okafor' }, menu: true },
+];
+</script>
+
+<template>
+    <XSidebar :groups="groups" :current="page.url" :tabs="tabs" @tab="creating = $event.primary">
+        <slot />
+    </XSidebar>
+</template>
+```
+
+The bar only shows below the large breakpoint, and the page gets room under it.
+
+## A banner over every page
+
+The `banner` slot sits above the header, across the page, such as for a payment that failed. It scrolls away with the page, and the header stays at the top. Leave it empty and it takes no space.
+
+```vue
+<template>
+    <XSidebar :groups="groups" :current="page.url">
+        <template v-if="failed" #banner>
+            <div role="alert" class="flex items-center gap-3 border-b border-destructive-ink/20 bg-destructive-ink/10 px-4 py-2.5 text-sm md:px-6">
+                The payment for Pro did not go through.
+                <XButton as-child size="sm" severity="danger" class="ms-auto"><XLink href="/settings/billing">Update card</XLink></XButton>
+            </div>
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
+
+## A bar across everything
+
+The `top` slot spans the whole page, the sidebar too, and stays in view as the page scrolls. The sidebar and the header sit below it. Use it for something that must not be missed, such as an admin who is signed in as someone else.
+
+```vue
+<template>
+    <XSidebar :groups :current="page.url">
+        <template v-if="impersonating" #top>
+            <ImpersonationBar :impersonating />
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
 
 ## Motion
 

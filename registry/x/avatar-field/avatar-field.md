@@ -27,6 +27,14 @@ function remove(): void {
 
 Choosing a picture opens a window to drag and zoom it into place, and `@upload` receives the cropped square as a `File`, at most 1024px wide. It is WebP, or PNG in Safari. A photo can also be dropped onto the field. Pictures that are not JPG, PNG or WebP, or are larger than `max-size` megabytes, are turned away with a message before they are sent.
 
+## Settings row
+
+The photo with its label and hint beside it, and the buttons at the end of the row, for a settings page or a profile form.
+
+```html
+<XAvatarField variant="setting" label="Profile photo" hint="PNG or JPG, at least 256 px square. Shown next to your name everywhere." :name="user.name" :src="user.photo_url" :progress="form.progress?.percentage" :saved="form.recentlySuccessful" @upload="upload" @remove="remove" />
+```
+
 ## Centered
 
 A large photo with a camera button, and the person's name under it, for the top of a profile page. With a photo, the camera button opens a menu to change or remove it.
@@ -80,6 +88,24 @@ const presets: XAvatarPreset[] = [
 ];
 ```
 
+## Studio crop
+
+Set `crop-style` to `studio` for a larger crop window. The picture sits under a fixed circle with a grid of thirds, and beside it are the picture at the three sizes it shows, a zoom slider and a button that turns it a quarter. Logos get a rounded square in place of the circle. Covers always use the simple window, because they are wide.
+
+`min-pixels` turns away pictures narrower than that before the window opens, and stops zooming in once the crop would be smaller. Set it to the smallest size your server accepts, so a photo is never refused after it is sent.
+
+```html
+<XAvatarField crop-style="studio" :min-pixels="256" label="Profile photo" :name="user.name" :src="user.photo_url" :progress="form.progress?.percentage" :saved="form.recentlySuccessful" @upload="upload" @remove="remove" />
+```
+
+To use the studio window everywhere, set it in `config.ts`:
+
+```ts
+components: {
+    avatarField: { cropStyle: 'studio', minPixels: 256 },
+},
+```
+
 ## Upload progress
 
 `progress` draws a ring around the photo that fills as it uploads, and says “Uploading 64%” under it. `saved` shows a green tick for a moment afterwards. Inertia's form already has both, as `form.progress?.percentage` and `form.recentlySuccessful`. An `error`, such as the server's message, puts a red ring around the photo and shows under it.
@@ -111,14 +137,16 @@ public function update(Request $request): RedirectResponse
 | --- | --- | --- |
 | `name` | The person or company. Its initials show until there is a photo | |
 | `src` | The current photo | |
-| `variant` | `row`, `centered`, `drop-zone`, `logo`, `cover` or `presets` | `row` |
+| `variant` | `row`, `setting`, `centered`, `drop-zone`, `logo`, `cover` or `presets` | `row` |
+| `crop-style` | `simple`, or `studio` for the larger crop window | `simple` |
+| `min-pixels` | Smallest picture, in pixels across. Zooming in stops there too | `0` |
 | `cover` | The current cover, for `cover` | |
 | `presets` | `{ src, label, value }` to pick from, for `presets` | Seven faces |
 | `max-size` | Largest picture, in megabytes | `5` |
 | `loading` | An upload or removal is running | `false` |
 | `progress` | 0 to 100 while uploading | |
 | `saved` | Shows a tick after saving | `false` |
-| `label` | Names the field. `centered` and `cover` show the name instead, and screen readers read the label | `Photo` |
+| `label` | Names the field. `setting` shows it beside the photo, `centered` and `cover` show the name instead, and screen readers read the label | `Photo` |
 | `hint`, `error`, `required`, `disabled`, `id` | As on XInput | |
 | `@upload` | The cropped picture, or a chosen preset, as a `File` | |
 | `@remove` | The person confirmed removing it | |

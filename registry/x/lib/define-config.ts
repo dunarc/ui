@@ -9,8 +9,25 @@ type Position = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 't
 /** Default props for every use of a component. A prop on the component itself still wins. */
 export type XComponentDefaults = {
     accordion?: { variant?: 'lines' | 'boxes' };
-    activityFeed?: { emptyText?: string };
-    avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' };
+    activityFeed?: {
+        emptyText?: string;
+        /** A heading for each day, such as Today or Dec 5. */
+        groupByDay?: boolean;
+        /** Follows the name of the person reading. */
+        youText?: string;
+        /** `timeline` joins the pictures with a line. `compact` suits phones: no line, and the context beside the time. */
+        variant?: 'timeline' | 'compact';
+    };
+    avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; shape?: 'circle' | 'square' };
+    avatarField?: {
+        variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
+        /** `studio` adds the picture at three sizes, a zoom slider and a quarter turn to the crop window. */
+        cropStyle?: 'simple' | 'studio';
+        /** Largest picture, in megabytes. */
+        maxSize?: number;
+        /** Smallest picture, in pixels across. */
+        minPixels?: number;
+    };
     badge?: { variant?: 'soft' | 'solid' | 'outline' };
     bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
@@ -20,7 +37,7 @@ export type XComponentDefaults = {
     confirm?: { confirmLabel?: string; cancelLabel?: string; position?: Position };
     confirmPopup?: { confirmLabel?: string; cancelLabel?: string; side?: Side; align?: Align };
     datePicker?: { hourCycle?: '12' | '24'; minuteStep?: number; /** Months shown side by side for a range on wide screens. */ months?: 1 | 2 };
-    dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' };
+    dialog?: { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'; /** `compose` puts the buttons in a bar along the bottom, for making something. */ variant?: 'default' | 'compose' };
     dotGrid?: {
         /** Space between the dots, in pixels. */
         gap?: number;
@@ -32,6 +49,8 @@ export type XComponentDefaults = {
         glow?: boolean;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
@@ -40,7 +59,13 @@ export type XComponentDefaults = {
         iconVariant?: 'box' | 'frame' | 'soft' | 'gradient' | 'solid' | 'ring';
         pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
     };
-    filePicker?: { title?: string; /** Largest file, in megabytes. */ maxSize?: number };
+    filePicker?: {
+        title?: string;
+        /** Largest file, in megabytes. */
+        maxSize?: number;
+        /** `large` is a bigger drop zone with a line to choose a file, for a page that is about one file, such as an import. */
+        variant?: 'default' | 'large';
+    };
     filterChips?: { addText?: string; clearText?: string; /** A filter's menu gets a search box from this many options. */ searchFrom?: number };
     flickerGrid?: {
         /** The width and height of each square, in pixels. */
@@ -53,6 +78,8 @@ export type XComponentDefaults = {
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     glyphField?: {
         /** The size of the characters, in pixels. */
@@ -67,6 +94,8 @@ export type XComponentDefaults = {
         interactive?: boolean;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     horizonGrid?: {
         /** How far the grid is tilted back, in degrees. Higher lies flatter. */
@@ -79,6 +108,8 @@ export type XComponentDefaults = {
         speed?: number;
         /** Where it stays visible, besides the fade into the horizon it always has. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     hoverCard?: { side?: Side; align?: Align; /** Milliseconds. */ delay?: number };
     hoverGrid?: {
@@ -92,8 +123,17 @@ export type XComponentDefaults = {
         squareOpacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
+    kpiTile?: {
+        /** `default`, `hero` with the brand colour, or `inset` inside a card. */
+        variant?: 'default' | 'hero' | 'inset';
+        /** The number above the label. */
+        valueFirst?: boolean;
+        empty?: string;
+    };
     kanban?: {
         /** The narrowest a column gets, in pixels. */
         columnWidth?: number;
@@ -113,6 +153,8 @@ export type XComponentDefaults = {
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     /** Also the spinner inside buttons. */
     loader?: { variant?: 'dots' | 'ring' | 'spokes' | 'bars' | 'pulse' | 'bounce'; size?: 'sm' | 'md' | 'lg' };
@@ -126,6 +168,8 @@ export type XComponentDefaults = {
         ratios?: string[];
         /** Grid columns on the library page: one number, or one from each screen size up, such as { base: 2, md: 4, xl: 8 }. */
         columns?: number | { base?: number; sm?: number; md?: number; lg?: number; xl?: number };
+        /** `page` has its own title above the grid. `panel` sits in one card with a sort menu and a footer. */
+        variant?: 'page' | 'panel';
     };
     money?: { /** Shown when there is no amount. */ empty?: string };
     navMenu?: {
@@ -183,7 +227,7 @@ export type XComponentDefaults = {
         includedText?: string;
         excludedText?: string;
     };
-    progress?: { size?: 'sm' | 'md' };
+    progress?: { size?: 'sm' | 'md'; variant?: 'bar' | 'ring' | 'blocks' };
     pulseGrid?: {
         /** The width and height of each square, in pixels. */
         size?: number;
@@ -201,6 +245,8 @@ export type XComponentDefaults = {
         dashed?: boolean | string;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     saveBar?: {
         /** `sticky` floats at the bottom of the form it ends. `fixed` floats at the bottom of the window. `inline` is a plain row, such as a dialog footer. */
@@ -236,6 +282,8 @@ export type XComponentDefaults = {
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     starSwarm?: {
         /** How many stars. */
@@ -258,6 +306,8 @@ export type XComponentDefaults = {
         collide?: 'none' | 'bounce' | 'merge';
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
     stripes?: {
@@ -273,6 +323,8 @@ export type XComponentDefaults = {
         width?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
     };
     table?: {
         /** Bulk actions in a floating XSelectionBar instead of the strip above the rows. */
@@ -281,7 +333,7 @@ export type XComponentDefaults = {
         filterChips?: boolean;
     };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
-    textarea?: { rows?: number };
+    textarea?: { rows?: number; /** The note at the end of the toolbar. */ toolbarHint?: string };
     themeToggle?: { /** How the new colours arrive: spreading from the button, sliding in from the left, fading, or at once. */ reveal?: 'circle' | 'slide' | 'fade' | 'none' };
     toast?: {
         position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
@@ -305,6 +357,7 @@ export type XComponentDefaults = {
         /** Blurs the dimmed page as well. true blurs by 8 pixels, or give the pixels. */
         blur?: boolean | number;
     };
+    wizard?: { /** In XWizardSteps, done steps are buttons that go back to them. */ clickable?: boolean };
 };
 
 /** The icons inside the components. Each name, such as close or success, is one meaning; lib/icons.ts lists them all. */

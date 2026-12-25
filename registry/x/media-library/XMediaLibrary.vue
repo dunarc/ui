@@ -5,7 +5,9 @@ import { XButton } from '@/components/x/button';
 import { xConfig } from '@/components/x/config';
 import { XConfirmDialog } from '@/components/x/confirm';
 import { XDialog } from '@/components/x/dialog';
+import { XDropdownMenu, XDropdownMenuRadio } from '@/components/x/dropdown-menu';
 import { XEmptyState } from '@/components/x/empty-state';
+import { formatFileSize } from '@/components/x/file-picker';
 import { XInput } from '@/components/x/input';
 import { xIcons } from '@/components/x/lib/icons';
 import { useMediaQuery } from '@/components/x/lib/media';
@@ -16,7 +18,7 @@ import { useWindowDrop } from './drop';
 import { xMediaLabels } from './labels';
 import { columnClass, columnStyle, defaultQuery, filterCount, filterMedia, xMediaKinds } from './media';
 import { useMediaSource, type XMediaSourceProps } from './source';
-import type { XMediaColumns, XMediaFields, XMediaFile, XMediaFolder, XMediaId, XMediaKind, XMediaQuery } from './types';
+import type { XMediaColumns, XMediaFields, XMediaFile, XMediaFolder, XMediaId, XMediaKind, XMediaQuery, XMediaSort } from './types';
 import XMediaDetails from './XMediaDetails.vue';
 import XMediaFilters from './XMediaFilters.vue';
 import XMediaGrid from './XMediaGrid.vue';
@@ -38,6 +40,10 @@ const props = withDefaults(
             ratios?: string[];
             /** Where the grid or list choice is remembered on this device. Set it to false to forget it. */
             remember?: string | false;
+            /** `page` has its own title above the grid. `panel` sits in one card with a sort menu and a footer, such as in a tab of a record. */
+            variant?: 'page' | 'panel';
+            /** The size of every file, in bytes, shown in the panel's footer. */
+            totalSize?: number;
             class?: HTMLAttributes['class'];
         }
     >(),
@@ -47,6 +53,8 @@ const props = withDefaults(
         maxSize: xConfig.components.mediaLibrary?.maxSize,
         ratios: () => xConfig.components.mediaLibrary?.ratios ?? ['free', '1:1', '4:3', '16:9', '3:2'],
         remember: 'x-media-library-view',
+        variant: xConfig.components.mediaLibrary?.variant ?? 'page',
+        totalSize: undefined,
     },
 );
 
@@ -112,6 +120,12 @@ const search = computed({
     set: (value: string | number | null) => (query.value = { ...query.value, search: String(value ?? '') }),
 });
 const filtersOn = computed(() => filterCount(query.value));
+const panel = computed(() => props.variant === 'panel');
+const sort = computed({
+    get: () => query.value.sort,
+    set: (value: XMediaSort) => (query.value = { ...query.value, sort: value, page: 1 }),
+});
+const sortOptions = computed(() => (Object.keys(words.value.sorts) as XMediaSort[]).map((value) => ({ value, label: words.value.sorts[value] })));
 const searching = computed(() => Boolean(query.value.search.trim()) || filtersOn.value > 0);
 /** The page's own width decides the toolbar, since it may sit in a narrow column. */
 const root = ref<HTMLElement>();
@@ -256,29 +270,36 @@ defineExpose({
 </script>
 
 <template>
-    <div ref="root" :class="cn('x-media-library @container flex flex-col gap-5', props.class)">
+    <div ref="root" :class="cn('x-media-library @container flex flex-col', panel ? 'overflow-hidden rounded-card border border-card-border bg-card' : 'gap-5', props.class)">
         <!-- Toolbar: one row on a wide page, the search under the title on a narrow one. -->
-        <div v-if="!selecting" class="flex flex-wrap items-center gap-3 rounded-card border border-border bg-card p-3 @4xl:flex-nowrap @sm:px-4">
-            <div class="flex min-w-0 flex-1 flex-col @4xl:flex-none @4xl:pr-1">
+        <div v-if="!selecting" :class="cn('flex flex-wrap items-center gap-3 @4xl:flex-nowrap', panel ? 'border-b border-border p-3 @sm:px-4' : 'rounded-card border border-border bg-card p-3 @sm:px-4')">
+            <div v-if="!panel" class="flex min-w-0 flex-1 flex-col @4xl:flex-none @4xl:pr-1">
                 <h2 class="truncate text-lg leading-6 font-semibold">{{ words.title }}</h2>
                 <span class="text-xs text-muted-foreground tabular-nums">{{ words.files(source.total.value) }}</span>
             </div>
-            <div class="order-last w-full @4xl:order-none @4xl:w-auto @4xl:flex-1">
+            <div :class="cn(panel ? 'min-w-0 flex-1 @4xl:max-w-80' : 'order-last w-full @4xl:order-none @4xl:w-auto @4xl:flex-1')">
                 <XInput v-model="search" type="search" :aria-label="words.search" :placeholder="words.search" />
             </div>
-            <div class="flex shrink-0 items-center gap-2">
+            <div :class="cn('flex shrink-0 flex-wrap items-center gap-2', panel && '@4xl:flex-1')">
                 <XButton severity="neutral" scheme="outline" class="relative" :icon="!wide" :aria-label="filtersOn ? `${words.filters} (${filtersOn})` : words.filters" @click="filtersOpen = true">
                     <XIcon name="filter" class="size-4" /><span v-if="wide">{{ words.filters }}</span>
                     <span v-if="filtersOn" :class="cn('rounded-full bg-foreground px-1.5 text-[0.6875rem] leading-[1.1rem] text-background tabular-nums', !wide && 'absolute -top-1.5 -right-1.5')">{{ filtersOn }}</span>
                 </XButton>
+                <XDropdownMenu v-if="panel" align="start">
+                    <template #trigger>
+                        <XButton severity="neutral" scheme="ghost" :aria-label="`${words.sort}: ${words.sorts[sort]}`">{{ words.sorts[sort] }}<XIcon name="chevronDown" class="size-4" /></XButton>
+                    </template>
+                    <XDropdownMenuRadio v-model="sort" :label="words.sort" :options="sortOptions" />
+                </XDropdownMenu>
+                <span v-if="panel" class="flex-1" />
                 <div class="shrink-0"><XSelectButton v-model="view" :options="viewOptions" :aria-label="words.view" /></div>
                 <XButton v-if="source.files.value.length" severity="neutral" scheme="outline" @click="selecting = true">{{ words.select }}</XButton>
                 <XButton v-if="source.can.value.upload" :class="cn(phone && 'fixed right-4 bottom-4 z-30 rounded-full')" @click="picker?.click()">
-                    <XIcon name="addImage" class="size-4" />{{ phone ? words.addShort : words.add }}
+                    <XIcon :name="panel ? 'upload' : 'addImage'" class="size-4" />{{ phone ? words.addShort : words.add }}
                 </XButton>
             </div>
         </div>
-        <div v-else class="flex flex-wrap items-center gap-3 rounded-card border border-border bg-card p-3 sm:px-4">
+        <div v-else :class="cn('flex flex-wrap items-center gap-3 p-3 sm:px-4', panel ? 'border-b border-border' : 'rounded-card border border-border bg-card')">
             <span class="text-sm font-semibold tabular-nums" aria-live="polite">{{ words.selected(selected.length) }}</span>
             <XButton size="sm" severity="neutral" scheme="ghost" @click="selected = source.files.value.map((file) => file.id)">{{ words.selectAll(source.files.value.length) }}</XButton>
             <span class="flex-1" />
@@ -287,7 +308,7 @@ defineExpose({
             <XButton severity="secondary" @click="selecting = false">{{ words.done }}</XButton>
         </div>
 
-        <div class="flex min-w-0 gap-6">
+        <div :class="cn('flex min-w-0 gap-6', panel && 'p-4 @sm:p-4.5')">
             <!-- Folders -->
             <aside v-if="folders" class="hidden w-56 shrink-0 flex-col gap-2 @3xl:flex" @dragover="onFolderDragOver" @dragleave="dropFolder = null" @drop="onFolderDrop">
                 <div class="flex items-center justify-between pl-2">
@@ -337,6 +358,11 @@ defineExpose({
                     <XButton severity="neutral" scheme="outline" :loading="source.loading.value" @click="source.loadMore()">{{ words.loadMore }}</XButton>
                 </div>
             </div>
+        </div>
+
+        <div v-if="panel" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border px-4 py-3 text-[0.8125rem] text-muted-foreground @sm:px-4.5">
+            <span class="tabular-nums">{{ words.files(source.total.value) }}<template v-if="totalSize !== undefined"> · {{ formatFileSize(totalSize) }}</template></span>
+            <span v-if="source.can.value.upload" class="flex items-center gap-1.5 @2xl:ms-auto"><XIcon name="upload" class="size-4 shrink-0" />{{ words.dropHint }}</span>
         </div>
 
         <input ref="picker" type="file" multiple :accept="accept" class="sr-only" tabindex="-1" aria-hidden="true" @change="onPicked" />

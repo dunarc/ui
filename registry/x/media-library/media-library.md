@@ -20,7 +20,7 @@ const media = defineMediaLibrary({
 </template>
 ```
 
-`npx dunarc add media-library` brings four parts: XMediaLibrary, the page; XMediaDetails, the dialog a file opens in; XMediaChooser, the dialog for picking files; and `useMediaUploads()`, the upload queue they share. The live demo above keeps everything in your browser, so drop your own files on it to try it.
+`npx dunarc add media-library` brings five parts: XMediaLibrary, the page; XMediaDetails, the dialog a file opens in; XMediaChooser, the dialog for picking files; XMediaFileList, a short list of files; and `useMediaUploads()`, the upload queue they share. The live demo above keeps everything in your browser, so drop your own files on it to try it.
 
 There are two ways to connect your server. `defineMediaLibrary()` takes a few functions, and the library fetches, pages and uploads by itself, as above. Or you pass the files as props and handle events, which suits Inertia pages: see [With Laravel](#with-laravel).
 
@@ -63,6 +63,50 @@ const { library } = useBrowserLibrary();
 
 The sizes are Tailwind's: `sm` from 640px wide, `md` from 768px, `lg` from 1024px and `xl` from 1280px. A size you leave out takes the number below it, and `base` starts at two, so `{ xl: 8 }` means two columns up to 1280px and eight after. To use the same columns everywhere, set `columns` under `mediaLibrary` in `config.ts`. The chooser takes `columns` too.
 
+## In a panel
+
+On a page of its own the library has a title above the grid. Inside a record, such as a project's Files tab, `variant="panel"` puts the toolbar, the grid and a footer in one card. The toolbar gains a sort menu, and the footer counts the files, adds their size when you pass `total-size`, and says files can be dropped anywhere. A file's `badge` puts a short label on its tile and beside its name in the list:
+
+```vue
+<script setup lang="ts">
+import { computed } from 'vue';
+import { XMediaLibrary } from '@/components/x/media-library';
+import { sampleFiles, useBrowserLibrary } from './library';
+
+// Files shared in a comment carry a badge, so they stand out from plain uploads.
+const { library } = useBrowserLibrary(sampleFiles.map((file) => (file.id === 102 ? { ...file, badge: 'In a comment' } : file)));
+const totalSize = computed(() => sampleFiles.reduce((sum, file) => sum + (file.size ?? 0), 0));
+</script>
+
+<template>
+    <XMediaLibrary :library="library" variant="panel" :total-size="totalSize" :labels="{ add: 'Upload files', search: 'Search files' }" :remember="false" class="w-full" />
+</template>
+```
+
+Set `variant` under `mediaLibrary` in `config.ts` to use the panel everywhere. The footer's hint is the `dropHint` label.
+
+## A short list of files
+
+XMediaFileList shows a few files as rows, such as the latest on a record's page beside a link to all of them. Each row has the file's type, its size, who added it and when, and opens the file in a new tab:
+
+```vue
+<script setup lang="ts">
+import { XMediaFileList } from '@/components/x/media-library';
+import { sampleFiles } from './library';
+
+const latest = sampleFiles.slice(-3).reverse();
+</script>
+
+<template>
+    <section class="w-full max-w-sm overflow-hidden rounded-card border border-card-border bg-card">
+        <h2 class="px-4 pt-3.5 pb-2.5 text-[0.8125rem] font-medium text-muted-foreground">Files</h2>
+        <XMediaFileList :files="latest" class="border-t border-border" />
+    </section>
+</template>
+```
+
+Pass `href`, a function that gets the file, to send each row to a page of your own instead. The `open` event fires on each click, and calling `preventDefault()` on it lets you open the file your own way, such as in XMediaDetails. `empty-text` is shown when there are no files.
+
 ## Files you already have
 
 Without `library` or `total`, the library shows the `files` you pass, and search, filters and sort run in the browser. With no handlers for upload or delete, it only shows them:
@@ -78,7 +122,7 @@ import { sampleFiles } from './library';
 </template>
 ```
 
-Each file is an object such as `{ id, name, url, thumbUrl, mime, size, width, height, alt, title, caption, createdAt, uploadedBy }`. Only `id`, `name` and `url` are needed. The kind of file comes from `mime`, or from the name when `mime` is missing.
+Each file is an object such as `{ id, name, url, thumbUrl, mime, size, width, height, alt, title, caption, createdAt, uploadedBy, badge }`. Only `id`, `name` and `url` are needed. The kind of file comes from `mime`, or from the name when `mime` is missing.
 
 ## Uploading
 
@@ -593,6 +637,8 @@ A new Unsplash app can make 50 requests an hour. The chooser searches only when 
 | `kinds` | The kinds the Type filter offers | all |
 | `ratios` | Crop ratios, such as `['free', '1:1', '4:5']` | `free`, `1:1`, `4:3`, `16:9`, `3:2` |
 | `remember` | Where the grid or list choice is kept on the device, or `false` | `x-media-library-view` |
+| `variant` | `page`, with a title, or `panel`, in one card with a sort menu and a footer | `page` |
+| `total-size` | The size of every file in bytes, for the panel's footer | |
 | `labels` | Your own words | |
 
 XMediaChooser takes the same, with `v-model:open`, `max`, `exclude`, `sources` and `title`, and sends `@pick` with the chosen files.

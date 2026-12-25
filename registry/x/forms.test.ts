@@ -17,6 +17,7 @@ import { XDatePicker } from './date-picker';
 import { formatValue } from './date-picker/dates';
 import { XDialog } from './dialog';
 import { filePickerKey, XFilePicker, matchesAccept } from './file-picker';
+import { XInput } from './input';
 import { XMaskInput } from './mask-input';
 import { applyMask, parseMask } from './mask-input/mask';
 import { XMediaPicker } from './media-picker';
@@ -33,7 +34,7 @@ import { XSelect } from './select';
 import { XSelectButton } from './select-button';
 import { XSlider } from './slider';
 import { XSwitch } from './switch';
-import { XTextarea } from './textarea';
+import { formatMarkdown, XTextarea } from './textarea';
 import { XUserSelect } from './user-select';
 import { XValueStepper } from './value-stepper';
 
@@ -110,6 +111,8 @@ describe('accessibility', () => {
         ['XAvatarField', XAvatarField, { name: 'Ada Lovelace', src: '/ada.jpg', error: 'Too large.' }],
         ['XAvatar', XAvatar, { name: 'Ada Lovelace' }],
         ['XProgress', XProgress, { value: 40, label: 'Uploading' }],
+        ['XProgress as a ring', XProgress, { value: 40, label: 'Uploading', variant: 'ring' }],
+        ['XProgress as blocks', XProgress, { value: 8, max: 10, label: 'Seats used', variant: 'blocks' }],
         ['XValueStepper', XValueStepper, { value: 'December' }],
         ['XPassword', XPassword, { ...common, rules: { min: 12, numbers: true }, strength: true, generate: true, modelValue: 'harbour' }],
         ['XPassword repeat', XPassword, { label: 'Repeat password', match: 'Harbour7!', modelValue: 'Harbour7!' }],
@@ -167,6 +170,21 @@ describe('XSelect', () => {
         wrapper.unmount();
     });
 
+    it('shows several people as chips with their pictures', async () => {
+        const people = [
+            { value: 'z', label: 'Zainab Musa' },
+            { value: 'k', label: 'Kofi Mensah' },
+        ];
+        const { value, wrapper } = field<string[]>(XUserSelect, ['z', 'k'], { label: 'Members', options: people, multiple: true });
+        const chips = wrapper.findAll('span.h-6.rounded-full');
+
+        expect(chips.map((chip) => chip.find('.x-avatar').text())).toEqual(['ZM', 'KM']);
+        expect(chips.map((chip) => chip.text())).toEqual(['ZMZainab Musa', 'KMKofi Mensah']);
+        await wrapper.get('[aria-label="Remove Kofi Mensah"]').trigger('click');
+        expect(value.value).toEqual(['z']);
+        wrapper.unmount();
+    });
+
     it('filters by label and keyword', async () => {
         const { wrapper } = field<string | null>(XSelect, null, { label: 'City', options, filter: true });
 
@@ -205,6 +223,36 @@ describe('XSelectButton', () => {
         expect(value.value).toBe(false);
         await yes!.trigger('click');
         expect(value.value).toBe(true);
+    });
+
+    it('shows a count after the label', () => {
+        const { wrapper } = field<string>(XSelectButton, 'all', {
+            'aria-label': 'Show',
+            options: [{ value: 'all', label: 'All', count: 18 }, { value: 'files', label: 'Files', count: 0 }, { value: 'mine', label: 'Mine' }],
+        });
+
+        expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['All18', 'Files0', 'Mine']);
+    });
+});
+
+describe('XProgress', () => {
+    it('fills the bar with its own colour in place of the tone', () => {
+        const wrapper = mount(XProgress, { props: { value: 13, max: 18, color: '#00a888', label: 'Mobile app v2' } });
+        const bar = wrapper.get('.x-progress > *');
+
+        expect(bar.attributes('style')).toContain('background: rgb(0, 168, 136)');
+        expect(bar.classes()).not.toContain('bg-primary');
+        wrapper.unmount();
+    });
+
+    it('draws one block for each unit, filled up to the value', () => {
+        const wrapper = mount(XProgress, { props: { value: 8, max: 10, label: 'Seats used', variant: 'blocks' } });
+        const blocks = wrapper.findAll('.x-progress > span');
+
+        expect(blocks).toHaveLength(10);
+        expect(blocks.filter((block) => block.classes().includes('bg-primary-ink'))).toHaveLength(8);
+        expect(blocks.filter((block) => block.classes().includes('bg-border-strong'))).toHaveLength(2);
+        wrapper.unmount();
     });
 });
 
@@ -557,6 +605,30 @@ describe('XDatePicker', () => {
 });
 
 describe('XFilePicker', () => {
+    it('draws a large drop zone, and rows for files already read with their own line, a status and Remove', async () => {
+        const onRemoveExisting = vi.fn();
+        const file = { id: 7, name: 'projects.csv', meta: '9 KB · 48 rows · 7 columns', status: 'Read', removable: true };
+        const { wrapper } = field<File[]>(XFilePicker, [], {
+            label: 'CSV file', variant: 'large', title: 'Drop your CSV file here', description: 'Up to 5 MB.', existing: [file], onRemoveExisting,
+        });
+
+        expect(wrapper.get('label.x-file-picker').text()).toContain('or choose a file from your computer');
+        expect(wrapper.get('label.x-file-picker span.font-medium.text-primary-ink').text()).toBe('choose a file');
+        const row = wrapper.get('li');
+        expect(row.text()).toContain('9 KB · 48 rows · 7 columns');
+        expect(row.text()).toContain('Read');
+        expect(row.text()).not.toContain('Saved');
+        await wrapper.get('[aria-label="Remove projects.csv"]').trigger('click');
+        expect(onRemoveExisting).toHaveBeenCalledWith(file);
+    });
+
+    it('takes its own text for the button', () => {
+        const { wrapper } = field<File[]>(XFilePicker, [], { label: 'Files', browseText: 'Pick files' });
+
+        expect(wrapper.get('label.x-file-picker').text()).toContain('Pick files');
+        expect(wrapper.find('li [aria-label^="Remove"]').exists()).toBe(false);
+    });
+
     it('refuses dropped files of the wrong type or size', async () => {
         const onReject = vi.fn();
         const { value, wrapper } = field<File[]>(XFilePicker, [], { label: 'Files', accept: '.pdf', maxSize: 1, onReject });
@@ -628,11 +700,80 @@ describe('XDialog', () => {
         expect(isOpen.value).toBe(false);
         wrapper.unmount();
     });
+
+    it('keeps the title small in the compose look, with the context before it and the buttons in a bar', async () => {
+        const wrapper = mount(XDialog, {
+            props: { open: true, title: 'New project', description: 'Name the project, then create it.', variant: 'compose' },
+            slots: { context: () => h('span', 'Halcyon Studio'), default: () => h(XInput, { plain: true, 'aria-label': 'Project name' }), footer: () => h('button', 'Create project') },
+            attachTo: document.body,
+        });
+
+        await flushPromises();
+        const dialog = document.querySelector('[role=dialog]')!;
+
+        expect(await violations()).toEqual([]);
+        expect(dialog.querySelector('h2')?.className).toContain('text-sm');
+        expect(dialog.textContent).toMatch(/^Halcyon StudioNew project/);
+        expect(dialog.querySelector('p')?.className).toContain('sr-only');
+        expect(dialog.querySelector('button')?.parentElement?.className).toContain('border-t');
+        expect(dialog.querySelector('input')?.className).not.toContain('border');
+        wrapper.unmount();
+    });
 });
 
 describe('XAvatar', () => {
     it.each([['Ada Lovelace', 'AL'], ['Ada', 'AD'], ['  ', '?'], ['Ada King Lovelace', 'AL']])('shows initials for "%s"', (name, initials) => {
         expect(mount(XAvatar, { props: { name } }).text()).toBe(initials);
+    });
+
+    it('is round by default, and square for things that are not people', () => {
+        expect(mount(XAvatar, { props: { name: 'Ada Lovelace' } }).classes()).toContain('rounded-full');
+
+        const square = mount(XAvatar, { props: { name: 'Brand refresh', shape: 'square', size: 'sm' } });
+
+        expect(square.classes()).toContain('rounded-md');
+        expect(square.classes()).not.toContain('rounded-full');
+    });
+
+    it('takes a colour for its initials, which wins over colorful', () => {
+        const style = (mount(XAvatar, { props: { name: 'Brand refresh', color: '#1F6FCF', colorful: true } }).element as HTMLElement).style;
+
+        expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(style.color);
+        expect(style.color).not.toBe('rgb(255, 255, 255)');
+    });
+});
+
+describe('XTextarea', () => {
+    it('writes Markdown from the toolbar, around the selection, and counts the characters', async () => {
+        const { value, wrapper } = field(XTextarea, 'Ship the new logo', { label: 'Description', toolbar: true, counter: true, maxlength: 2000 });
+        const box = wrapper.get('textarea').element as HTMLTextAreaElement;
+
+        expect(await violations()).toEqual([]);
+        expect(wrapper.text()).toContain('17 / 2,000');
+
+        box.setSelectionRange(9, 17);
+        await wrapper.get('button[aria-label=Bold]').trigger('click');
+
+        expect(value.value).toBe('Ship the **new logo**');
+        expect([box.selectionStart, box.selectionEnd]).toEqual([11, 19]);
+        expect(wrapper.text()).toContain('21 / 2,000');
+    });
+
+    it('can be plain, with no border, and grow with its text', () => {
+        const { wrapper } = field(XTextarea, '', { 'aria-label': 'Description', plain: true, rows: 2 });
+        const classes = wrapper.get('textarea').classes();
+
+        expect(classes).toContain('field-sizing-content');
+        expect(classes).not.toContain('border');
+        wrapper.unmount();
+    });
+
+    it('takes marks off again, and lists whole lines', () => {
+        expect(formatMarkdown('a **b** c', 4, 5, 'bold')).toEqual({ text: 'a b c', start: 2, end: 3 });
+        expect(formatMarkdown('One\nTwo', 1, 6, 'bulletList').text).toBe('- One\n- Two');
+        expect(formatMarkdown('- One\n- Two', 0, 11, 'bulletList').text).toBe('One\nTwo');
+        expect(formatMarkdown('One\nTwo', 0, 7, 'numberList').text).toBe('1. One\n2. Two');
+        expect(formatMarkdown('See docs', 4, 8, 'link')).toEqual({ text: 'See [docs](https://)', start: 11, end: 19 });
     });
 });
 
@@ -761,6 +902,20 @@ describe('XAutocomplete', () => {
         await input.setValue('');
         await input.trigger('keydown', { key: 'Backspace' });
         expect(value.value).toEqual(['ada@example.com']);
+    });
+
+    it('marks chips that fail the check, and the field until they are gone', async () => {
+        const isEmail = (value: string) => value.includes('@') && value.includes('.');
+        const { value, wrapper } = field(XAutocomplete, ['segun@halcyon.studio', 'halima@'], { label: 'Invite', multiple: true, options: [], check: isEmail });
+        const chips = () => wrapper.findAll('.rounded-pill.border');
+
+        expect(chips().map((chip) => chip.classes().includes('text-destructive-ink'))).toEqual([false, true]);
+        expect(chips()[1]!.text()).toContain('not valid');
+        expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
+
+        await wrapper.get('[aria-label="Remove halima@"]').trigger('click');
+        expect(value.value).toEqual(['segun@halcyon.studio']);
+        expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined();
     });
 
     it('accepts the inline ending with Tab', async () => {

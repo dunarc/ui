@@ -83,7 +83,7 @@ provide(navMenuKey, {
 
 const rowClass = cn(
     navRowClass,
-    'relative z-1 min-h-10 gap-3 px-3 font-medium aria-[current=page]:bg-muted aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent',
+    'relative z-1 min-h-10 gap-3 px-3 font-medium aria-[current=page]:bg-muted aria-[current=page]:text-foreground [[data-highlight]_&]:aria-[current=page]:bg-transparent [[data-hover-highlight]_&]:hover:bg-transparent',
 );
 
 /** Arrow keys move between the rows that show; right and left open and close parents. */
@@ -123,8 +123,9 @@ function onKeydown(event: KeyboardEvent): void {
 
 <template>
     <nav :aria-label="label" :class="cn('relative isolate flex flex-col gap-5', props.class)" @keydown="onKeydown">
-        <!-- Glides to the current page when it changes. -->
+        <!-- One glides to the current page when it changes, the other follows the pointer over the rows. -->
         <XHighlight selector="[aria-current='page']" class="rounded-lg" />
+        <XHighlight selector="[data-highlighted]" follow="[data-nav-row]" class="rounded-lg" />
         <div v-for="(group, groupIndex) in allGroups" :key="groupIndex" class="flex flex-col gap-1">
             <p v-if="group.label && !collapsed" class="px-3 pb-1 text-xs font-medium text-muted-foreground">{{ group.label }}</p>
             <hr v-else-if="collapsed && groupIndex > 0" class="mx-2 mb-2 border-border" />
@@ -172,6 +173,8 @@ function onKeydown(event: KeyboardEvent): void {
                                 @click="emit('navigate', item)"
                             >
                                 <XIcon :icon="item.icon" v-if="item.icon" class="size-5 shrink-0" aria-hidden="true" />
+                                <span v-else-if="item.color" class="grid size-5 shrink-0 place-items-center" aria-hidden="true"><span class="size-2.5 rounded-[3px]" :style="{ background: item.color }" /></span>
+                                <span v-else-if="item.dot" class="grid size-5 shrink-0 place-items-center" aria-hidden="true"><span class="size-[7px] rounded-full" :style="{ background: item.dot }" /></span>
                                 <template v-if="!collapsed">
                                     <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                                     <XBadge v-if="item.badge !== undefined" :tone="item.badgeTone">{{ item.badge }}</XBadge>

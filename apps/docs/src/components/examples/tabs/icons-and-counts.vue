@@ -7,7 +7,7 @@ const tab = ref('details');
 const items = [
     { value: 'details', label: 'Details', icon: User },
     { value: 'invoices', label: 'Invoices', icon: Receipt, count: 12 },
-    { value: 'notes', label: 'Notes', icon: StickyNote, count: 3 },
+    { value: 'notes', label: 'Notes', icon: StickyNote, count: 3, countTone: 'primary' as const },
 ];
 </script>
 

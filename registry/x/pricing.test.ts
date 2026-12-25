@@ -83,6 +83,21 @@ describe('XPlanCards', () => {
         expect(wrapper.emitted('choose')).toEqual([[plans[1], 'month']]);
     });
 
+    it('turns the current plan back on when it has its own action, such as a change of seats', async () => {
+        const wrapper = cards({
+            plans: [plans[0]!, { ...plans[1]!, action: 'Change to 12 seats' }, plans[2]!],
+            seats: 12,
+            current: { plan: 'pro', period: 'year' },
+        });
+        const button = card(wrapper, 'Pro').get('button');
+
+        expect(card(wrapper, 'Pro').get('h3').text()).toBe('Pro Current plan');
+        expect(button.text()).toBe('Change to 12 seats');
+        expect(button.attributes('disabled')).toBeUndefined();
+        await button.trigger('click');
+        expect(wrapper.emitted('choose')![0]![1]).toBe('year');
+    });
+
     it('says Choose without a current plan, links with an href, and takes new words', () => {
         const wrapper = cards({
             plans: [{ ...plans[1]!, href: '/register?plan=pro', featured: true, badge: 'Most popular' }, { id: 'custom', name: 'Company', priceText: 'Custom', action: 'Talk to us' }],

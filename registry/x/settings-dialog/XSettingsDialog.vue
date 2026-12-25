@@ -10,6 +10,7 @@ import { XKbd } from '@/components/x/kbd';
 import { navRowClass } from '@/components/x/lib/control';
 import { backdropClass, guardClose } from '@/components/x/lib/overlay';
 import { cn } from '@/components/x/lib/utils';
+import XHighlight from '@/components/x/lib/XHighlight.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
 import type { XSettingsGroup, XSettingsItem } from './types';
 
@@ -190,7 +191,9 @@ function onSearchKeydown(event: KeyboardEvent) {
 const rowClass = cn(
     navRowClass,
     'h-9 gap-3 px-2.5',
-    'aria-[current=page]:bg-card aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:ring-1 aria-[current=page]:ring-border aria-[current=page]:ring-inset',
+    'relative z-1 aria-[current=page]:bg-card aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:ring-1 aria-[current=page]:ring-border aria-[current=page]:ring-inset',
+    // The highlight draws the current row once it is in place, and glides to the next one.
+    '[[data-highlight]_&]:aria-[current=page]:bg-transparent [[data-highlight]_&]:aria-[current=page]:ring-0 [[data-hover-highlight]_&]:hover:bg-transparent',
     'max-sm:h-11 max-sm:text-base max-sm:aria-[current=page]:bg-transparent max-sm:aria-[current=page]:ring-0',
 );
 </script>
@@ -230,7 +233,9 @@ const rowClass = cn(
                         <template #leading><XIcon name="search" /></template>
                     </XInput>
 
-                    <nav ref="nav" :aria-label="title" class="flex flex-col gap-4" @keydown="onNavKeydown">
+                    <nav ref="nav" :aria-label="title" class="relative isolate flex flex-col gap-4" @keydown="onNavKeydown">
+                        <XHighlight selector="[aria-current='page']" class="rounded-lg bg-card ring-1 ring-border ring-inset max-sm:hidden" />
+                        <XHighlight selector="[data-highlighted]" follow="[data-settings-item]" class="rounded-lg max-sm:hidden" />
                         <div v-for="(group, groupIndex) in shown" :key="group.label ?? groupIndex" class="flex flex-col gap-0.5">
                             <p v-if="group.label" :id="`${titleId}-group-${groupIndex}`" class="px-2.5 pb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                                 {{ group.label }}

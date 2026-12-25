@@ -2,7 +2,7 @@
 import { computed, useId } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, fadeClasses, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, fadeClasses, scrimClass, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -17,9 +17,11 @@ const props = withDefaults(
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 40, dashed: false, opacity: 0.14, fade: 'none', ...xConfig.components.lineGrid, squares: () => xConfig.components.lineGrid?.squares ?? [] },
+    { size: 40, dashed: false, opacity: 0.14, fade: 'none', scrim: false, ...xConfig.components.lineGrid, squares: () => xConfig.components.lineGrid?.squares ?? [] },
 );
 
 const id = useId();
@@ -27,7 +29,7 @@ const dashes = computed(() => (props.dashed === true ? '4 2' : props.dashed || u
 </script>
 
 <template>
-    <div aria-hidden="true" :class="cn('x-line-grid', backgroundClass, fadeClasses[fade], props.class)">
+    <div aria-hidden="true" :class="cn('x-line-grid', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <svg class="absolute inset-0 size-full">
             <defs>
                 <pattern :id="id" :width="size" :height="size" patternUnits="userSpaceOnUse" x="-0.5" y="-0.5">

@@ -10,7 +10,7 @@ Your code, in your indentation, and a code style your AI tool follows.
 
 - **Indentation.** `create` asks for 4 spaces, 2 spaces or tabs, or takes `--indent`. The components, the template and your settings all follow it, and updates still merge with your edits. `init` finds the indentation your project already uses. PHP keeps 4 spaces.
 - **`npx dunarc indent`.** Re-indents a whole project later: the components, `.editorconfig`, your formatter's settings and, with Prettier or Vite+, your own files.
-- **Code style skill.** `create` and `init` write `.agents/skills/coding-style/SKILL.md`, so your AI tool writes code the way your project does. For Laravel it covers controllers, Actions, Form Requests, enums, models and commands, and `create` asks whether new models use auto-incrementing IDs or UUIDv7. It is written once and then belongs to you. See [Code style](https://ui.dunarc.com/docs/skills#code-style).
+- **Code style skills.** `create` and `init` write `.agents/skills/coding-style`, so your AI tool writes code the way your project does, and a Laravel project also gets `.agents/skills/laravel-style` for controllers, Actions, Form Requests, enums, models and commands. Each skill keeps one rule file for each kind of code and says which to read for the task. `create` asks whether new models use auto-incrementing IDs or UUIDv7. The skills are written once and then belong to you. See [Code style](https://ui.dunarc.com/docs/skills#code-style).
 - New Laravel projects get Pint rules that match the code style, such as imports sorted by length.
 - **Kanban.** Added Kanban, which shows cards in columns that people drag between, or move with the keyboard while hearing where each card lands. Columns can have a colour, a limit and a plus button, and `canMove` can refuse a move.
 - **Selection bar.** Added Selection bar, a dark bar that floats at the bottom while items are selected, with actions, menus, "Select all" and a count that screen readers hear. XTable can show its bulk actions in it with `selection-bar`, for one table or for all of them in `config.ts`.
@@ -26,6 +26,13 @@ Your code, in your indentation, and a code style your AI tool follows.
 - Pint now skips the PHP files that come with components, as other formatters already skip the components, so they keep updating.
 - The Create page has an Indentation choice for new projects, and its AI prompt mentions the code style.
 - The MCP server's project summary includes the indentation.
+- Sidebar has a `switcher` slot under the logo, such as for picking a team. It is told when the menu is collapsed, and it shows in the phone menu too.
+- Radio options in dropdown and context menus can have a description, a picture and keys, such as a role with what it allows or a team with its logo.
+- User select takes `multiple`, and shows each person as a chip with their picture. Select has a `chip` slot for drawing chips your own way.
+- Input takes `status`, a short word at the end of the box with a tick or a warning, such as "Available" once an address is checked.
+- Autocomplete takes `check` with `multiple`. A chip that fails it shows in red, and the field is marked as not valid until it is removed, which suits a box of email addresses.
+- Sidebar has a `banner` slot above the header, across the page, such as for a payment that failed.
+- Progress has `variant="blocks"`: one block for each unit of `max`, filled up to the value, such as seats in a plan.
 
 ## 0.5.0
 

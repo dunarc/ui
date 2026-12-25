@@ -5,6 +5,12 @@ import { motionOf } from './motion';
 /** Where a background stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
 export type XBackgroundFade = 'none' | 'center' | 'edges' | 'top' | 'bottom';
 
+/**
+ * A soft area in the middle drawn in the page's own colour over the pattern and under the content, so text on
+ * top is easy to read while the pattern still shows all around it.
+ */
+export const scrimClass = "after:pointer-events-none after:absolute after:inset-0 after:bg-[radial-gradient(ellipse_35%_50%_at_center,var(--color-background)_55%,transparent_100%)] after:content-['']";
+
 /** The layer every background is: it fills its section, sits behind the content, and never takes a click. */
 export const backgroundClass = 'pointer-events-none absolute inset-0 -z-10 overflow-hidden';
 

@@ -106,11 +106,11 @@
         },
         {
             "name": "avatar-field",
-            "description": "Photo, logo or cover upload with cropping and removal, in six looks, or a preset to pick.",
+            "description": "Photo, logo or cover upload with cropping and removal, in seven looks and two crop styles, or a preset to pick.",
             "category": "Form fields",
-            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarField.vue", "avatar-field/XAvatarFieldCamera.vue", "avatar-field/XAvatarFieldPicture.vue", "avatar-field/index.ts", "avatar-field/presets.ts", "avatar-field/avatar-field.md"],
+            "files": ["avatar-field/XAvatarCropper.vue", "avatar-field/XAvatarCropperStudio.vue", "avatar-field/XAvatarField.vue", "avatar-field/XAvatarFieldCamera.vue", "avatar-field/XAvatarFieldPicture.vue", "avatar-field/index.ts", "avatar-field/presets.ts", "avatar-field/avatar-field.md"],
             "dependencies": {"vue-advanced-cropper": "^2.8.9"},
-            "requires": ["avatar", "button", "dialog", "dropdown-menu", "field"]
+            "requires": ["avatar", "button", "dialog", "dropdown-menu", "field", "slider"]
         },
         {
             "name": "badge",
@@ -439,7 +439,7 @@
             "category": "Overlays",
             "files": ["dropdown-menu/XDropdownMenu.vue", "dropdown-menu/XDropdownMenuCheckbox.vue", "dropdown-menu/XDropdownMenuItem.vue", "dropdown-menu/XDropdownMenuLabel.vue", "dropdown-menu/XDropdownMenuRadio.vue", "dropdown-menu/XDropdownMenuSeparator.vue", "dropdown-menu/XDropdownMenuSub.vue", "dropdown-menu/index.ts", "dropdown-menu/itemClass.ts", "dropdown-menu/dropdown-menu.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
-            "requires": ["link"]
+            "requires": ["avatar", "link"]
         },
         {
             "name": "empty-overlay",
@@ -667,11 +667,11 @@
         },
         {
             "name": "media-library",
-            "description": "A media library: the page, a details dialog with picture editing, a chooser and an upload queue.",
+            "description": "A media library: the page or a panel, a details dialog with picture editing, a chooser, a short list of files and an upload queue.",
             "category": "Data display",
-            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
+            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFileList.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
             "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
-            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
+            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "dropdown-menu", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
         },
         {
             "name": "media-picker",
@@ -928,9 +928,9 @@
             "name": "sidebar",
             "description": "Dashboard frame with a collapsible sidebar and phone menu.",
             "category": "Navigation",
-            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTrigger.vue", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
+            "files": ["sidebar/XSidebar.vue", "sidebar/XSidebarNav.vue", "sidebar/XSidebarTabs.vue", "sidebar/XSidebarTrigger.vue", "sidebar/context.ts", "sidebar/index.ts", "sidebar/types.ts", "sidebar/sidebar.md"],
             "dependencies": {},
-            "requires": ["button", "drawer", "nav-menu"]
+            "requires": ["avatar", "button", "drawer", "link", "nav-menu"]
         },
         {
             "name": "simple-table",
@@ -1039,9 +1039,9 @@
         },
         {
             "name": "textarea",
-            "description": "Multi-line text input that can grow with its text.",
+            "description": "Multi-line text input that can grow with its text, with a Markdown toolbar and a character count.",
             "category": "Form fields",
-            "files": ["textarea/XTextarea.vue", "textarea/index.ts", "textarea/textarea.md"],
+            "files": ["textarea/XTextarea.vue", "textarea/index.ts", "textarea/markdown.ts", "textarea/textarea.md"],
             "dependencies": {},
             "requires": ["field"]
         },
@@ -1135,9 +1135,9 @@
         },
         {
             "name": "wizard",
-            "description": "Long form split into steps.",
+            "description": "Long form split into steps, and the steps by themselves for steps on separate pages.",
             "category": "Navigation",
-            "files": ["wizard/XWizard.vue", "wizard/index.ts", "wizard/types.ts", "wizard/wizard.md"],
+            "files": ["wizard/XWizard.vue", "wizard/XWizardSteps.vue", "wizard/index.ts", "wizard/types.ts", "wizard/wizard.md"],
             "dependencies": {},
             "requires": ["button", "progress"]
         }

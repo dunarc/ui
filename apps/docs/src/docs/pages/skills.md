@@ -39,7 +39,8 @@ The skill is a single file. Everything else is a short note that points to it:
 | File | Purpose |
 | --- | --- |
 | `.agents/skills/dunarc-ui/SKILL.md` | The skill itself |
-| `.agents/skills/coding-style/SKILL.md` | Your project's [code style](#code-style) |
+| `.agents/skills/coding-style/SKILL.md` | Your project's [code style](#code-style) for every file |
+| `.agents/skills/laravel-style/SKILL.md` | The code style for PHP, in a Laravel project |
 | `AGENTS.md` | Tells your AI tool to read the skill before any UI work, and the code style before any code |
 
 Some tools look for a file of their own first. If your project already has a `CLAUDE.md`, `GEMINI.md` or `.github/copilot-instructions.md`, the same note is added there. Your own text in those files stays as it is.
@@ -52,7 +53,28 @@ Some tools look for a file of their own first. If your project already has a `CL
 
 ## Code style
 
-DunarcUI also writes a second skill, `.agents/skills/coding-style/SKILL.md`, so your AI tool writes code the way your project does. It covers indentation, formatting, and Vue and TypeScript files. In a Laravel project it also covers controllers, Actions, Form Requests, enums, models and Artisan commands. It is written once, when you run `create` or `init`, and then it's yours. Add your own rules to it, and remove any you don't want.
+DunarcUI also writes code style skills, so your AI tool writes code the way your project does. Every project gets `.agents/skills/coding-style`, which covers indentation, formatting, and Vue and TypeScript files. A Laravel project also gets `.agents/skills/laravel-style`, which covers controllers, Actions, Form Requests, enums, models, Artisan commands and tests. Your AI tool reads the one for the files it is changing.
+
+Each skill keeps its rules in a `rules` folder, with one file for each kind of code, such as `rules/controllers.md`. Its `SKILL.md` says which of them to read for the task at hand, so your AI tool reads only the rules it needs:
+
+```text
+.agents/skills/
+├── coding-style/
+│   ├── SKILL.md
+│   └── rules/
+│       ├── formatting.md
+│       ├── objects.md
+│       └── vue-typescript.md
+└── laravel-style/
+    ├── SKILL.md
+    └── rules/
+        ├── actions.md
+        ├── controllers.md
+        ├── form-requests.md
+        └── ...
+```
+
+The skills are written once, when you run `create` or `init`, and then they're yours. Add your own rules, add a rule file for something new and list it in `SKILL.md`, and remove any rules you don't want.
 
 `create` asks how you indent your code: 4 spaces, 2 spaces or tabs. Everything follows that choice, including the components. `init` finds the indentation from your `.editorconfig` or your formatter's settings. PHP always keeps 4 spaces, because PSR-12 and Pint require them.
 

@@ -7,13 +7,14 @@ import { version } from '../package.json';
 import { NAME, TITLE } from './brand';
 import { clientNames, clients, setUpClient, type Client } from './clients';
 import { add, changeIndent, diff, init, markMerged, update, type AddResult, type Original } from './commands';
-import { createProject, formatProject, isProjectName, packageManager, templates, type Template } from './create';
+import { createKitProject, createProject, formatProject, isProjectName, kitSource, loadKitDemo, packageManager, templates, type Template } from './create';
 import { formatCommand, indentNames, indents, parseIndent, writeIndentSettings, type Indent } from './indent';
+import { completePicks, kitNames, type Kit, type KitPicks } from './kit';
 import { publishedFile } from './merge';
 import { decodePreset, limits } from './preset';
 import { gitIgnored, packages, readConfig, run } from './project';
 import { items } from './registry';
-import { idChoices, idNames, styleFile, updateCodingStyle, type Ids } from './style';
+import { idChoices, idNames, prefixOf, styleFile, updateCodingStyle, type Ids } from './style';
 import { bases, bundledFonts, defaultTheme, densities, iconStyles, isHex, loaders, motions, navIndicators, presets, primaryTexts, styles, themeReveals, type Density, type Preset, type PrimaryText, type Style, type ThemeOptions } from './theme';
 
 type ThemeFlags = Omit<Partial<ThemeOptions>, 'preset'> & { /** A ready look, or a code from the Create page. */ preset?: string } & Extras;
@@ -263,19 +264,64 @@ function setUpClients(cwd: string, chosen: Client[], allowAdd = false): void {
     }
 }
 
+type KitFlags = { kit?: string; with?: string[]; billing?: string; authLayout?: string; demo?: boolean };
+
+const list = (value: string): string[] => value.split(',').map((name) => name.trim()).filter(Boolean);
+
+/** A kit's features, choices and demo data, from flags or by asking. Billing named with --billing is on. */
+async function askKit(kit: Kit, flags: KitFlags): Promise<{ picks: Omit<KitPicks, 'ids' | 'indent'>; demo: boolean }> {
+    const given = { billing: flags.billing, 'auth-layout': flags.authLayout };
+    const features = flags.with ?? (interactive && !flags.billing
+        ? await ask(prompts.multiselect({
+            message: 'Features (space picks one, enter alone skips them all)',
+            options: Object.entries(kit.features).map(([value, part]) => ({ value, label: part.label, hint: part.description })),
+            required: false,
+        }))
+        : []);
+    const choices: Record<string, string> = {};
+
+    if (flags.billing && !features.includes('billing')) {
+        features.push('billing');
+    }
+
+    for (const [name, choice] of Object.entries(kit.choices)) {
+        const value = given[name as keyof typeof given];
+
+        if (value || (choice.feature && !features.includes(choice.feature))) {
+            choices[name] = value ?? choice.default;
+            continue;
+        }
+
+        choices[name] = interactive
+            ? await ask(prompts.select({ message: choice.label, initialValue: choice.default, options: Object.entries(choice.options).map(([option, part]) => ({ value: option, label: part.label, hint: part.description })) }))
+            : choice.default;
+    }
+
+    const { features: checked, choices: complete } = completePicks(kit, { features, choices });
+    const demo = flags.demo ?? (interactive ? await ask(prompts.confirm({ message: 'Add demo data? (sample people, so the app looks alive)', initialValue: false })) : false);
+
+    return { picks: { features: checked, choices: complete }, demo };
+}
+
 const program = new Command(NAME).description(`${TITLE}: components you add to your project and own.`).version(version);
 
 withTheme(program.command('create'))
-    .description('Start a new Laravel, Vite, Nuxt or Astro project with everything set up')
+    .description('Start a new Laravel, Vite, Nuxt or Astro project with everything set up, or a working app from a starter kit')
     .argument('[name]', 'name of the project and its folder')
     .option('--laravel', templates.laravel)
     .option('--vite', templates.vite)
     .option('--nuxt', templates.nuxt)
     .option('--astro', templates.astro)
     .option('--all', 'add every component')
+    .addOption(new Option('--kit <name>', 'a working Laravel app from a starter kit').choices(kitNames()))
+    .option('--with <features>', 'starter kit features, such as teams,webhooks,billing,social,admin', list)
+    .option('--billing <provider>', 'starter kit payments: stripe or paddle (turns billing on)')
+    .option('--auth-layout <layout>', 'starter kit sign-in pages: split, centered, card or cover')
+    .option('--demo', 'starter kit: add sample data')
+    .option('--no-demo', 'starter kit: start empty')
     .addOption(indentOption())
     .addOption(idsOption())
-    .action(async (given: string | undefined, flags: ThemeFlags & StyleFlags & Partial<Record<Template | 'all', boolean>>) => {
+    .action(async (given: string | undefined, flags: ThemeFlags & StyleFlags & KitFlags & Partial<Record<Template | 'all', boolean>>) => {
         const wrongName = 'Use small letters, numbers and dashes, such as my-app.';
         const name = given ?? (interactive ? (await ask(prompts.text({ message: 'Project name', placeholder: 'my-app', defaultValue: 'my-app', validate: (value) => (value && !isProjectName(value) ? wrongName : undefined) }))) : 'my-app');
 
@@ -285,28 +331,55 @@ withTheme(program.command('create'))
 
         const kinds = Object.keys(templates) as Template[];
         const [chosen, another] = kinds.filter((kind) => flags[kind]);
+        const kitOnly = flags.with || flags.billing || flags.authLayout || flags.demo !== undefined;
 
-        if (another || (!chosen && !interactive)) {
-            throw new Error(`Add one of these: ${kinds.map((kind) => `--${kind}`).join(', ')}.`);
+        if (flags.kit && chosen && chosen !== 'laravel') {
+            throw new Error('Starter kits are Laravel apps, so leave out --' + chosen + '.');
         }
 
-        const template = chosen ?? ((await ask(prompts.select({ message: 'What are you building with?', options: kinds.map((value) => ({ value, label: templates[value] })) }))) as Template);
+        if (kitOnly && !flags.kit) {
+            throw new Error('--with, --billing, --auth-layout and --demo are for starter kits. Add --kit saas.');
+        }
+
+        if (another || (!chosen && !flags.kit && !interactive)) {
+            throw new Error(`Add one of these: ${kinds.map((kind) => `--${kind}`).join(', ')}, or --kit ${kitNames().join(' or --kit ')}.`);
+        }
+
+        const template = flags.kit ? 'laravel' : (chosen ?? ((await ask(prompts.select({ message: 'What are you building with?', options: kinds.map((value) => ({ value, label: templates[value] })) }))) as Template));
+        // Laravel asked for by hand can start from a kit.
+        const kitName = flags.kit ?? (interactive && template === 'laravel' && !chosen && kitNames().length > 0
+            ? await ask(prompts.select({ message: 'Start from', options: [{ value: '', label: 'An empty app' }, ...kitNames().map((value) => ({ value, label: `The ${kitSource(value).kit.title} starter kit`, hint: 'working pages you own' }))] }))
+            : '');
+        const kit = kitName ? kitSource(kitName).kit : undefined;
+        const kitAnswers = kit ? await askKit(kit, flags) : undefined;
         const style = {
             indent: flags.indent ?? (interactive ? await ask(prompts.select({ message: 'Indentation', options: indents.map((value) => ({ value, label: indentNames[value]! })) })) : 4),
             ids: flags.ids ?? (interactive && template === 'laravel' ? await ask(prompts.select({ message: 'IDs for new models', options: idChoices.map((value) => ({ value, label: idNames[value] })) })) : 'increments'),
         };
         const agents = interactive ? await askClients(mcpQuestion) : [];
-        const cwd = createProject(process.cwd(), name, template, run, style);
-        const { warnings } = await init(cwd, { ...complete(readTheme(flags)), ...style, install: true });
+        const made = kit && kitAnswers ? createKitProject(process.cwd(), name, kitName, { ...kitAnswers.picks, ...style }) : undefined;
+        const cwd = made?.cwd ?? createProject(process.cwd(), name, template, run, style);
+        const { warnings } = await init(cwd, { ...complete({ ...kit?.theme, ...readTheme(flags) } as Answers), ...style, install: true });
         // Core items, such as the Lucide icon map, are added by name only.
-        const names = flags.all ? items.filter((item) => item.category !== 'Core').map((item) => item.name) : ['button', 'theme-toggle'];
+        const names = flags.all ? items.filter((item) => item.category !== 'Core').map((item) => item.name) : (made?.components ?? ['button', 'theme-toggle']);
 
         warnings.push(...(await add(cwd, names, { install: true, version, replace: () => false })).warnings);
+
+        if (made && kitAnswers?.demo) {
+            loadKitDemo(cwd, name);
+        }
+
         formatProject(cwd);
         warnings.forEach((warning) => prompts.log.warn(warning));
         setUpClients(cwd, agents);
         prompts.log.success(`${name} is ready.`);
         prompts.log.info(`Next:\ncd ${name}\n${template === 'laravel' ? 'composer run dev' : `${packageManager()} run dev`}`);
+
+        if (kit && !kitAnswers?.demo) {
+            prompts.log.info(`To see it with sample projects, run: php artisan ${prefixOf(name)}:demo:load`);
+        } else if (kit) {
+            prompts.log.info('Sign in as amara@halcyon.studio with the password "password".');
+        }
     });
 
 withTheme(program.command('init'))
@@ -322,12 +395,12 @@ withTheme(program.command('init'))
         // A code from the Create page already answers the theme questions.
         const answers = fresh && !decodePreset(flags.preset ?? '') ? await askTheme(theme) : theme;
         const agents = fresh ? await askClients(mcpQuestion) : [];
-        const { config, protectedIn, styleWritten, warnings } = await init(process.cwd(), { ...complete(answers), indent: flags.indent, ids: flags.ids, install: flags.install, force: flags.force });
+        const { config, protectedIn, writtenStyles, warnings } = await init(process.cwd(), { ...complete(answers), indent: flags.indent, ids: flags.ids, install: flags.install, force: flags.force });
 
         reportProtection(protectedIn);
 
-        if (styleWritten) {
-            prompts.log.info(`Wrote this project's code style for people and agents, with ${indentNames[config.indent ?? 4]}: ${styleFile}. Edit it as you like.`);
+        if (writtenStyles.length > 0) {
+            prompts.log.info(`Wrote this project's code style for people and agents, with ${indentNames[config.indent ?? 4]}: ${writtenStyles.join(', ')}. Edit it as you like.`);
         }
 
         warnings.forEach((warning) => prompts.log.warn(warning));

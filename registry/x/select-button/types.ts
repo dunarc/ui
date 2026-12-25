@@ -8,5 +8,7 @@ export type XSelectButtonOption = {
     icon?: Component;
     /** Show only the icon. The label is still read by screen readers. */
     iconOnly?: boolean;
+    /** A small number after the label, such as how many items the choice shows. */
+    count?: number;
     disabled?: boolean;
 };

@@ -156,6 +156,43 @@ describe('XNavMenu', () => {
         expect([...document.querySelectorAll('button')].filter((button) => button.textContent === 'Edit')).toHaveLength(1);
     });
 
+    it('shows a square in a link\'s colour where its icon would be', async () => {
+        show({ items: [{ label: 'Brand refresh', href: '/projects/HAL-142', color: '#1F6FCF' }], current: '/projects/HAL-142' });
+        await flushPromises();
+
+        const square = row('Brand refresh').querySelector<HTMLElement>('[aria-hidden=true] > span')!;
+
+        expect(['#1F6FCF', 'rgb(31, 111, 207)']).toContain(square.style.background);
+    });
+
+    it('marks the row under the pointer for the highlight that follows it, stays on it across a gap, and lets go when the pointer leaves', async () => {
+        show({});
+        await flushPromises();
+
+        const nav = document.querySelector('nav')!;
+        const over = (element: Element) => element.dispatchEvent(new Event('pointerover', { bubbles: true }));
+        const marked = () => rows().filter((element) => element.hasAttribute('data-highlighted'));
+
+        over(row('Tooltip'));
+        expect(marked()).toEqual([row('Tooltip')]);
+
+        over(row('Tooltip').closest('ul')!);
+        expect(marked()).toEqual([row('Tooltip')]);
+
+        nav.dispatchEvent(new Event('pointerleave'));
+        expect(marked()).toEqual([]);
+    });
+
+    it('shows a round dot in its colour for a link with a dot', async () => {
+        show({ items: [{ label: 'Failed payments', href: '/admin/payments', dot: '#C92A2A' }], current: '/admin' });
+        await flushPromises();
+
+        const dot = row('Failed payments').querySelector<HTMLElement>('[aria-hidden=true] > span')!;
+
+        expect(['#C92A2A', 'rgb(201, 42, 42)']).toContain(dot.style.background);
+        expect(dot.className).toContain('rounded-full');
+    });
+
     it('shows icons and a menu to the side when collapsed', async () => {
         show({ collapsed: true });
         await flushPromises();

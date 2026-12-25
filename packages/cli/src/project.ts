@@ -29,7 +29,7 @@ export function read(cwd: string, path: string): string | undefined {
     return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 }
 
-export function write(cwd: string, path: string, content: string): void {
+export function write(cwd: string, path: string, content: string | Uint8Array): void {
     const file = join(cwd, path);
 
     mkdirSync(dirname(file), { recursive: true });

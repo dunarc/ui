@@ -7,7 +7,11 @@ import HomePage from './home/HomePage.vue';
 import { components } from './site/catalog';
 
 const guides = import.meta.glob<Guide>('../../../registry/x/*/*.md', { query: '?guide', import: 'default' });
-const pages = import.meta.glob<Guide>('./docs/pages/*.md', { query: '?guide', import: 'default' });
+/** The guide pages, and the patterns page, which the MCP server also reads, so it lives with the AI files. */
+const pages = {
+    ...import.meta.glob<Guide>('./docs/pages/*.md', { query: '?guide', import: 'default' }),
+    ...import.meta.glob<Guide>('../../../registry/ai/patterns.md', { query: '?guide', import: 'default' }),
+};
 const demos = import.meta.glob<Component>('./components/demos/*.vue', { import: 'default' });
 const sources = import.meta.glob<string>('./components/demos/*.vue', { query: '?raw', import: 'default' });
 
@@ -39,7 +43,7 @@ const componentRoutes = components.map(({ name, href }) => ({
 }));
 
 const guideRoutes = Object.entries(pages).map(([file, load]) => {
-    const path = file.replace(/^\.\/docs\/pages\/(.+)\.md$/, '/docs/$1');
+    const path = file.replace(/^.*\/([^/]+)\.md$/, '/docs/$1');
 
     return {
         path,

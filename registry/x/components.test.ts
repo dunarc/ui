@@ -132,6 +132,23 @@ describe('XInput', () => {
         expect(await violations(wrapper.element)).toEqual([]);
     });
 
+    it('shows a status word at the end, with room for it, and the spinner in its place while loading', async () => {
+        const wrapper = mount(XInput, { props: { label: 'Team address', modelValue: 'northwind-labs', status: { label: 'Available' } } });
+        const status = wrapper.get('[role=status]');
+
+        expect(status.text()).toBe('Available');
+        expect(status.classes()).toContain('text-success-ink');
+        expect(wrapper.get('input').attributes('style')).toContain('padding-right');
+        expect(await violations(wrapper.element)).toEqual([]);
+
+        await wrapper.setProps({ status: { label: 'Taken', tone: 'danger' } });
+        expect(wrapper.get('[role=status]').classes()).toContain('text-destructive-ink');
+
+        await wrapper.setProps({ loading: true });
+        expect(wrapper.find('[role=status]').exists()).toBe(false);
+        expect(wrapper.get('input').attributes('aria-busy')).toBe('true');
+    });
+
     it('updates v-model and passes listeners to the input', async () => {
         const onBlur = vi.fn();
         const wrapper = mount(XInput, { props: { modelValue: '' }, attrs: { onBlur, name: 'email', 'aria-label': 'Email' } });

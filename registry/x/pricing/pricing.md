@@ -56,7 +56,7 @@ Pressing a button emits `choose` with the plan and the period. A plan with an `h
 | `summary` | Replaces the line under the price, such as "Up to 3 members and 5 projects" |
 | `badge`, `featured` | A label beside the name, such as "Most popular", and the filled button |
 | `featuresTitle`, `features` | The list at the bottom. A feature written as `{ text, included: false }` shows with a dash |
-| `action`, `href` | The button's own text, and a link for it |
+| `action`, `href` | The button's own text, and a link for it. On the current plan, an action turns its button on, such as "Change to 10 seats" |
 | `unavailable` | Turns the button off and says why, such as "Remove 5 members first" |
 
 The names, prices, buttons and lists line up across the cards, however long each part is. On narrow screens the cards stack.

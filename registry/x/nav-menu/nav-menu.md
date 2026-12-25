@@ -109,6 +109,38 @@ Children can have children of their own. Every level draws its own indicator, an
 </XNavMenu>
 ```
 
+## Colours
+
+`color` puts a small square in that colour where the icon goes. Use it for links to things that have a colour of their own, such as pinned projects or labels. `dot` puts a small round dot there instead, for a state such as how urgent a list is.
+
+```vue
+<script setup lang="ts">
+import { XNavMenu, type XNavGroup } from '@/components/x/nav-menu';
+
+const groups: XNavGroup[] = [
+    {
+        label: 'Pinned',
+        items: [
+            { label: 'Brand refresh', href: '/projects/HAL-142', color: '#1F6FCF' },
+            { label: 'Mobile app v2', href: '/projects/HAL-139', color: '#00876C' },
+            { label: 'Lagos launch', href: '/projects/HAL-137', color: '#C9541A' },
+        ],
+    },
+    {
+        label: 'Needs a look',
+        items: [
+            { label: 'Failed payments', href: '/admin/payments?status=failed', dot: 'var(--color-destructive)', badge: 3 },
+            { label: 'Unconfirmed emails', href: '/admin/users?show=unconfirmed', dot: 'var(--color-border-strong)', badge: 41 },
+        ],
+    },
+];
+</script>
+
+<template>
+    <XNavMenu :groups="groups" current="/projects/HAL-139" label="Pinned projects and lists" class="w-64" />
+</template>
+```
+
 ## Collapsed
 
 `collapsed` shows only icons. Each icon has a tooltip, and a parent opens its children in a menu to the side. Give every top-level item an icon.
@@ -161,7 +193,7 @@ Each item is `{ label, href?, icon?, badge?, badgeTone?, external?, children? }`
 
 ## Motion
 
-The highlight glides to the current page when it changes, and parents open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
+The highlight glides to the current page when it changes, a second one follows the pointer from row to row, and parents open and close smoothly. It follows the `motion` setting in `config.ts`, and stays still when the visitor asks for reduced motion.
 
 ## Accessibility
 

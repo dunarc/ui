@@ -1,0 +1,434 @@
+{
+    "name": "saas",
+    "title": "SaaS app",
+    "laravel": "13.11.0",
+    "theme": {
+        "font": "Geist",
+        "primary": "#5B5BD6"
+    },
+    "components": [
+        "activity-feed",
+        "alert",
+        "app-logo",
+        "autocomplete",
+        "avatar",
+        "avatar-field",
+        "badge",
+        "bottom-sheet",
+        "breadcrumb",
+        "button",
+        "card",
+        "chart",
+        "checkbox",
+        "color-picker",
+        "command",
+        "confirm",
+        "confirm-popup",
+        "date-picker",
+        "dialog",
+        "dot-grid",
+        "dropdown-menu",
+        "empty-state",
+        "file-picker",
+        "filter-chips",
+        "flicker-grid",
+        "form",
+        "horizon-grid",
+        "input",
+        "kanban",
+        "kbd",
+        "kpi-tile",
+        "line-grid",
+        "link",
+        "media-library",
+        "notifications",
+        "otp-input",
+        "password",
+        "phone-input",
+        "popover",
+        "progress",
+        "radio-cards",
+        "save-bar",
+        "select",
+        "select-button",
+        "selection-bar",
+        "settings-dialog",
+        "sidebar",
+        "simple-table",
+        "slider",
+        "starfield",
+        "status-badge",
+        "stripes",
+        "switch",
+        "table",
+        "tabs",
+        "textarea",
+        "theme-toggle",
+        "toast",
+        "user-select",
+        "wizard"
+    ],
+    "exclude": [
+        "**/.DS_Store",
+        "vendor",
+        "node_modules",
+        ".env",
+        ".env.backup",
+        ".env.production",
+        "composer.lock",
+        "package-lock.json",
+        ".phpunit.cache",
+        ".phpunit.result.cache",
+        "database/*.sqlite",
+        "public/build",
+        "public/hot",
+        "public/storage",
+        "bootstrap/cache/*.php",
+        "bootstrap/ssr",
+        "storage/*.key",
+        "storage/pail",
+        "storage/inertia-devtools",
+        "storage/logs/*",
+        "storage/app/private/*",
+        "storage/app/public/*",
+        "storage/framework/cache/data/*",
+        "storage/framework/cache/phpstan",
+        "storage/framework/sessions/*",
+        "storage/framework/testing/*",
+        "storage/framework/views/*",
+        "!**/.gitignore",
+        "resources/js/actions",
+        "resources/js/routes",
+        "resources/js/wayfinder",
+        "resources/js/components/x",
+        "resources/css/x",
+        "dunarc.config.json",
+        "AGENTS.md",
+        ".agents",
+        "app/Support/PasswordRules.php",
+        "app/Actions/Phone/NormalizePhoneNumber.php",
+        "app/Rules/PhoneNumber.php",
+        "app/Enums/Concerns/DisplaysStatus.php",
+        "app/Enums/StatusColour.php",
+        "app/Support/MoneyDisplay.php"
+    ],
+    "uuid": [
+        "database/migrations/**",
+        "!database/migrations/0001_01_01_*",
+        "!database/migrations/*_create_notifications_table.php",
+        "app/Models/**",
+        "!app/Models/User.php",
+        "!app/Models/Membership.php",
+        "resources/js/types/index.ts",
+        "!database/migrations/2026_12_19_1000*"
+    ],
+    "features": {
+        "teams": {
+            "label": "Teams",
+            "description": "Workspaces with members, roles and invites",
+            "files": [
+                "app/Actions/Teams",
+                "app/Actions/Projects/AnswerAccessRequest.php",
+                "app/Actions/Projects/ChangeProjectPeople.php",
+                "app/Actions/Projects/MoveProject.php",
+                "app/Enums/ProjectVisibility.php",
+                "app/Enums/TeamRole.php",
+                "app/Http/Controllers/HomeController.php",
+                "app/Http/Controllers/Projects/AccessRequestController.php",
+                "app/Http/Controllers/Projects/MoveProjectController.php",
+                "app/Http/Controllers/Projects/ProjectMemberController.php",
+                "app/Http/Controllers/Teams",
+                "app/Http/Middleware/SetCurrentTeam.php",
+                "app/Http/Requests/Projects/AskForAccessRequest.php",
+                "app/Http/Requests/Projects/MoveProjectRequest.php",
+                "app/Http/Requests/Projects/ProjectPersonRequest.php",
+                "app/Http/Requests/Projects/ProjectVisibilityRequest.php",
+                "app/Http/Requests/Teams",
+                "app/Listeners/JoinInvitedTeam.php",
+                "app/Models/AccessRequest.php",
+                "app/Models/Concerns/BelongsToTeam.php",
+                "app/Models/Membership.php",
+                "app/Models/ProjectMove.php",
+                "app/Models/Team.php",
+                "app/Models/TeamAddress.php",
+                "app/Models/TeamInvitation.php",
+                "app/Notifications/AccessAnswered.php",
+                "app/Notifications/AccessRequested.php",
+                "app/Notifications/InvitedToTeam.php",
+                "app/Notifications/MemberJoined.php",
+                "app/Notifications/OwnershipTransferred.php",
+                "app/Notifications/TeamDeleted.php",
+                "app/Policies/TeamPolicy.php",
+                "app/Rules/TeamAddress.php",
+                "app/Support/InvitationData.php",
+                "app/Support/TeamData.php",
+                "config/teams.php",
+                "database/factories/TeamFactory.php",
+                "database/migrations/*_create_teams_table.php",
+                "database/migrations/*_create_team_user_table.php",
+                "database/migrations/*_create_team_invitations_table.php",
+                "database/migrations/*_create_team_addresses_table.php",
+                "database/migrations/*_add_current_team_to_users_table.php",
+                "database/migrations/*_create_project_members_table.php",
+                "database/migrations/*_create_access_requests_table.php",
+                "database/migrations/*_create_project_moves_table.php",
+                "resources/js/components/settings/sections/GeneralSection.vue",
+                "resources/js/components/settings/sections/MembersSection.vue",
+                "resources/js/components/teams",
+                "resources/js/composables/useTeamAddress.ts",
+                "resources/js/composables/useTeams.ts",
+                "resources/js/pages/auth/Invite.vue",
+                "routes/teams.php",
+                "tests/Feature/Teams"
+            ],
+            "routes": [
+                "home",
+                "teams.store",
+                "teams.address",
+                "invites.show",
+                "invites.accept",
+                "settings.team.update",
+                "settings.team.destroy",
+                "settings.team.owner.update",
+                "settings.team.leave",
+                "settings.members.update",
+                "settings.members.destroy",
+                "settings.invitations.store",
+                "projects.members",
+                "projects.members.store",
+                "projects.move",
+                "projects.access"
+            ]
+        },
+        "webhooks": {
+            "label": "Webhooks",
+            "description": "Events from other services, kept and handled on the queue",
+            "files": [
+                "app/Actions/Webhooks",
+                "app/Console/Commands/ReplayWebhooksCommand.php",
+                "app/Http/Controllers/Webhooks",
+                "app/Jobs/ProcessWebhookEvent.php",
+                "app/Models/WebhookEvent.php",
+                "app/Webhooks",
+                "config/webhooks.php",
+                "database/factories/WebhookEventFactory.php",
+                "database/migrations/*_create_webhook_events_table.php",
+                "routes/webhooks.php",
+                "tests/Feature/Webhooks"
+            ]
+        },
+        "billing": {
+            "label": "Billing",
+            "description": "Plans, checkout and invoices",
+            "requires": ["webhooks"],
+            "files": [
+                "app/Billing",
+                "app/Http/Controllers/Billing",
+                "app/Http/Requests/Billing",
+                "app/Notifications/PaymentFailed.php",
+                "app/Providers/BillingServiceProvider.php",
+                "config/billing.php",
+                "database/migrations/*_add_billing_details_columns.php",
+                "database/migrations/*_create_billing_invoices_table.php",
+                "database/migrations/*_create_billing_add_ons_table.php",
+                "resources/js/components/billing",
+                "resources/js/components/settings/sections/BillingSection.vue",
+                "resources/js/layouts/CheckoutLayout.vue",
+                "resources/js/pages/billing",
+                "resources/js/types/billing.ts",
+                "resources/views/billing",
+                "routes/billing.php",
+                "tests/Feature/Billing"
+            ],
+            "components": [
+                "confetti",
+                "country-select",
+                "money",
+                "number-field",
+                "pricing",
+                "value-stepper"
+            ]
+        },
+        "social": {
+            "label": "Social sign-in",
+            "description": "Google and GitHub",
+            "files": [
+                "app/Actions/Auth/SignInWithProvider.php",
+                "app/Actions/Auth/UnlinkSocialAccount.php",
+                "app/Enums/SocialProvider.php",
+                "app/Http/Controllers/Auth/LinkedAccountController.php",
+                "app/Http/Controllers/Auth/SocialAccountController.php",
+                "app/Support/LinkedAccounts.php",
+                "app/Models/SocialAccount.php",
+                "routes/social.php",
+                "database/factories/SocialAccountFactory.php",
+                "database/migrations/*_create_social_accounts_table.php",
+                "resources/js/components/auth/ProviderIcon.vue",
+                "resources/js/components/auth/SocialButtons.vue",
+                "resources/js/components/settings/sections/LinkedAccounts.vue",
+                "resources/js/pages/auth/ConnectAccount.vue",
+                "tests/Feature/Auth/SocialSignInTest.php",
+                "tests/Feature/Settings/LinkedAccountsTest.php"
+            ],
+            "routes": [
+                "social.redirect",
+                "social.callback",
+                "social.connect",
+                "social.connect.store",
+                "settings.linked-accounts.destroy"
+            ],
+            "composer": {
+                "laravel/socialite": "^5.33"
+            },
+            "env": {
+                "GOOGLE_CLIENT_ID": "",
+                "GOOGLE_CLIENT_SECRET": "",
+                "GITHUB_CLIENT_ID": "",
+                "GITHUB_CLIENT_SECRET": ""
+            }
+        },
+        "admin": {
+            "label": "Owner admin",
+            "description": "Users, teams and payments for you, the owner",
+            "files": [
+                "app/Actions/Admin",
+                "app/Console/Commands/AddAdminCommand.php",
+                "app/Enums/AuditKind.php",
+                "app/Http/Controllers/Admin",
+                "app/Http/Middleware/EnsureAdmin.php",
+                "app/Http/Middleware/SignOutSuspended.php",
+                "app/Http/Requests/Admin",
+                "app/Models/Admin.php",
+                "app/Models/AdminAudit.php",
+                "app/Models/AdminNote.php",
+                "app/Models/Suspension.php",
+                "app/Notifications/TwoFactorTurnedOff.php",
+                "app/Support/Admin",
+                "routes/admin.php",
+                "database/factories/AdminFactory.php",
+                "database/migrations/*_create_admins_table.php",
+                "database/migrations/*_create_admin_audits_table.php",
+                "database/migrations/*_create_admin_notes_table.php",
+                "database/migrations/*_create_suspensions_table.php",
+                "resources/js/components/admin",
+                "resources/js/layouts/AdminLayout.vue",
+                "resources/js/pages/admin",
+                "resources/js/types/admin.ts",
+                "tests/Feature/Admin",
+                "app/Http/Middleware/HandleImpersonation.php",
+                "app/Notifications/SignedInAsYou.php"
+            ],
+            "routes": [
+                "admin.home",
+                "admin.audit",
+                "admin.search",
+                "admin.users.index",
+                "admin.users.export",
+                "admin.users.show",
+                "admin.users.destroy",
+                "admin.users.admin.store",
+                "admin.users.admin.destroy",
+                "admin.users.notes.store",
+                "admin.users.password-reset",
+                "admin.users.suspension.store",
+                "admin.users.suspension.destroy",
+                "admin.users.two-factor.destroy",
+                "admin.users.impersonation.store",
+                "impersonation.stop"
+            ],
+            "env": {
+                "APP_DEPLOYED_AT": ""
+            }
+        }
+    },
+    "choices": {
+        "billing": {
+            "label": "Payments",
+            "feature": "billing",
+            "default": "stripe",
+            "options": {
+                "stripe": {
+                    "label": "Stripe",
+                    "composer": {
+                        "laravel/cashier": "^16.12"
+                    },
+                    "env": {
+                        "STRIPE_KEY": "",
+                        "STRIPE_SECRET": "",
+                        "STRIPE_WEBHOOK_SECRET": ""
+                    },
+                    "routes": ["cashier.webhook", "cashier.payment"],
+                    "files": [
+                        "app/Http/Controllers/Billing/StripeWebhookController.php",
+                        "tests/Feature/Billing/StripeWebhookTest.php",
+                        "tests/Feature/Billing/events",
+                        "app/Billing/Concerns/Billable.php",
+                        "database/migrations/*_add_billing_columns.php",
+                        "database/migrations/*_create_subscriptions_table.php",
+                        "database/migrations/*_create_subscription_items_table.php",
+                        "app/Billing/Webhooks/StripeWebhooks.php"
+                    ]
+                },
+                "paddle": {
+                    "label": "Paddle",
+                    "composer": {
+                        "laravel/cashier-paddle": "^2.8"
+                    },
+                    "npm": {
+                        "@paddle/paddle-js": "^1.6.6"
+                    },
+                    "env": {
+                        "PADDLE_CLIENT_SIDE_TOKEN": "",
+                        "PADDLE_API_KEY": "",
+                        "PADDLE_WEBHOOK_SECRET": "",
+                        "PADDLE_SANDBOX": "true"
+                    },
+                    "routes": ["cashier.webhook"],
+                    "files": [
+                        "resources/js/components/billing/PaymentOverlay.vue",
+                        "resources/js/components/billing/paddle.ts"
+                    ],
+                    "overlay": ".kit/paddle"
+                }
+            }
+        },
+        "auth-layout": {
+            "label": "Sign-in layout",
+            "default": "split",
+            "options": {
+                "split": {
+                    "label": "Split",
+                    "description": "Form on one side, artwork on the other",
+                    "files": ["resources/js/layouts/auth/AuthSplit.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthSplit.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                },
+                "centered": {
+                    "label": "Centered",
+                    "description": "The form alone in the middle",
+                    "files": ["resources/js/layouts/auth/AuthCentered.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthCentered.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                },
+                "card": {
+                    "label": "Card",
+                    "description": "The form on a card",
+                    "files": ["resources/js/layouts/auth/AuthCard.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthCard.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                },
+                "cover": {
+                    "label": "Full screen",
+                    "description": "Artwork fills the screen, the form sits on a panel",
+                    "files": ["resources/js/layouts/auth/AuthCover.vue"],
+                    "moves": {
+                        "resources/js/layouts/auth/AuthCover.vue": "resources/js/layouts/AuthLayout.vue"
+                    }
+                }
+            }
+        }
+    }
+}

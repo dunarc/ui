@@ -91,6 +91,7 @@ Set any of them for the whole app with `starfield` in `config.ts`. A prop on the
 | `parallax` | How far the sky shifts away from the pointer, per pixel the pointer moves. 0 turns it off. | `0.05` |
 | `opacity` | How strong the stars are, from 0 to 1. | `1` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

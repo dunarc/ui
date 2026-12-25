@@ -70,6 +70,41 @@ const presets: XDatePresetOption[] = [
 
 A preset that reaches past `min` or `max` is turned off. The table's date filter counts its ranges the same way, so both always agree.
 
+## Date presets
+
+A single date takes presets too. They sit above the calendar, and picking one sets the day and closes it. `true` shows Today, Tomorrow, Next Friday, In 2 weeks and End of month.
+
+```html
+<XDatePicker v-model="due" label="Due date" :presets="['next-friday', 'in-2-weeks', 'end-of-month']" />
+```
+
+Use the names `today`, `tomorrow`, `next-monday`, `next-friday`, `in-1-week`, `in-2-weeks` and `end-of-month`, or give a label and a day, such as `{ label: 'Launch day', date: () => '2027-03-01' }`. "Next Friday" on a Friday is a week away. A preset on a day that can't be picked is turned off.
+
+## Your own button
+
+The `trigger` slot puts your own button in place of the field, such as a small chip in a form that reads like a sentence. It gets `display`, the picked date as text, and `placeholder`. Give the button an `aria-label` when its text alone does not say what it is.
+
+```vue
+<script setup lang="ts">
+import { Calendar } from '@dunarc/icons';
+import { ref } from 'vue';
+import { XDatePicker, type XDateValue } from '@/components/x/date-picker';
+
+const due = ref<XDateValue>(null);
+</script>
+
+<template>
+    <XDatePicker v-model="due" :presets="['next-friday', 'in-2-weeks', 'end-of-month']">
+        <template #trigger="{ display }">
+            <button type="button" class="inline-flex h-8 items-center gap-2 rounded-lg border border-border px-3 text-sm" :aria-label="display ? `Due date, ${display}` : 'Due date'">
+                <Calendar class="size-4 text-muted-foreground" />
+                {{ display || 'Due date' }}
+            </button>
+        </template>
+    </XDatePicker>
+</template>
+```
+
 ## Limit the days
 
 `min` and `max` are the first and last day that can be picked. Days outside them are faded and can't be picked. They do not limit the time.
@@ -207,7 +242,7 @@ $startsAt = Carbon::parse($request->starts_at, $user->timezone)->utc();
 | `mode` | `date`, `datetime`, `time` or `range` | `date` |
 | `min`, `max` | First and last day allowed. They do not limit the time | |
 | `disabled-dates` | A function that returns `true` for days that can't be picked, or text that says why | |
-| `presets` | For a range: `true` for the usual list, or your own list | |
+| `presets` | Quick choices: `true` for the usual list, or your own list. Ranges and single dates each have their own | |
 | `months` | `1` or `2` months side by side. Phones show one | `1` |
 | `hour-cycle` | `24` or `12`. Only changes what is shown | `24` |
 | `minute-step` | Minutes between the choices | `1` |

@@ -27,7 +27,7 @@ import {
     type Config,
 } from './project';
 import { hasRegistryFile, items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
-import { detectIds, styleFile, writeCodingStyle, type Ids } from './style';
+import { backendsOf, detectIds, skillPath, styleFile, styleFiles, writeCodingStyle, type Ids } from './style';
 import { fontPackages, themeFile, type ThemeOptions } from './theme';
 
 export type InitOptions = ThemeOptions & {
@@ -48,8 +48,8 @@ export type InitResult = {
     config: Config;
     /** Formatter and linter settings that now skip the components. */
     protectedIn: string[];
-    /** True when the project had no coding-style skill, so init wrote one. */
-    styleWritten: boolean;
+    /** The code style skills init wrote, because the project had none yet. */
+    writtenStyles: string[];
     warnings: string[];
 };
 
@@ -97,11 +97,24 @@ export function localise(content: string, config: Pick<Config, 'css' | 'componen
     );
 }
 
-/** The note in AGENTS.md, which also points at the coding-style skill when the project has one. */
+/** The note in AGENTS.md, which also points at the code style skills the project has. */
 function agentsNote(cwd: string, config: Config): string {
-    const style = read(cwd, styleFile) === undefined ? '' : `\nWrite code in this project's style. Read \`${styleFile}\` before writing or reviewing any code.`;
+    const ui = localise(readRegistryFile('ai', 'AGENTS.md'), config).trimEnd();
 
-    return `${localise(readRegistryFile('ai', 'AGENTS.md'), config).trimEnd()}${style}`;
+    return [ui, ...styleLines(cwd, config)].join('\n');
+}
+
+/** One line for coding-style, then one for each backend skill, such as laravel-style for PHP. */
+function styleLines(cwd: string, config: Config): string[] {
+    if (read(cwd, styleFile) === undefined) {
+        return [];
+    }
+
+    const backendLines = backendsOf(config)
+        .filter((backend) => read(cwd, skillPath(backend.skill)) !== undefined)
+        .map((backend) => `Read \`${skillPath(backend.skill)}\` too before writing or reviewing ${backend.covers}.`);
+
+    return [`Write code in this project's style. Read \`${styleFile}\` before writing or reviewing any code.`, ...backendLines];
 }
 
 /** The npm and Composer commands that bring in what these items need and the project does not have. */
@@ -313,7 +326,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     const [core] = resolveItems(['core']);
     await syncItem(cwd, config, core!, { version: options.version, reset: true, replace: () => options.force === true });
 
-    const styleWritten = writeCodingStyle(cwd, config, packages(cwd), { indent, ids: options.ids ?? (config.laravel ? detectIds(cwd) : 'increments') });
+    const writtenStyles = writeCodingStyle(cwd, config, packages(cwd), { indent, ids: options.ids ?? (config.laravel ? detectIds(cwd) : 'increments') });
     const agents = agentsNote(cwd, config);
     writeSection(cwd, 'AGENTS.md', agents);
 
@@ -321,7 +334,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
     otherNotes.filter((path) => !(read(cwd, path) ?? '@AGENTS.md').includes('@AGENTS.md')).forEach((path) => writeSection(cwd, path, agents));
 
     const protectedIn = protect(cwd, config);
-    const ignored = gitIgnored(cwd, ['AGENTS.md', skillFile, styleFile]);
+    const ignored = gitIgnored(cwd, ['AGENTS.md', skillFile, ...styleFiles(config)]);
 
     if (ignored.length > 0) {
         warnings.push(`Git ignores these AI guidelines, so they stay on this computer: ${ignored.join(', ')}. Edit .gitignore to share them.`);
@@ -333,7 +346,7 @@ export async function init(cwd: string, options: InitOptions): Promise<InitResul
         install(cwd, config, [core!], Object.fromEntries(fontPackages(options).map((font) => [font, '^5.0.0'])));
     }
 
-    return { config, protectedIn, styleWritten, warnings };
+    return { config, protectedIn, writtenStyles, warnings };
 }
 
 /** Adds components. What they need is brought up to date too, without touching your edits to it. */

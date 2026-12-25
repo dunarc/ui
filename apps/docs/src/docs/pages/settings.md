@@ -48,8 +48,9 @@ Your editor lists every setting as you type, and underlines a name or value that
 | Component | Settings |
 | --- | --- |
 | `accordion` | `variant` |
-| `activityFeed` | `emptyText` |
-| `avatar` | `size` |
+| `activityFeed` | `emptyText`, `groupByDay`, `youText`, and `variant`, which is `timeline` or `compact` |
+| `avatar` | `size`, `shape` |
+| `avatarField` | `variant`, `cropStyle`, `maxSize`, `minPixels` |
 | `badge` | `variant` |
 | `bottomSheet` | `size` |
 | `button` | `size`, `shape` |
@@ -59,48 +60,50 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `confirm` | `confirmLabel`, `cancelLabel`, `position` |
 | `confirmPopup` | `confirmLabel`, `cancelLabel`, `side`, `align` |
 | `datePicker` | `hourCycle`, `minuteStep` |
-| `dialog` | `size` |
-| `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade` |
+| `dialog` | `size`, `variant` |
+| `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade`, `scrim` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
 | `emptyState` | `iconVariant`, `pattern` |
-| `filePicker` | `title`, `maxSize` |
+| `filePicker` | `title`, `maxSize`, and `variant`, which is `default` or `large` |
 | `filterChips` | `addText`, `clearText`, `searchFrom` |
-| `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade` |
-| `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade` |
-| `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade` |
+| `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade`, `scrim` |
+| `glyphField` | `fontSize`, `characters`, `glow`, `dim`, `interactive`, `fade`, `scrim` |
+| `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade`, `scrim` |
 | `hoverCard` | `side`, `align`, `delay` |
-| `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade` |
+| `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade`, `scrim` |
 | `imageMarkup` | `size` |
 | `kanban` | `columnWidth`, `counts`, `addable` |
-| `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade` |
+| `kpiTile` | `variant`, `valueFirst`, `empty` |
+| `lineGrid` | `size`, `squares`, `dashed`, `opacity`, `fade`, `scrim` |
 | `loader` | `variant`, `size`. Also the spinner in buttons |
 | `maskInput` | `slotChar`, `clearIncomplete` |
-| `mediaLibrary` | `perPage`, `maxSize`, `ratios`, also for the chooser, and `columns` for the page's grid |
+| `mediaLibrary` | `perPage`, `maxSize`, `ratios`, also for the chooser, `columns` for the page's grid, and `variant` |
 | `money` | `empty` |
 | `notifications` | `sound`, the starting sound until someone picks their own. `position` and `alert`, where live alerts appear and how they look. `list`, the look of the list. `icon` and `mutedIcon`, the bell's icons |
 | `password` | `requirements`, which is `list`, `popover` or `none` |
 | `popover` | `side`, `align` |
 | `pricing` | `currency` and `labels` for the cards; `monthlyText`, `yearlyText` and `saveText` for the switch; `featureText`, `includedText` and `excludedText` for the table |
-| `progress` | `size` |
-| `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade` |
+| `progress` | `size`, `variant` |
+| `pulseGrid` | `size`, `count`, `duration`, `pause`, `opacity`, `squareOpacity`, `dashed`, `fade`, `scrim` |
 | `saveBar` | `position`, which is `sticky`, `fixed` or `inline`; `shortcut`, ⌘S to save; `guard`, the browser asks before leaving with changes |
 | `select` | `placeholder` |
 | `selectionBar` | `position`, which is `fixed` or `sticky` |
 | `separator` | `variant` |
 | `settingsDialog` | `title`; `search`, whether the menu has a search box; `searchText`, `emptyText`, `closeText` and `backText` |
 | `slider` | `showValue` |
-| `starfield` | `speed`, `parallax`, `opacity`, `fade` |
-| `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade` |
+| `starfield` | `speed`, `parallax`, `opacity`, `fade`, `scrim` |
+| `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade`, `scrim` |
 | `statusBadge` | `scheme`, `size` |
-| `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade` |
+| `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade`, `scrim` |
 | `table` | `selectionBar`, bulk actions in a floating bar instead of the strip; `filterChips`, filters as chips beside the search |
 | `tabs` | `variant` |
-| `textarea` | `rows` |
+| `textarea` | `rows`, `toolbarHint` |
 | `themeToggle` | `reveal`, which is `circle`, `slide`, `fade` or `none` |
 | `toast` | `position`, `expand`, `visibleToasts`, `duration`, `closeButton` |
 | `tooltip` | `side`, `delay` |
 | `tour` | `spotlight`, which is `dim` or `none`. `progress`, which is `text`, `dots` or `bar`. `width` and `centerWidth`, the card beside an element and in the middle. `blur`, `true` or pixels |
+| `wizard` | `clickable`, so done steps in XWizardSteps go back to them |
 
 ## App, region and backdrop
 

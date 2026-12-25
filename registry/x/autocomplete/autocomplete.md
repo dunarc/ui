@@ -85,6 +85,24 @@ const domains = computed(() => {
 <XAutocomplete v-model="people" multiple label="Invite people" :options="team" placeholder="Name or email" />
 ```
 
+## Checking each value
+
+`check` runs on every chip. A chip it turns down shows in red, and the field is marked as not valid until it is removed, which suits a box of email addresses.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { XAutocomplete } from '@/components/x/autocomplete';
+
+const emails = ref(['segun@halcyon.studio', 'halima@']);
+const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+</script>
+
+<template>
+    <XAutocomplete v-model="emails" multiple label="Invite people" placeholder="Email addresses" :check="isEmail" />
+</template>
+```
+
 ## Async search
 
 To load suggestions from a server, turn off `filter`, watch what is typed and set `loading` while you wait. With `multiple`, watch `v-model:query`, because `v-model` holds the chips.
@@ -118,6 +136,7 @@ watch(product, (text) => {
 | `open-on-focus` | Shows the options before anything is typed | `false` |
 | `inline` | Finishes the word in the field, without a list | `false` |
 | `multiple` | Collects several values as chips | `false` |
+| `check` | With `multiple`, marks a chip in red when it returns false | |
 | `creatable` | Adds a row that emits `create` | `false` |
 | `create-label` | The text of that row | `Add “…”` |
 | `@select` | A suggestion was picked. Receives the option | |

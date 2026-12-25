@@ -29,7 +29,7 @@ const statuses = [
 | `name` | Adds hidden inputs for native forms |
 | `label`, `hint`, `error`, `required`, `disabled`, `id` | As on XInput. `error` replaces `hint` |
 
-Slots: `value` (`{ option }`, single select only), `option` (`{ option, selected }`) and `label-aside`.
+Slots: `value` (`{ option }`, single select only), `chip` (`{ option }`, the inside of each chip with `display="chips"`), `option` (`{ option, selected }`) and `label-aside`.
 
 ## "All" option
 

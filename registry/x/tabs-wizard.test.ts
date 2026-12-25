@@ -2,7 +2,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { XTabs } from './tabs';
-import { XWizard } from './wizard';
+import { XWizard, XWizardSteps } from './wizard';
 
 let mounted: VueWrapper[] = [];
 
@@ -42,6 +42,20 @@ describe('XTabs', () => {
         await flushPromises();
 
         expect(wrapper.get('[role="tablist"]').attributes('aria-orientation')).toBe('vertical');
+    });
+
+    it('fills a count with a colour when it has a tone', async () => {
+        const counted = [
+            { value: 'all', label: 'Everything', count: 64 },
+            { value: 'mentions', label: 'Mentions of you', count: 2, countTone: 'primary' as const },
+        ];
+        const wrapper = show(XTabs, { props: { items: counted, label: 'Activity views' } });
+        await flushPromises();
+
+        const [plain, filled] = wrapper.findAll('[role="tab"] > span');
+        expect(plain!.classes()).not.toContain('rounded-full');
+        expect(filled!.text()).toBe('2');
+        expect(filled!.classes()).toEqual(expect.arrayContaining(['rounded-full', 'bg-primary']));
     });
 
     it('is horizontal by default', async () => {
@@ -126,5 +140,36 @@ describe('XWizard', () => {
         expect(items[0]!.find('.text-destructive-ink').exists()).toBe(true);
         expect(items[1]!.find('[aria-label="done"]').exists()).toBe(true);
         expect(wrapper.text()).toContain('Step 1 of 3 · Has a problem');
+    });
+});
+
+describe('XWizardSteps', () => {
+    const steps = [
+        { value: 'upload', title: 'Upload' },
+        { value: 'match', title: 'Match columns' },
+        { value: 'preview', title: 'Preview' },
+        { value: 'done', title: 'Done' },
+    ];
+
+    it('marks the current step, checks the ones before it, and numbers the rest', () => {
+        const wrapper = show(XWizardSteps, { props: { steps, current: 'preview' } });
+        const items = wrapper.findAll('li:not([aria-hidden])');
+
+        expect(items.map((item) => item.attributes('aria-current'))).toEqual([undefined, undefined, 'step', undefined]);
+        expect(items[0]!.find('[aria-label="done"]').exists()).toBe(true);
+        expect(items[3]!.text()).toBe('4 Done');
+        expect(wrapper.findAll('button')).toHaveLength(0);
+    });
+
+    it('checks every step once complete, and sends done steps when they can be clicked', async () => {
+        const onSelect = vi.fn();
+        const done = show(XWizardSteps, { props: { steps, current: 'done', complete: true } });
+        expect(done.findAll('[aria-label="done"]')).toHaveLength(4);
+        expect(done.find('[aria-current]').exists()).toBe(false);
+
+        const back = show(XWizardSteps, { props: { steps, current: 'preview', clickable: true, onSelect } });
+        expect(back.findAll('button').map((button) => button.text())).toEqual(['Upload', 'Match columns']);
+        await back.findAll('button')[1]!.trigger('click');
+        expect(onSelect).toHaveBeenCalledWith(steps[1]);
     });
 });

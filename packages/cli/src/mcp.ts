@@ -13,7 +13,7 @@ import { publishedFile } from './merge';
 import { composerCommand, hash, installCommand, manager, packages, read, readConfig, type Config } from './project';
 import { items, readRegistryFile, resolveItems, type RegistryItem } from './registry';
 import { search } from './search';
-import { styleFile } from './style';
+import { styleFiles } from './style';
 
 /** Settings whose name in config.ts is not the component's name in camel case. */
 export const settingNames: Record<string, string> = { loaders: 'loader', 'code-block': 'code' };
@@ -24,7 +24,7 @@ const instructions = `${TITLE} is a library of flat Vue components that are copi
 Before building UI: call get_project, find components with search_components, and read each one with view_component before using it.
 Add missing components with the command from get_add_command. Find icons with search_icons, never by guessing names.
 Before changing or replacing a component's own files, call diff_component to see what was already changed here.
-Call get_checklist before saying a page is done.`;
+Before putting content over a background or other texture, read get_patterns. Look at the page itself, in light and dark, before saying it is done, and call get_checklist.`;
 
 const catalog = items.filter((item) => item.category !== 'Core');
 
@@ -134,6 +134,13 @@ function one(place: Place): Place {
 /** Says where to run a command and where paths start, for an app below the root. */
 const inFolder = ({ folder }: Place) => (folder ? ` in ${folder}` : '');
 
+/** The code style skills the project has, such as coding-style and laravel-style. */
+function codeStyle(cwd: string, config: Config): string {
+    const present = styleFiles(config).filter((path) => existsSync(join(cwd, path)));
+
+    return present.length > 0 ? `. Code style: ${present.join(', ')}` : '';
+}
+
 function describeProject(cwd: string, version: string): string {
     const config = readConfig(cwd);
 
@@ -152,7 +159,7 @@ function describeProject(cwd: string, version: string): string {
         `Framework: ${framework}`,
         `Components folder: ${config.components} (import from ${config.importPath})`,
         `Settings: ${config.components}/config.ts`,
-        `Indentation: ${indentNames[config.indent ?? 4]}${config.laravel ? ' (PHP keeps 4 spaces)' : ''}${existsSync(join(cwd, styleFile)) ? `. Code style: ${styleFile}` : ''}`,
+        `Indentation: ${indentNames[config.indent ?? 4]}${config.laravel ? ' (PHP keeps 4 spaces)' : ''}${codeStyle(cwd, config)}`,
         `Installed (${installed.length}): ${installed.map((item) => item.name).join(', ') || 'none yet'}`,
         `Last written by ${NAME} ${config.version}. This server is ${version}.`,
         outdated.length > 0 ? `Newer versions are available for: ${outdated.join(', ')}. To get them: ${command(cwd, 'update')}` : 'Everything installed is up to date.',
@@ -334,7 +341,7 @@ function getChecklist(cwd: string): string {
         'Check the page against each of these before calling it done.',
         `## Design rules\n${rules('Design rules')}`,
         `## Using components\n${rules('Using components')}`,
-        '## Done\nIt works by keyboard, in light and dark, at 360px wide, and every control has an accessible name.',
+        '## Done\nIt works by keyboard, in light and dark, at 360px wide, and every control has an accessible name. Where text sits over a background, a screenshot shows it easy to read.',
     ].join('\n\n');
 }
 
@@ -503,6 +510,8 @@ export function createServer(
     tool('search_icons', 'Search icons', 'Finds icons in @dunarc/icons by what they show or mean, such as "delete" or "bell", with the import line.', { query: z.string().describe('What the icon should show or mean'), limit: z.number().int().min(1).max(50).default(10) }, ({ query, limit }, place) =>
         findIcons(place.several?.map((app) => join(cwd, app)).find((app) => installedIcons(app)) ?? place.dir, query, limit),
     );
+
+    tool('get_patterns', 'Get the patterns', 'How components fit together on a page, such as text over a background, and what to check. Read it before putting content over a texture.', {}, () => readRegistryFile('ai', 'patterns.md'));
 
     tool('get_checklist', 'Get the checklist', `${TITLE}'s rules to check a page against before calling it done.`, {}, (_, place) => getChecklist(place.dir));
 

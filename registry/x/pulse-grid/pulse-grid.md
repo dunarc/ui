@@ -95,6 +95,7 @@ Set any of them for the whole app with `pulseGrid` in `config.ts`. A prop on the
 | `squareOpacity` | How strong a lit square gets, from 0 to 1. | `0.15` |
 | `dashed` | Dashed lines. true gives short dashes, or pass your own, such as '4 2'. | `false` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

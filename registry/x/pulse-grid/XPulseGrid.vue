@@ -2,7 +2,7 @@
 import { computed, ref, useId, useTemplateRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, fadeClasses, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, fadeClasses, scrimClass, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -23,9 +23,11 @@ const props = withDefaults(
         dashed?: boolean | string;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 40, count: 30, duration: 4, pause: 0.5, opacity: 0.14, squareOpacity: 0.15, dashed: false, fade: 'none', ...xConfig.components.pulseGrid },
+    { size: 40, count: 30, duration: 4, pause: 0.5, opacity: 0.14, squareOpacity: 0.15, dashed: false, fade: 'none', scrim: false, ...xConfig.components.pulseGrid },
 );
 
 type Square = { key: number; column: number; row: number; delay: number };
@@ -61,7 +63,7 @@ function moveOn(index: number): void {
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-pulse-grid', backgroundClass, fadeClasses[fade], props.class)">
+    <div ref="root" aria-hidden="true" :class="cn('x-pulse-grid', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <svg class="absolute inset-0 size-full">
             <defs>
                 <pattern :id="id" :width="size" :height="size" patternUnits="userSpaceOnUse" x="-0.5" y="-0.5">

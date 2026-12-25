@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { provide, ref, useId, watch } from 'vue';
+import { onBeforeUnmount, provide, ref, useId, useTemplateRef, watch } from 'vue';
 import { cn } from '@/components/x/lib/utils';
 import { XDrawer } from '@/components/x/drawer';
 import { sidebarKey } from './context';
 import type { XNavGroup, XNavIndicator } from '@/components/x/nav-menu';
+import type { XSidebarTab } from './types';
 import XSidebarNav from './XSidebarNav.vue';
+import XSidebarTabs from './XSidebarTabs.vue';
 import XSidebarTrigger from './XSidebarTrigger.vue';
 
 /** Wide on large screens. False shows icons only. */
@@ -20,6 +22,8 @@ const props = withDefaults(
         indicator?: XNavIndicator;
         /** For curves and arrows: a branch to every child, or only the path to the current page. */
         branches?: 'all' | 'current';
+        /** A bar of tabs along the bottom of phones, for the pages people use most. Up to five. */
+        tabs?: XSidebarTab[];
     }>(),
     { label: 'Main' },
 );
@@ -27,20 +31,47 @@ const props = withDefaults(
 defineSlots<{
     /** Top of the sidebar. */
     logo?: (props: { collapsed: boolean }) => unknown;
+    /** Under the logo and at the top of the menu on phones, such as a team switcher. */
+    switcher?: (props: { collapsed: boolean }) => unknown;
     /** Bottom of the sidebar, such as the account menu. */
     footer?: (props: { collapsed: boolean }) => unknown;
+    /** Above the header, across the page, such as for a payment that failed. */
+    banner?: () => unknown;
+    /** Across everything, the sidebar too, and kept in view, such as while an admin is signed in as someone. */
+    top?: () => unknown;
     /** The bar above the page, after the menu button. */
     header?: () => unknown;
     default?: () => unknown;
 }>();
 
+const emit = defineEmits<{ /** A tab without an address was pressed, such as the large one in the middle. */ tab: [tab: XSidebarTab] }>();
+
 const mobileOpen = ref(false);
+
+/** The height of the top slot, so the sidebar and header stick below it. */
+const top = useTemplateRef<HTMLElement>('top');
+const topHeight = ref(0);
+let resizes: ResizeObserver | undefined;
+
+watch(top, (element) => {
+    resizes?.disconnect();
+    topHeight.value = element?.offsetHeight ?? 0;
+
+    if (element) {
+        resizes = new ResizeObserver(() => (topHeight.value = element.offsetHeight));
+        resizes.observe(element);
+    }
+}, { flush: 'post' });
+
+onBeforeUnmount(() => resizes?.disconnect());
 const mainId = useId();
 
 function toggle(): void {
-    open.value = !open.value;
+    // The new value is kept in hand, as a v-model hands it back only after the next render.
+    const next = !open.value;
+    open.value = next;
     // The name Laravel's starter kits read, so the server renders the saved width.
-    document.cookie = `sidebar_state=${open.value};path=/;max-age=604800;SameSite=Lax`;
+    document.cookie = `sidebar_state=${next};path=/;max-age=604800;SameSite=Lax`;
 }
 
 provide(sidebarKey, { open, mobileOpen, toggle });
@@ -49,25 +80,33 @@ watch(() => props.current, () => (mobileOpen.value = false));
 </script>
 
 <template>
-    <div class="x-sidebar flex min-h-dvh w-full">
-        <a :href="`#${mainId}`" class="sr-only z-50 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+    <div class="x-sidebar flex min-h-dvh w-full flex-col" :style="{ '--x-sidebar-top': `${topHeight}px` }">
+        <div v-if="$slots.top" ref="top" class="x-sidebar-top sticky top-0 z-40 shrink-0"><slot name="top" /></div>
+        <div class="flex w-full flex-1">
+            <a :href="`#${mainId}`" class="sr-only z-50 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
 
-        <aside :class="cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
-            <div v-if="$slots.logo" :class="cn('flex h-16 shrink-0 items-center overflow-hidden px-6', !open && 'justify-center px-0')"><slot name="logo" :collapsed="!open" /></div>
-            <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" :indicator="indicator" :branches="branches" /></div>
-            <div v-if="$slots.footer" class="shrink-0 border-t border-border p-3"><slot name="footer" :collapsed="!open" /></div>
-        </aside>
+            <aside :class="cn('sticky top-(--x-sidebar-top) hidden h-[calc(100dvh-var(--x-sidebar-top))] shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:flex', open ? 'w-64' : 'w-18')">
+                <div v-if="$slots.logo" :class="cn('flex h-16 shrink-0 items-center overflow-hidden px-6', !open && 'justify-center px-0')"><slot name="logo" :collapsed="!open" /></div>
+                <div v-if="$slots.switcher" :class="cn('shrink-0 px-3 pt-1', !open && 'flex justify-center')"><slot name="switcher" :collapsed="!open" /></div>
+                <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"><XSidebarNav :groups="groups" :current="current" :collapsed="!open" :label="label" :indicator="indicator" :branches="branches" /></div>
+                <div v-if="$slots.footer" class="shrink-0 border-t border-border p-3"><slot name="footer" :collapsed="!open" /></div>
+            </aside>
 
-        <XDrawer v-model:open="mobileOpen" title="Menu" side="left" size="sm">
-            <div class="-mx-2 flex min-h-full flex-col gap-6">
-                <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" :indicator="indicator" :branches="branches" @navigate="mobileOpen = false" />
-                <div v-if="$slots.footer" class="border-t border-border pt-4"><slot name="footer" :collapsed="false" /></div>
+            <XDrawer v-model:open="mobileOpen" title="Menu" side="left" size="sm">
+                <div class="-mx-2 flex min-h-full flex-col gap-6">
+                    <slot v-if="$slots.switcher" name="switcher" :collapsed="false" />
+                    <XSidebarNav class="flex-1" :groups="groups" :current="current" :label="label" :indicator="indicator" :branches="branches" @navigate="mobileOpen = false" />
+                    <div v-if="$slots.footer" class="border-t border-border pt-4"><slot name="footer" :collapsed="false" /></div>
+                </div>
+            </XDrawer>
+
+            <div class="flex min-w-0 flex-1 flex-col">
+                <div v-if="$slots.banner" class="x-sidebar-banner shrink-0"><slot name="banner" /></div>
+                <header class="sticky top-(--x-sidebar-top) z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6"><XSidebarTrigger /><slot name="header" /></header>
+                <main :id="mainId" tabindex="-1" :class="cn('min-w-0 flex-1 p-4 outline-none md:p-6', tabs?.length && 'max-lg:pb-28')"><slot /></main>
             </div>
-        </XDrawer>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6"><XSidebarTrigger /><slot name="header" /></header>
-            <main :id="mainId" tabindex="-1" class="min-w-0 flex-1 p-4 outline-none md:p-6"><slot /></main>
+            <XSidebarTabs v-if="tabs?.length" :tabs="tabs" :current="current" :label="label" @tab="emit('tab', $event)" />
         </div>
     </div>
 </template>

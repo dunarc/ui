@@ -52,6 +52,16 @@ describe('backgrounds', () => {
         expect(mount(XStripes, { props: { fade: 'top' } }).classes().join(' ')).toContain('linear-gradient(to_bottom');
     });
 
+    it.each(Object.entries(backgrounds))('%s can clear a soft area in the middle for what sits on top', (_, component) => {
+        const plain = mount(component, { attachTo: document.body });
+        const cleared = mount(component, { props: { scrim: true }, attachTo: document.body });
+
+        expect(plain.classes().join(' ')).not.toContain('after:bg-');
+        expect(cleared.classes().join(' ')).toContain('after:bg-[radial-gradient(ellipse_35%_50%_at_center,var(--color-background)_55%,transparent_100%)]');
+        plain.unmount();
+        cleared.unmount();
+    });
+
     it('fills the squares it is given', () => {
         const rects = mount(XLineGrid, { props: { size: 20, squares: [[2, 3]] } }).findAll('rect');
 

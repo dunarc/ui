@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, colorOf, fadeClasses, seeded, useBackgroundCanvas, useBackgroundLoop, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, colorOf, fadeClasses, scrimClass, seeded, useBackgroundCanvas, useBackgroundLoop, type XBackgroundFade } from '@/components/x/lib/background';
 import { cn } from '@/components/x/lib/utils';
 
 const props = withDefaults(
@@ -17,9 +17,11 @@ const props = withDefaults(
         opacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 4, gap: 6, chance: 0.3, opacity: 0.3, fade: 'none', ...xConfig.components.flickerGrid },
+    { size: 4, gap: 6, chance: 0.3, opacity: 0.3, fade: 'none', scrim: false, ...xConfig.components.flickerGrid },
 );
 
 const root = useTemplateRef<HTMLElement>('root');
@@ -69,7 +71,7 @@ const { redraw } = useBackgroundLoop(root, (seconds) => {
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-flicker-grid', backgroundClass, fadeClasses[fade], props.class)">
+    <div ref="root" aria-hidden="true" :class="cn('x-flicker-grid', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)">
         <canvas ref="canvas" class="absolute inset-0 size-full" />
     </div>
 </template>

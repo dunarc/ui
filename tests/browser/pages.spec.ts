@@ -10,7 +10,7 @@ const pages = [...sitemap.filter((path) => !isIconPage(path)), ...sitemap.filter
 
 for (const path of pages) {
     test(`${path} has no errors and is easy to read`, async ({ page, isMobile }) => {
-        test.slow(path === '/icons/all', 'It shows every icon, which takes longer to check.');
+        test.slow(path === '/icons' || path === '/icons/all', 'They show many icons, which takes longer to check.');
 
         const errors: string[] = [];
 

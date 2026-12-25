@@ -9,6 +9,7 @@ import {
     Bell,
     BellOff,
     BellRing,
+    Bold,
     Brain,
     Building,
     Calendar,
@@ -53,9 +54,12 @@ import {
     Images,
     Inbox,
     Info,
+    Italic,
     LayoutGrid,
     LayoutList,
     Link,
+    List,
+    ListOrdered,
     Loader,
     Lock,
     Mail,
@@ -160,7 +164,7 @@ export const xDefaultIcons = {
     info: Info, // Alert, Toast, Status badge
     success: CircleCheck, // Alert, Toast, Status badge, Password, and more
     warning: TriangleAlert, // Alert, Toast, Status badge
-    error: CircleAlert, // Alert, Toast
+    error: CircleAlert, // Alert, Toast, Input (status)
     blocked: Ban, // Status badge
     pending: CircleDashed, // Status badge
     waiting: Circle, // Chat plan, Terminal, Password
@@ -234,6 +238,10 @@ export const xDefaultIcons = {
     text: Type, // Image markup
     mention: AtSign, // Comment box
     attachFile: Paperclip, // Comment box
+    bold: Bold, // Textarea (toolbar)
+    italic: Italic, // Textarea (toolbar)
+    bulletList: List, // Textarea (toolbar)
+    numberList: ListOrdered, // Textarea (toolbar)
 } satisfies Record<string, Component>;
 
 export type XIconName = keyof typeof xDefaultIcons;

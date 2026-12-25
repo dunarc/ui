@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { backgroundClass, fadeClasses, useBackgroundPointer, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
+import { backgroundClass, fadeClasses, scrimClass, useBackgroundPointer, useBackgroundSize, type XBackgroundFade } from '@/components/x/lib/background';
 import { motionOf } from '@/components/x/lib/motion';
 import { cn } from '@/components/x/lib/utils';
 
@@ -18,9 +18,11 @@ const props = withDefaults(
         squareOpacity?: number;
         /** Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. */
         fade?: XBackgroundFade;
+        /** Clears a soft area in the middle, so text over the background stays easy to read. */
+        scrim?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { size: 40, trail: 600, opacity: 0.14, squareOpacity: 0.22, fade: 'none', ...xConfig.components.hoverGrid },
+    { size: 40, trail: 600, opacity: 0.14, squareOpacity: 0.22, fade: 'none', scrim: false, ...xConfig.components.hoverGrid },
 );
 
 const root = useTemplateRef<HTMLElement>('root');
@@ -39,7 +41,7 @@ const current = computed(() => {
 </script>
 
 <template>
-    <div ref="root" aria-hidden="true" :class="cn('x-hover-grid', backgroundClass, fadeClasses[fade], props.class)" :style="{ '--x-hover-trail': `${trail}ms` }">
+    <div ref="root" aria-hidden="true" :class="cn('x-hover-grid', backgroundClass, fadeClasses[fade], scrim && scrimClass, props.class)" :style="{ '--x-hover-trail': `${trail}ms` }">
         <svg class="absolute inset-0 size-full">
             <g fill="currentColor" stroke="currentColor" :stroke-opacity="opacity">
                 <template v-for="row in rows" :key="row">

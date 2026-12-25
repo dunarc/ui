@@ -13,9 +13,10 @@ import { XContextMenu } from './context-menu';
 import { formatDateTime } from './date-time';
 import { XDialog } from './dialog';
 import { XDrawer } from './drawer';
-import { XDropdownMenuCheckbox, XDropdownMenuItem } from './dropdown-menu';
+import { XDropdownMenuCheckbox, XDropdownMenuItem, XDropdownMenuRadio } from './dropdown-menu';
 import { XEmptyState } from './empty-state';
 import { defineXConfig } from './lib/define-config';
+import { XKpiTile } from './kpi-tile';
 import { XLink } from './link';
 import { formatMoney } from './money';
 import { dayGroup, fromLaravel, shortTimeAgo, timeAgo, useXNotifications, XNotificationAlerts, XNotificationBell, XNotificationList } from './notifications';
@@ -23,6 +24,7 @@ import { isBetween } from './notifications/time';
 import { pageList } from './pagination';
 import { XSeparator } from './separator';
 import { activeHref } from './nav-menu/active';
+import { XSidebar } from './sidebar';
 import { useXTable, XTable, type XTableOptions, type XTableState } from './table';
 import { presetRange } from './table/dates';
 import { XThemeToggle } from './theme-toggle';
@@ -158,6 +160,20 @@ describe('toasts', () => {
         await flushPromises();
 
         expect(shown()).toBe('Signed in');
+    });
+
+    it('counts down the seconds Undo stays, and runs it once', async () => {
+        show(XToaster);
+        const undo = vi.fn();
+        toast.success('Brand refresh was deleted', { action: { label: 'Undo', onClick: undo }, countdown: true });
+        await flushPromises();
+
+        // A toast with a button stays twice as long: 8 seconds.
+        expect(shown()).toBe('Brand refresh was deletedUndo8s');
+
+        document.querySelector<HTMLButtonElement>('.x-toast button')!.click();
+        await flushPromises();
+        expect(undo).toHaveBeenCalledTimes(1);
     });
 
     it('shows backend messages and ignores anything else', async () => {
@@ -301,6 +317,24 @@ describe('XContextMenu', () => {
         expect(document.querySelector('[role=menuitemcheckbox]')!.getAttribute('aria-checked')).toBe('true');
         document.querySelector<HTMLElement>('[role=menuitem]')!.click();
         expect(onSelect).toHaveBeenCalledOnce();
+    });
+
+    it('shows a description, a picture and keys on radio options', async () => {
+        const options = [
+            { value: 'halcyon', label: 'Halcyon Studio', description: 'Owner · 8 members', avatar: { name: 'Halcyon Studio' }, shortcut: '⌃1' },
+            { value: 'kofi', label: "Kofi's lab" },
+        ];
+        const page = show(XContextMenu, { slots: { trigger: () => h('div', { id: 'area' }), default: () => h(XDropdownMenuRadio, { options, modelValue: 'halcyon', label: 'Your teams' }) } });
+
+        await rightClick(page.get('#area').element);
+        const [first, second] = [...document.querySelectorAll('[role=menuitemradio]')];
+
+        expect(first!.getAttribute('aria-checked')).toBe('true');
+        expect(first!.textContent).toContain('Owner · 8 members');
+        expect(first!.textContent).toContain('⌃1');
+        expect(first!.querySelector('.x-avatar')?.textContent).toContain('HS');
+        expect(second!.querySelector('.x-avatar')).toBeNull();
+        expect(document.querySelector('[role=group]')!.getAttribute('aria-label')).toBe('Your teams');
     });
 
     it('leaves the menu of the browser when disabled', async () => {
@@ -530,6 +564,77 @@ describe('XSidebar', () => {
         const groups = [{ items: [{ label: 'Home', href: '/' }, { label: 'Settings', href: 'https://app.test/settings', children: [{ label: 'Team', href: '/settings/team' }] }] }];
 
         expect(['/', '/settings/billing?tab=1', '/settings/team/4', '/settings-old'].map((page) => activeHref(groups, page))).toEqual(['/', 'https://app.test/settings', '/settings/team', undefined]);
+    });
+
+    it('puts tabs along the bottom of phones, marks the current one, and opens the menu from one', async () => {
+        const tabs = [
+            { label: 'Overview', href: '/overview' },
+            { label: 'Projects', href: '/projects' },
+            { label: 'New project', primary: true },
+            { label: 'You', avatar: { name: 'Amara Okafor' }, menu: true },
+        ];
+        const wrapper = show(XSidebar, { props: { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/projects/HAL-142', tabs } });
+        const bar = wrapper.get('.x-sidebar-tabs');
+
+        expect(bar.findAll('a, button').map((tab) => tab.attributes('aria-label') ?? tab.text())).toEqual(['Overview', 'Projects', 'New project', 'AO You']);
+        expect(bar.find('[aria-current=page]').text()).toBe('Projects');
+
+        await bar.get('button[aria-label="New project"]').trigger('click');
+        expect(wrapper.emitted('tab')).toEqual([[tabs[2]]]);
+
+        await bar.findAll('button').at(-1)!.trigger('click');
+        await flushPromises();
+        expect(document.querySelector('[role=dialog]')).not.toBeNull();
+    });
+
+    it('puts the switcher under the logo, tells it when the menu is collapsed, and repeats it in the phone menu', async () => {
+        const switcher = ({ collapsed }: { collapsed: boolean }) => h('button', { class: 'team' }, collapsed ? 'HS' : 'Halcyon Studio');
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const wrapper = show(XSidebar, { props, slots: { logo: () => 'Logo', switcher } });
+        const aside = wrapper.get('aside');
+
+        expect(aside.findAll('.team').map((team) => team.text())).toEqual(['Halcyon Studio']);
+        expect(aside.html().indexOf('Logo')).toBeLessThan(aside.html().indexOf('Halcyon Studio'));
+        expect(aside.html().indexOf('Halcyon Studio')).toBeLessThan(aside.html().indexOf('Overview'));
+
+        await wrapper.setProps({ open: false });
+        expect(aside.get('.team').text()).toBe('HS');
+
+        await wrapper.get('button[aria-label="Open menu"]').trigger('click');
+        await flushPromises();
+        expect([...document.querySelectorAll('[role=dialog] .team')].map((team) => team.textContent)).toEqual(['Halcyon Studio']);
+    });
+
+    it('saves the width it was switched to, with the v-model on or off', async () => {
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const saved = () => document.cookie.match(/sidebar_state=(\w+)/)?.[1];
+        const wrapper = show(XSidebar, { props: { ...props, open: true, 'onUpdate:open': (value: boolean) => wrapper.setProps({ open: value }) } });
+
+        await wrapper.get('button[aria-label="Collapse sidebar"]').trigger('click');
+        expect(saved()).toBe('false');
+
+        await wrapper.get('button[aria-label="Expand sidebar"]').trigger('click');
+        expect(saved()).toBe('true');
+    });
+
+    it('puts the top bar over the sidebar too, and only when there is one', () => {
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const top = () => h('div', { role: 'status' }, 'You are signed in as Kofi.');
+        const wrapper = show(XSidebar, { props, slots: { top } });
+        const html = wrapper.html();
+
+        expect(html.indexOf('You are signed in as Kofi.')).toBeLessThan(html.indexOf('<aside'));
+        expect(wrapper.get('.x-sidebar-top').classes()).toContain('sticky');
+        expect(show(XSidebar, { props }).find('.x-sidebar-top').exists()).toBe(false);
+    });
+
+    it('puts the banner above the header, and leaves no space without one', () => {
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview' };
+        const banner = () => h('div', { role: 'alert' }, 'The payment did not go through.');
+        const html = show(XSidebar, { props, slots: { banner, header: () => 'Breadcrumb' } }).html();
+
+        expect(html.indexOf('The payment did not go through.')).toBeLessThan(html.indexOf('Breadcrumb'));
+        expect(show(XSidebar, { props }).find('.x-sidebar-banner').exists()).toBe(false);
     });
 });
 
@@ -909,5 +1014,20 @@ describe('notifications', () => {
         const result = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
 
         expect(result.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(' ')}`)).toEqual([]);
+    });
+});
+
+describe('XKpiTile', () => {
+    it('puts the number above the label when asked, and colours it with a tone', () => {
+        const wrapper = mount(XKpiTile, { props: { label: 'Projects done', value: 2, variant: 'inset', valueFirst: true, tone: 'success' } });
+        const [label, value] = wrapper.findAll('.x-kpi-tile > div');
+
+        // The label still comes first for screen readers. Only the order on screen changes.
+        expect(label!.text()).toBe('Projects done');
+        expect(label!.classes()).toContain('order-1');
+        expect(value!.classes()).toEqual(expect.arrayContaining(['order-first', 'text-success-ink']));
+        expect(wrapper.classes()).toContain('bg-background');
+        expect(wrapper.classes()).not.toContain('border-card-border');
+        wrapper.unmount();
     });
 });

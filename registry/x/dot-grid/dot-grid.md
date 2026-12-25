@@ -25,6 +25,8 @@ It fills the nearest parent with `relative` and sits behind everything in it. Gi
 
 `fade` keeps it visible in the `center`, away from the `edges`, or only at the `top` or `bottom`, and lets the rest fade out.
 
+Text over the dots is harder to read than it looks. Turn on `scrim` to clear a soft area in the middle, in the page's own colour, so centred content sits on clean ground. The [Patterns](/docs/patterns) page has an example.
+
 It draws in the text colour, so it follows light and dark mode, and a class such as `text-primary` changes it.
 
 ## Glow
@@ -92,6 +94,7 @@ Set any of them for the whole app with `dotGrid` in `config.ts`. A prop on the c
 | `opacity` | How strong the dots are, from 0 to 1. | `0.35` |
 | `glow` | Some dots near the middle glow and slowly breathe. | `false` |
 | `fade` | Where it stays visible: everywhere, the middle, away from the edges, or the top or bottom. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

@@ -2,7 +2,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { XSettingsDialog, XSettingsSection } from './settings-dialog';
 import type { XSettingsGroup } from './settings-dialog';
@@ -19,6 +19,15 @@ const groups: XSettingsGroup[] = [
 ];
 
 const wrappers: VueWrapper[] = [];
+
+beforeAll(() => {
+    // jsdom has no ResizeObserver, which the menu's gliding highlight watches the menu with.
+    globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    } as never;
+});
 
 afterEach(() => {
     wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
@@ -122,6 +131,18 @@ describe('XSettingsDialog', () => {
         expect(dialog().querySelector('[role="region"]')?.textContent).toContain('Profile form');
         // Phones start on the menu.
         expect(dialog().hasAttribute('data-menu')).toBe(true);
+    });
+
+    it('has a highlight that glides to the current section, and no box of its own on the row', async () => {
+        show();
+        await flushPromises();
+
+        const menu = dialog().querySelector('nav')!;
+        const highlight = menu.querySelector('span[aria-hidden="true"]');
+
+        expect(highlight).not.toBeNull();
+        expect(highlight!.className).toContain('ring-border');
+        expect(item('Profile').className).toContain('[[data-highlight]_&]:aria-[current=page]:bg-transparent');
     });
 
     it('finds sections by label and keyword, opens the first with Enter, and empties the search with Escape', async () => {

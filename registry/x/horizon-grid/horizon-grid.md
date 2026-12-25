@@ -92,6 +92,7 @@ Set any of them for the whole app with `horizonGrid` in `config.ts`. A prop on t
 | `opacity` | How strong the lines are, from 0 to 1. | `0.5` |
 | `speed` | Seconds for the grid to roll one square towards you. | `1` |
 | `fade` | Where it stays visible, besides the fade into the horizon it always has. | `none` |
+| `scrim` | Clears a soft area in the middle, so text over the background stays easy to read. | `false` |
 | `class` | Classes for the layer, such as a colour | |
 
 ## Accessibility

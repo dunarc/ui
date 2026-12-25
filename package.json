@@ -16,6 +16,8 @@
         "test": "vitest run",
         "test:browser": "playwright test",
         "test:template": "npm run build -w dunarc && tests/template.sh",
+        "kit:setup": "npm run build -w dunarc && node scripts/kit-setup.mjs",
+        "test:kit": "npm run build -w dunarc && tests/kit.sh",
         "types": "vue-tsc --noEmit",
         "lint": "eslint . --max-warnings 0 && node scripts/check-indent.mjs",
         "lint:fix": "eslint . --fix",
