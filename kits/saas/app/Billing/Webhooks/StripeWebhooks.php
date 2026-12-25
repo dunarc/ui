@@ -16,6 +16,9 @@ use Laravel\Cashier\Http\Middleware\VerifyWebhookSignature;
  */
 class StripeWebhooks extends WebhookHandler
 {
+    /** What the kit follows on top of the events Cashier needs. `php artisan cashier:webhook` asks Stripe for both. */
+    public const EVENTS = ['invoice.paid', 'invoice.payment_failed', 'checkout.session.completed'];
+
     public function verify(Request $request): void
     {
         if (config('cashier.webhook.secret')) {

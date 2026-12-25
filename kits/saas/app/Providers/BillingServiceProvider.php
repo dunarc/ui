@@ -7,6 +7,8 @@ use App\Models\User;
 use Laravel\Cashier\Cashier;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use App\Billing\Webhooks\StripeWebhooks;
+use Laravel\Cashier\Console\WebhookCommand;
 use Laravel\Cashier\Http\Controllers\PaymentController;
 
 /**
@@ -29,6 +31,9 @@ class BillingServiceProvider extends ServiceProvider
         // @end
 
         Cashier::useCustomerModel($payer);
+
+        // The events `php artisan cashier:webhook` asks Stripe to send.
+        config(['cashier.webhook.events' => [...WebhookCommand::DEFAULT_EVENTS, ...StripeWebhooks::EVENTS]]);
 
         // A plan whose payment failed keeps going while Stripe tries again. It ends after the last try.
         Cashier::keepPastDueSubscriptionsActive();
