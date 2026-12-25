@@ -58,6 +58,7 @@ function paddleEvent(string $name): array
 }
 
 test('a payment Paddle took is kept as an invoice, with its card', function () {
+    config(['billing.plans.pro.per' => 'seat']);
     $user = paddleCustomer();
 
     $this->postJson(route('cashier.webhook'), paddleEvent('transaction.completed'))->assertOk();
@@ -79,6 +80,7 @@ test('a payment Paddle took is kept as an invoice, with its card', function () {
 });
 
 test('a failed renewal is kept and the people who pay hear of it once', function () {
+    config(['billing.plans.pro.per' => 'seat']);
     $user = paddleCustomer();
 
     $this->postJson(route('cashier.webhook'), paddleEvent('transaction.past_due'))->assertOk();
@@ -172,6 +174,7 @@ test('the renewal date follows the subscription', function () {
 // @kit admin
 
 test('a refund made in Paddle is kept, and undone when Paddle turns it down', function () {
+    config(['billing.plans.pro.per' => 'seat']);
     config(['cashier.api_key' => 'pdl_sdbx_apikey_test']);
     $invoice = payerOf(paddleCustomer())->recordInvoice([
         'provider_id' => 'txn_01jhalcyon00000000000001',

@@ -2,6 +2,7 @@
 
 namespace App\Support\Admin;
 
+use Closure;
 use App\Models\Team;
 use App\Models\User;
 use App\Billing\Money;
@@ -9,6 +10,7 @@ use Carbon\CarbonImmutable;
 use App\Models\WebhookEvent;
 use Illuminate\Http\Request;
 use App\Billing\BillingInvoice;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -46,11 +48,41 @@ final class PaymentList
                 CarbonImmutable::parse($days['start'])->startOfDay()->toDateTimeString(),
                 CarbonImmutable::parse($days['end'])->endOfDay()->toDateTimeString(),
             ]))
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
-                ->whereLike('number', "%{$search}%")
-                ->orWhereHas(self::payerRelation(), fn (Builder $payer) => $payer->whereLike('name', "%{$search}%"))))
+            ->when($search !== '', fn (Builder $query) => $query->where(self::matching($search)))
             ->orderByRaw(self::DATE.' desc')
             ->orderByDesc('id');
+    }
+
+    /**
+     * The newest payments for ⌘K, by invoice number or who paid. Each opens the list on its own day, with only it.
+     *
+     * @return Collection<int, array{value: string, label: string, description: string, group: string, href: string}>
+     */
+    public static function find(string $search): Collection
+    {
+        return BillingInvoice::query()
+            ->with(self::payerRelation())
+            ->where(self::matching($search))
+            ->orderByRaw(self::DATE.' desc')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get()
+            ->toBase()
+            ->map(function (BillingInvoice $invoice): array {
+                $row = self::row($invoice);
+
+                return [
+                    'value'       => 'payment-'.$invoice->getKey(),
+                    'label'       => implode(' · ', array_filter([$invoice->number, $row['payer']['name'] ?? null])),
+                    'description' => "{$row['description']}, {$row['amount']}",
+                    'group'       => 'Payments',
+                    'href'        => route('admin.payments.index', [
+                        'search' => $invoice->number,
+                        'start'  => $row['date'],
+                        'end'    => $row['date'],
+                    ]),
+                ];
+            });
     }
 
     /**
@@ -205,6 +237,18 @@ final class PaymentList
         // @end
 
         return $relation;
+    }
+
+    /**
+     * Payments with that text in the invoice number, or in the name of who paid.
+     *
+     * @return Closure(Builder<BillingInvoice>): Builder<BillingInvoice>
+     */
+    private static function matching(string $search): Closure
+    {
+        return fn (Builder $query): Builder => $query
+            ->whereLike('number', "%{$search}%")
+            ->orWhereHas(self::payerRelation(), fn (Builder $payer) => $payer->whereLike('name', "%{$search}%"));
     }
 
     /**

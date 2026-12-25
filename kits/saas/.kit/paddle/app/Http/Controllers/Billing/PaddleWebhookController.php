@@ -6,6 +6,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Billing\AddOn;
 use App\Billing\Plans;
+use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 use App\Billing\BillingInvoice;
 use Laravel\Paddle\Subscription;
@@ -304,7 +305,7 @@ class PaddleWebhookController extends WebhookController
         }
 
         [$plan, $period] = $found;
-        $text = $plan->perSeat() ? "{$plan->name()} {$period}, {$seats} seats" : "{$plan->name()} {$period}";
+        $text = $plan->perSeat() ? "{$plan->name()} {$period}, {$seats} ".Str::plural('seat', $seats) : "{$plan->name()} {$period}";
         $end = $transaction['billing_period']['ends_at'] ?? null;
 
         return ($transaction['origin'] ?? '') === 'subscription_update' && is_string($end) ?

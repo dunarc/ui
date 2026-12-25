@@ -238,8 +238,8 @@ const matchColumns = [
     },
     {
         key: 'state',
-        label: '',
-        class: 'w-[18%]',
+        label: 'State',
+        class: 'w-[18%] [&:is(th)]:text-[0px]',
     },
 ];
 
@@ -312,8 +312,8 @@ const previewColumns = [
     },
     {
         key: 'mark',
-        label: '',
-        class: 'w-[7%]',
+        label: 'State',
+        class: 'w-[7%] [&:is(th)]:text-[0px]',
     },
 ];
 

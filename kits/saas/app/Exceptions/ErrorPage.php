@@ -11,6 +11,7 @@ use App\Models\AccessRequest;
 use App\Support\MaintenancePlan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Context;
+use App\Http\Middleware\HandleInertiaRequests;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -49,6 +50,8 @@ class ErrorPage
         }
 
         try {
+            self::shareForMenu($status, $request);
+
             $page = Inertia::render($page, [...self::shared($request), ...self::details($status, $exception, $request, $response)])
                 ->toResponse($request)
                 ->setStatusCode($status);
@@ -102,6 +105,17 @@ class ErrorPage
                 'support' => config('app.links.support'),
             ],
         ];
+    }
+
+    /**
+     * The 404 page searches the app and links into it, so it needs what every page shares. An address that is not
+     * found before the app's middleware ran, such as a team or a project that does not exist, has none of it yet.
+     */
+    private static function shareForMenu(int $status, Request $request): void
+    {
+        if ($status === 404 && $request->user() && ! is_array(Inertia::getShared('auth'))) {
+            Inertia::share(app(HandleInertiaRequests::class)->share($request));
+        }
     }
 
     /** @return array<string, mixed> */

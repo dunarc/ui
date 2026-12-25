@@ -102,15 +102,13 @@ const isDefault = computed(
 
 defineExpose({ reset, isDefault });
 
-const cell = 'px-4 py-3.5 border-b border-border';
+const cell = 'px-2.5 py-3.5 first:pl-4 border-b border-border';
 </script>
 
 <template>
     <XSettingsSection>
         <div class="overflow-x-auto rounded-xl border border-border">
-            <table
-                class="w-full min-w-[30rem] border-separate border-spacing-0"
-            >
+            <table class="w-full border-separate border-spacing-0">
                 <thead>
                     <tr
                         class="bg-muted/40 text-xs font-medium text-muted-foreground"

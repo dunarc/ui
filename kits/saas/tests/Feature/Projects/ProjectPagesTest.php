@@ -281,6 +281,7 @@ test('saving the edit page writes what changed into the history', function () {
         ->assertInertia(fn ($page) => $page
             ->component('projects/Edit')
             ->where('statuses.0.note', 'Not started yet')
+            ->where('project.fileCount', 0)
             ->where('descriptionMax', 2000));
 
     $this->from(route('projects.edit', $project))

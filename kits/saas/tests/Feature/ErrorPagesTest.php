@@ -39,6 +39,38 @@ test('the 404 page knows who is signed in', function () {
             ->where('email', $user->email));
 });
 
+test('a project that does not exist shows the 404 page with what its search and links need', function () {
+    $user = User::factory()->create();
+    $page = ['project' => 'HAL-999'];
+    // @kit teams
+    $page['team'] = $user->currentTeamOrFail()->slug;
+    // @end
+
+    $this->actingAs($user)
+        ->get(route('projects.show', $page))
+        ->assertNotFound()
+        ->assertInertia(fn ($page) => $page
+            ->component('errors/NotFound')
+            ->where('auth.user.email', $user->email));
+});
+
+// @kit teams
+test('a team that does not exist, or that they are not in, shows the 404 page inside their own team', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create()->currentTeamOrFail();
+
+    foreach (['no-such-team', $other->slug] as $slug) {
+        $this->actingAs($user)
+            ->get("/{$slug}/overview")
+            ->assertNotFound()
+            ->assertInertia(fn ($page) => $page
+                ->component('errors/NotFound')
+                ->where('auth.user.email', $user->email)
+                ->where('team.current.slug', $user->currentTeamOrFail()->slug));
+    }
+});
+// @end
+
 test('the 403 page shows the reason given', function () {
     Route::middleware('web')
         ->get('/_test/forbidden', fn () => abort(403, 'Only owners can see billing.'));

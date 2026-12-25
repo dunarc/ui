@@ -55,7 +55,8 @@ export type ProjectDetail = ProjectRow & {
     /** Such as "Started Nov 3 by Zainab Musa". */
     started: string;
     milestones: { done: number; total: number };
-    /** Comments and events, for the delete dialog. */
+    /** Files, comments and events, for the delete dialog. */
+    fileCount: number;
     events: number;
     /** How many days it can be restored once deleted. */
     keepDays: number;

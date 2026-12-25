@@ -49,6 +49,24 @@ test('the plans page shows the cards, the current plan and the seats', function 
             ->where('leaving.free', 'Starter'));
 });
 
+// @kit !teams
+// + test('plans are flat for one person, with no seats or members', function () {
+// +     $user = User::factory()->create();
+// +
+// +     $this->actingAs($user)
+// +         ->get(route('billing.plans'))
+// +         ->assertInertia(fn ($page) => $page
+// +             ->where('plans', fn ($plans) => $plans->pluck('perSeat')->unique()->all() === [false])
+// +             ->where('plans.0.features.0', '5 projects'));
+// +
+// +     payerOf($user)->startDemoSubscription(Plans::find('pro'), 'monthly', 5);
+// +
+// +     expect(payerOf($user)->refresh()->seats())->toBeNull()
+// +         ->and(Plans::find('pro')->total('monthly', 5))->toBe(2900)
+// +         ->and(json_encode(config('billing.plans')))->not->toMatch('/seat|member|team/i');
+// + });
+// +
+// @end
 test('checkout opens with the plan picked, and sends people who pay back to the plans', function () {
     $user = User::factory()->create();
 

@@ -17,7 +17,7 @@ const segments = computed(() =>
 
 <template>
     <div
-        class="grid grid-cols-[repeat(auto-fit,minmax(min(10.5rem,100%),1fr))] overflow-hidden rounded-card border border-card-border bg-card [&>div]:border-card-border [&>div:not(:last-child)]:border-b sm:[&>div:not(:last-child)]:border-r sm:[&>div:not(:last-child)]:border-b-0"
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(10.5rem,100%),1fr))] overflow-hidden rounded-card border border-card-border bg-card [&>div]:-mr-px [&>div]:-mb-px [&>div]:border-r [&>div]:border-b [&>div]:border-card-border"
     >
         <div class="flex items-center gap-3.5 px-4.5 py-4">
             <XProgress

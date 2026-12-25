@@ -571,9 +571,10 @@ class DemoSeeder extends Seeder
     public static function account(): User
     {
         $user = User::query()->firstOrCreate(['email' => self::ACCOUNT['email']], [
-            'name'              => self::ACCOUNT['name'],
-            'password'          => Hash::make('password'),
-            'email_verified_at' => now(),
+            'name'                => self::ACCOUNT['name'],
+            'password'            => Hash::make('password'),
+            'password_changed_at' => now(),
+            'email_verified_at'   => now(),
         ]);
         // @kit teams
 

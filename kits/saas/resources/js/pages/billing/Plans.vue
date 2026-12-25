@@ -290,13 +290,14 @@ const moveUpText = computed(() =>
                 }}</span>
             </span>
             <template v-if="!props.seats.auto">
-                <XNumberField
-                    v-model="seats"
-                    aria-label="Seats"
-                    :min="props.seats.taken"
-                    :max="999"
-                    class="w-36"
-                />
+                <div class="w-36">
+                    <XNumberField
+                        v-model="seats"
+                        aria-label="Seats"
+                        :min="props.seats.taken"
+                        :max="999"
+                    />
+                </div>
                 <span class="w-40 text-xs text-muted-foreground">{{
                     seatNote
                 }}</span>

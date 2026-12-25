@@ -312,29 +312,35 @@ function trouble(payment: AdminOverview['failed']['rows'][number]): string {
                         />
                     </li>
                 </ul>
-                <dl
+                <div
                     class="mt-auto flex flex-col gap-2.5 rounded-xl border border-border bg-background p-3.5 text-[0.84375rem]"
                 >
-                    <div class="text-[0.78125rem] text-muted-foreground">
+                    <h3 class="text-[0.78125rem] text-muted-foreground">
                         This month
-                    </div>
-                    <div
-                        v-for="move in moves"
-                        :key="move.label"
-                        class="flex justify-between"
-                    >
-                        <dt class="text-muted-foreground">{{ move.label }}</dt>
-                        <dd
-                            :class="[
-                                'font-mono',
-                                move.good && move.value && 'text-success-ink',
-                            ]"
+                    </h3>
+                    <dl class="flex flex-col gap-2.5">
+                        <div
+                            v-for="move in moves"
+                            :key="move.label"
+                            class="flex justify-between"
                         >
-                            {{ move.value ? move.sign : ''
-                            }}{{ move.value.toLocaleString() }}
-                        </dd>
-                    </div>
-                </dl>
+                            <dt class="text-muted-foreground">
+                                {{ move.label }}
+                            </dt>
+                            <dd
+                                :class="[
+                                    'font-mono',
+                                    move.good &&
+                                        move.value &&
+                                        'text-success-ink',
+                                ]"
+                            >
+                                {{ move.value ? move.sign : ''
+                                }}{{ move.value.toLocaleString() }}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
             </section>
         </div>
         <!-- @end -->

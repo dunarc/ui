@@ -6,11 +6,13 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use App\Support\Admin\PaymentList;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * ⌘K in the owner admin: people by name or email, and teams by name, each opening their page.
+ * ⌘K in the owner admin: people by name or email, teams by name, and payments by invoice number or who paid. Each
+ * opens its page.
  */
 class SearchController extends Controller
 {
@@ -49,6 +51,10 @@ class SearchController extends Controller
                 'href'  => route('admin.teams.index', ['team' => $team->getKey()]),
             ]);
         $users = $users->concat($teams);
+        // @end
+        // @kit billing
+
+        $users = $users->concat(PaymentList::find($search));
         // @end
 
         return response()->json($users->values());

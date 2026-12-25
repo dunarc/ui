@@ -18,12 +18,18 @@ import { index as teams } from '@/routes/admin/teams';
 // @end
 import { index as users } from '@/routes/admin/users';
 
-/* ⌘K in the owner admin: its pages, and people by name or email from app/Http/Controllers/Admin/SearchController. */
+/* ⌘K in the owner admin: its pages, and people, teams and payments from app/Http/Controllers/Admin/SearchController. */
 const open = defineModel<boolean>('open', { default: false });
 
 let placeholder = 'Search users by name or email…';
 // @kit teams
 placeholder = 'Search users and teams…';
+// @end
+// @kit billing
+placeholder = 'Search users and payments…';
+// @kit teams
+placeholder = 'Search users, teams and payments…';
+// @end
 // @end
 
 const query = ref('');

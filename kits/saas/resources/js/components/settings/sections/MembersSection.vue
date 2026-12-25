@@ -268,15 +268,16 @@ const visit = {
         :description="`They get an email with a link that works for ${members.inviteDays} days.`"
     >
         <form class="flex flex-wrap items-start gap-2" @submit.prevent="send">
-            <XAutocomplete
-                v-model="invite.emails"
-                multiple
-                aria-label="Email addresses"
-                placeholder="name@example.com, another@example.com"
-                :check="isEmail"
-                :error="inviteError"
-                class="min-w-60 flex-1"
-            />
+            <div class="min-w-60 flex-1">
+                <XAutocomplete
+                    v-model="invite.emails"
+                    multiple
+                    aria-label="Email addresses"
+                    placeholder="name@example.com, another@example.com"
+                    :check="isEmail"
+                    :error="inviteError"
+                />
+            </div>
             <XDropdownMenu align="end" class="w-80">
                 <template #trigger>
                     <XButton severity="neutral" scheme="outline">
@@ -380,6 +381,7 @@ const visit = {
                             size="sm"
                             severity="neutral"
                             scheme="outline"
+                            class="w-max"
                             :aria-label="`Role for ${row.name}, ${row.roleLabel}`"
                         >
                             {{ row.roleLabel }}

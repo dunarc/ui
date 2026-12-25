@@ -496,7 +496,6 @@ onBeforeUnmount(() => {
                 </XDropdownMenu>
                 <XButton
                     v-if="project.stage !== 'done' && !locked"
-                    severity="secondary"
                     @click="changeStatus('done')"
                 >
                     <Check class="size-4" />
@@ -821,13 +820,16 @@ onBeforeUnmount(() => {
                 <div v-if="history" class="flex flex-wrap items-start gap-4.5">
                     <div class="flex min-w-0 flex-[2_1_35rem] flex-col gap-4">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <XSelectButton
-                                v-model="segment"
-                                :options="segments"
-                                aria-label="Show"
-                                class="max-w-full overflow-x-auto"
-                            />
-                            <SortMenu v-model="sort" class="ms-auto" />
+                            <div class="max-w-full min-w-0">
+                                <XSelectButton
+                                    v-model="segment"
+                                    :options="segments"
+                                    aria-label="Show"
+                                />
+                            </div>
+                            <div class="ms-auto">
+                                <SortMenu v-model="sort" />
+                            </div>
                         </div>
                         <section
                             class="rounded-card border border-card-border bg-card px-5 pt-4.5 pb-5"
@@ -956,6 +958,7 @@ onBeforeUnmount(() => {
             :project
             :counts="{
                 milestones: project.milestones.total,
+                files: project.fileCount,
                 events: project.events,
             }"
             :keep-days="project.keepDays"

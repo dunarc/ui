@@ -82,6 +82,7 @@ function create(): void {
         <form class="flex flex-col gap-5.5" @submit.prevent="create">
             <XAvatarField
                 variant="setting"
+                shape="square"
                 label="Team logo"
                 hint="Optional. Until you add one, the team shows its initials."
                 :name="form.name || 'New team'"

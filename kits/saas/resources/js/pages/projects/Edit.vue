@@ -512,6 +512,7 @@ function archiveProject(): void {
         :project
         :counts="{
             milestones: project.milestones.total,
+            files: project.fileCount,
             events: project.events,
         }"
         :keep-days="project.keepDays"

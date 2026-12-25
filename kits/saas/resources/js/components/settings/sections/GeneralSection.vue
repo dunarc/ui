@@ -83,6 +83,7 @@ const everyone = computed(() =>
         <XAvatarField
             v-if="runs"
             variant="setting"
+            shape="square"
             label="Team logo"
             hint="Shown in the menu, emails and invites. Square, at least 256 px."
             :min-pixels="256"

@@ -354,17 +354,18 @@ async function bulkDelete(): Promise<void> {
 <template>
     <div class="flex flex-col gap-4.5">
         <div class="flex flex-wrap items-center gap-2">
-            <XInput
-                :model-value="typed"
-                type="search"
-                size="sm"
-                aria-label="Filter projects"
-                placeholder="Filter projects"
-                class="w-full sm:w-60"
-                @update:model-value="onSearch"
-            >
-                <template #leading><Search /></template>
-            </XInput>
+            <div class="w-full sm:w-60">
+                <XInput
+                    :model-value="typed"
+                    type="search"
+                    size="sm"
+                    aria-label="Filter projects"
+                    placeholder="Filter projects"
+                    @update:model-value="onSearch"
+                >
+                    <template #leading><Search /></template>
+                </XInput>
+            </div>
             <XFilterChips
                 :filters="table.filters"
                 :model-value="table.filterValues"
@@ -412,6 +413,7 @@ async function bulkDelete(): Promise<void> {
             :meta="projects.meta"
             item-label="projects"
             selection-bar
+            hide-toolbar
             :empty-title="
                 archived ? 'Nothing archived' : 'No projects in this view'
             "

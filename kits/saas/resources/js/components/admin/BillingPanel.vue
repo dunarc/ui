@@ -43,11 +43,13 @@ const plan = computed(() =>
         : props.billing.plan,
 );
 
+// @kit teams
 const seats = computed(() => {
     const { taken, of } = props.billing.seats;
 
     return of === null ? String(taken) : `${taken} of ${of}`;
 });
+// @end
 
 /** Under the failed payment: why, and when the next try is. */
 const failure = computed(() => {
@@ -180,16 +182,18 @@ defineExpose({
         </XAlert>
 
         <dl
-            class="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border"
+            class="grid auto-cols-fr grid-flow-col divide-x divide-border overflow-hidden rounded-xl border border-border"
         >
             <div class="flex flex-col gap-1 px-3.5 py-3">
                 <dt class="text-xs text-muted-foreground">Plan</dt>
                 <dd class="text-sm font-medium">{{ plan }}</dd>
             </div>
+            <!-- @kit teams -->
             <div class="flex flex-col gap-1 px-3.5 py-3">
                 <dt class="text-xs text-muted-foreground">Seats</dt>
                 <dd class="font-mono text-sm">{{ seats }}</dd>
             </div>
+            <!-- @end -->
             <div class="flex flex-col gap-1 px-3.5 py-3">
                 <dt class="text-xs text-muted-foreground">Paid so far</dt>
                 <dd class="font-mono text-sm">{{ billing.paid }}</dd>

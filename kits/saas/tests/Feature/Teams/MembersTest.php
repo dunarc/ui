@@ -301,3 +301,23 @@ test('deleting an account gives each team it owns to an admin, and a team of one
     expect($zainab->fresh()->roleIn($team))->toBe(TeamRole::Owner)
         ->and(Team::query()->whereKey($alone->id)->exists())->toBeFalse();
 });
+
+test('a new team\'s owner is asked to invite people, and its members are not', function () {
+    [$team, $owner] = team();
+
+    $this->actingAs($owner)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page
+            ->where('setup.2.key', 'invite')
+            ->where('setup.2.note', 'They get an email with a link to join Halcyon.')
+            ->where('setup.2.done', false));
+
+    $member = User::factory()->inTeam($team)->create();
+
+    $this->actingAs($owner)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page->where('setup.2.done', true));
+    $this->actingAs($member)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page->where('setup', fn ($steps) => ! $steps->contains('key', 'invite')));
+});

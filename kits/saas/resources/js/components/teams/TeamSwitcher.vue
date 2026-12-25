@@ -35,11 +35,13 @@ const settings = useSettings();
 const sheetOpen = ref(false);
 
 const current = computed(() => teams.current());
-/** Under the team's name: "8 members", or "Pro plan · 8 members" with billing. */
+/** Under the team's name: "8 members", or "Pro plan · 8 members" with billing. Phones have room for the plan only. */
 const subtitle = computed(() => {
     let text = memberCount(current.value?.members ?? 0);
     // @kit billing
-    text = `${current.value?.plan} plan · ${text}`;
+    text = props.sheet
+        ? `${current.value?.plan} plan`
+        : `${current.value?.plan} plan · ${text}`;
     // @end
 
     return text;
@@ -85,8 +87,8 @@ function go(run: () => void): void {
             <template #trigger>
                 <button
                     type="button"
-                    class="flex min-w-0 items-center gap-2.5 rounded-xl py-1 pr-2 pl-1 text-left"
-                    :aria-label="`Switch team, now ${current.name}`"
+                    class="flex max-w-full min-w-0 items-center gap-2.5 rounded-xl py-1 pr-2 pl-1 text-left"
+                    :aria-label="`${current.name}, ${subtitle}, switch team`"
                 >
                     <XAvatar
                         decorative
@@ -191,7 +193,7 @@ function go(run: () => void): void {
                                 : 'w-full gap-2.75 px-2.5 py-2.25',
                         )
                     "
-                    :aria-label="`Switch team, now ${current.name}`"
+                    :aria-label="`${current.name}, ${subtitle}, switch team`"
                 >
                     <XAvatar
                         decorative
