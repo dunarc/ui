@@ -39,8 +39,9 @@ defineSlots<{
     empty?: () => unknown;
 }>();
 
-// Times such as "12 min ago" move on once a minute.
-const now = ref(new Date());
+// Times such as "12 min ago" move on once a minute. There are none until the feed is in the browser: the server has its
+// own clock and time zone, so its "Today" may not be the reader's.
+const now = ref<Date>();
 let timer: ReturnType<typeof setInterval> | undefined;
 
 onMounted(() => {
@@ -58,9 +59,9 @@ const rows = computed<Row[]>(() => {
     let current = '';
 
     props.items.forEach((item, at) => {
-        const day = props.groupByDay ? activityDay(item.at, now.value) : '';
+        const day = props.groupByDay && now.value ? activityDay(item.at, now.value) : '';
 
-        if (props.groupByDay && day !== current) {
+        if (day !== current) {
             current = day;
             out.push({ day, key: `day:${day}:${at}` });
         }
@@ -69,7 +70,7 @@ const rows = computed<Row[]>(() => {
         out.push({
             item,
             key: item.id,
-            line: props.variant === 'timeline' && next !== undefined && (!props.groupByDay || activityDay(next.at, now.value) === day),
+            line: props.variant === 'timeline' && next !== undefined && (!props.groupByDay || !now.value || activityDay(next.at, now.value) === day),
             last: next === undefined,
         });
     });
@@ -77,7 +78,16 @@ const rows = computed<Row[]>(() => {
     return out;
 });
 
-const timeOf = (item: XActivity) => (props.groupByDay ? activityClockTime(item.at, now.value) : activityTime(item.at, now.value));
+function timeOf(item: XActivity): string {
+    if (!now.value) {
+        return '';
+    }
+
+    return props.groupByDay ? activityClockTime(item.at, now.value) : activityTime(item.at, now.value);
+}
+
+/** The full date and time, in the reader's time zone. */
+const titleOf = (item: XActivity) => (now.value ? activityFullTime(item.at) : undefined);
 
 /** Every second part sits between two stars, and is bold. */
 const actionParts = (item: XActivity) => (item.action ?? (item.comment ? 'commented' : '')).split('**').map((text, index) => ({ text, bold: index % 2 === 1 }));
@@ -114,7 +124,7 @@ function isoOf(value: XActivity['at']): string | undefined {
                     <p class="text-sm leading-normal text-muted-foreground">
                         <span v-if="row.item.actor" class="font-medium text-foreground">{{ row.item.actor.name }}<span v-if="row.item.you" class="font-normal text-muted-foreground">{{ ` ${youText}` }}</span></span>{{ row.item.actor ? ' ' : ''
                         }}<template v-for="(part, at) in actionParts(row.item)" :key="at"><span v-if="part.bold" class="font-medium text-foreground">{{ part.text }}</span><template v-else>{{ part.text }}</template></template>{{ compact ? '' : ' '
-                        }}<span v-if="row.item.badge && !compact" class="me-1 inline-flex h-5 items-center rounded-full bg-primary/12 px-2 align-[1px] text-xs font-medium text-primary-ink">{{ row.item.badge }}</span>{{ row.item.badge && !compact ? ' ' : '' }}<time v-if="!compact" :datetime="isoOf(row.item.at)" :title="activityFullTime(row.item.at)" class="ms-1 text-xs whitespace-nowrap tabular-nums">{{ timeOf(row.item) }}</time><span v-if="row.item.edited && !compact" class="text-xs"> · edited</span>
+                        }}<span v-if="row.item.badge && !compact" class="me-1 inline-flex h-5 items-center rounded-full bg-primary/12 px-2 align-[1px] text-xs font-medium text-primary-ink">{{ row.item.badge }}</span>{{ row.item.badge && !compact ? ' ' : '' }}<time v-if="!compact" :datetime="isoOf(row.item.at)" :title="titleOf(row.item)" class="ms-1 text-xs whitespace-nowrap tabular-nums">{{ timeOf(row.item) }}</time><span v-if="row.item.edited && !compact" class="text-xs"> · edited</span>
                     </p>
                     <template v-if="row.item.comment">
                         <slot name="comment" :item="row.item">
@@ -151,7 +161,7 @@ function isoOf(value: XActivity['at']): string | undefined {
                         </template>
                         <span v-if="row.item.badge" class="text-primary-ink">{{ row.item.badge }}</span>
                         <span v-if="row.item.badge" aria-hidden="true">·</span>
-                        <time :datetime="isoOf(row.item.at)" :title="activityFullTime(row.item.at)" class="whitespace-nowrap tabular-nums">{{ timeOf(row.item) }}</time>
+                        <time :datetime="isoOf(row.item.at)" :title="titleOf(row.item)" class="whitespace-nowrap tabular-nums">{{ timeOf(row.item) }}</time>
                         <span v-if="row.item.edited">· edited</span>
                     </p>
                     <div v-if="row.item.comment && $slots.actions" class="-ms-2 -mt-1 flex flex-wrap items-center gap-1">

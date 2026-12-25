@@ -2,7 +2,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { h } from 'vue';
+import { createSSRApp, h, nextTick } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { activityTime, XActivityFeed, type XActivity } from './activity-feed';
 import { matchPeople, mentionIds, mentionParts, mentionPlainText, XCommentBox, type XCommentSubmit } from './comment-box';
 import { mentionQuery, readMentions, splitMentions, writeMentions } from './comment-box/mentions';
@@ -232,7 +233,7 @@ describe('XActivityFeed', () => {
         expect(activityTime('2025-12-05T09:00', now)).toBe('5 Dec 2025');
     });
 
-    it('groups items by day, with the time of day under earlier days, and marks the reader, badges and highlights', () => {
+    it('groups items by day, with the time of day under earlier days, and marks the reader, badges and highlights', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(2026, 11, 16, 15, 0));
         const items: XActivity[] = [
@@ -243,6 +244,8 @@ describe('XActivityFeed', () => {
         ];
         const wrapper = mount(XActivityFeed, { props: { items, groupByDay: true } });
         wrappers.push(wrapper);
+        // Times show once the feed is in the browser.
+        await nextTick();
 
         const rows = wrapper.findAll('ol > li');
         const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(2026, 11, 5));
@@ -256,7 +259,7 @@ describe('XActivityFeed', () => {
         vi.useRealTimers();
     });
 
-    it('shows people, bold parts, comments with mentions, files and things the app did', () => {
+    it('shows people, bold parts, comments with mentions, files and things the app did', async () => {
         // An afternoon, so "90 minutes ago" is still today whenever the tests run.
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(2026, 11, 16, 15, 0));
@@ -267,6 +270,8 @@ describe('XActivityFeed', () => {
         ];
         const wrapper = mount(XActivityFeed, { props: { items }, slots: { actions: '<button>Delete</button>' } });
         wrappers.push(wrapper);
+        // Times show once the feed is in the browser.
+        await nextTick();
 
         const rows = wrapper.findAll('ol > li');
         expect(wrapper.get('ol').attributes('aria-label')).toBe('Activity');
@@ -283,7 +288,7 @@ describe('XActivityFeed', () => {
         expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['Delete']);
     });
 
-    it('shows the context, the first file and a count of the rest in the compact variant', () => {
+    it('shows the context, the first file and a count of the rest in the compact variant', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(2026, 11, 16, 15, 0));
         const files = ['logo-final.svg', 'logo-mono.svg', 'favicon-32.png'].map((name) => ({ name, href: `/files/${name}` }));
@@ -293,6 +298,8 @@ describe('XActivityFeed', () => {
         ];
         const wrapper = mount(XActivityFeed, { props: { items, variant: 'compact' } });
         wrappers.push(wrapper);
+        // Times show once the feed is in the browser.
+        await nextTick();
 
         const rows = wrapper.findAll('ol > li');
         const [sentence, chip, meta] = rows[0]!.findAll('p');
@@ -303,6 +310,20 @@ describe('XActivityFeed', () => {
         expect(rows[1]!.findAll('p').at(-1)!.text()).toBe('Mobile app v2·Mentions you·20 min ago');
         // No line joins the pictures.
         expect(wrapper.find('.w-px').exists()).toBe(false);
+    });
+
+    it('draws the same on the server whatever its clock and time zone, as the reader\'s may differ', async () => {
+        const items: XActivity[] = [{ id: 1, actor: { name: 'Zainab Musa' }, action: 'moved the project', at: '2026-12-16T23:30:00.000Z' }];
+        const draw = async (now: string) => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(new Date(now));
+            const html = await renderToString(createSSRApp({ render: () => h(XActivityFeed, { items, groupByDay: true }) }));
+            vi.useRealTimers();
+
+            return html;
+        };
+
+        expect(await draw('2026-12-16T23:40:00.000Z')).toBe(await draw('2026-12-18T09:00:00.000Z'));
     });
 
     it('puts the comment slot in place of one bubble and keeps the others', () => {
