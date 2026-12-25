@@ -27,7 +27,7 @@ enum TeamRole: string
     {
         return match ($this) {
             self::Owner  => 'Everything, including billing and deleting the team',
-            self::Admin  => 'Everything except billing and deleting the team',
+            self::Admin  => 'Everything except deleting the team',
             self::Member => 'Makes projects and works on the ones they are on',
         };
     }
