@@ -2,17 +2,13 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * The one email for people who asked on the maintenance page.
  */
-class BackFromMaintenance extends Notification
+class BackFromMaintenance extends QueuedNotification
 {
-    use Queueable;
-
     /**
      * @return list<string>
      */

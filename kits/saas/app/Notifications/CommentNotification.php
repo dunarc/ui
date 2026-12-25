@@ -6,18 +6,14 @@ use App\Models\User;
 use App\Models\Comment;
 use App\Models\Project;
 use Illuminate\Support\Str;
-use Illuminate\Bus\Queueable;
 use App\Enums\NotificationTopic;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * A comment someone should know about, in the bell and by email, as their Settings › Notifications choose.
  */
-abstract class CommentNotification extends Notification
+abstract class CommentNotification extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public Comment $comment, public User $author) {}
 
     /**

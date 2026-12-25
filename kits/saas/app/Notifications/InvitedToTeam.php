@@ -5,17 +5,15 @@ namespace App\Notifications;
 use App\Models\Team;
 use App\Models\User;
 use App\Enums\TeamRole;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * The invite email. Its link works for the days in config/teams.php.
+ * It is encrypted on the queue, as the link in it lets someone in.
  */
-class InvitedToTeam extends Notification
+class InvitedToTeam extends QueuedNotification implements ShouldBeEncrypted
 {
-    use Queueable;
-
     public function __construct(public Team $team, public User $inviter, public TeamRole $role, public string $token) {}
 
     /**

@@ -4,17 +4,13 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Models\Project;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * To someone who asked to join a project: they were added, or not.
  */
-class AccessAnswered extends Notification
+class AccessAnswered extends QueuedNotification
 {
-    use Queueable;
-
     public function __construct(public Project $project, public User $by, public bool $added) {}
 
     /**

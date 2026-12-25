@@ -2,17 +2,13 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * The email after an admin turned off someone's two-factor sign-in, so they know and can turn it on again.
  */
-class TwoFactorTurnedOff extends Notification
+class TwoFactorTurnedOff extends QueuedNotification
 {
-    use Queueable;
-
     /**
      * @return list<string>
      */
