@@ -19,9 +19,13 @@ class PaddleWebhooks extends WebhookHandler
 {
     public function verify(Request $request): void
     {
-        if (config('cashier.webhook_secret')) {
-            (new VerifyWebhookSignature)->handle($request, fn () => response(''));
+        if (blank(config('cashier.webhook_secret'))) {
+            $this->allowUnsigned('PADDLE_WEBHOOK_SECRET');
+
+            return;
         }
+
+        (new VerifyWebhookSignature)->handle($request, fn () => response(''));
     }
 
     public function id(Request $request): string

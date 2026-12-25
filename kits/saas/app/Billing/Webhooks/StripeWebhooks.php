@@ -21,9 +21,13 @@ class StripeWebhooks extends WebhookHandler
 
     public function verify(Request $request): void
     {
-        if (config('cashier.webhook.secret')) {
-            (new VerifyWebhookSignature)->handle($request, fn () => response(''));
+        if (blank(config('cashier.webhook.secret'))) {
+            $this->allowUnsigned('STRIPE_WEBHOOK_SECRET');
+
+            return;
         }
+
+        (new VerifyWebhookSignature)->handle($request, fn () => response(''));
     }
 
     public function id(Request $request): string

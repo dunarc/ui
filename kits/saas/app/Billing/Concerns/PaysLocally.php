@@ -8,10 +8,13 @@ use App\Billing\AddOn;
 use App\Billing\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use App\Billing\PaymentProblem;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Billing without a payment provider: before its keys are in .env, and on the demo's subscription. Each change
- * is made here and nothing is charged, so every billing screen can be tried before any setup.
+ * is made here and nothing is charged, so every billing screen can be tried before any setup. In production, missing
+ * keys refuse the change instead, so nobody gets a paid plan for free.
  */
 trait PaysLocally
 {
@@ -19,6 +22,11 @@ trait PaysLocally
      * True when no payment provider is asked: no keys yet, or the demo's subscription.
      */
     abstract public function paysLocally(): bool;
+
+    /**
+     * True once the payment provider's keys are in .env.
+     */
+    abstract public static function hasProviderKeys(): bool;
 
     /**
      * A subscription for the demo data, which the provider never hears of. It renews a period from now, or on the
@@ -66,6 +74,8 @@ trait PaysLocally
      */
     protected function checkoutLocally(Plan $plan, string $period, int $seats): void
     {
+        $this->refuseWithoutKeys();
+
         $this->startDemoSubscription($plan, $period, $seats);
         $this->updateLocalSubscription($plan, $period, $seats, self::periodFrom(CarbonImmutable::now(), $period));
 
@@ -134,6 +144,8 @@ trait PaysLocally
 
     protected function changePlanLocally(Plan $plan, string $period, int $seats): void
     {
+        $this->refuseWithoutKeys();
+
         $bill = $this->previewLocalChange($plan, $period, $seats);
         $renews = CarbonImmutable::instance($bill->from ?? self::periodFrom(CarbonImmutable::now(), $period));
         // Named before the change, while the current seats and plan are still on record.
@@ -158,6 +170,8 @@ trait PaysLocally
 
     protected function resumeLocally(): void
     {
+        $this->refuseWithoutKeys();
+
         $this->endLocalSubscriptionAt(null, null);
     }
 
@@ -180,6 +194,8 @@ trait PaysLocally
      */
     protected function retryLocally(): void
     {
+        $this->refuseWithoutKeys();
+
         $this->failedInvoice()?->forceFill([
             'status'          => 'paid',
             'next_attempt_at' => null,
@@ -189,6 +205,8 @@ trait PaysLocally
 
     protected function buyAddOnLocally(AddOn $addOn, int $quantity): void
     {
+        $this->refuseWithoutKeys();
+
         $this->recordAddOn($addOn, $quantity);
         $this->recordInvoice([
             'description' => $addOn->describe($quantity),
@@ -239,6 +257,20 @@ trait PaysLocally
     protected static function periodFrom(CarbonImmutable $start, string $period): CarbonImmutable
     {
         return $period === 'yearly' ? $start->addYear() : $start->addMonth();
+    }
+
+    /**
+     * Stops a live app from giving away what should be paid for. The log tells the app's owner why.
+     */
+    private function refuseWithoutKeys(): void
+    {
+        if (! app()->isProduction() || static::hasProviderKeys()) {
+            return;
+        }
+
+        Log::error('A payment was refused, because the keys of '.static::billingProvider().' are missing from .env.');
+
+        throw new PaymentProblem('Payments are not set up here yet. Nothing was changed or charged.');
     }
 
     /**

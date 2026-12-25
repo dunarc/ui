@@ -57,14 +57,17 @@ trait Billable
         return $this->morphOne(Customer::class, 'billable');
     }
 
-    /**
-     * True without both of Paddle's keys: the server's API key, and the client-side token its overlay opens with.
-     */
     public function paysLocally(): bool
     {
-        $keys = filled(config('cashier.api_key')) && filled(config('cashier.client_side_token'));
+        return ! self::hasProviderKeys() || $this->onDemoSubscription();
+    }
 
-        return ! $keys || $this->onDemoSubscription();
+    /**
+     * Paddle has two: the server's API key, and the client-side token its overlay opens with.
+     */
+    public static function hasProviderKeys(): bool
+    {
+        return filled(config('cashier.api_key')) && filled(config('cashier.client_side_token'));
     }
 
     public function subscribedPrice(): ?string

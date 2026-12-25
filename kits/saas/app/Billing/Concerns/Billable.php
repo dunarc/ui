@@ -50,7 +50,12 @@ trait Billable
 
     public function paysLocally(): bool
     {
-        return blank(config('cashier.secret')) || $this->onDemoSubscription();
+        return ! self::hasProviderKeys() || $this->onDemoSubscription();
+    }
+
+    public static function hasProviderKeys(): bool
+    {
+        return filled(config('cashier.secret'));
     }
 
     public function subscribedPrice(): ?string
