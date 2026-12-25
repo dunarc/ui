@@ -346,6 +346,8 @@ test('an invoice opens Paddle\'s own PDF', function () {
 });
 
 test('a problem at Paddle shows as a message, not an error page', function () {
+    // What people see. While debugging, Paddle's own reason follows it, which PaymentProblemTest covers.
+    config(['app.debug' => false]);
     $user = onPaddle();
     Http::fake(fn () => Http::response([
         'error' => [
