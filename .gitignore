@@ -13,7 +13,9 @@ playwright-report
 /kits/*/resources/css/x/
 /kits/*/dunarc.config.json
 /kits/*/AGENTS.md
-/kits/*/.agents/
+/kits/*/.agents/**/*.md
+# Except the kit's own map, which every new app gets.
+!/kits/*/.agents/skills/coding-style/rules/map.md
 /kits/saas/app/Support/PasswordRules.php
 /kits/saas/app/Enums/Concerns/DisplaysStatus.php
 /kits/saas/app/Enums/StatusColour.php

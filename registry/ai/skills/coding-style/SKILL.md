@@ -16,6 +16,12 @@ Before you write a file, open one beside it in the same folder and match what it
 <!-- dunarc:indent:start -->
 <!-- dunarc:indent:end -->
 
+<!-- map -->
+## Where things are
+
+[rules/map.md](rules/map.md) says where each kind of file lives, and which files to change for common changes. Read it before you look for a file or add one.
+<!-- /map -->
+
 ## What to read for the task
 
 Read the rule file for every kind of file you touch, before you write it.
@@ -37,6 +43,9 @@ The backend is Laravel, and its rules are in the `laravel-style` skill. Read it 
 
 | Topic | File |
 | --- | --- |
+<!-- map -->
+| Where each kind of file lives | [rules/map.md](rules/map.md) |
+<!-- /map -->
 | Formatters | [rules/formatting.md](rules/formatting.md) |
 | Vue and TypeScript | [rules/vue-typescript.md](rules/vue-typescript.md) |
 | Objects and arrays | [rules/objects.md](rules/objects.md) |

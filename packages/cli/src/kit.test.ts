@@ -599,4 +599,40 @@ describe('the saas kit', () => {
         expect(paddle).toContain('\n    BILLING_PRO_MONTHLY=pri_...');
         expect(paddle).not.toMatch(/Stripe|\*\*Teams\*\*/);
     });
+
+    describe('the map in the code style skill', () => {
+        const mapFile = '.agents/skills/coding-style/rules/map.md';
+        const apps = variants.filter((picks) => picks.ids === 'increments' && picks.choices['auth-layout'] === 'split').map((picks) => ({ picks: JSON.stringify(picks), files: buildKit(source, picks, 'acme').files }));
+        const pathsIn = (map: string): string[] => [...map.matchAll(/`((?:app|bootstrap|config|database|resources|routes|tests)(?:\/[\w.-]+)*)`/g)].map((match) => match[1]!);
+        // Written after the kit is copied: by init and add, and by Wayfinder.
+        const written = /^(?:resources\/js\/components\/x|resources\/css\/x|resources\/js\/routes|resources\/js\/actions)(?:\/|$)|^app\/Rules$/;
+
+        it('names only files and folders the app has', () => {
+            for (const { picks, files } of apps) {
+                const paths = [...files.keys()];
+                const missing = pathsIn(files.get(mapFile) as string).filter((path) => !written.test(path) && !paths.some((file) => file === path || file.startsWith(`${path}/`)));
+
+                expect(missing, picks).toEqual([]);
+            }
+        });
+
+        it('has a place for every file of the app\'s code', () => {
+            for (const { picks, files } of apps) {
+                const named = pathsIn(files.get(mapFile) as string);
+                const code = [...files.keys()].filter((path) => /^(?:app|resources\/js|resources\/css|routes)\//.test(path));
+                const lost = code.filter((path) => !named.some((place) => path === place || path.startsWith(`${place}/`)));
+
+                expect(lost, picks).toEqual([]);
+            }
+        });
+
+        it('says nothing about features that were not picked', () => {
+            const map = (picks: Parameters<typeof completePicks>[1]) => buildKit(source, completePicks(saas, picks), 'acme').files.get(mapFile) as string;
+
+            expect(map({})).not.toMatch(/team|billing|payment|webhook|admin|Google/i);
+            expect(map({})).toContain('php artisan acme:demo:load');
+            expect(map({})).not.toMatch(/\n{3}/);
+            expect(map({ features: ['teams', 'billing'] })).toContain('`manage-billing`');
+        });
+    });
 });

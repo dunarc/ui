@@ -48,6 +48,12 @@ The kit is written with auto-incrementing IDs. When an app picks UUIDv7, the fil
 
 Name Artisan commands `app:domain:action`. A new app gets its own name in place of `app`.
 
+## The map
+
+`.agents/skills/coding-style/rules/map.md` says where each kind of file lives, for people and for coding agents. It is the only file in the kit's `.agents` folder that Git keeps, and it has markers like any other file, so each app gets a map of what it has. `create` writes the rest of the code style beside it and links to it.
+
+Change the map when you add a folder or a feature. Unit tests check that every path in it exists in each app, and that every file in `app`, `routes`, `resources/js` and `resources/css` has a place in it.
+
 ## Markers
 
 Code that only some features need sits between two comments, in the comment style of the file:
