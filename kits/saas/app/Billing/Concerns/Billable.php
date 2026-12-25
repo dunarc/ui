@@ -465,6 +465,17 @@ trait Billable
         }
     }
 
+    /**
+     * Stripe's checkout page keeps the card on the subscription. It becomes the customer's card, the one the app
+     * shows, add-ons are charged to and Update card changes, and it comes off the subscription, so a card changed
+     * later is also the one that renews it.
+     */
+    public function useSubscriptionCard(string $subscription, string $paymentMethod): void
+    {
+        $this->updateDefaultPaymentMethod($paymentMethod);
+        Cashier::stripe()->subscriptions->update($subscription, ['default_payment_method' => '']);
+    }
+
     protected function updateLocalSubscription(Plan $plan, string $period, int $seats, CarbonInterface $renewsAt): void
     {
         $subscription = $this->subscription();

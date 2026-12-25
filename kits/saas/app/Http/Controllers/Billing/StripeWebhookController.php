@@ -24,6 +24,7 @@ class StripeWebhookController extends WebhookController
     {
         $response = parent::handleCustomerSubscriptionCreated($payload);
         $this->keepRenewalInStep($payload);
+        $this->keepCardInStep($payload);
 
         return $response;
     }
@@ -35,6 +36,7 @@ class StripeWebhookController extends WebhookController
     {
         $response = parent::handleCustomerSubscriptionUpdated($payload);
         $this->keepRenewalInStep($payload);
+        $this->keepCardInStep($payload);
 
         return $response;
     }
@@ -147,6 +149,28 @@ class StripeWebhookController extends WebhookController
         if ($subscription !== null && is_int($end)) {
             $subscription->forceFill(['renews_at' => Carbon::createFromTimestamp($end)])->save();
         }
+    }
+
+    /**
+     * The card a subscription was paid with on Stripe's page, taken over as the customer's card.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function keepCardInStep(array $payload): void
+    {
+        $data = $payload['data']['object'];
+        $card = $data['default_payment_method'] ?? null;
+
+        if (! is_string($card) || ! in_array($data['status'] ?? '', ['active', 'trialing', 'past_due'], true)) {
+            return;
+        }
+
+        $payer = User::query()->where('stripe_id', $data['customer'] ?? '')->first();
+        // @kit teams
+        $payer = Team::query()->where('stripe_id', $data['customer'] ?? '')->first();
+        // @end
+
+        $payer?->useSubscriptionCard((string) $data['id'], $card);
     }
 
     /**

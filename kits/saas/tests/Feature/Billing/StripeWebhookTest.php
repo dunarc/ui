@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\User;
+use Stripe\Customer;
 use App\Billing\Plans;
 use App\Enums\TeamRole;
+use Stripe\StripeClient;
+use Stripe\PaymentMethod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use App\Notifications\PaymentFailed;
@@ -133,3 +136,89 @@ test('members of the team see nothing of a failed payment', function () {
         ->assertInertia(fn ($page) => $page->where('billing.failed', null));
 });
 // @end
+
+test('the card paid with on Stripe\'s page becomes the customer\'s card, and comes off the subscription', function () {
+    $user = customer();
+    $stripe = new class
+    {
+        public object $customers;
+
+        public object $paymentMethods;
+
+        public object $subscriptions;
+
+        /** @var list<array{string, array<string, mixed>}> */
+        public array $calls = [];
+
+        public function __construct()
+        {
+            $this->customers = fakeStripeService($this, 'customers', fn (string $id) => Customer::constructFrom([
+                'id'               => $id,
+                'invoice_settings' => ['default_payment_method' => null],
+            ]));
+            $this->paymentMethods = fakeStripeService($this, 'paymentMethods', fn (string $id) => PaymentMethod::constructFrom([
+                'id'       => $id,
+                'type'     => 'card',
+                'customer' => 'cus_Halcyon0000001',
+                'card'     => [
+                    'brand'     => 'visa',
+                    'last4'     => '4242',
+                    'exp_month' => 12,
+                    'exp_year'  => 2030,
+                ],
+            ]));
+            $this->subscriptions = fakeStripeService($this, 'subscriptions', fn (string $id) => null);
+        }
+    };
+    app()->bind(StripeClient::class, fn () => $stripe);
+
+    $subscription = payerOf($user)->subscription();
+    $this->postJson(route('cashier.webhook'), [
+        'id'      => 'evt_card',
+        'type'    => 'customer.subscription.updated',
+        'created' => time(),
+        'data'    => ['object' => [
+            'id'                     => $subscription->stripe_id,
+            'customer'               => 'cus_Halcyon0000001',
+            'status'                 => 'active',
+            'default_payment_method' => 'pm_1234',
+            'items'                  => ['data' => [[
+                'id'       => 'si_1',
+                'quantity' => 10,
+                'price'    => [
+                    'id'      => $subscription->stripe_price,
+                    'product' => 'prod_1',
+                ],
+            ]]],
+        ]],
+    ])->assertOk();
+
+    expect(payerOf($user)->fresh())
+        ->pm_type->toBe('visa')
+        ->pm_last_four->toBe('4242')
+        ->and($stripe->calls)->toContain(['subscriptions.update', [
+            $subscription->stripe_id,
+            ['default_payment_method' => ''],
+        ]]);
+});
+
+/**
+ * Stands in for one of Stripe's services: retrieve() answers from $found, and every call is noted.
+ */
+function fakeStripeService(object $stripe, string $name, Closure $found): object
+{
+    return new class($stripe, $name, $found)
+    {
+        public function __construct(private object $stripe, private string $name, private Closure $found) {}
+
+        /**
+         * @param  array<int, mixed>  $arguments
+         */
+        public function __call(string $method, array $arguments): mixed
+        {
+            $this->stripe->calls[] = ["{$this->name}.{$method}", $arguments];
+
+            return ($this->found)((string) $arguments[0]);
+        }
+    };
+}
