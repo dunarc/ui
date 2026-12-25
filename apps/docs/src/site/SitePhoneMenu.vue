@@ -25,6 +25,7 @@ const pages = [
     { label: 'Docs', href: '/docs' },
     { label: 'Icons', href: '/icons' },
     { label: 'Create', href: '/create' },
+    { label: 'Starter kits', href: '/starter-kits' },
     { label: 'GitHub', href: GITHUB },
 ];
 const modes = [

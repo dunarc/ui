@@ -17,7 +17,7 @@ const { setPreference } = useTheme();
 const modifier = useModifierKey();
 const route = useRoute();
 
-const itemClass = ['inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors hover:bg-foreground/8 data-[state=open]:bg-foreground/8 data-current:bg-foreground/8', focusClass];
+const itemClass = ['inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap max-xl:px-2.5 transition-colors hover:bg-foreground/8 data-[state=open]:bg-foreground/8 data-current:bg-foreground/8', focusClass];
 
 /** Marks the part of the site this page is in. */
 const current = (path: string) => (route.path === path || route.path.startsWith(`${path}/`) ? '' : undefined);
@@ -46,18 +46,19 @@ function toggleTheme(event: MouseEvent): void {
                     <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/docs" :data-current="current('/docs')" :class="itemClass">Docs</RouterLink></NavigationMenuLink></NavigationMenuItem>
                     <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/icons" :data-current="current('/icons')" :class="itemClass">Icons</RouterLink></NavigationMenuLink></NavigationMenuItem>
                     <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/create" :data-current="current('/create')" :class="itemClass">Create</RouterLink></NavigationMenuLink></NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/starter-kits" :data-current="current('/starter-kits')" :class="itemClass">Starter kits</RouterLink></NavigationMenuLink></NavigationMenuItem>
                 </NavigationMenuList>
             </NavigationMenuRoot>
 
             <div class="ms-auto flex items-center gap-2">
-                <button type="button" :class="['hidden h-11 w-57.5 items-center gap-2.5 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-border-strong lg:flex', focusClass]" @click="searching = true">
+                <button type="button" :class="['hidden h-11 items-center xl:w-57.5 gap-2.5 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-border-strong lg:flex', focusClass]" @click="searching = true">
                     <Search class="size-4" :stroke-width="1.5" aria-hidden="true" /><span class="flex-1 text-start">Search</span>
-                    <span class="flex gap-1" aria-hidden="true"><XKbd>{{ modifier }}</XKbd><XKbd>K</XKbd></span>
+                    <span class="flex gap-1 max-xl:hidden" aria-hidden="true"><XKbd>{{ modifier }}</XKbd><XKbd>K</XKbd></span>
                 </button>
                 <button type="button" aria-label="Switch between light and dark" :class="['flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-foreground/8', focusClass]" @click="toggleTheme">
                     <Sun class="hidden size-5 dark:block" :stroke-width="1.5" /><Moon class="size-5 dark:hidden" :stroke-width="1.5" />
                 </button>
-                <XButton as-child class="hidden h-11 md:inline-flex"><RouterLink to="/docs">Get started</RouterLink></XButton>
+                <XButton as-child class="hidden h-11 lg:inline-flex"><RouterLink to="/docs">Get started</RouterLink></XButton>
                 <SitePhoneMenu />
             </div>
         </div>

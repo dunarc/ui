@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 import registry from '../../registry/registry.json' with { type: 'json' };
 import type { ViteSSGOptions } from 'vite-ssg';
 import { installNames, installPath, installTitle } from './src/docs/installs.ts';
+import { kits } from './src/kits/kits.ts';
 import { createCommand, frameworks, intro, manualAbout, startMarkdown } from './src/docs/start.ts';
 import { toMarkdown } from './src/guide/markdown.ts';
 import { groups as iconGroups, iconHref, icons, nameWords } from './src/icons/data.ts';
@@ -85,7 +86,7 @@ const markdown: Record<string, () => string> = {
 };
 
 const iconPages = ['/icons', '/icons/all', ...iconGroups.map((group) => group.href), ...icons.map(iconHref)];
-const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', ...iconPages];
+const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', '/starter-kits', ...kits.flatMap(({ href }) => href ?? []), ...iconPages];
 
 const commands: Record<string, string> = { '/docs/forms': 'npx dunarc add form', '/docs/icons': 'npm install @dunarc/icons', '/docs/updating': 'npx dunarc update' };
 
@@ -94,6 +95,8 @@ const shares: Record<string, () => Share> = {
     '/': () => ({ title: 'Vue components you own.', text: `${components.length} free components for Vue and Laravel.`, command: 'npx dunarc init' }),
     '/components': () => ({ title: 'All components', text: `${components.length} free components. Add only what a project needs.`, command: 'npx dunarc add button' }),
     '/create': () => ({ title: 'Create', text: 'Design your own component library, then start a project with one command.', command: createCommand() }),
+    '/starter-kits': () => ({ title: 'Starter kits', text: 'Whole apps in Laravel and Vue. Pick one, choose what it needs, and run one command.', command: 'npx dunarc create my-app --kit saas' }),
+    ...Object.fromEntries(kits.flatMap(({ name, title, text, href }) => (href ? [[href, () => ({ title, text, command: `npx dunarc create my-app --kit ${name}` })]] : []))),
     '/docs': () => ({ title: 'Get started', text: intro, command: 'npx dunarc init' }),
     ...Object.fromEntries(
         installNames.map((name) => [installPath(name), () => ({ title: installTitle(name), text: name === 'manual' ? manualAbout : frameworks[name].about, command: name === 'manual' ? 'npx dunarc add button' : createCommand(name) })]),

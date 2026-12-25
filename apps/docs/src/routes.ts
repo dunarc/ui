@@ -85,6 +85,8 @@ export const routes: RouteRecordRaw[] = [
     { path: '/icons/all/:group?', component: freshFor('group', () => import('./icons/IconsBrowse.vue')) },
     { path: '/icons/:name', component: freshFor('name', () => import('./icons/IconPage.vue')) },
     { path: '/create', component: () => import('./create/CreatePage.vue'), meta: { fullScreen: true } },
+    { path: '/starter-kits', component: () => import('./kits/KitsPage.vue') },
+    { path: '/starter-kits/saas', component: () => import('./kits/SaasPage.vue') },
     { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...installRoutes, ...guideRoutes, ...componentRoutes] },
     { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
 ];
