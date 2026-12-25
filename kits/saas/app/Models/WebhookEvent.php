@@ -46,7 +46,8 @@ class WebhookEvent extends Model
     }
 
     /**
-     * An older event of the same customer that is still waiting, which goes first.
+     * An older event of the same customer that is still waiting, which goes first. One that already failed a try is
+     * not waited for: it may take many minutes, or never work, and the newer events must not stop with it.
      */
     public function waitsForAnOlderOne(): bool
     {
@@ -60,6 +61,7 @@ class WebhookEvent extends Model
             ->where('customer', $this->customer)
             ->whereNull('processed_at')
             ->whereNull('failed_at')
+            ->whereNull('error')
             ->where('occurred_at', '<', $this->occurred_at)
             ->exists();
     }

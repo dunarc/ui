@@ -633,11 +633,11 @@ trait Billable
 
             report($exception);
 
-            throw new PaymentProblem('Paddle could not make this change. Try again in a moment.');
+            throw PaymentProblem::because('Paddle could not make this change. Try again in a moment.', 'Paddle', $exception);
         } catch (ConnectionException $exception) {
             report($exception);
 
-            throw new PaymentProblem('Paddle could not be reached. Try again in a moment.');
+            throw PaymentProblem::because('Paddle could not be reached. Try again in a moment.', 'Paddle', $exception);
         }
     }
 }

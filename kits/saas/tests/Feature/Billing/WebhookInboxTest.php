@@ -182,6 +182,28 @@ test('an event waits while an older one of the same customer is still to be hand
     expect(TestWebhooks::$handled)->toBe(['evt_2']);
 });
 
+test('an older event that already failed a try does not hold up the newer ones', function () {
+    WebhookEvent::factory()->create([
+        'source'      => 'test',
+        'customer'    => 'cus_1',
+        'attempts'    => 1,
+        'error'       => 'api_key cannot be the empty string',
+        'occurred_at' => '2026-12-24 09:00:00',
+    ]);
+    $newer = WebhookEvent::factory()->create([
+        'source'      => 'test',
+        'customer'    => 'cus_1',
+        'payload'     => testEvent('evt_2'),
+        'occurred_at' => '2026-12-24 10:00:00',
+    ]);
+
+    $job = (new ProcessWebhookEvent($newer))->onConnection('database')->withFakeQueueInteractions();
+    $job->handle(app(HandleWebhookEvent::class));
+
+    $job->assertNotReleased();
+    expect(TestWebhooks::$handled)->toBe(['evt_2']);
+});
+
 test('handled events go after the days in config/webhooks.php, failed ones stay', function () {
     config(['webhooks.delete_after_days' => 90]);
     $old = WebhookEvent::factory()->processed()->create(['processed_at' => now()->subDays(91)]);

@@ -2,6 +2,7 @@
 
 namespace App\Billing;
 
+use Throwable;
 use RuntimeException;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +15,19 @@ use Illuminate\Http\RedirectResponse;
 final class PaymentProblem extends RuntimeException
 {
     public ?string $confirmUrl = null;
+
+    /**
+     * A call to the payment provider that failed. While APP_DEBUG is on, the provider's own reason follows the
+     * message, so whoever is setting the app up sees what to fix. People using the app never see it.
+     */
+    public static function because(string $message, string $provider, Throwable $reason): self
+    {
+        if (config('app.debug')) {
+            $message .= " {$provider} says: {$reason->getMessage()}";
+        }
+
+        return new self($message, previous: $reason);
+    }
 
     public static function confirm(string $url): self
     {

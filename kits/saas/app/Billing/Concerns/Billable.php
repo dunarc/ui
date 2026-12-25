@@ -18,6 +18,7 @@ use App\Billing\PaymentProblem;
 use Laravel\Cashier\Subscription;
 use Stripe\Exception\CardException;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\ApiConnectionException;
 use Stripe\Subscription as StripeSubscription;
 use Laravel\Cashier\Billable as CashierBillable;
 use Laravel\Cashier\Exceptions\IncompletePayment;
@@ -538,10 +539,14 @@ trait Billable
             ]));
         } catch (CardException $exception) {
             throw new PaymentProblem($exception->getError()->message ?? 'The card was declined.');
+        } catch (ApiConnectionException $exception) {
+            report($exception);
+
+            throw PaymentProblem::because('Stripe could not be reached. Try again in a moment.', 'Stripe', $exception);
         } catch (ApiErrorException $exception) {
             report($exception);
 
-            throw new PaymentProblem('Stripe could not be reached. Try again in a moment.');
+            throw PaymentProblem::because('Stripe could not do that. Try again in a moment.', 'Stripe', $exception);
         }
     }
 
