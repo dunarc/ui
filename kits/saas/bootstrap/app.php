@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\SetCurrentTeam;
 use App\Http\Middleware\SignOutSuspended;
+use App\Http\Middleware\HandleImpersonation;
 use App\Http\Middleware\HandleInertiaRequests;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -35,6 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Someone an admin suspended is signed out on their next request.
         $middleware->web(append: [SignOutSuspended::class]);
+
+        // An admin signed in as someone is limited, and signed back in when the time is up.
+        $middleware->web(append: [HandleImpersonation::class]);
         // @end
 
         // alias() replaces the list each time, so the names are gathered first.

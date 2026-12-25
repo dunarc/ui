@@ -61,7 +61,8 @@ export type AdminUserPage = {
         timezone: string | null;
         devices: number | null;
     };
-    admin: {
+    /** Whether this person is an admin. Not `admin`, which is the frame every admin page shares. */
+    adminRole: {
         is: boolean;
         owner: boolean;
         /** False for the app owner and for yourself. */
@@ -82,6 +83,7 @@ export type AdminUserPage = {
     /** Why the account can't be deleted now, such as "Owns Mensah & Co: move it to someone first." */
     deleteBlocked: string | null;
     canSuspend: boolean;
+    canSignInAs: boolean;
     // @kit teams
     teams: {
         id: number | string;
@@ -107,4 +109,14 @@ export type AuditEntry = {
     reason: string | null;
     kind: 'signed-in-as' | 'money' | 'account' | 'lock';
     ip: string | null;
+};
+
+/** Who the admin is signed in as, for the bar over every page. */
+export type Impersonating = {
+    name: string;
+    avatar: string | null;
+    admin: { name: string; avatar: string | null };
+    reason: string;
+    /** Seconds until it ends, as the server counted them for this page. */
+    secondsLeft: number;
 };

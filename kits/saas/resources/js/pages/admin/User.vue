@@ -7,11 +7,13 @@ import {
     Shield,
     ShieldCheck,
     ShieldOff,
+    LogIn,
     Trash,
 } from '@dunarc/icons';
 import { Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { z } from 'zod';
+import SignInAsDialog from '@/components/admin/SignInAsDialog.vue';
 import ReasonDialog from '@/components/admin/ReasonDialog.vue';
 import { useAdminAction } from '@/components/admin/useAdminAction';
 import { lastSeen, longDate } from '@/components/settings/sections/time';
@@ -86,6 +88,8 @@ const teamColumns = [
     // @end
 ];
 // @end
+
+const signingIn = ref(false);
 
 /* Suspend, turn off two-factor and delete ask why first. */
 type Asking = 'suspend' | 'two-factor' | 'delete';
@@ -201,8 +205,8 @@ function saveNote(): void {
                     <XBadge :tone="user.twoFactor ? 'success' : 'neutral'">{{
                         user.twoFactor ? 'Two-factor on' : 'Two-factor off'
                     }}</XBadge>
-                    <XBadge v-if="admin.is" tone="primary">{{
-                        admin.owner ? 'App owner' : 'App admin'
+                    <XBadge v-if="adminRole.is" tone="primary">{{
+                        adminRole.owner ? 'App owner' : 'App admin'
                     }}</XBadge>
                     <span v-if="user.joined"
                         >· Joined {{ longDate(user.joined) }}</span
@@ -218,6 +222,10 @@ function saveNote(): void {
                         <Mail class="size-4" />
                         Email {{ first }}
                     </a>
+                </XButton>
+                <XButton v-if="canSignInAs" @click="signingIn = true">
+                    <LogIn class="size-4" />
+                    Sign in as
                 </XButton>
                 <XDropdownMenu align="end">
                     <template #trigger>
@@ -243,9 +251,9 @@ function saveNote(): void {
                     >
                         Turn off two-factor
                     </XDropdownMenuItem>
-                    <template v-if="admin.canChange">
+                    <template v-if="adminRole.canChange">
                         <XDropdownMenuItem
-                            v-if="admin.is"
+                            v-if="adminRole.is"
                             :icon="ShieldOff"
                             @select="act(removeAdmin({ user: user.id }))"
                         >
@@ -444,6 +452,8 @@ function saveNote(): void {
             </div>
         </div>
     </div>
+
+    <SignInAsDialog v-model:open="signingIn" :user="user" />
 
     <ReasonDialog
         v-model:open="askingOpen"

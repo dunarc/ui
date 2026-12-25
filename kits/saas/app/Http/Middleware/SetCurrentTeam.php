@@ -9,6 +9,7 @@ use App\Models\TeamAddress;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\URL;
+use App\Support\Admin\Impersonation;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -37,7 +38,13 @@ class SetCurrentTeam
             abort(404);
         }
 
-        if (! $user->currentTeam()->is($team)) {
+        $switches = ! $user->currentTeam()->is($team);
+        // @kit admin
+        // An admin signed in as them looks around without changing the team they open next.
+        $switches = $switches && Impersonation::current($request) === null;
+        // @end
+
+        if ($switches) {
             $user->switchTeam($team);
         }
 

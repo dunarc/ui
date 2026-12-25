@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\SuspensionController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\PasswordResetController;
 
 // The owner admin, for the people in the admins table. They need two-factor sign-in on, and give their password
@@ -36,9 +37,16 @@ Route::prefix('admin')
             ->name('users.admin.store');
         Route::delete('users/{user}/admin', [AdminRoleController::class, 'destroy'])
             ->name('users.admin.destroy');
+        Route::post('users/{user}/impersonation', [ImpersonationController::class, 'store'])
+            ->name('users.impersonation.store');
         Route::post('users/{user}/notes', [NoteController::class, 'store'])
             ->name('users.notes.store');
 
         Route::get('audit', [AuditController::class, 'index'])->name('audit');
         Route::get('search', SearchController::class)->name('search');
     });
+
+// "Back to admin" on the bar. It is outside /admin, as the person signed in then is not an admin.
+Route::post('impersonation/stop', [ImpersonationController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('impersonation.stop');

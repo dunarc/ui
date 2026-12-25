@@ -68,3 +68,13 @@ test('the way back to the app opens the overview', function () {
     $this->get(route('admin.users.index'))
         ->assertInertia(fn ($page) => $page->where('admin.back', url('overview')));
 });
+
+test('no admin page sends a prop that hides the frame around it', function () {
+    $admin = signedInAdmin();
+
+    foreach ([route('admin.users.index'), route('admin.users.show', $admin), route('admin.audit')] as $url) {
+        $this->get($url)->assertInertia(fn ($page) => $page
+            ->where('admin.me.name', 'Amara Okafor')
+            ->where('admin.counts.users', 1));
+    }
+});

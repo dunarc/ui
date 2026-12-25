@@ -306,7 +306,9 @@
                 "resources/js/layouts/AdminLayout.vue",
                 "resources/js/pages/admin",
                 "resources/js/types/admin.ts",
-                "tests/Feature/Admin"
+                "tests/Feature/Admin",
+                "app/Http/Middleware/HandleImpersonation.php",
+                "app/Notifications/SignedInAsYou.php"
             ],
             "routes": [
                 "admin.home",
@@ -322,7 +324,9 @@
                 "admin.users.password-reset",
                 "admin.users.suspension.store",
                 "admin.users.suspension.destroy",
-                "admin.users.two-factor.destroy"
+                "admin.users.two-factor.destroy",
+                "admin.users.impersonation.store",
+                "impersonation.stop"
             ],
             "env": {
                 "APP_DEPLOYED_AT": ""

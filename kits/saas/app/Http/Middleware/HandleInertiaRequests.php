@@ -8,6 +8,7 @@ use Inertia\Middleware;
 use App\Support\TeamData;
 use App\Billing\BillingData;
 use Illuminate\Http\Request;
+use App\Support\Admin\Impersonation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\DatabaseNotification;
 
@@ -47,6 +48,10 @@ class HandleInertiaRequests extends Middleware
                     // @end
                 ] : null,
             ],
+            // @kit admin
+            // The bar over every page while an admin is signed in as them.
+            'impersonating' => fn () => Impersonation::bar($request),
+            // @end
             // @kit teams
             // The team switcher, and the count beside Members.
             'team' => fn () => $user?->currentTeam ?

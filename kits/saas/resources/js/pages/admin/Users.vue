@@ -6,9 +6,11 @@ import {
     Shield,
     ShieldOff,
     Trash,
+    LogIn,
 } from '@dunarc/icons';
 import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import SignInAsDialog from '@/components/admin/SignInAsDialog.vue';
 import ReasonDialog from '@/components/admin/ReasonDialog.vue';
 import UserCell from '@/components/admin/UserCell.vue';
 import { useAdminAction } from '@/components/admin/useAdminAction';
@@ -120,6 +122,15 @@ const table = useXTable<AdminUserRow>({
 
 /** The CSV of the list as it is filtered now. */
 const csv = computed(() => exportUsers({ query: props.query }).url);
+
+/* Sign in as asks why and for how long. */
+const signingIn = ref<AdminUserRow | null>(null);
+const signingInOpen = ref(false);
+
+function signInAs(user: AdminUserRow): void {
+    signingIn.value = user;
+    signingInOpen.value = true;
+}
 
 /* The actions that ask why first, for one person at a time. */
 type Asking = { kind: 'suspend' | 'two-factor' | 'delete'; user: AdminUserRow };
@@ -272,6 +283,13 @@ function ask(kind: Asking['kind'], user: AdminUserRow): void {
                         Open profile
                     </XDropdownMenuItem>
                     <XDropdownMenuItem
+                        v-if="row.tag === null"
+                        :icon="LogIn"
+                        @select="signInAs(row)"
+                    >
+                        Sign in as…
+                    </XDropdownMenuItem>
+                    <XDropdownMenuItem
                         :icon="KeyRound"
                         @select="act(passwordReset({ user: row.id }))"
                     >
@@ -312,6 +330,8 @@ function ask(kind: Asking['kind'], user: AdminUserRow): void {
             </template>
         </XTable>
     </div>
+
+    <SignInAsDialog v-model:open="signingInOpen" :user="signingIn" />
 
     <ReasonDialog
         v-if="dialog"

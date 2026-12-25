@@ -9,6 +9,9 @@ import { CreditCard } from '@dunarc/icons';
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import AccountMenu from '@/components/AccountMenu.vue';
+// @kit admin
+import ImpersonationBar from '@/components/admin/ImpersonationBar.vue';
+// @end
 import AppBrand from '@/components/AppBrand.vue';
 // @kit billing
 import PastDueBanner from '@/components/billing/PastDueBanner.vue';
@@ -289,6 +292,12 @@ watch(
         :current="page.url"
         @tab="onTab"
     >
+        <!-- @kit admin -->
+        <template v-if="page.props.impersonating" #top>
+            <ImpersonationBar :impersonating="page.props.impersonating" />
+        </template>
+
+        <!-- @end -->
         <!-- @kit billing -->
         <template v-if="page.props.billing?.failed" #banner>
             <PastDueBanner :failed="page.props.billing.failed" />

@@ -2,7 +2,7 @@
 import type { XBillingPeriod } from '@/components/x/pricing';
 // @end
 // @kit admin
-import type { AdminFrame } from '@/types/admin';
+import type { AdminFrame, Impersonating } from '@/types/admin';
 // @end
 import type { ProjectMenu } from '@/types/projects';
 
@@ -391,6 +391,8 @@ export type SharedProps = {
     // @kit admin
     /** On owner admin pages only. */
     admin?: AdminFrame;
+    /** The owner admin signed in as someone, for the bar over every page. */
+    impersonating?: Impersonating | null;
     // @end
     sidebarOpen: boolean;
     notifications: DatabaseNotification[];

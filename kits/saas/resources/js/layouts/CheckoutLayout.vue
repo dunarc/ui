@@ -2,6 +2,9 @@
 import { ArrowLeft, Check } from '@dunarc/icons';
 import { usePage } from '@inertiajs/vue3';
 import { watch } from 'vue';
+// @kit admin
+import ImpersonationBar from '@/components/admin/ImpersonationBar.vue';
+// @end
 import AppBrand from '@/components/AppBrand.vue';
 // @kit !billing:stripe
 import PaymentOverlay from '@/components/billing/PaymentOverlay.vue';
@@ -41,6 +44,13 @@ watch(
 
 <template>
     <div class="flex min-h-svh flex-col bg-background text-foreground">
+        <!-- @kit admin -->
+        <ImpersonationBar
+            v-if="page.props.impersonating"
+            :impersonating="page.props.impersonating"
+            class="sticky top-0 z-40"
+        />
+        <!-- @end -->
         <header
             class="flex h-17 shrink-0 items-center gap-4 border-b border-border bg-card px-5 sm:px-10"
         >

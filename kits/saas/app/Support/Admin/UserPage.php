@@ -42,7 +42,7 @@ final class UserPage
                 'devices'   => self::devices($user),
                 'tag'       => UserList::tag($user),
             ],
-            'admin'   => [
+            'adminRole' => [
                 'is'        => $user->isAdmin(),
                 'owner'     => (bool) $user->admin?->isOwner(),
                 'canChange' => ! $user->is($admin) && ! $user->admin?->isOwner(),
@@ -52,6 +52,7 @@ final class UserPage
             'notes'         => self::notes($user),
             'deleteBlocked' => app(DeleteUser::class)->blockedBecause($user, $admin),
             'canSuspend'    => ! $user->is($admin) && ! $user->isAdmin(),
+            'canSignInAs'   => Impersonation::refusal($admin, $user) === null,
         ];
         // @kit teams
         $page['teams'] = $user->teams->map(fn (Team $team) => self::team($team, $user))->all();
