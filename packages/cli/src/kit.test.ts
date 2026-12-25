@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { items } from './registry';
-import { appTitle, applyMarkers, buildKit, withCommandPrefix, completePicks, kitsDir, composerJson, envExample, excluded, globPattern, kitParts, leftoverMarkers, listFiles, packageJson, readKit, withUuids, writeKit, type Kit, type KitPicks } from './kit';
+import { appTitle, applyMarkers, buildKit, withCommandPrefix, completePicks, kitsDir, composerJson, envExample, excluded, featureList, globPattern, kitParts, leftoverMarkers, listFiles, packageJson, readKit, withUuids, writeKit, type Kit, type KitPicks } from './kit';
 
 const kit: Kit = {
     name: 'test',
@@ -211,6 +211,12 @@ describe('globs', () => {
 describe('picks', () => {
     it('fills in the default of every choice', () => {
         expect(completePicks(kit, {})).toEqual({ features: [], choices: { billing: 'stripe', 'auth-layout': 'split' }, ids: 'increments', indent: 4 });
+    });
+
+    it('reads a list of features, or none', () => {
+        expect(featureList('teams, social,')).toEqual(['teams', 'social']);
+        expect(featureList('none')).toEqual([]);
+        expect(() => completePicks(kit, { features: featureList('none,teams') })).toThrow('no feature called "none"');
     });
 
     it('refuses features, choices and options the kit does not have', () => {

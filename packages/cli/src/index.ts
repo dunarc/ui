@@ -9,7 +9,7 @@ import { clientNames, clients, setUpClient, type Client } from './clients';
 import { add, changeIndent, diff, init, markMerged, update, type AddResult, type Original } from './commands';
 import { createKitProject, createProject, formatProject, isProjectName, kitSource, loadKitDemo, packageManager, templates, type Template } from './create';
 import { formatCommand, indentNames, indents, parseIndent, writeIndentSettings, type Indent } from './indent';
-import { completePicks, kitNames, type Kit, type KitPicks } from './kit';
+import { completePicks, featureList, kitNames, type Kit, type KitPicks } from './kit';
 import { publishedFile } from './merge';
 import { decodePreset, limits } from './preset';
 import { gitIgnored, packages, readConfig, run } from './project';
@@ -266,8 +266,6 @@ function setUpClients(cwd: string, chosen: Client[], allowAdd = false): void {
 
 type KitFlags = { kit?: string; with?: string[]; billing?: string; authLayout?: string; demo?: boolean };
 
-const list = (value: string): string[] => value.split(',').map((name) => name.trim()).filter(Boolean);
-
 /** A kit's features, choices and demo data, from flags or by asking. Billing named with --billing is on. */
 async function askKit(kit: Kit, flags: KitFlags): Promise<{ picks: Omit<KitPicks, 'ids' | 'indent'>; demo: boolean }> {
     const given = { billing: flags.billing, 'auth-layout': flags.authLayout };
@@ -314,7 +312,7 @@ withTheme(program.command('create'))
     .option('--astro', templates.astro)
     .option('--all', 'add every component')
     .addOption(new Option('--kit <name>', 'a working Laravel app from a starter kit').choices(kitNames()))
-    .option('--with <features>', 'starter kit features, such as teams,webhooks,billing,social,admin', list)
+    .option('--with <features>', 'starter kit features, such as teams,webhooks,billing,social,admin, or none', featureList)
     .option('--billing <provider>', 'starter kit payments: stripe or paddle (turns billing on)')
     .option('--auth-layout <layout>', 'starter kit sign-in pages: split, centered, card or cover')
     .option('--demo', 'starter kit: add sample data')

@@ -207,6 +207,13 @@ export function kitParts(kit: Kit, given: KitPicks): Part[] {
     return [...features, ...options];
 }
 
+/** Reads --with. `none` is an app without extras, which skips the question. */
+export function featureList(value: string): string[] {
+    const names = value.split(',').map((name) => name.trim()).filter(Boolean);
+
+    return names.length === 1 && names[0] === 'none' ? [] : names;
+}
+
 /** Fills in defaults and refuses features, choices and options the kit does not have. */
 export function completePicks(kit: Kit, picks: Partial<KitPicks>): KitPicks {
     const features = withRequired(kit, picks.features ?? []);
