@@ -32,5 +32,28 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- @kit billing -->
+        <!-- The real prices and keys in .env stay out of the tests, which never call the payment provider. -->
+        <env name="BILLING_SEATS" value="bought"/>
+        <env name="BILLING_TRIAL_DAYS" value="0"/>
+        <env name="BILLING_CURRENCY" value="usd"/>
+        <env name="BILLING_TAX" value="false"/>
+        <env name="BILLING_PRO_MONTHLY" value="price_pro_monthly"/>
+        <env name="BILLING_PRO_YEARLY" value="price_pro_yearly"/>
+        <env name="BILLING_BUSINESS_MONTHLY" value="price_business_monthly"/>
+        <env name="BILLING_BUSINESS_YEARLY" value="price_business_yearly"/>
+        <env name="BILLING_STORAGE" value="price_storage"/>
+        <env name="BILLING_SETUP_CALL" value="price_setup_call"/>
+        <!-- @end -->
+        <!-- @kit billing:stripe -->
+        <env name="STRIPE_KEY" value=""/>
+        <env name="STRIPE_SECRET" value=""/>
+        <env name="STRIPE_WEBHOOK_SECRET" value=""/>
+        <!-- @end -->
+        <!-- @kit billing:paddle -->
+        <env name="PADDLE_CLIENT_SIDE_TOKEN" value=""/>
+        <env name="PADDLE_API_KEY" value=""/>
+        <env name="PADDLE_WEBHOOK_SECRET" value=""/>
+        <!-- @end -->
     </php>
 </phpunit>
