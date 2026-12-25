@@ -47,3 +47,13 @@ jobs:
           name: browser-report-${{ matrix.shard }}
           path: playwright-report
           retention-days: 7
+
+  # The one check the repository's rules ask for: it passes when all four parts do.
+  result:
+    name: Browser tests
+    needs: browser
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.browser.result }}" = "success"
