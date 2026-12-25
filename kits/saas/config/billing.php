@@ -2,21 +2,6 @@
 
 return [
 
-    // @kit teams
-    /*
-    |--------------------------------------------------------------------------
-    | Seats
-    |--------------------------------------------------------------------------
-    |
-    | With "bought", the owner picks how many seats to pay for, and invites
-    | stop once they are full. With "auto", the seats follow the number of
-    | members, so each person who joins or leaves changes the bill.
-    |
-    */
-
-    'seats' => env('BILLING_SEATS', 'bought'),
-
-    // @end
     /*
     |--------------------------------------------------------------------------
     | Trial

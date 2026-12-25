@@ -47,8 +47,6 @@ final class BillingData
                 'bought'  => $payer->subscribedSeats(),
                 'taken'   => $payer->seatsTaken(),
                 'members' => $members,
-                // With 'auto', the seats follow the members, so there is nothing to pick.
-                'auto'    => config('billing.seats') === 'auto',
             ],
             'renewsAt' => $payer->renewsAt()?->toDateString(),
             'endsAt'   => $payer->endsAt()?->toDateString(),

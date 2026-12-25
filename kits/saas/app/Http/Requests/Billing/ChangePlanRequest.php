@@ -26,8 +26,8 @@ class ChangePlanRequest extends PickPlanRequest
 
                 $taken = $payer->seatsTaken();
 
-                // Each member and open invite keeps a seat, while the seats are bought rather than counted.
-                if ($this->plan()->perSeat() && config('billing.seats') !== 'auto' && $this->seats() < $taken) {
+                // Each member and open invite keeps a seat.
+                if ($this->plan()->perSeat() && $this->seats() < $taken) {
                     $validator->errors()->add('seats', "Each member and open invite needs a seat. You need at least {$taken}.");
                 }
             },

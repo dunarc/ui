@@ -116,7 +116,7 @@ trait HasPlan
         $plan = $this->plan();
 
         if ($plan->perSeat()) {
-            return config('billing.seats') === 'auto' ? null : $this->seats();
+            return $this->seats();
         }
 
         return $plan->limit('members');

@@ -24,8 +24,6 @@ export type PlansPageProps = {
         /** Members and invites still open. */
         taken: number;
         members: number;
-        /** The seats follow the members, so there is nothing to pick. */
-        auto: boolean;
     };
     renewsAt: string | null;
     endsAt: string | null;
