@@ -14,18 +14,25 @@ return [
     | it after that, so a slow moment never makes the service wait or send
     | the event again.
     |
-    | Set the same path in Stripe's dashboard, after your app's URL. To take
-    | webhooks from another service, add an entry whose handler extends the
-    | class App\Webhooks\WebhookHandler.
+    | To take webhooks from a service, add an entry whose handler extends
+    | App\Webhooks\WebhookHandler, then set the same path in the service's
+    | own settings, after your app's URL.
+    |
+    | "headers" lists the request headers to keep with each event, to look
+    | into a problem. Use ["*"] for all of them. Headers that can hold a
+    | password, such as Authorization and Cookie, are never kept.
     |
     */
 
     'sources' => [
+        // @kit billing:stripe
         'stripe' => [
             'path'    => 'stripe/webhook',
             'route'   => 'cashier.webhook',
             'handler' => StripeWebhooks::class,
+            'headers' => [],
         ],
+        // @end
     ],
 
     /*

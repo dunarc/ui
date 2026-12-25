@@ -27,7 +27,7 @@ class WebhookEventFactory extends Factory
             'source'      => 'stripe',
             'event_id'    => $id,
             'type'        => 'invoice.paid',
-            'customer'    => 'cus_'.fake()->bothify('??????????'),
+            'subject'     => 'cus_'.fake()->bothify('??????????'),
             'payload'     => $payload,
             'occurred_at' => now(),
         ];

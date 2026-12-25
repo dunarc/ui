@@ -20,7 +20,7 @@ class HandleWebhookEvent
         $event->increment('attempts');
 
         try {
-            WebhookHandler::for($event->source)->handle($event->payload);
+            WebhookHandler::for($event->source)->handle($event);
         } catch (Throwable $exception) {
             $event->forceFill(['error' => $exception->getMessage()])->save();
 

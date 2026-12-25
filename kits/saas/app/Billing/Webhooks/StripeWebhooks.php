@@ -4,6 +4,7 @@ namespace App\Billing\Webhooks;
 
 use RuntimeException;
 use Carbon\CarbonInterface;
+use App\Models\WebhookEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use App\Webhooks\WebhookHandler;
@@ -22,32 +23,35 @@ class StripeWebhooks extends WebhookHandler
         }
     }
 
-    public function id(array $payload, string $body): string
+    public function id(Request $request): string
     {
-        return (string) ($payload['id'] ?? sha1($body));
+        return $request->string('id')->value() ?: sha1($request->getContent());
     }
 
-    public function type(array $payload): string
+    public function type(Request $request): string
     {
-        return (string) ($payload['type'] ?? 'unknown');
+        return $request->string('type')->value() ?: 'unknown';
     }
 
-    public function occurredAt(array $payload): ?CarbonInterface
+    public function occurredAt(Request $request): ?CarbonInterface
     {
-        return isset($payload['created']) ? Carbon::createFromTimestamp((int) $payload['created']) : null;
+        return $request->has('created') ? Carbon::createFromTimestamp($request->integer('created')) : null;
     }
 
-    public function customer(array $payload): ?string
+    /**
+     * Stripe's customer.
+     */
+    public function subject(Request $request): ?string
     {
-        $object = $payload['data']['object'] ?? [];
-        $customer = ($object['object'] ?? null) === 'customer' ? ($object['id'] ?? null) : ($object['customer'] ?? null);
+        $about = $request->input('data.object.object') === 'customer' ? 'data.object.id' : 'data.object.customer';
+        $customer = $request->input($about);
 
         return is_string($customer) ? $customer : null;
     }
 
-    public function handle(array $payload): void
+    public function handle(WebhookEvent $event): void
     {
-        $response = app(StripeWebhookController::class)->handleWebhook($this->request($payload));
+        $response = app(StripeWebhookController::class)->handleWebhook($this->requestFor($event));
 
         if ($response->getStatusCode() >= 400) {
             throw new RuntimeException("Stripe's event was not handled: {$response->getStatusCode()} {$response->getContent()}");

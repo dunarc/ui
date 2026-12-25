@@ -49,8 +49,5 @@ class BillingServiceProvider extends ServiceProvider
             ->group(function () {
                 Route::get('payment/{id}', [PaymentController::class, 'show'])->name('payment');
             });
-
-        // Stripe's webhook, from config/webhooks.php: each event is kept and answered at once, then handled on the queue.
-        $this->loadRoutesFrom(base_path('routes/webhooks.php'));
     }
 }

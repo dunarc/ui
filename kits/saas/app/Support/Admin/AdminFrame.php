@@ -70,7 +70,7 @@ final class AdminFrame
             'deployedAt' => is_string($deployed) && $deployed !== '' ? Carbon::parse($deployed)->toIso8601String() : null,
             'webhooks'   => null,
         ];
-        // @kit billing
+        // @kit webhooks
         // Webhook events that ran out of tries, to replay with php artisan app:webhooks:replay --failed.
         $system['webhooks'] = WebhookEvent::query()->failed()->count();
         // @end

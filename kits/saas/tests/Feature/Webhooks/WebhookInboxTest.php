@@ -29,33 +29,42 @@ class TestWebhooks extends WebhookHandler
         }
     }
 
-    public function id(array $payload, string $body): string
+    public function id(Request $request): string
     {
-        return (string) $payload['id'];
+        return $request->string('id')->value();
     }
 
-    public function type(array $payload): string
+    /** Some services say what an event is in a header. */
+    public function type(Request $request): string
     {
-        return (string) $payload['type'];
+        return $request->header('Test-Event') ?? $request->string('type')->value();
     }
 
-    public function occurredAt(array $payload): ?CarbonInterface
+    public function occurredAt(Request $request): ?CarbonInterface
     {
-        return Carbon::parse($payload['at']);
+        return $request->filled('at') ? Carbon::parse($request->string('at')->value()) : null;
     }
 
-    public function customer(array $payload): ?string
+    public function subject(Request $request): ?string
     {
-        return $payload['customer'] ?? null;
+        return $request->input('subject');
     }
 
-    public function handle(array $payload): void
+    /**
+     * @return list<string>
+     */
+    public function secretHeaders(): array
+    {
+        return ['Test-Token'];
+    }
+
+    public function handle(WebhookEvent $event): void
     {
         if (self::$broken) {
             throw new RuntimeException('The plan in this event does not exist.');
         }
 
-        self::$handled[] = (string) $payload['id'];
+        self::$handled[] = $event->event_id;
     }
 }
 
@@ -81,7 +90,7 @@ function testEvent(string $id, string $at = '2026-12-24 10:00:00'): array
     return [
         'id'       => $id,
         'type'     => 'payment.done',
-        'customer' => 'cus_1',
+        'subject'  => 'cus_1',
         'at'       => $at,
     ];
 }
@@ -93,8 +102,48 @@ test('an event is kept, answered and handled', function () {
         ->and(WebhookEvent::query()->sole())
         ->source->toBe('test')
         ->type->toBe('payment.done')
-        ->customer->toBe('cus_1')
+        ->subject->toBe('cus_1')
+        ->headers->toBeNull()
         ->attempts->toBe(1)
+        ->isProcessed()->toBeTrue();
+});
+
+test('the headers a source asks for are kept, but never the ones that hold a secret', function () {
+    $headers = [
+        'Test-Signature' => 'signed',
+        'Test-Delivery'  => 'd-1',
+        'Test-Token'     => 'a-fixed-secret',
+        'Authorization'  => 'Bearer a-secret',
+        'Cookie'         => 'session=abc',
+    ];
+    config(['webhooks.sources.test.headers' => ['Test-Delivery']]);
+    $this->postJson('test/webhook', testEvent('evt_1'), $headers)->assertOk();
+
+    config(['webhooks.sources.test.headers' => ['*']]);
+    $this->postJson('test/webhook', testEvent('evt_2'), $headers)->assertOk();
+
+    expect(WebhookEvent::query()->where('event_id', 'evt_1')->sole()->headers)->toBe(['test-delivery' => 'd-1'])
+        ->and(WebhookEvent::query()->where('event_id', 'evt_2')->sole()->headers)
+        ->toHaveKeys(['test-delivery', 'test-signature'])
+        ->not->toHaveKeys(['test-token'])
+        ->not->toHaveKeys(['authorization'])
+        ->not->toHaveKeys(['cookie']);
+});
+
+test('a service can send a form, name the event in a header and leave out the subject', function () {
+    $this->post('test/webhook', ['id' => 'evt_1', 'status' => 'passed'], [
+        'Test-Signature' => 'signed',
+        'Test-Event'     => 'verification.passed',
+    ])->assertOk();
+
+    expect(WebhookEvent::query()->sole())
+        ->type->toBe('verification.passed')
+        ->subject->toBeNull()
+        ->occurred_at->toBeNull()
+        ->payload->toBe([
+            'id'     => 'evt_1',
+            'status' => 'passed',
+        ])
         ->isProcessed()->toBeTrue();
 });
 
@@ -155,15 +204,16 @@ test('replay needs an event or --failed', function () {
     $this->artisan('app:webhooks:replay')->assertFailed();
 });
 
-test('an event waits while an older one of the same customer is still to be handled', function () {
+test('an event waits while an older one of the same subject is still to be handled', function () {
     $older = WebhookEvent::factory()->create([
         'source'      => 'test',
-        'customer'    => 'cus_1',
+        'subject'     => 'cus_1',
         'occurred_at' => '2026-12-24 09:00:00',
     ]);
     $newer = WebhookEvent::factory()->create([
         'source'      => 'test',
-        'customer'    => 'cus_1',
+        'event_id'    => 'evt_2',
+        'subject'     => 'cus_1',
         'payload'     => testEvent('evt_2'),
         'occurred_at' => '2026-12-24 10:00:00',
     ]);
@@ -185,14 +235,15 @@ test('an event waits while an older one of the same customer is still to be hand
 test('an older event that already failed a try does not hold up the newer ones', function () {
     WebhookEvent::factory()->create([
         'source'      => 'test',
-        'customer'    => 'cus_1',
+        'subject'     => 'cus_1',
         'attempts'    => 1,
         'error'       => 'api_key cannot be the empty string',
         'occurred_at' => '2026-12-24 09:00:00',
     ]);
     $newer = WebhookEvent::factory()->create([
         'source'      => 'test',
-        'customer'    => 'cus_1',
+        'event_id'    => 'evt_2',
+        'subject'     => 'cus_1',
         'payload'     => testEvent('evt_2'),
         'occurred_at' => '2026-12-24 10:00:00',
     ]);

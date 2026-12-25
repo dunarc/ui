@@ -200,9 +200,27 @@
                 "projects.access"
             ]
         },
+        "webhooks": {
+            "label": "Webhooks",
+            "description": "Events from other services, kept and handled on the queue",
+            "files": [
+                "app/Actions/Webhooks",
+                "app/Console/Commands/ReplayWebhooksCommand.php",
+                "app/Http/Controllers/Webhooks",
+                "app/Jobs/ProcessWebhookEvent.php",
+                "app/Models/WebhookEvent.php",
+                "app/Webhooks",
+                "config/webhooks.php",
+                "database/factories/WebhookEventFactory.php",
+                "database/migrations/*_create_webhook_events_table.php",
+                "routes/webhooks.php",
+                "tests/Feature/Webhooks"
+            ]
+        },
         "billing": {
             "label": "Billing",
             "description": "Plans, checkout and invoices",
+            "requires": ["webhooks"],
             "files": [
                 "app/Billing",
                 "app/Http/Controllers/Billing",
@@ -220,17 +238,7 @@
                 "resources/js/types/billing.ts",
                 "resources/views/billing",
                 "routes/billing.php",
-                "tests/Feature/Billing",
-                "app/Actions/Webhooks",
-                "app/Console/Commands/ReplayWebhooksCommand.php",
-                "app/Http/Controllers/Webhooks",
-                "app/Jobs/ProcessWebhookEvent.php",
-                "app/Models/WebhookEvent.php",
-                "app/Webhooks",
-                "config/webhooks.php",
-                "database/factories/WebhookEventFactory.php",
-                "database/migrations/*_create_webhook_events_table.php",
-                "routes/webhooks.php"
+                "tests/Feature/Billing"
             ],
             "components": [
                 "confetti",

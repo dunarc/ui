@@ -9,6 +9,8 @@ import { prefixOf, type Ids } from './style';
 export type KitPart = {
     label: string;
     description?: string;
+    /** Features this one cannot work without. Picking it picks them too. */
+    requires?: string[];
     /** Files of the kit that belong only to this part. Globs, relative to the kit. */
     files?: string[];
     /** A folder of the kit, mirroring the app's paths, that is copied over the app when the part is picked. */
@@ -177,8 +179,24 @@ export function readKit(folder: string): KitSource {
 
 type Part = { name: string; part: KitPart; on: boolean };
 
+/** The features picked, and the ones they cannot work without. */
+function withRequired(kit: Kit, features: string[]): string[] {
+    const all = new Set<string>();
+    const add = (name: string): void => {
+        if (!all.has(name)) {
+            all.add(name);
+            kit.features[name]?.requires?.forEach(add);
+        }
+    };
+
+    features.forEach(add);
+
+    return [...all];
+}
+
 /** Every feature and every option, and whether it is in this app. */
-export function kitParts(kit: Kit, picks: KitPicks): Part[] {
+export function kitParts(kit: Kit, given: KitPicks): Part[] {
+    const picks = { ...given, features: withRequired(kit, given.features) };
     const features = Object.entries(kit.features).map(([name, part]) => ({ name, part, on: picks.features.includes(name) }));
     const options = Object.entries(kit.choices).flatMap(([choice, { feature, options }]) =>
         Object.entries(options).map(([option, part]) => ({ name: `${choice}:${option}`, part, on: picks.choices[choice] === option && (!feature || picks.features.includes(feature)) })),
@@ -189,7 +207,7 @@ export function kitParts(kit: Kit, picks: KitPicks): Part[] {
 
 /** Fills in defaults and refuses features, choices and options the kit does not have. */
 export function completePicks(kit: Kit, picks: Partial<KitPicks>): KitPicks {
-    const features = [...new Set(picks.features ?? [])];
+    const features = withRequired(kit, picks.features ?? []);
     const unknown = features.find((name) => !kit.features[name]);
 
     if (unknown) {

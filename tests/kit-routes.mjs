@@ -14,6 +14,9 @@ if (picked.billing && !features.includes('billing')) {
     features.push('billing');
 }
 
+// A feature brings the ones it cannot work without. Billing brings webhooks.
+features.forEach((name) => (kit.features[name]?.requires ?? []).forEach((other) => features.includes(other) || features.push(other)));
+
 const parts = [
     ...Object.entries(kit.features).map(([name, part]) => ({ name, part, on: features.includes(name) })),
     ...Object.entries(kit.choices).flatMap(([choice, { feature, default: initial, options }]) =>

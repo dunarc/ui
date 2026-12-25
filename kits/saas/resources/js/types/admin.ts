@@ -22,7 +22,7 @@ export type AdminFrame = {
         waiting: number | null;
         failed: number | null;
         deployedAt: string | null;
-        /** Webhook events that ran out of tries. Null without billing. */
+        /** Webhook events that ran out of tries. Null without webhooks. */
         webhooks: number | null;
     };
 };

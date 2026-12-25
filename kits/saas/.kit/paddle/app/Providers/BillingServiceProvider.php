@@ -33,9 +33,5 @@ class BillingServiceProvider extends ServiceProvider
         $payer::created(function ($payer): void {
             $payer->startTrial();
         });
-
-        // Paddle's webhook, from config/webhooks.php: each event is kept and answered at once, then handled on the
-        // queue. Paddle signs it, once PADDLE_WEBHOOK_SECRET is in .env.
-        $this->loadRoutesFrom(base_path('routes/webhooks.php'));
     }
 }

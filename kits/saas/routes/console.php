@@ -19,7 +19,7 @@ $pruned = [Project::class, ProjectImport::class];
 // The audit log keeps two years.
 $pruned[] = AdminAudit::class;
 // @end
-// @kit billing
+// @kit webhooks
 // Handled webhook events go after the days in config/webhooks.php.
 $pruned[] = WebhookEvent::class;
 // @end

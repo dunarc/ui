@@ -25,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => app()->isProduction()
             ? Password::min(12)->mixedCase()->numbers()->symbols()->uncompromised()
             : Password::min(8));
+        // @kit webhooks
+
+        // The webhooks in config/webhooks.php, outside the web group: they have no session or CSRF token.
+        $this->loadRoutesFrom(base_path('routes/webhooks.php'));
+        // @end
         // @kit billing
 
         // Who sees and changes billing: the team's owners and admins, or the person who pays without teams.

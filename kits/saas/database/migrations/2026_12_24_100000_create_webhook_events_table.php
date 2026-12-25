@@ -17,9 +17,11 @@ return new class extends Migration
             $table->string('source', 40);
             $table->string('event_id');
             $table->string('type');
-            // The service's customer, so one customer's events are handled one at a time.
-            $table->string('customer')->nullable()->index();
+            // Who or what it is about, such as a customer, so one subject's events are handled one at a time.
+            $table->string('subject')->nullable()->index();
             $table->json('payload');
+            // The ones config/webhooks.php asks to keep, to look into a problem.
+            $table->json('headers')->nullable();
             $table->timestamp('occurred_at')->nullable();
             $table->unsignedSmallInteger('attempts')->default(0);
             $table->timestamp('processed_at')->nullable()->index();

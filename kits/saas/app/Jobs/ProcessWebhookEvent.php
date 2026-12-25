@@ -11,7 +11,7 @@ use App\Actions\Webhooks\HandleWebhookEvent;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 /**
- * Handles one kept webhook event. One customer's events run one at a time, oldest first. It tries again with the
+ * Handles one kept webhook event. One subject's events run one at a time, oldest first. It tries again with the
  * waits in config/webhooks.php, and once the tries run out the event is marked failed, to replay with
  * `php artisan app:webhooks:replay`.
  */
@@ -28,7 +28,7 @@ class ProcessWebhookEvent implements ShouldQueue
     }
 
     /**
-     * Waiting for another event of the same customer is not a failure, so the job counts exceptions, not tries.
+     * Waiting for another event of the same subject is not a failure, so the job counts exceptions, not tries.
      */
     public function retryUntil(): DateTimeInterface
     {
@@ -48,11 +48,11 @@ class ProcessWebhookEvent implements ShouldQueue
      */
     public function middleware(): array
     {
-        if ($this->runsAtOnce() || $this->event->customer === null) {
+        if ($this->runsAtOnce() || $this->event->subject === null) {
             return [];
         }
 
-        $lock = (new WithoutOverlapping("webhooks:{$this->event->source}:{$this->event->customer}"))
+        $lock = (new WithoutOverlapping("webhooks:{$this->event->source}:{$this->event->subject}"))
             ->releaseAfter(5)
             ->expireAfter(120);
 
@@ -61,7 +61,7 @@ class ProcessWebhookEvent implements ShouldQueue
 
     public function handle(HandleWebhookEvent $handleEvent): void
     {
-        // An older event of the same customer goes first, so a change never lands before what it changes.
+        // An older event of the same subject goes first, so a change never lands before what it changes.
         if (! $this->runsAtOnce() && $this->event->waitsForAnOlderOne()) {
             $this->release(3);
 

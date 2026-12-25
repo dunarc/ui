@@ -40,7 +40,7 @@ To fill the kit with the sample people, run `php artisan app:demo:load`. Sign in
 }
 ```
 
-A file that no feature lists is part of every app. An option can own files inside its feature's folders, such as the Stripe files of billing. Options of one choice can share a file, which stays while any of them is picked. `overlay` names a folder, such as `.kit/paddle`, that mirrors the app's paths and is copied over the app when that option is picked. Use it for code whose packages cannot be installed next to the kit's own, as with Paddle beside Stripe. `moves` puts a file in another file's place, which is how a sign-in layout becomes `AuthLayout.vue`.
+`requires` names the features another cannot work without, so picking billing also picks webhooks. A file that no feature lists is part of every app. An option can own files inside its feature's folders, such as the Stripe files of billing. Options of one choice can share a file, which stays while any of them is picked. `overlay` names a folder, such as `.kit/paddle`, that mirrors the app's paths and is copied over the app when that option is picked. Use it for code whose packages cannot be installed next to the kit's own, as with Paddle beside Stripe. `moves` puts a file in another file's place, which is how a sign-in layout becomes `AuthLayout.vue`.
 
 `composer`, `npm` and `env` are added for what was picked and removed for the rest. `routes` lists route names, which CI looks for in each app it makes. `exclude` lists what is never copied, and it has to match what Git ignores: a unit test checks that.
 
@@ -83,4 +83,4 @@ $page = [
 $url = route('settings.show', $page);
 ```
 
-The generator refuses a name the kit does not have, a block with no `@end`, and a marker that shares its line with code. A unit test builds every combination of features, options and ID types, and CI makes six real apps with the CLI (`npm run test:kit off`, `teams-stripe`, `stripe-demo`, `teams-paddle-social-admin`, `paddle-demo` and `stripe-centered`), so each payment provider runs with and without teams, and the demo data loads with each. A marker left in any of them fails the job.
+The generator refuses a name the kit does not have, a block with no `@end`, and a marker that shares its line with code. A unit test builds every combination of features, options and ID types, and CI makes seven real apps with the CLI (`npm run test:kit off`, `teams-stripe`, `stripe-demo`, `teams-paddle-social-admin`, `paddle-demo`, `stripe-centered` and `webhooks`), so each payment provider runs with and without teams, and the demo data loads with each. A marker left in any of them fails the job.

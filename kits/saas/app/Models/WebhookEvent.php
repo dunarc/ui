@@ -18,8 +18,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $source
  * @property string $event_id
  * @property string $type
- * @property string|null $customer
+ * @property string|null $subject Who or what it is about, such as a customer or a person being verified.
  * @property array<string, mixed> $payload
+ * @property array<string, string>|null $headers
  * @property Carbon|null $occurred_at
  * @property int $attempts
  * @property Carbon|null $processed_at
@@ -46,19 +47,19 @@ class WebhookEvent extends Model
     }
 
     /**
-     * An older event of the same customer that is still waiting, which goes first. One that already failed a try is
+     * An older event of the same subject that is still waiting, which goes first. One that already failed a try is
      * not waited for: it may take many minutes, or never work, and the newer events must not stop with it.
      */
     public function waitsForAnOlderOne(): bool
     {
-        if ($this->customer === null || $this->occurred_at === null) {
+        if ($this->subject === null || $this->occurred_at === null) {
             return false;
         }
 
         return static::query()
             ->whereKeyNot($this->getKey())
             ->where('source', $this->source)
-            ->where('customer', $this->customer)
+            ->where('subject', $this->subject)
             ->whereNull('processed_at')
             ->whereNull('failed_at')
             ->whereNull('error')
@@ -100,6 +101,7 @@ class WebhookEvent extends Model
     {
         return [
             'payload'      => 'array',
+            'headers'      => 'array',
             'attempts'     => 'integer',
             'occurred_at'  => 'datetime',
             'processed_at' => 'datetime',

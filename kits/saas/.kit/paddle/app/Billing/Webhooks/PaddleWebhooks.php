@@ -4,6 +4,7 @@ namespace App\Billing\Webhooks;
 
 use RuntimeException;
 use Carbon\CarbonInterface;
+use App\Models\WebhookEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use App\Webhooks\WebhookHandler;
@@ -23,33 +24,35 @@ class PaddleWebhooks extends WebhookHandler
         }
     }
 
-    public function id(array $payload, string $body): string
+    public function id(Request $request): string
     {
-        return (string) ($payload['event_id'] ?? sha1($body));
+        return $request->string('event_id')->value() ?: sha1($request->getContent());
     }
 
-    public function type(array $payload): string
+    public function type(Request $request): string
     {
-        return (string) ($payload['event_type'] ?? 'unknown');
+        return $request->string('event_type')->value() ?: 'unknown';
     }
 
-    public function occurredAt(array $payload): ?CarbonInterface
+    public function occurredAt(Request $request): ?CarbonInterface
     {
-        return isset($payload['occurred_at']) ? Carbon::parse((string) $payload['occurred_at']) : null;
+        return $request->filled('occurred_at') ? Carbon::parse($request->string('occurred_at')->value()) : null;
     }
 
-    public function customer(array $payload): ?string
+    /**
+     * Paddle's customer.
+     */
+    public function subject(Request $request): ?string
     {
-        $data = $payload['data'] ?? [];
-        $id = (string) ($data['id'] ?? '');
-        $customer = $data['customer_id'] ?? (str_starts_with($id, 'ctm_') ? $id : null);
+        $id = $request->string('data.id')->value();
+        $customer = $request->input('data.customer_id') ?? (str_starts_with($id, 'ctm_') ? $id : null);
 
         return is_string($customer) ? $customer : null;
     }
 
-    public function handle(array $payload): void
+    public function handle(WebhookEvent $event): void
     {
-        $response = app(PaddleWebhookController::class)($this->request($payload));
+        $response = app(PaddleWebhookController::class)($this->requestFor($event));
 
         if ($response->getStatusCode() >= 400) {
             throw new RuntimeException("Paddle's event was not handled: {$response->getStatusCode()} {$response->getContent()}");
