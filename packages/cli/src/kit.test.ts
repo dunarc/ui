@@ -537,7 +537,8 @@ describe('the saas kit', () => {
                 }
             }
         }
-    });
+        // Dozens of builds, as above.
+    }, 120_000);
 
     it('leaves the library\'s own files to init and add', () => {
         const library = new Set(items.flatMap((item) => item.laravel?.files ?? []));
