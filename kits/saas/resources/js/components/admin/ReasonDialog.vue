@@ -25,13 +25,21 @@ const props = withDefaults(
         action: RouteDefinition<'post' | 'delete'>;
         button: string;
         placeholder?: string;
+        /** Sent with the reason, such as the days of more time. */
+        data?: Record<string, string | number>;
     }>(),
     {
         description: undefined,
         tone: 'danger',
         placeholder: undefined,
+        data: undefined,
     },
 );
+
+defineSlots<{
+    /** Something to pick before the reason. */
+    default?: () => unknown;
+}>();
 
 const form = useXForm(z.object({ reason: z.string() }), { reason: '' });
 
@@ -49,10 +57,13 @@ function submit(): void {
         return;
     }
 
-    form.submit(props.action, {
-        preserveScroll: true,
-        onSuccess: () => (open.value = false),
-    });
+    form.transform((fields) => ({ ...fields, ...props.data })).submit(
+        props.action,
+        {
+            preserveScroll: true,
+            onSuccess: () => (open.value = false),
+        },
+    );
 }
 </script>
 
@@ -82,6 +93,7 @@ function submit(): void {
                     {{ line }}
                 </li>
             </ul>
+            <slot />
             <XTextarea
                 v-model="form.reason"
                 label="Why?"

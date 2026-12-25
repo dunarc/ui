@@ -24,6 +24,16 @@ final class AdminFrame
         $counts['teams'] = Team::query()->count();
         // @end
 
+        $needs = ['unconfirmed' => User::query()->whereNull('email_verified_at')->count()];
+        // @kit billing
+        $payers = User::query();
+        // @kit teams
+        $payers = Team::query();
+        // @end
+        $needs['failed'] = Revenue::failed()->count();
+        $needs['trials'] = $payers->whereBetween('trial_ends_at', [now(), now()->addDays(7)])->count();
+        // @end
+
         // /overview is the overview, or with teams the team they had open last, so no team is needed in the address.
         $back = url('overview');
 
@@ -35,7 +45,7 @@ final class AdminFrame
             ],
             'back'   => $back,
             'counts' => $counts,
-            'needs'  => ['unconfirmed' => User::query()->whereNull('email_verified_at')->count()],
+            'needs'  => $needs,
             'system' => self::system(),
         ];
     }

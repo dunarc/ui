@@ -13,6 +13,7 @@ use App\Billing\Concerns\Billable;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Collection;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -71,6 +72,18 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withTimestamps()
             ->orderBy('teams.name');
     }
+    // @kit billing
+
+    /**
+     * The teams with nobody else in them, which go with the account when it is deleted.
+     *
+     * @return Collection<int, Team>
+     */
+    public function teamsAlone(): Collection
+    {
+        return $this->teams()->has('members', '=', 1)->get();
+    }
+    // @end
 
     /**
      * The projects they are a member of, besides the ones they own.

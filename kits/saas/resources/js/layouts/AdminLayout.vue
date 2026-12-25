@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ArrowLeft, ScrollText, Search, Users } from '@dunarc/icons';
+import {
+    ArrowLeft,
+    Building,
+    CreditCard,
+    LayoutDashboard,
+    ScrollText,
+    Search,
+    Users,
+} from '@dunarc/icons';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import AdminSearch from '@/components/admin/AdminSearch.vue';
@@ -12,6 +20,12 @@ import { XConfirmPopupHost } from '@/components/x/confirm-popup';
 import { XSidebar, type XNavGroup } from '@/components/x/sidebar';
 import { useXToast, XToaster } from '@/components/x/toast';
 import { audit, home } from '@/routes/admin';
+// @kit billing
+import { index as payments } from '@/routes/admin/payments';
+// @end
+// @kit teams
+import { index as teams } from '@/routes/admin/teams';
+// @end
 import { index as users } from '@/routes/admin/users';
 import type { AdminFrame } from '@/types/admin';
 
@@ -38,16 +52,41 @@ const sidebarOpen = ref(page.props.sidebarOpen);
 const searching = ref(false);
 const frame = computed(() => page.props.admin as AdminFrame);
 
+let searchLabel = 'Search users…';
+// @kit teams
+searchLabel = 'Search users and teams…';
+// @end
+
 const groups = computed<XNavGroup[]>(() => {
     const manage: XNavGroup = {
         label: 'Manage',
         items: [
+            {
+                label: 'Overview',
+                href: home().url,
+                icon: LayoutDashboard,
+            },
             {
                 label: 'Users',
                 href: users().url,
                 icon: Users,
                 badge: frame.value.counts.users.toLocaleString(),
             },
+            // @kit teams
+            {
+                label: 'Teams',
+                href: teams().url,
+                icon: Building,
+                badge: frame.value.counts.teams.toLocaleString(),
+            },
+            // @end
+            // @kit billing
+            {
+                label: 'Payments',
+                href: payments().url,
+                icon: CreditCard,
+            },
+            // @end
             {
                 label: 'Audit log',
                 href: audit().url,
@@ -58,6 +97,22 @@ const groups = computed<XNavGroup[]>(() => {
     const needs: XNavGroup = {
         label: 'Needs a look',
         items: [
+            // @kit billing
+            {
+                label: 'Failed payments',
+                href: payments({ query: { show: 'failed' } }).url,
+                dot: 'var(--color-destructive)',
+                badge: frame.value.needs.failed.toLocaleString(),
+            },
+            // @kit teams
+            {
+                label: 'Trials ending soon',
+                href: teams({ query: { show: 'trial' } }).url,
+                dot: 'var(--color-warning)',
+                badge: frame.value.needs.trials.toLocaleString(),
+            },
+            // @end
+            // @end
             {
                 label: 'Unverified emails',
                 href: users({ query: { show: 'unconfirmed' } }).url,
@@ -169,7 +224,7 @@ watch(
             />
             <div class="ml-auto flex items-center gap-2">
                 <XSearchTrigger
-                    label="Search users…"
+                    :label="searchLabel"
                     class="hidden w-75 md:flex"
                     @click="searching = true"
                 />
@@ -178,7 +233,7 @@ watch(
                     severity="secondary"
                     scheme="outline"
                     class="md:hidden"
-                    aria-label="Search users"
+                    :aria-label="searchLabel"
                     @click="searching = true"
                 >
                     <Search class="size-4.5" />

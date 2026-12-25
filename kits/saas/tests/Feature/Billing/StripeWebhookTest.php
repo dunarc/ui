@@ -3,10 +3,13 @@
 use App\Models\User;
 use Stripe\Customer;
 use App\Billing\Plans;
+use Stripe\CreditNote;
 use App\Enums\TeamRole;
 use Stripe\StripeClient;
 use Stripe\PaymentMethod;
 use Illuminate\Support\Carbon;
+use App\Billing\BillingInvoice;
+use App\Billing\PaymentProblem;
 use Illuminate\Support\Facades\URL;
 use App\Notifications\PaymentFailed;
 use Illuminate\Support\Facades\Notification;
@@ -218,7 +221,7 @@ function fakeStripeService(object $stripe, string $name, Closure $found): object
         {
             $this->stripe->calls[] = ["{$this->name}.{$method}", $arguments];
 
-            return ($this->found)((string) $arguments[0]);
+            return ($this->found)(is_string($arguments[0]) ? $arguments[0] : '');
         }
     };
 }
@@ -231,3 +234,95 @@ test('cashier:webhook asks Stripe for every event the kit follows', function () 
         'checkout.session.completed',
     );
 });
+// @kit admin
+
+/**
+ * A payment Stripe took, and a stand-in for Stripe that notes what it is asked.
+ *
+ * @return array{BillingInvoice, object}
+ */
+function paidThroughStripe(User $user): array
+{
+    config(['cashier.secret' => 'sk_test_1234']);
+    $payer = payerOf($user);
+    $payer->subscription()->forceFill(['stripe_id' => 'sub_1234'])->save();
+    $stripe = new class extends StripeClient
+    {
+        /** @var list<array{string, array<int, mixed>}> */
+        public array $calls = [];
+
+        public object $creditNotes;
+
+        public object $invoicePayments;
+
+        public function __construct()
+        {
+            $this->creditNotes = fakeStripeService($this, 'creditNotes', fn () => CreditNote::constructFrom(['pdf' => 'https://pay.stripe.com/credit_notes/1/pdf']));
+            $this->invoicePayments = fakeStripeService($this, 'invoicePayments', fn () => (object) ['data' => [(object) ['invoice' => 'in_1234']]]);
+        }
+    };
+    app()->bind(StripeClient::class, fn () => $stripe);
+
+    return [$payer->recordInvoice([
+        'provider_id' => 'in_1234',
+        'description' => 'Pro yearly, 10 seats',
+        'amount'      => 288000,
+        'status'      => 'paid',
+        'paid_at'     => now(),
+    ]), $stripe];
+}
+
+test('a refund from the admin is a credit note in Stripe, asked for once', function () {
+    [$invoice, $stripe] = paidThroughStripe(customer());
+
+    $note = payerOf(User::query()->sole())->refund($invoice, 28800);
+
+    expect($note)->toBe('https://pay.stripe.com/credit_notes/1/pdf')
+        ->and($invoice->refresh()->refunded)->toBe(28800)
+        ->and($stripe->calls)->toBe([['creditNotes.create', [
+            [
+                'invoice'       => 'in_1234',
+                'amount'        => 28800,
+                'refund_amount' => 28800,
+            ],
+            ['idempotency_key' => 'refund-in_1234-28800'],
+        ]]]);
+});
+
+test('a payment Stripe never took is not marked as given back', function () {
+    $user = customer();
+    paidThroughStripe($user);
+    $other = payerOf($user)->recordInvoice([
+        'description' => 'Paid by hand',
+        'amount'      => 5000,
+        'status'      => 'paid',
+    ]);
+
+    expect(fn () => payerOf($user)->refund($other, 5000))->toThrow(PaymentProblem::class)
+        ->and($other->refresh()->refunded)->toBe(0);
+});
+
+test('a refund made in Stripe itself is kept too, and never counted twice', function () {
+    [$invoice] = paidThroughStripe(customer());
+    $refunded = fn (int $amount, string $id): array => [
+        'id'      => $id,
+        'type'    => 'charge.refunded',
+        'created' => time(),
+        'data'    => ['object' => [
+            'id'              => 'ch_1234',
+            'customer'        => 'cus_Halcyon0000001',
+            'payment_intent'  => 'pi_1234',
+            'amount_refunded' => $amount,
+        ]],
+    ];
+
+    $this->postJson(route('cashier.webhook'), $refunded(28800, 'evt_refund_1'))->assertOk();
+    $this->postJson(route('cashier.webhook'), $refunded(28800, 'evt_refund_2'))->assertOk();
+
+    expect($invoice->refresh()->refunded)->toBe(28800);
+
+    $this->postJson(route('cashier.webhook'), $refunded(288000, 'evt_refund_3'))->assertOk();
+
+    expect($invoice->refresh()->refundable())->toBe(0);
+});
+// @end

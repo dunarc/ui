@@ -120,7 +120,8 @@
         "!app/Models/User.php",
         "!app/Models/Membership.php",
         "resources/js/types/index.ts",
-        "!database/migrations/2026_12_19_1000*"
+        "!database/migrations/2026_12_19_1000*",
+        "!database/migrations/*_create_plan_changes_table.php"
     ],
     "features": {
         "teams": {
@@ -320,6 +321,7 @@
             ],
             "routes": [
                 "admin.home",
+                "admin.export",
                 "admin.audit",
                 "admin.search",
                 "admin.users.index",
@@ -338,6 +340,47 @@
             ],
             "env": {
                 "APP_DEPLOYED_AT": ""
+            },
+            "with": {
+                "teams": {
+                    "files": [
+                        "app/Http/Controllers/Admin/TeamController.php",
+                        "app/Support/Admin/TeamList.php",
+                        "resources/js/pages/admin/Teams.vue",
+                        "tests/Feature/Admin/TeamsTest.php"
+                    ],
+                    "routes": ["admin.teams.index"]
+                },
+                "billing": {
+                    "files": [
+                        "app/Billing/PlanChange.php",
+                        "app/Billing/Concerns/HelpedByAdmins.php",
+                        "app/Console/Commands/RecordPlanChangesCommand.php",
+                        "app/Enums/HelpAction.php",
+                        "app/Http/Controllers/Admin/HelpController.php",
+                        "app/Http/Controllers/Admin/PaymentController.php",
+                        "app/Http/Controllers/Admin/RefundController.php",
+                        "app/Http/Requests/Admin/HelpRequest.php",
+                        "app/Http/Requests/Admin/RefundRequest.php",
+                        "app/Notifications/PaymentRefunded.php",
+                        "app/Support/Admin/PaymentList.php",
+                        "app/Support/Admin/Revenue.php",
+                        "database/migrations/*_create_plan_changes_table.php",
+                        "database/migrations/*_add_extra_time_columns.php",
+                        "resources/js/components/admin/BillingPanel.vue",
+                        "resources/js/components/admin/PaymentStatus.vue",
+                        "resources/js/components/admin/RefundDialog.vue",
+                        "resources/js/pages/admin/Payments.vue",
+                        "tests/Feature/Admin/PaymentsTest.php",
+                        "tests/Feature/Admin/RevenueTest.php"
+                    ],
+                    "routes": [
+                        "admin.payments.index",
+                        "admin.payments.export",
+                        "admin.payments.refund",
+                        "admin.payers.help"
+                    ]
+                }
             }
         }
     },
@@ -361,6 +404,7 @@
                     "files": [
                         "app/Http/Controllers/Billing/StripeWebhookController.php",
                         "tests/Feature/Billing/StripeWebhookTest.php",
+                        "tests/Feature/Billing/StripeDeleteTest.php",
                         "tests/Feature/Billing/events",
                         "app/Billing/Concerns/Billable.php",
                         "database/migrations/*_add_billing_columns.php",

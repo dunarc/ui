@@ -27,6 +27,8 @@ export type KitPart = {
     routes?: string[];
     /** Library components this part uses. */
     components?: string[];
+    /** What this part brings only when another feature is in the app too, such as the admin's payments with billing. */
+    with?: Record<string, { files?: string[]; routes?: string[] }>;
 };
 
 /** A question with one answer, such as the billing provider. With a feature, it only counts when that feature is on. */
@@ -529,6 +531,26 @@ export function buildKit(source: KitSource, picks: KitPicks, name?: string): Bui
 
     const on = new Set(parts.filter(({ on }) => on).map(({ name }) => name));
     const files = new Map<string, Buffer>([...source.files].filter(([path]) => owners.get(path)?.some((owner) => on.has(owner)) ?? true));
+
+    for (const { name: part, part: { with: together = {} } } of parts) {
+        for (const [other, { files: globs = [] }] of Object.entries(together)) {
+            if (!kit.features[other]) {
+                throw new Error(`kit.json: ${part} has files with "${other}", which is not a feature.`);
+            }
+
+            for (const glob of globs) {
+                const matched = [...source.files.keys()].filter((path) => matchesGlob(path, glob));
+
+                if (matched.length === 0) {
+                    throw new Error(`kit.json: "${glob}" of ${part} with ${other} matches no file.`);
+                }
+
+                if (!on.has(part) || !on.has(other)) {
+                    matched.forEach((path) => files.delete(path));
+                }
+            }
+        }
+    }
 
     for (const { part } of parts.filter(({ on, part }) => on && part.overlay)) {
         const overlay = source.overlays.get(part.overlay!);

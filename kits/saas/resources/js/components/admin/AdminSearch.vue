@@ -1,13 +1,30 @@
 <script setup lang="ts">
-import { ScrollText, Users } from '@dunarc/icons';
+import {
+    Building,
+    CreditCard,
+    LayoutDashboard,
+    ScrollText,
+    Users,
+} from '@dunarc/icons';
 import { router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { XCommandPalette, type XCommandItem } from '@/components/x/command';
-import { audit, search } from '@/routes/admin';
+import { audit, home, search } from '@/routes/admin';
+// @kit billing
+import { index as payments } from '@/routes/admin/payments';
+// @end
+// @kit teams
+import { index as teams } from '@/routes/admin/teams';
+// @end
 import { index as users } from '@/routes/admin/users';
 
 /* ⌘K in the owner admin: its pages, and people by name or email from app/Http/Controllers/Admin/SearchController. */
 const open = defineModel<boolean>('open', { default: false });
+
+let placeholder = 'Search users by name or email…';
+// @kit teams
+placeholder = 'Search users and teams…';
+// @end
 
 const query = ref('');
 const found = ref<XCommandItem[]>([]);
@@ -17,12 +34,37 @@ let asked = 0;
 
 const pages: XCommandItem[] = [
     {
+        value: 'overview',
+        label: 'Overview',
+        group: 'Pages',
+        icon: LayoutDashboard,
+        href: home().url,
+    },
+    {
         value: 'users',
         label: 'Users',
         group: 'Pages',
         icon: Users,
         href: users().url,
     },
+    // @kit teams
+    {
+        value: 'teams',
+        label: 'Teams',
+        group: 'Pages',
+        icon: Building,
+        href: teams().url,
+    },
+    // @end
+    // @kit billing
+    {
+        value: 'payments',
+        label: 'Payments',
+        group: 'Pages',
+        icon: CreditCard,
+        href: payments().url,
+    },
+    // @end
     {
         value: 'audit',
         label: 'Audit log',
@@ -85,8 +127,8 @@ function go(item: XCommandItem): void {
         :items
         :loading
         remote
-        placeholder="Search users by name or email…"
-        empty-text="Nobody by that name or email."
+        :placeholder
+        empty-text="Nothing by that name."
         @select="go"
     />
 </template>

@@ -16,7 +16,14 @@ export type AdminFrame = {
         teams: number;
         // @end
     };
-    needs: { unconfirmed: number };
+    needs: {
+        unconfirmed: number;
+        // @kit billing
+        failed: number;
+        /** Trials that end in the next 7 days. */
+        trials: number;
+        // @end
+    };
     /** Each is null when the app can't tell, such as with Redis for the queue. */
     system: {
         waiting: number | null;
@@ -84,10 +91,15 @@ export type AdminUserPage = {
     deleteBlocked: string | null;
     canSuspend: boolean;
     canSignInAs: boolean;
+    // @kit billing
+    /** Their plan and payments. Null when their team pays. */
+    billing: AdminBilling | null;
+    // @end
     // @kit teams
     teams: {
         id: number | string;
         name: string;
+        url: string;
         role: string;
         // @kit billing
         plan: string;
@@ -120,3 +132,141 @@ export type Impersonating = {
     /** Seconds until it ends, as the server counted them for this page. */
     secondsLeft: number;
 };
+
+/** The overview, from app/Support/Admin/Overview.php. */
+export type AdminOverview = {
+    /** Such as "December". */
+    month: string;
+    figures: {
+        label: string;
+        value: string;
+        trend: {
+            direction: 'up' | 'down' | 'flat';
+            label: string;
+            good: boolean;
+        } | null;
+        hint: string;
+        /** The last 12 months, oldest first. */
+        bars: number[];
+    }[];
+    signUps: AdminUserRow[];
+    // @kit billing
+    revenue: {
+        months: AdminRevenuePoint[];
+        weeks: AdminRevenuePoint[];
+        currency: string;
+        runRate: string;
+        average: string;
+        growth: { since: string; percent: number } | null;
+    };
+    plans: {
+        payers: number;
+        paying: number;
+        rows: {
+            key: string;
+            name: string;
+            count: number;
+            monthly: string | null;
+            free: boolean;
+        }[];
+        /** This month. */
+        moved: { up: number; down: number };
+        cancelled: number;
+    };
+    failed: {
+        total: number;
+        rows: (AdminPayment & { tries: number; next: string | null })[];
+    };
+    // @end
+};
+// @kit teams
+
+/** A row of Teams, from app/Support/Admin/TeamList.php. */
+export type AdminTeamRow = {
+    id: number | string;
+    name: string;
+    logo: string | null;
+    since: string | null;
+    members: number;
+    owner: {
+        id: number;
+        name: string;
+        email: string;
+        avatar: string | null;
+        url: string;
+    } | null;
+    // @kit billing
+    plan: string;
+    period: 'monthly' | 'yearly' | null;
+    seats: { taken: number; of: number | null };
+    /** Such as "$240.00", what the team brings in a month. */
+    monthly: string | null;
+    status: AdminPlanStatus;
+    /** Only on the team whose panel is open. */
+    billing?: AdminBilling;
+    // @end
+};
+// @end
+// @kit billing
+
+/** Revenue at the end of a month or week, in the smallest unit of the currency. */
+export type AdminRevenuePoint = { label: string; full: string; value: number };
+
+export type AdminPlanStatus = {
+    key: 'active' | 'trial' | 'due' | 'ending' | 'extra' | 'free';
+    label: string;
+};
+
+/** A payment, from BillingInvoice::toAdminRow(). */
+export type AdminPaymentRow = {
+    id: number;
+    date: string;
+    description: string;
+    oneOff: boolean;
+    amount: string;
+    /** The part given back, or null. */
+    refunded: string | null;
+    status: 'paid' | 'open' | 'failed' | 'refunded';
+    /** Why it failed, such as "Card expired". */
+    because: string | null;
+    card: { brand: string; last4: string } | null;
+};
+
+/** A row of Payments, from app/Support/Admin/PaymentList.php. */
+export type AdminPayment = AdminPaymentRow & {
+    /** Null once whoever paid is deleted. */
+    payer: { name: string; url: string } | null;
+    currency: string;
+    /** What can still be given back from here, in the smallest unit of the currency. */
+    refundable: number;
+    /** Its page at the payment provider. */
+    url: string | null;
+};
+
+/** The plan and payments of whoever pays, from HelpedByAdmins::toAdminPanel(). */
+export type AdminBilling = {
+    id: number | string;
+    plan: string;
+    period: 'monthly' | 'yearly' | null;
+    seats: { taken: number; of: number | null };
+    monthly: string | null;
+    status: AdminPlanStatus;
+    /** Everything paid so far, less refunds. */
+    paid: string;
+    failed: {
+        amount: string;
+        at: string;
+        because: string | null;
+        next: string | null;
+    } | null;
+    renewsAt: string | null;
+    endsAt: string | null;
+    /** Until when an admin keeps the plan on. */
+    extraTime: string | null;
+    payments: AdminPaymentRow[];
+    can: ('retry' | 'more-time' | 'discount' | 'cancel')[];
+    /** Such as "Stripe". */
+    provider: string;
+    providerUrl: string | null;
+};
+// @end

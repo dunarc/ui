@@ -24,3 +24,10 @@ $pruned[] = AdminAudit::class;
 $pruned[] = WebhookEvent::class;
 // @end
 Schedule::command('model:prune', ['--model' => $pruned])->daily();
+// @kit admin
+// @kit billing
+
+// Plans that ended without news from the payment provider, for the revenue in the owner admin.
+Schedule::command('app:billing:record')->daily();
+// @end
+// @end

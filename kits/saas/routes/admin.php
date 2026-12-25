@@ -1,10 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\HelpController;
 use App\Http\Controllers\Admin\NoteController;
+use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\SuspensionController;
@@ -17,7 +22,8 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'verified', 'admin', 'password.confirm'])
     ->group(function () {
-        Route::redirect('/', '/admin/users')->name('home');
+        Route::get('/', [OverviewController::class, 'index'])->name('home');
+        Route::get('export', [OverviewController::class, 'export'])->name('export');
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::get('users/export', [UserController::class, 'export'])->name('users.export');
@@ -41,6 +47,17 @@ Route::prefix('admin')
             ->name('users.impersonation.store');
         Route::post('users/{user}/notes', [NoteController::class, 'store'])
             ->name('users.notes.store');
+
+        // @kit teams
+        Route::get('teams', [TeamController::class, 'index'])->name('teams.index');
+        // @end
+        // @kit billing
+        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/export', [PaymentController::class, 'export'])->name('payments.export');
+        Route::post('payments/{invoice}/refund', [RefundController::class, 'store'])->name('payments.refund');
+        // Whoever pays: a team, or a person without teams.
+        Route::post('payers/{payer}/help', [HelpController::class, 'store'])->name('payers.help');
+        // @end
 
         Route::get('audit', [AuditController::class, 'index'])->name('audit');
         Route::get('search', SearchController::class)->name('search');

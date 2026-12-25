@@ -175,6 +175,9 @@ const dialog = computed(() => {
             icon: Trash,
             outcomes: [
                 'Their profile, photo and settings go straight away, and every device is signed out.',
+                // @kit billing
+                'A plan they alone pay for is cancelled first, so nothing is charged again. Nothing is refunded.',
+                // @end
                 `They get one email at ${user.email} saying it is done.`,
             ],
             action: destroyUser({ user: user.id }),

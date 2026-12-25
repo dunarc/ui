@@ -16,6 +16,10 @@ class AccountController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        // @kit billing
+        // Before signing out, as a plan that can't be cancelled keeps the account.
+        $delete->endPlans($user);
+        // @end
         Auth::guard('web')->logout();
         $delete->handle($user);
 

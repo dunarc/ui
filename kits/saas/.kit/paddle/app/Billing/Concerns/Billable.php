@@ -6,6 +6,8 @@ use App\Billing\Bill;
 use App\Billing\Plan;
 use App\Billing\AddOn;
 use App\Billing\Money;
+use App\Enums\HelpAction;
+use App\Billing\PlanChange;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 use Laravel\Paddle\Cashier;
@@ -32,6 +34,10 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 trait Billable
 {
     use HasPlan, KeepsBillingRecords, PaddleBillable, PaysLocally;
+
+    // @kit admin
+    use HelpedByAdmins;
+    // @end
 
     /**
      * The provider's name, as the pages say it: "Payments run through Paddle".
@@ -280,6 +286,9 @@ trait Billable
 
         $this->askPaddle(fn () => $subscription->prorateImmediately()->swap($items));
         self::keepRenewalInStep($subscription, $this->askPaddle(fn () => $subscription->asPaddleSubscription()));
+        // @kit admin
+        $this->recordPlanChange();
+        // @end
     }
 
     /**
@@ -297,6 +306,39 @@ trait Billable
 
         $this->askPaddle(fn () => $subscription->cancel());
         $subscription->forceFill(['cancel_reason' => $reason])->save();
+    }
+
+    /**
+     * Ends every plan at once, before whoever pays is deleted, so nothing is charged afterwards. Nothing is given
+     * back. When Paddle can't confirm it, this throws, and the delete must stop.
+     */
+    public function endPlans(): void
+    {
+        foreach (Subscription::query()->whereMorphedTo('billable', $this)->get() as $subscription) {
+            $over = $subscription->canceled() && ! $subscription->onGracePeriod();
+
+            if ($over || str_starts_with($subscription->paddle_id, 'sub_demo_')) {
+                continue;
+            }
+
+            $this->askPaddle(function () use ($subscription): void {
+                try {
+                    $subscription->cancelNow();
+                } catch (PaddleException $exception) {
+                    // Already cancelled in Paddle, which is what we want.
+                    if (($subscription->asPaddleSubscription()['status'] ?? '') !== Subscription::STATUS_CANCELED) {
+                        throw $exception;
+                    }
+
+                    $subscription->forceFill([
+                        'status'  => Subscription::STATUS_CANCELED,
+                        'ends_at' => now(),
+                    ])->save();
+                }
+            });
+        }
+
+        $this->unsetRelation('subscriptions');
     }
 
     public function resumePlan(): void
@@ -451,7 +493,133 @@ trait Billable
 
         // Anything that read the subscriptions before sees the new one.
         $this->unsetRelation('subscriptions');
+        // @kit admin
+        $this->recordPlanChange();
+        // @end
     }
+    // @kit admin
+
+    /**
+     * What an admin can do through Paddle, besides cancelling a plan. Paddle has no way to try a failed payment
+     * again at once: it does that by itself, for some weeks.
+     *
+     * @return list<HelpAction>
+     */
+    public static function providerHelp(): array
+    {
+        return [HelpAction::Discount];
+    }
+
+    public static function canRefund(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Asks Paddle to give money back. Paddle sends most small refunds at once and looks at the others first, so the
+     * webhook puts the invoice right when Paddle turns one down.
+     */
+    public function refund(BillingInvoice $invoice, int $amount): ?string
+    {
+        if ($this->paysLocally()) {
+            $invoice->recordRefund($invoice->refunded + $amount);
+
+            return null;
+        }
+
+        $id = (string) $invoice->provider_id;
+
+        // Without this, a payment Paddle never took would read as refunded with no money sent.
+        if (! str_starts_with($id, 'txn_')) {
+            throw new PaymentProblem('Paddle does not know this payment, so there is nothing to give back.');
+        }
+
+        $this->askPaddle(function () use ($id, $amount): void {
+            $transaction = Cashier::api('GET', "transactions/{$id}", ['include' => 'adjustments'])['data'];
+
+            Cashier::api('POST', 'adjustments', [
+                'action'         => 'refund',
+                'type'           => 'partial',
+                'transaction_id' => $id,
+                'reason'         => 'Refunded by an admin',
+                'items'          => self::refundItems($transaction, $amount),
+            ]);
+        });
+        self::keepRefundsInStep($invoice);
+
+        return null;
+    }
+
+    /**
+     * Copies how much of a payment was given back from Paddle's refunds of it: those sent, and those Paddle still
+     * looks at. One that Paddle turned down no longer counts.
+     */
+    public static function keepRefundsInStep(BillingInvoice $invoice): void
+    {
+        $refunds = collect((array) Cashier::api('GET', 'adjustments', [
+            'transaction_id' => $invoice->provider_id,
+            'action'         => 'refund',
+        ])['data'])->whereIn('status', ['approved', 'pending_approval']);
+        $refunded = min($invoice->amount, (int) $refunds->sum(fn (array $refund): int => (int) $refund['totals']['total']));
+
+        $invoice->forceFill([
+            'refunded'    => $refunded,
+            'refunded_at' => $refunded > 0 ? Carbon::parse($refunds->max('created_at')) : null,
+        ])->save();
+    }
+
+    /**
+     * Paddle keeps the discount on the subscription until the next renewal has used it.
+     */
+    public function discountNextPayment(int $percent): void
+    {
+        $subscription = $this->subscription();
+
+        if ($this->paysLocally() || $subscription === null) {
+            return;
+        }
+
+        if ($subscription->pastDue()) {
+            throw new PaymentProblem('Paddle takes no discount while a payment is overdue. Give it once that is paid.');
+        }
+
+        if ($this->askPaddle(fn () => $subscription->asPaddleSubscription())['discount'] ?? null) {
+            throw new PaymentProblem('They already have a discount, and Paddle keeps one at a time.');
+        }
+
+        $this->askPaddle(function () use ($subscription, $percent): void {
+            $discount = Cashier::api('POST', 'discounts', [
+                'description'          => "{$percent}% off the next payment",
+                'type'                 => 'percentage',
+                'amount'               => (string) $percent,
+                'enabled_for_checkout' => false,
+                'mode'                 => 'custom',
+                // Paddle takes no one-off discount on a running plan, so this one lasts for one renewal.
+                'recur'                       => true,
+                'maximum_recurring_intervals' => 1,
+            ])['data'];
+
+            $subscription->updatePaddleSubscription([
+                'discount' => [
+                    'id'             => $discount['id'],
+                    'effective_from' => 'next_billing_period',
+                ],
+            ]);
+        });
+    }
+
+    public function providerUrl(): ?string
+    {
+        $subscription = $this->subscription();
+
+        return $subscription !== null ? self::paddleDashboard("subscriptions-v2/{$subscription->paddle_id}") : null;
+    }
+
+    public static function paymentUrl(BillingInvoice $invoice): ?string
+    {
+        return str_starts_with((string) $invoice->provider_id, 'txn_') ? self::paddleDashboard("transactions-v2/{$invoice->provider_id}") : null;
+    }
+    // @end
 
     public function onDemoSubscription(): bool
     {
@@ -468,6 +636,12 @@ trait Billable
             ->when($payer, fn ($query, self $payer) => $query->whereMorphedTo('billable', $payer))
             ->get()
             ->each(function (Subscription $subscription): void {
+                // @kit admin
+                // Their plan changes go too, so the admin's revenue never counts the demo.
+                PlanChange::query()
+                    ->where(static::query()->getModel()->getForeignKey(), $subscription->getAttribute('billable_id'))
+                    ->delete();
+                // @end
                 $subscription->items()->delete();
                 $subscription->delete();
             });
@@ -505,6 +679,9 @@ trait Billable
         ]);
 
         $this->unsetRelation('subscriptions');
+        // @kit admin
+        $this->recordPlanChange();
+        // @end
     }
 
     protected function endLocalSubscriptionAt(?CarbonInterface $endsAt, ?string $reason): void
@@ -578,6 +755,50 @@ trait Billable
         return is_array($found) && ($found['enabled_for_checkout'] ?? true) ? $found : null;
     }
 
+    // @kit admin
+
+    /**
+     * An amount to give back, spread over the lines of a payment, as Paddle refunds each line by itself. A change
+     * of plan part way through a period has more than one.
+     *
+     * @param  array<string, mixed>  $transaction
+     * @return list<array{item_id: string, type: string, amount: string}>
+     */
+    private static function refundItems(array $transaction, int $amount): array
+    {
+        $returned = collect((array) ($transaction['adjustments'] ?? []))
+            ->whereIn('status', ['approved', 'pending_approval'])
+            ->flatMap(fn (array $adjustment): array => $adjustment['items'] ?? []);
+        $items = [];
+
+        foreach ($transaction['details']['line_items'] ?? [] as $line) {
+            $before = $returned->where('item_id', $line['id'])->sum(fn (array $item): int => (int) ($item['totals']['total'] ?? 0));
+            $part = min($amount, (int) $line['totals']['total'] - $before);
+
+            if ($part > 0) {
+                $items[] = [
+                    'item_id' => (string) $line['id'],
+                    'type'    => 'partial',
+                    'amount'  => (string) $part,
+                ];
+                $amount -= $part;
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * A page in Paddle's dashboard, of the sandbox or the live account.
+     */
+    private static function paddleDashboard(string $path): string
+    {
+        $host = config()->boolean('cashier.sandbox') ? 'sandbox-vendors' : 'vendors';
+
+        return "https://{$host}.paddle.com/{$path}";
+    }
+    // @end
+
     /**
      * @return list<array{price_id: string, quantity: int}>
      */
@@ -629,6 +850,15 @@ trait Billable
 
             if (str_contains($code, 'declined') || str_contains($code, 'payment_failed')) {
                 throw new PaymentProblem('The card was declined. Update the card, then try again.');
+            }
+
+            if ($code === 'adjustment_pending_refund_request') {
+                throw new PaymentProblem('Paddle is still looking at the last refund of this payment. Try again once that is done.');
+            }
+
+            // Paddle holds a subscription still for the half hour before it renews.
+            if ($code === 'subscription_locked_renewal') {
+                throw new PaymentProblem('This plan is about to renew, and Paddle changes nothing until it has. Try again in half an hour.');
             }
 
             report($exception);

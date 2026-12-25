@@ -3,6 +3,9 @@ import { Check, Trash } from '@dunarc/icons';
 import { useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
+// @kit billing
+import { XAlert } from '@/components/x/alert';
+// @end
 import { XButton } from '@/components/x/button';
 import { formatFileSize } from '@/components/x/file-picker';
 import { XInput } from '@/components/x/input';
@@ -76,6 +79,17 @@ function submit(): void {
                     }}</span>
                 </li>
             </ul>
+            <!-- @kit billing -->
+
+            <XAlert
+                v-if="team.endsPlan"
+                tone="warning"
+                :title="`Your ${team.endsPlan} plan ends at once`"
+            >
+                It is cancelled now, so nothing is charged again. The days
+                already paid for are not refunded.
+            </XAlert>
+            <!-- @end -->
 
             <div class="flex flex-col gap-2">
                 <label

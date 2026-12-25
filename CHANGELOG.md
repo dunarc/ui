@@ -32,6 +32,9 @@ Your code, in your indentation, and a code style your AI tool follows.
 - Input takes `status`, a short word at the end of the box with a tick or a warning, such as "Available" once an address is checked.
 - Autocomplete takes `check` with `multiple`. A chip that fails it shows in red, and the field is marked as not valid until it is removed, which suits a box of email addresses.
 - Sidebar has a `banner` slot above the header, across the page, such as for a payment that failed.
+- Drawer has an `icon` slot before its title, such as for a team's logo.
+- KPI tile takes `bars`, small bars under the number such as its last 12 months.
+- Line and bar charts take `selectable`: people pick a point with the mouse or the arrow keys, and its card stays open.
 - Progress has `variant="blocks"`: one block for each unit of `max`, filled up to the value, such as seats in a plan.
 
 ## 0.5.0

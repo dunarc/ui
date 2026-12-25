@@ -95,6 +95,10 @@ export type SettingsProps = {
         twoFactorSince: string | null;
         recoveryCodes: number;
         confirmHours: number;
+        // @kit billing
+        /** Whether a paid plan ends when the account is deleted. */
+        endsPlan: boolean;
+        // @end
         /** Null when sessions are not kept in the database. */
         devices: Device[] | null;
         // @kit social
@@ -216,6 +220,10 @@ export type TeamGeneral = TeamSummary & {
     mine: OwnedProject[];
     /** The team they go to after deleting this one, if they have another. */
     next: string | null;
+    // @kit billing
+    /** The paid plan that ends with the team, if it has one. */
+    endsPlan: string | null;
+    // @end
 };
 
 /** Someone in Settings › Members. */
@@ -343,6 +351,8 @@ export type BillingInvoiceRow = {
     description: string;
     oneOff: boolean;
     amount: number;
+    /** The part given back. */
+    refunded: number;
     currency: string;
     status: 'paid' | 'open' | 'failed';
 };

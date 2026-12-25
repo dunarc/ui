@@ -7,6 +7,7 @@ import { cn } from '@/components/x/lib/utils';
 import { XNumberTicker } from '@/components/x/number-ticker';
 import { XSkeleton } from '@/components/x/skeleton';
 import type { XKpiTrendValue } from './types';
+import XKpiBars from './XKpiBars.vue';
 import XKpiTrend from './XKpiTrend.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
 
@@ -19,6 +20,8 @@ const props = withDefaults(
         hint?: string;
         trend?: XKpiTrendValue;
         icon?: Component;
+        /** Small bars under the value, oldest first, such as the last 12 months. The last one takes the brand colour. */
+        bars?: number[];
         /** Hero is filled with the brand colour. Use one per row. Inset sits inside a card, on the page colour without a border. */
         variant?: 'default' | 'hero' | 'inset';
         /** The number above the label, for small tiles that read as "14 Comments". */
@@ -68,6 +71,7 @@ defineSlots<{ label?: () => unknown; value?: () => unknown; footer?: () => unkno
         >
             <slot name="value"><XNumberTicker :value="(typeof value === 'object' ? value?.formatted : value) ?? empty" /></slot>
         </div>
+        <XKpiBars v-if="bars?.length && !loading" :values="bars" :plain="variant === 'hero'" class="order-1" />
         <div v-if="trend || hint" class="order-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             <XKpiTrend v-if="trend" :trend="trend" :plain="variant === 'hero'" />
             <span v-if="hint" :class="cn('text-xs', variant !== 'hero' && 'text-muted-foreground')">{{ hint }}</span>

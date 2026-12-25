@@ -293,6 +293,21 @@ describe('files', () => {
         expect(() => buildKit(readKit(kitFolder({ 'kit.json': JSON.stringify(broken) })), picks())).toThrow('kit.json: app/Models/Team.php belongs to both teams and social.');
     });
 
+    it('keeps a file that needs two features only when both are picked', () => {
+        const both: Kit = { ...kit, features: { ...kit.features, teams: { ...kit.features.teams!, with: { billing: { files: ['app/Models/Team.php'] } } } } };
+        const has = (features: string[]) => buildKit(readKit(kitFolder({ 'kit.json': JSON.stringify(both) })), picks({ features })).files.has('app/Models/Team.php');
+
+        expect(has(['teams'])).toBe(false);
+        expect(has(['billing'])).toBe(false);
+        expect(has(['teams', 'billing'])).toBe(true);
+    });
+
+    it('refuses files with a feature the kit does not have', () => {
+        const broken: Kit = { ...kit, features: { ...kit.features, teams: { ...kit.features.teams!, with: { chat: { files: ['app/Models/Team.php'] } } } } };
+
+        expect(() => buildKit(readKit(kitFolder({ 'kit.json': JSON.stringify(broken) })), picks())).toThrow('kit.json: teams has files with "chat", which is not a feature.');
+    });
+
     it('lets an option own files inside the folders of its feature', () => {
         const built = build({ features: ['billing'], choices: { billing: 'paddle' } });
 

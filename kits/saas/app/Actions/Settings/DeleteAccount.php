@@ -20,6 +20,9 @@ class DeleteAccount
 {
     public function handle(User $user): void
     {
+        // @kit billing
+        $this->endPlans($user);
+        // @end
         $email = $user->email;
         // @kit teams
 
@@ -49,6 +52,43 @@ class DeleteAccount
 
         Notification::route('mail', $email)->notify(new AccountDeleted);
     }
+    // @kit billing
+
+    /**
+     * Ends the plans that go with the account, so nothing is charged afterwards. Throws a PaymentProblem when one
+     * can't be cancelled, and then nothing may be deleted. Safe to call twice.
+     */
+    public function endPlans(User $user): void
+    {
+        $payers = [$user];
+        // @kit teams
+        $payers = $user->teamsAlone();
+        // @end
+
+        foreach ($payers as $payer) {
+            $payer->endPlans();
+        }
+    }
+
+    /**
+     * Whether a paid plan ends with the account, for the dialog that asks to be sure.
+     */
+    public static function endsPlan(User $user): bool
+    {
+        $payers = [$user];
+        // @kit teams
+        $payers = $user->teamsAlone();
+        // @end
+
+        foreach ($payers as $payer) {
+            if ($payer->subscribedPrice() !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    // @end
     // @kit teams
 
     /**

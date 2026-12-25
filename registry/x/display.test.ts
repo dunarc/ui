@@ -6,6 +6,7 @@ import { createSSRApp, defineComponent, h, reactive, withDirectives } from 'vue'
 import { renderToString } from 'vue/server-renderer';
 import type { Component } from 'vue';
 import { foldItems, labelTicks, niceTicks, seriesColors } from './chart/scale';
+import XChartPicker from './chart/XChartPicker.vue';
 import { xConfig } from './config';
 import { useXConfirm, XConfirmHost } from './confirm';
 import { useXConfirmPopup, XConfirmPopupHost } from './confirm-popup';
@@ -1029,5 +1030,52 @@ describe('XKpiTile', () => {
         expect(wrapper.classes()).toContain('bg-background');
         expect(wrapper.classes()).not.toContain('border-card-border');
         wrapper.unmount();
+    });
+});
+
+describe('a chart with points to pick', () => {
+    const points = ['October 2026', 'November 2026', 'December 2026'].map((title, index) => ({
+        title,
+        rows: [{ label: 'Revenue', value: `$${index + 1}`, color: 'red' }],
+        note: index ? `+${index}%` : '',
+        y: 0.5,
+    }));
+    const picker = () => show(XChartPicker, { props: { points, plot: { left: 40, top: 8, width: 300, height: 200 }, label: 'Revenue by month' } });
+
+    it('starts on the newest and keeps the card of the one picked', async () => {
+        const chart = picker();
+        const buttons = chart.findAll('button');
+
+        expect(buttons.map((item) => item.attributes('aria-label'))).toEqual(['October 2026: $1', 'November 2026: $2, +1%', 'December 2026: $3, +2%']);
+        expect(chart.find('.x-chart-card').text()).toContain('December 2026');
+
+        await buttons[0]!.trigger('click');
+
+        expect(chart.emitted('update:modelValue')).toEqual([[0]]);
+        expect(buttons.map((item) => item.attributes('aria-pressed'))).toEqual(['true', 'false', 'false']);
+        expect(chart.find('.x-chart-card').text()).toContain('October 2026');
+    });
+
+    it('moves with the arrow keys, and is one stop for Tab', async () => {
+        const chart = picker();
+
+        await chart.trigger('keydown', { key: 'ArrowLeft' });
+        await flushPromises();
+
+        expect(document.activeElement?.getAttribute('aria-label')).toContain('November');
+        expect(chart.findAll('button').map((item) => item.attributes('tabindex'))).toEqual(['-1', '0', '-1']);
+
+        await chart.trigger('keydown', { key: 'End' });
+        await chart.trigger('keydown', { key: 'ArrowRight' });
+
+        expect(chart.find('.x-chart-card').text()).toContain('December 2026');
+    });
+});
+
+describe('bars in a KPI tile', () => {
+    it('are as tall as their share of the tallest, and an empty one still shows', () => {
+        const tile = show(XKpiTile, { props: { label: 'Paying teams', value: '4', bars: [0, 2, 4] } });
+
+        expect(tile.findAll('.x-kpi-bars > span').map((bar) => bar.attributes('style'))).toEqual(['height: 6%;', 'height: 50%;', 'height: 100%;']);
     });
 });

@@ -201,6 +201,10 @@ final class TeamData
             'mine'     => self::owned($team, $viewer),
             // Where they go after deleting it.
             'next'     => $viewer->teams()->whereKeyNot($team->getKey())->first()?->name,
+            // @kit billing
+            // The paid plan that ends with the team, if it has one.
+            'endsPlan' => $team->subscribedPrice() !== null ? $team->plan()->name() : null,
+            // @end
         ];
     }
 

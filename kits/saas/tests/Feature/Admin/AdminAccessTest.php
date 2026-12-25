@@ -31,7 +31,7 @@ test('an admin opens the admin, with the frame around it', function () {
     signedInAdmin();
     config(['app.deployed_at' => now()->subHours(2)->toIso8601String()]);
 
-    $this->get(route('admin.home'))->assertRedirect(route('admin.users.index'));
+    $this->get(route('admin.home'))->assertInertia(fn ($page) => $page->component('admin/Overview'));
 
     $this->get(route('admin.users.index'))
         ->assertOk()

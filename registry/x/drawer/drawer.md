@@ -52,7 +52,7 @@ function save() {
 | `persistent` | Only your buttons can close it | `false` |
 | `v-model:open` | Open or close it yourself | |
 
-Slots: default, `footer`, and `trigger` for one button that opens it.
+Slots: default, `footer`, `icon` for a picture before the title, and `trigger` for one button that opens it.
 
 The footer is outside the form, so the submit button needs `type="submit"` and the form's id in `form`. Its buttons sit side by side and share the width, and one button fills it. Put the main one last.
 

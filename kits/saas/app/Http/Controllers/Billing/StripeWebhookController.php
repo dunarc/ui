@@ -6,8 +6,12 @@ use App\Models\Team;
 use App\Models\User;
 use App\Billing\AddOn;
 use App\Billing\Plans;
+use Stripe\PaymentIntent;
+use Laravel\Cashier\Cashier;
 use Illuminate\Support\Carbon;
+use App\Billing\BillingInvoice;
 use App\Notifications\PaymentFailed;
+use Stripe\Exception\ApiErrorException;
 use Symfony\Component\HttpFoundation\Response;
 use Laravel\Cashier\Http\Controllers\WebhookController;
 
@@ -40,6 +44,23 @@ class StripeWebhookController extends WebhookController
 
         return $response;
     }
+    // @kit admin
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    protected function handleCustomerSubscriptionDeleted(array $payload): Response
+    {
+        $response = parent::handleCustomerSubscriptionDeleted($payload);
+        $payer = User::query()->where('stripe_id', $payload['data']['object']['customer'] ?? '')->first();
+        // @kit teams
+        $payer = Team::query()->where('stripe_id', $payload['data']['object']['customer'] ?? '')->first();
+        // @end
+        $payer?->recordPlanChange();
+
+        return $response;
+    }
+    // @end
 
     /**
      * @param  array<string, mixed>  $payload
@@ -88,6 +109,9 @@ class StripeWebhookController extends WebhookController
             'amount'          => (int) ($invoice['amount_due'] ?? 0),
             'attempts'        => $attempts,
             'next_attempt_at' => is_int($next) ? Carbon::createFromTimestamp($next) : null,
+            // @kit admin
+            'failure'         => $payer->paysLocally() ? null : self::failureOf((string) $invoice['id']),
+            // @end
         ]);
 
         // The owners and admins of the team, or the person who pays.
@@ -134,6 +158,35 @@ class StripeWebhookController extends WebhookController
     }
 
     /**
+     * Money given back, from the app or from Stripe's dashboard. The charge does not name its invoice, so Stripe is asked.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    protected function handleChargeRefunded(array $payload): Response
+    {
+        $charge = $payload['data']['object'];
+        $payment = $charge['payment_intent'] ?? null;
+
+        if (! is_string($payment)) {
+            return $this->successMethod();
+        }
+
+        $paid = Cashier::stripe()->invoicePayments->all([
+            'payment' => [
+                'type'           => 'payment_intent',
+                'payment_intent' => $payment,
+            ],
+        ]);
+
+        BillingInvoice::query()
+            ->where('provider_id', $paid->data[0]->invoice ?? '')
+            ->first()
+            ?->recordRefund((int) ($charge['amount_refunded'] ?? 0));
+
+        return $this->successMethod();
+    }
+
+    /**
      * @param  array<string, mixed>  $payload
      */
     private function keepRenewalInStep(array $payload): void
@@ -149,7 +202,49 @@ class StripeWebhookController extends WebhookController
         if ($subscription !== null && is_int($end)) {
             $subscription->forceFill(['renews_at' => Carbon::createFromTimestamp($end)])->save();
         }
+        // @kit admin
+
+        $payer?->recordPlanChange();
+        // @end
     }
+    // @kit admin
+
+    /**
+     * Why the card of an invoice was refused, for the admin: declined, expired, funds or confirm. Stripe keeps it on
+     * the payment, which the invoice's event does not bring along. Null when Stripe can't say.
+     */
+    private static function failureOf(string $invoice): ?string
+    {
+        try {
+            $tries = Cashier::stripe()->invoicePayments->all([
+                'invoice' => $invoice,
+                'expand'  => ['data.payment.payment_intent'],
+            ]);
+        } catch (ApiErrorException $exception) {
+            report($exception);
+
+            return null;
+        }
+
+        $payment = collect($tries->data)->last()->payment->payment_intent ?? null;
+
+        if (! $payment instanceof PaymentIntent) {
+            return null;
+        }
+
+        $error = $payment->last_payment_error;
+        $code = $error->decline_code ?? $error->code ?? null;
+
+        return match (true) {
+            $payment->status === 'requires_action',
+            $code === 'authentication_required' => 'confirm',
+            $code === 'expired_card'            => 'expired',
+            $code === 'insufficient_funds'      => 'funds',
+            $code !== null                      => 'declined',
+            default                             => null,
+        };
+    }
+    // @end
 
     /**
      * The card a subscription was paid with on Stripe's page, taken over as the customer's card.
