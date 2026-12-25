@@ -77,7 +77,7 @@ describe('the library files', () => {
 
         for (const path of files.filter((file) => /\.(vue|ts|js)$/.test(file) && !file.includes('.test.') && !allowed.includes(file))) {
             const content = readFileSync(join(registryDir, path), 'utf8');
-            const scripts = path.endsWith('.vue') ? [...content.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]!) : [content];
+            const scripts = path.endsWith('.vue') ? [...content.matchAll(/<script[^>]*>([\s\S]*?)<\/script[^>]*>/gi)].map((match) => match[1]!) : [content];
 
             for (const code of scripts) {
                 const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, code);
