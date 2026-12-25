@@ -83,4 +83,14 @@ $page = [
 $url = route('settings.show', $page);
 ```
 
+When the `!teams` side can only be a list entry, an array key or a test, write its lines as comments that start with `// + `. They stay comments in the kit and become code in the apps that keep the block:
+
+```php
+// @kit !teams
+// + 'Unlimited projects',
+// @else
+'Unlimited members and projects',
+// @end
+```
+
 The generator refuses a name the kit does not have, a block with no `@end`, and a marker that shares its line with code. A unit test builds every combination of features, options and ID types, and CI makes ten real apps with the CLI (`npm run test:kit off`, `teams-stripe`, `stripe-demo`, `teams-paddle-social-admin`, `paddle-demo`, `stripe-centered`, `webhooks`, `admin`, `admin-stripe` and `teams-admin`), so each payment provider runs with and without teams, and the demo data loads with each. A marker left in any of them fails the job.

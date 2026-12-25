@@ -152,6 +152,15 @@ describe('markers', () => {
         expect(() => markers('// @kit team\nb\n// @end')).toThrow('file:1: the kit has no feature or choice called "team".');
     });
 
+    it('turns the lines that wait as comments into code, only in the apps that get them', () => {
+        const content = "a\n// @kit !teams\n    // + 'blurb' => 'One',\n// @else\n    'blurb' => 'Many',\n// @end\nb";
+
+        expect(markers(content)).toBe("a\n    'blurb' => 'One',\nb");
+        expect(markers(content, ['teams'])).toBe("a\n    'blurb' => 'Many',\nb");
+        expect(markers('// @kit !teams\n// + one\n// +\n// + two\n// @end')).toBe('one\n\ntwo');
+        expect(() => markers("// + 'blurb' => 'One',")).toThrow('goes inside a @kit block.');
+    });
+
     it('refuses a block with no @end, and an @end or @else with no block', () => {
         expect(() => markers('a\n// @kit teams\nb')).toThrow('file:2: this @kit block has no @end.');
         expect(() => markers('a\n// @end')).toThrow('file:2: @end has no @kit before it.');
