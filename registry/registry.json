@@ -180,7 +180,7 @@
             "name": "chart",
             "description": "Line, bar and donut charts.",
             "category": "Data display",
-            "files": ["chart/XBarChart.vue", "chart/XChartFrame.vue", "chart/XDonutChart.vue", "chart/XLineChart.vue", "chart/XSeriesChart.vue", "chart/index.ts", "chart/scale.ts", "chart/tooltip.ts", "chart/types.ts", "chart/chart.md"],
+            "files": ["chart/XBarChart.vue", "chart/XChartFrame.vue", "chart/XChartPicker.vue", "chart/XDonutChart.vue", "chart/XLineChart.vue", "chart/XSeriesChart.vue", "chart/index.ts", "chart/scale.ts", "chart/tooltip.ts", "chart/types.ts", "chart/chart.md"],
             "dependencies": {"@unovis/ts": "^1.8.1", "@unovis/vue": "^1.8.1"},
             "requires": []
         },
@@ -613,7 +613,7 @@
             "name": "kpi-tile",
             "description": "Headline number with a trend.",
             "category": "Data display",
-            "files": ["kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
+            "files": ["kpi-tile/XKpiBars.vue", "kpi-tile/XKpiTile.vue", "kpi-tile/XKpiTrend.vue", "kpi-tile/index.ts", "kpi-tile/types.ts", "kpi-tile/kpi-tile.md"],
             "dependencies": {},
             "requires": ["number-ticker", "skeleton"]
         },

@@ -14,7 +14,11 @@ const props = defineProps<{
     class?: HTMLAttributes['class'];
 }>();
 
-defineSlots<{ default: (props: { width: number }) => unknown }>();
+defineSlots<{
+    default: (props: { width: number }) => unknown;
+    /** Over the drawing, and read by screen readers, unlike the drawing itself. */
+    overlay?: () => unknown;
+}>();
 
 // Charts need a measured box, so they are drawn in the browser. The height is reserved, so nothing jumps.
 const box = ref<HTMLElement>();
@@ -35,7 +39,10 @@ onBeforeUnmount(() => observer?.disconnect());
         <ul v-if="legend.length > 1" class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground" aria-hidden="true">
             <li v-for="item in legend" :key="item.label" class="flex items-center gap-2"><span class="size-2.5 rounded-[0.1875rem]" :style="{ backgroundColor: item.color }" />{{ item.label }}</li>
         </ul>
-        <div ref="box" class="x-chart__plot min-w-0" aria-hidden="true" :style="{ height: `${height}px` }"><slot v-if="width > 0" :width="width" /></div>
+        <div class="relative min-w-0">
+            <div ref="box" class="x-chart__plot min-w-0" aria-hidden="true" :style="{ height: `${height}px` }"><slot v-if="width > 0" :width="width" /></div>
+            <slot v-if="width > 0" name="overlay" />
+        </div>
         <div class="sr-only">
             <table>
                 <caption>{{ label }}</caption>
