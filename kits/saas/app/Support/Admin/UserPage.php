@@ -54,7 +54,15 @@ final class UserPage
             'canSuspend'    => ! $user->is($admin) && ! $user->isAdmin(),
             'canSignInAs'   => Impersonation::refusal($admin, $user) === null,
         ];
+        // @kit billing
+        // @kit !teams
+        // The person pays, so their plan and payments are here.
+        $page['billing'] = fn () => $user->toAdminPanel();
+        // @end
+        // @end
         // @kit teams
+        // The team pays, so plans and payments are on the Teams page.
+        $page['billing'] = null;
         $page['teams'] = $user->teams->map(fn (Team $team) => self::team($team, $user))->all();
         // @end
 
@@ -199,17 +207,16 @@ final class UserPage
         $row = [
             'id'   => $team->getKey(),
             'name' => $team->name,
+            'url'  => route('admin.teams.index', ['team' => $team->getKey()]),
             'role' => ($user->roleIn($team) ?? TeamRole::Member)->label(),
         ];
         // @kit billing
 
-        $plan = $team->plan();
-        $period = $team->billingPeriod();
-        $total = $period !== null ? $plan->total($period, $team->subscribedSeats() ?? 1) : 0;
+        $monthly = $team->monthlyRevenue();
 
-        $row['plan'] = $plan->name();
-        $row['period'] = $period;
-        $row['monthly'] = $total > 0 ? Money::format($period === 'yearly' ? intdiv($total, 12) : $total) : null;
+        $row['plan'] = $team->plan()->name();
+        $row['period'] = $team->billingPeriod();
+        $row['monthly'] = $monthly > 0 ? Money::format($monthly) : null;
         // @end
 
         return $row;

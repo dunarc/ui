@@ -5,7 +5,9 @@ namespace App\Billing\Concerns;
 use App\Billing\Bill;
 use App\Billing\Plan;
 use App\Billing\AddOn;
+use App\Enums\HelpAction;
 use Stripe\PaymentMethod;
+use App\Billing\PlanChange;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 use Laravel\Cashier\Coupon;
@@ -19,6 +21,7 @@ use Laravel\Cashier\Subscription;
 use Stripe\Exception\CardException;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\ApiConnectionException;
+use Stripe\Exception\InvalidRequestException;
 use Stripe\Subscription as StripeSubscription;
 use Laravel\Cashier\Billable as CashierBillable;
 use Laravel\Cashier\Exceptions\IncompletePayment;
@@ -32,6 +35,10 @@ use Laravel\Cashier\PaymentMethod as CashierPaymentMethod;
 trait Billable
 {
     use CashierBillable, HasPlan, KeepsBillingRecords, PaysLocally;
+
+    // @kit admin
+    use HelpedByAdmins;
+    // @end
 
     /**
      * The provider's name, as the pages say it: "Payments run through Stripe".
@@ -257,6 +264,9 @@ trait Billable
             (string) $plan->priceId($period) => ['quantity' => $plan->perSeat() ? $seats : 1],
         ]));
         self::keepRenewalInStep($subscription, $subscription->asStripeSubscription());
+        // @kit admin
+        $this->recordPlanChange();
+        // @end
     }
 
     /**
@@ -274,6 +284,36 @@ trait Billable
 
         $this->askStripe(fn () => $subscription->cancel());
         $subscription->forceFill(['cancel_reason' => $reason])->save();
+    }
+
+    /**
+     * Ends every plan at once, before whoever pays is deleted, so nothing is charged afterwards. Nothing is given
+     * back. When Stripe can't confirm it, this throws, and the delete must stop.
+     */
+    public function endPlans(): void
+    {
+        foreach (Subscription::query()->where($this->getForeignKey(), $this->getKey())->get() as $subscription) {
+            $over = $subscription->ended() || $subscription->stripe_status === StripeSubscription::STATUS_INCOMPLETE_EXPIRED;
+
+            if ($over || str_starts_with($subscription->stripe_id, 'sub_demo_')) {
+                continue;
+            }
+
+            $this->askStripe(function () use ($subscription): void {
+                try {
+                    $subscription->noProrate()->cancelNow();
+                } catch (InvalidRequestException $exception) {
+                    // Already gone in Stripe, which is what we want.
+                    if ($exception->getStripeCode() !== 'resource_missing') {
+                        throw $exception;
+                    }
+
+                    $subscription->markAsCanceled();
+                }
+            });
+        }
+
+        $this->unsetRelation('subscriptions');
     }
 
     public function resumePlan(): void
@@ -434,6 +474,9 @@ trait Billable
 
         // Anything that read the subscriptions before sees the new one.
         $this->unsetRelation('subscriptions');
+        // @kit admin
+        $this->recordPlanChange();
+        // @end
     }
 
     public function onDemoSubscription(): bool
@@ -446,10 +489,15 @@ trait Billable
      */
     public static function endDemoSubscriptions(?self $payer = null): void
     {
-        Subscription::query()
+        $subscriptions = Subscription::query()
             ->where('stripe_id', 'like', 'sub_demo_%')
-            ->when($payer, fn ($query, self $payer) => $query->where($payer->getForeignKey(), $payer->getKey()))
-            ->delete();
+            ->when($payer, fn ($query, self $payer) => $query->where($payer->getForeignKey(), $payer->getKey()));
+        // @kit admin
+        // Their plan changes go with them, so the admin's revenue never counts the demo.
+        $column = static::query()->getModel()->getForeignKey();
+        PlanChange::query()->whereIn($column, $subscriptions->clone()->select($column))->delete();
+        // @end
+        $subscriptions->delete();
     }
 
     /**
@@ -465,6 +513,87 @@ trait Billable
         }
     }
 
+    // @kit admin
+    /**
+     * @return list<HelpAction>
+     */
+    public static function providerHelp(): array
+    {
+        return [HelpAction::Retry, HelpAction::Discount];
+    }
+
+    public static function canRefund(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Stripe makes a credit note for the amount, and sends the money back to the card.
+     */
+    public function refund(BillingInvoice $invoice, int $amount): ?string
+    {
+        $total = $invoice->refunded + $amount;
+        $note = null;
+
+        if (! $this->paysLocally()) {
+            // Without this, a payment Stripe never took would read as refunded with no money sent.
+            if (! str_starts_with((string) $invoice->provider_id, 'in_')) {
+                throw new PaymentProblem('Stripe does not know this payment, so there is nothing to give back.');
+            }
+
+            $note = $this->askStripe(fn () => Cashier::stripe()->creditNotes->create([
+                'invoice'       => (string) $invoice->provider_id,
+                'amount'        => $amount,
+                'refund_amount' => $amount,
+            ], ['idempotency_key' => "refund-{$invoice->provider_id}-{$total}"]));
+        }
+
+        $invoice->recordRefund($total);
+
+        return $note?->pdf;
+    }
+
+    /**
+     * A coupon made for this one payment. Discounts that are already on the subscription stay.
+     */
+    public function discountNextPayment(int $percent): void
+    {
+        $subscription = $this->subscription();
+
+        if ($this->paysLocally() || $subscription === null) {
+            return;
+        }
+
+        $this->askStripe(function () use ($subscription, $percent): void {
+            $coupon = Cashier::stripe()->coupons->create([
+                'name'            => "{$percent}% off the next payment",
+                'percent_off'     => $percent,
+                'duration'        => 'once',
+                'max_redemptions' => 1,
+            ]);
+            $running = collect($subscription->asStripeSubscription()->discounts)
+                ->map(fn (mixed $discount): array => ['discount' => is_string($discount) ? $discount : $discount->id]);
+
+            $subscription->updateStripeSubscription([
+                'discounts' => [...$running->values()->all(), ['coupon' => $coupon->id]],
+            ]);
+        });
+    }
+
+    public function providerUrl(): ?string
+    {
+        return $this->hasStripeId() ? self::stripeDashboard("customers/{$this->stripeId()}") : null;
+    }
+
+    /**
+     * A payment's page in Stripe, or null for one Stripe does not know.
+     */
+    public static function paymentUrl(BillingInvoice $invoice): ?string
+    {
+        return str_starts_with((string) $invoice->provider_id, 'in_') ? self::stripeDashboard("invoices/{$invoice->provider_id}") : null;
+    }
+
+    // @end
     /**
      * Stripe's checkout page keeps the card on the subscription. It becomes the customer's card, the one the app
      * shows, add-ons are charged to and Update card changes, and it comes off the subscription, so a card changed
@@ -501,6 +630,9 @@ trait Billable
         ]);
 
         $this->unsetRelation('subscriptions');
+        // @kit admin
+        $this->recordPlanChange();
+        // @end
     }
 
     protected function endLocalSubscriptionAt(?CarbonInterface $endsAt, ?string $reason): void
@@ -529,6 +661,15 @@ trait Billable
 
         return $this;
     }
+
+    // @kit admin
+    private static function stripeDashboard(string $page): string
+    {
+        $test = str_contains((string) config('cashier.secret'), '_test_') ? 'test/' : '';
+
+        return "https://dashboard.stripe.com/{$test}{$page}";
+    }
+    // @end
 
     /**
      * Runs a call to Stripe, and turns what can go wrong into a PaymentProblem the page shows.

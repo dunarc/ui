@@ -6,6 +6,7 @@ use App\Billing\Plans;
 use Laravel\Paddle\Subscription;
 use Illuminate\Support\Facades\URL;
 use App\Notifications\PaymentFailed;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 
 // The events in tests/Feature/Billing/events have the shape Paddle sends for API version 1. They were written by
@@ -168,3 +169,39 @@ test('the renewal date follows the subscription', function () {
 
     expect(payerOf($user)->renewsAt()?->toDateString())->toBe('2028-01-15');
 });
+// @kit admin
+
+test('a refund made in Paddle is kept, and undone when Paddle turns it down', function () {
+    config(['cashier.api_key' => 'pdl_sdbx_apikey_test']);
+    $invoice = payerOf(paddleCustomer())->recordInvoice([
+        'provider_id' => 'txn_01jhalcyon00000000000001',
+        'description' => 'Pro yearly, 10 seats',
+        'amount'      => 288000,
+        'status'      => 'paid',
+    ]);
+    $status = 'pending_approval';
+    Http::fake(function () use (&$status) {
+        return Http::response(['data' => [[
+            'status'     => $status,
+            'created_at' => '2026-12-25T10:00:00Z',
+            'totals'     => ['total' => '28800'],
+        ]]]);
+    });
+    $event = fn (string $type): array => [
+        'event_id'   => "evt_{$type}",
+        'event_type' => $type,
+        'data'       => [
+            'id'             => 'adj_01jhalcyon',
+            'action'         => 'refund',
+            'transaction_id' => 'txn_01jhalcyon00000000000001',
+        ],
+    ];
+
+    $this->postJson(route('cashier.webhook'), $event('adjustment.created'))->assertOk();
+    expect($invoice->fresh()->refunded)->toBe(28800);
+
+    $status = 'rejected';
+    $this->postJson(route('cashier.webhook'), $event('adjustment.updated'))->assertOk();
+    expect($invoice->fresh()->refunded)->toBe(0);
+});
+// @end

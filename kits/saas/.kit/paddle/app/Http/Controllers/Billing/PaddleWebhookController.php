@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Billing\AddOn;
 use App\Billing\Plans;
 use Illuminate\Support\Carbon;
+use App\Billing\BillingInvoice;
 use Laravel\Paddle\Subscription;
 use App\Notifications\PaymentFailed;
 use Laravel\Paddle\Http\Controllers\WebhookController;
@@ -34,6 +35,47 @@ class PaddleWebhookController extends WebhookController
         parent::handleSubscriptionUpdated($payload);
         $this->keepRenewalInStep($payload['data']);
     }
+    // @kit admin
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    protected function handleSubscriptionCanceled(array $payload): void
+    {
+        parent::handleSubscriptionCanceled($payload);
+        $this->recordPlanChange((string) ($payload['data']['id'] ?? ''));
+    }
+
+    /**
+     * A refund, from the owner admin or from Paddle's own dashboard.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    protected function handleAdjustmentCreated(array $payload): void
+    {
+        $invoice = BillingInvoice::query()->where('provider_id', $payload['data']['transaction_id'] ?? '')->first();
+
+        if ($invoice === null || ($payload['data']['action'] ?? '') !== 'refund') {
+            return;
+        }
+
+        $payer = User::class;
+        // @kit teams
+        $payer = Team::class;
+        // @end
+        $payer::keepRefundsInStep($invoice);
+    }
+
+    /**
+     * Paddle sent a refund it had to look at first, or turned it down.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    protected function handleAdjustmentUpdated(array $payload): void
+    {
+        $this->handleAdjustmentCreated($payload);
+    }
+    // @end
 
     /**
      * A payment Paddle took: for the plan, for an add-on, or one that had failed before.
@@ -109,6 +151,9 @@ class PaddleWebhookController extends WebhookController
             'status'          => 'failed',
             'attempts'        => max(1, $attempts),
             'next_attempt_at' => null,
+            // @kit admin
+            'failure' => self::failureOf($transaction),
+            // @end
         ]);
 
         if ($before === 'failed') {
@@ -141,7 +186,26 @@ class PaddleWebhookController extends WebhookController
         $renews = $data['next_billed_at'] ?? null;
 
         $subscription?->forceFill(['renews_at' => is_string($renews) ? Carbon::parse($renews) : null])->save();
+        // @kit admin
+        $this->recordPlanChange((string) ($data['id'] ?? ''));
+        // @end
     }
+    // @kit admin
+
+    /**
+     * Tells the owner admin's revenue about a plan that started, changed or ended.
+     */
+    private function recordPlanChange(string $subscription): void
+    {
+        $id = Subscription::query()->where('paddle_id', $subscription)->value('billable_id');
+        $payers = User::query();
+        // @kit teams
+        $payers = Team::query();
+        // @end
+
+        $payers->whereKey($id)->first()?->recordPlanChange();
+    }
+    // @end
 
     /**
      * The card a payment was made with, as the customer's pm_ columns, or null for any other way to pay.
@@ -167,6 +231,27 @@ class PaddleWebhookController extends WebhookController
             'pm_expires'   => $month !== null && $year !== null ? sprintf('%02d/%02d', $month, $year % 100) : null,
         ];
     }
+
+    // @kit admin
+
+    /**
+     * Why the last try did not go through, as BillingInvoice::failureLabel() knows it, or null.
+     *
+     * @param  array<string, mixed>  $transaction
+     */
+    private static function failureOf(array $transaction): ?string
+    {
+        $code = collect(self::paymentsOf($transaction))->whereNotNull('error_code')->first()['error_code'] ?? null;
+
+        return match ($code) {
+            null                    => null,
+            'authentication_failed' => 'confirm',
+            'expired_card'          => 'expired',
+            'not_enough_balance'    => 'funds',
+            default                 => 'declined',
+        };
+    }
+    // @end
 
     /**
      * Each try at taking the payment, newest first.

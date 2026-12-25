@@ -12,7 +12,13 @@ import {
 } from '@dunarc/icons';
 import { Head, setLayoutProps } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+// @kit billing
+import { useTemplateRef } from 'vue';
+// @end
 import { z } from 'zod';
+// @kit billing
+import BillingPanel from '@/components/admin/BillingPanel.vue';
+// @end
 import SignInAsDialog from '@/components/admin/SignInAsDialog.vue';
 import ReasonDialog from '@/components/admin/ReasonDialog.vue';
 import { useAdminAction } from '@/components/admin/useAdminAction';
@@ -90,6 +96,9 @@ const teamColumns = [
 // @end
 
 const signingIn = ref(false);
+// @kit billing
+const billingPanel = useTemplateRef('billingPanel');
+// @end
 
 /* Suspend, turn off two-factor and delete ask why first. */
 type Asking = 'suspend' | 'two-factor' | 'delete';
@@ -135,6 +144,9 @@ const dialog = computed(() => {
         icon: Trash,
         outcomes: [
             'Their profile, photo and settings go straight away, and every device is signed out.',
+            // @kit billing
+            'A plan they alone pay for is cancelled first, so nothing is charged again. Nothing is refunded.',
+            // @end
             `They get one email at ${props.user.email} saying it is done.`,
         ],
         action: destroy({ user: props.user.id }),
@@ -282,7 +294,11 @@ function saveNote(): void {
                         empty-text="Not in any team."
                     >
                         <template #cell-name="{ row }">
-                            <span class="font-medium">{{ row.name }}</span>
+                            <XLink
+                                :href="row.url"
+                                class="font-medium hover:underline"
+                                >{{ row.name }}</XLink
+                            >
                         </template>
                         <!-- @kit billing -->
                         <template #cell-plan="{ row }">
@@ -301,6 +317,29 @@ function saveNote(): void {
                         </template>
                         <!-- @end -->
                     </XSimpleTable>
+                </XCard>
+
+                <!-- @end -->
+                <!-- @kit billing -->
+                <XCard v-if="billing" title="Plan and payments">
+                    <template #actions>
+                        <span class="flex items-center gap-2">
+                            <XButton
+                                v-if="billing.can.includes('cancel')"
+                                size="sm"
+                                severity="danger"
+                                scheme="ghost"
+                                @click="billingPanel?.cancel()"
+                            >
+                                Cancel plan…
+                            </XButton>
+                        </span>
+                    </template>
+                    <BillingPanel
+                        ref="billingPanel"
+                        :billing="billing"
+                        :name="user.name"
+                    />
                 </XCard>
 
                 <!-- @end -->

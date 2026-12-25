@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Billing\Plans;
 use Illuminate\Support\Str;
+use App\Billing\PaymentProblem;
 use Laravel\Paddle\Subscription;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -369,3 +370,148 @@ test('a problem at Paddle shows as a message, not an error page', function () {
 
     expect(payerOf($user)->refresh()->plan()->key)->toBe('pro');
 });
+
+/**
+ * The part of a cancelled subscription Cashier reads.
+ *
+ * @return array<string, mixed>
+ */
+function cancelledInPaddle(): array
+{
+    return [
+        'status'      => 'canceled',
+        'canceled_at' => now()->toIso8601String(),
+    ];
+}
+
+test('deleting the account cancels the plan in Paddle at once', function () {
+    $user = onPaddle();
+    fakePaddle(['POST subscriptions/sub_01jhalcyon00000000000001/cancel' => cancelledInPaddle()]);
+
+    $this->actingAs($user)
+        ->delete(route('settings.account.destroy'), [
+            'email'    => $user->email,
+            'password' => 'password',
+        ])
+        ->assertRedirect(route('login'));
+
+    Http::assertSent(fn (Request $request) => $request['effective_from'] === 'immediately');
+    expect($user->fresh())->toBeNull();
+});
+
+test('an account stays, signed in, when Paddle can not cancel its plan', function () {
+    $user = onPaddle();
+    Http::fake(fn () => Http::response(['error' => [
+        'code'   => 'subscription_locked_renewal',
+        'detail' => 'The subscription renews soon.',
+    ]], 400));
+
+    $this->actingAs($user)
+        ->delete(route('settings.account.destroy'), [
+            'email'    => $user->email,
+            'password' => 'password',
+        ])
+        ->assertSessionHas('error', fn (string $error) => str_contains($error, 'about to renew'));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh())->not->toBeNull();
+});
+// @kit admin
+
+test('a refund is spread over the lines of the payment, less what was given back before', function () {
+    $payer = payerOf(onPaddle());
+    $invoice = $payer->recordInvoice([
+        'provider_id' => 'txn_01jhalcyon',
+        'description' => 'Business yearly, 8 seats',
+        'amount'      => 30000,
+        'refunded'    => 5000,
+        'status'      => 'paid',
+        'paid_at'     => now(),
+    ]);
+    $line = fn (string $id, string $total): array => [
+        'id'     => $id,
+        'totals' => ['total' => $total],
+    ];
+    fakePaddle([
+        'GET transactions/txn_01jhalcyon' => [
+            'adjustments' => [
+                [
+                    'status' => 'approved',
+                    'items'  => [
+                        [
+                            'item_id' => 'txnitm_1',
+                            'totals'  => ['total' => '5000'],
+                        ],
+                    ],
+                ],
+            ],
+            'details' => ['line_items' => [$line('txnitm_1', '20000'), $line('txnitm_2', '10000')]],
+        ],
+        'POST adjustments' => ['id' => 'adj_2'],
+        'GET adjustments'  => [
+            [
+                'status'     => 'approved',
+                'created_at' => '2026-12-20T10:00:00Z',
+                'totals'     => ['total' => '5000'],
+            ],
+            [
+                'status'     => 'pending_approval',
+                'created_at' => '2026-12-25T10:00:00Z',
+                'totals'     => ['total' => '18000'],
+            ],
+            [
+                'status'     => 'rejected',
+                'created_at' => '2026-12-21T10:00:00Z',
+                'totals'     => ['total' => '900'],
+            ],
+        ],
+    ]);
+
+    $payer->refund($invoice, 18000);
+
+    Http::assertSent(fn (Request $request) => $request->method() === 'POST' &&
+        $request['transaction_id'] === 'txn_01jhalcyon' &&
+        array_column($request['items'], 'amount', 'item_id') === [
+            'txnitm_1' => '15000',
+            'txnitm_2' => '3000',
+        ]);
+    expect($invoice->fresh()->refunded)->toBe(23000);
+});
+
+test('a discount from an admin is for the next renewal only', function () {
+    fakePaddle([
+        'GET subscriptions/sub_01jhalcyon00000000000001'   => ['discount' => null],
+        'POST discounts'                                   => ['id' => 'dsc_01jkit'],
+        'PATCH subscriptions/sub_01jhalcyon00000000000001' => ['status' => 'active'],
+    ]);
+
+    payerOf(onPaddle())->discountNextPayment(20);
+
+    Http::assertSent(fn (Request $request) => $request->method() === 'POST' &&
+        $request['amount'] === '20' &&
+        $request['maximum_recurring_intervals'] === 1 &&
+        $request['enabled_for_checkout'] === false);
+    Http::assertSent(fn (Request $request) => $request->method() === 'PATCH' && $request['discount'] === [
+        'id'             => 'dsc_01jkit',
+        'effective_from' => 'next_billing_period',
+    ]);
+});
+
+test('a second discount is refused, as Paddle keeps one', function () {
+    fakePaddle(['GET subscriptions/sub_01jhalcyon00000000000001' => ['discount' => ['id' => 'dsc_01jold']]]);
+
+    expect(fn () => payerOf(onPaddle())->discountNextPayment(20))->toThrow(PaymentProblem::class);
+});
+
+test('a payment Paddle never took is not marked as given back', function () {
+    $payer = payerOf(onPaddle());
+    $invoice = $payer->recordInvoice([
+        'description' => 'Paid by hand',
+        'amount'      => 5000,
+        'status'      => 'paid',
+    ]);
+
+    expect(fn () => $payer->refund($invoice, 5000))->toThrow(PaymentProblem::class)
+        ->and($invoice->fresh()->refunded)->toBe(0);
+});
+// @end

@@ -47,6 +47,13 @@ class BillingServiceProvider extends ServiceProvider
         $payer::created(function ($payer): void {
             $payer->startTrial();
         });
+        // @kit admin
+
+        // A deleted payer stops paying, and the owner admin's revenue counts it on that day.
+        $payer::deleting(function ($payer): void {
+            $payer->endPlanChanges();
+        });
+        // @end
 
         // Cashier's page for a payment the bank asks to confirm. Like Cashier's own, it sits outside the web group.
         Route::prefix(config()->string('cashier.path', 'stripe'))

@@ -61,6 +61,15 @@ trait HasPlan
         if ($paid !== null) {
             return $paid[0];
         }
+        // @kit admin
+
+        // The plan an admin keeps on for them, as while a payment problem is being sorted out.
+        $extra = $this->extraTimePlan();
+
+        if ($extra !== null) {
+            return $extra;
+        }
+        // @end
 
         return $this->onFreeTrial() ? Plans::trial() : Plans::free();
     }

@@ -2,10 +2,10 @@
 # Makes an app from the SaaS starter kit with the real CLI, then runs the app's own checks and build.
 # Each payment provider runs with and without teams, and the demo data loads with each.
 # Usage: npm run test:kit off | teams-stripe | stripe-demo | teams-paddle-social-admin | paddle-demo |
-#        stripe-centered | webhooks
+#        stripe-centered | webhooks | admin | admin-stripe | teams-admin
 set -euo pipefail
 
-variant=${1:?Name a variant: off, teams-stripe, stripe-demo, teams-paddle-social-admin, paddle-demo, stripe-centered or webhooks}
+variant=${1:?Name a variant: off, teams-stripe, stripe-demo, teams-paddle-social-admin, paddle-demo, stripe-centered, webhooks, admin, admin-stripe or teams-admin}
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cli="$root/packages/cli/dist/index.js"
 
@@ -19,6 +19,10 @@ case $variant in
     stripe-centered) flags=(--billing stripe --auth-layout centered --indent 2 --ids uuid --no-demo) ;;
     # Webhooks from other services, in an app that takes no payments.
     webhooks) flags=(--with webhooks --no-demo) ;;
+    # The owner admin leaves out Teams and Payments with the features behind them.
+    admin) flags=(--with admin --no-demo) ;;
+    admin-stripe) flags=(--with admin --billing stripe --ids uuid --demo) ;;
+    teams-admin) flags=(--with teams,admin --no-demo) ;;
     *) echo "There is no variant called $variant." && exit 1 ;;
 esac
 

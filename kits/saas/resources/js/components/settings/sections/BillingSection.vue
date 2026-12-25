@@ -356,7 +356,12 @@ const statuses = {
             </template>
             <template #cell-invoice="{ row }">
                 <span class="inline-flex items-center gap-2">
-                    <XBadge :tone="statuses[row.status].tone">{{
+                    <XBadge v-if="row.refunded">{{
+                        row.refunded < row.amount
+                            ? `${money(row.refunded, row.currency)} refunded`
+                            : 'Refunded'
+                    }}</XBadge>
+                    <XBadge v-else :tone="statuses[row.status].tone">{{
                         statuses[row.status].label
                     }}</XBadge>
                     <XButton

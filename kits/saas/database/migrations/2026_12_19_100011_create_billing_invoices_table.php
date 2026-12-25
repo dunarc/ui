@@ -31,8 +31,18 @@ return new class extends Migration
             $table->boolean('one_off')->default(false);
             // paid, open (waiting to be paid) or failed.
             $table->string('status');
+            // @kit admin
+            // Why a failed one did not go through: declined, expired, funds or confirm. Null when nobody said.
+            $table->string('failure')->nullable();
+            // @end
             $table->unsignedTinyInteger('attempts')->default(0);
             $table->timestamp('next_attempt_at')->nullable();
+            // The card on file when it was paid, or tried.
+            $table->string('card_brand')->nullable();
+            $table->string('card_last4', 4)->nullable();
+            // The part of the amount given back, all refunds together.
+            $table->unsignedInteger('refunded')->default(0);
+            $table->timestamp('refunded_at')->nullable();
             // The provider's PDF, and its own page for paying with another card.
             $table->text('pdf_url')->nullable();
             $table->text('pay_url')->nullable();

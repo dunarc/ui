@@ -28,6 +28,13 @@ trait KeepsBillingRecords
     abstract public function syncBillingDetails(): void;
 
     /**
+     * The card on file, or null without one.
+     *
+     * @return array{brand: string, last4: string, expires: string|null}|null
+     */
+    abstract public function card(): ?array;
+
+    /**
      * Newest first.
      *
      * @return HasMany<BillingInvoice, $this>
@@ -106,6 +113,13 @@ trait KeepsBillingRecords
             $invoice->number = $this->nextInvoiceNumber();
         }
 
+        // The card on file now, as the provider's news of a payment does not name one.
+        if ($invoice->isDirty('status')) {
+            $card = $this->card();
+            $invoice->card_brand = $card['brand'] ?? null;
+            $invoice->card_last4 = $card['last4'] ?? null;
+        }
+
         $invoice->save();
 
         return $invoice;
@@ -170,6 +184,11 @@ trait KeepsBillingRecords
                 'updated_at'  => $date,
             ]);
         }
+
+        // @kit admin
+        // As if they had paid since the first of these, for the admin's revenue.
+        $this->planChanges()->reorder()->update(['created_at' => $records[0][2]]);
+        // @end
 
         if (blank($this->getAttribute('billing_address'))) {
             $this->forceFill([
