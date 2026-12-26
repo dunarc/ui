@@ -10,10 +10,26 @@ function secondsOf(stamp: string): number {
 
 const entities: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&lrm;': '', '&rlm;': '' };
 
+/** How a tag goes on after its "<": a name, a slash, a time or nothing. "I <3 you" and "5 < 6" are words. */
+const tagStart = /^(?:$|[/!a-z]|\d+:)/i;
+
+/** Leaves out a tag, up to its ">". One that never closes goes to the end, as in the browser's own captions. */
+function withoutTag(part: string): string {
+    if (!tagStart.test(part)) {
+        return `<${part}`;
+    }
+
+    const end = part.indexOf('>');
+
+    return end === -1 ? '' : part.slice(end + 1);
+}
+
 /** The words alone, without tags such as <v Grace> or <i>. */
 export function plainText(cue: string): string {
-    return cue
-        .replace(/<[^>]*>/g, '')
+    const [before = '', ...parts] = cue.split('<');
+
+    return [before, ...parts.map(withoutTag)]
+        .join('')
         .replace(/&(?:amp|lt|gt|nbsp|lrm|rlm);/g, (entity) => entities[entity]!)
         .trim();
 }

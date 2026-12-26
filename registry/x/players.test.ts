@@ -268,6 +268,18 @@ describe('captions', () => {
         expect(parseCaptions('1\r\n00:00:01,250 --> 00:00:02,000\r\nHello\r\n')).toEqual([{ start: 1.25, end: 2, text: 'Hello' }]);
     });
 
+    it.each([
+        ['<v Grace>Good <i>morning</i>', 'Good morning'],
+        ['One <00:00:02.000>two', 'One two'],
+        ['I <3 you, and 5 < 6', 'I <3 you, and 5 < 6'],
+        ['Hello <script', 'Hello'],
+        ['<scr<script>ipt>Hello', 'ipt>Hello'],
+        ['<<b>script>Hello', 'script>Hello'],
+        ['</<b>script>Hello', 'script>Hello'],
+    ])('takes the tags out of %s', (cue, text) => {
+        expect(parseCaptions(`00:01.000 --> 00:02.000\n${cue}`)[0]!.text).toBe(text);
+    });
+
     it('marks the line being said, and goes to one', async () => {
         const list = mount(XVideoTranscript, { props: { lines: parseCaptions(file), time: 2 } });
 
