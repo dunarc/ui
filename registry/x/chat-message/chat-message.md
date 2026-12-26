@@ -55,6 +55,16 @@ When a tool waits for approval, the message asks under it with XChatConfirmation
 />
 ```
 
+A tool can also ask the person something and wait for the answer. Set `question: true` on it, and its input shows as [XChatQuestion](/components/chat-question) in place of the tool. `@answer` gives the answers and the part, for the AI SDK's `addToolOutput`:
+
+```html
+<XChatMessage
+    :message="message"
+    :tools="{ askQuestions: { question: true } }"
+    @answer="(answers, part) => addToolOutput({ tool: 'askQuestions', toolCallId: part.toolCallId, output: answers })"
+/>
+```
+
 ## While it streams
 
 Pass `streaming` to the last message while its answer is arriving. Until the first words come, it reads “Working on it”. The buttons under the answer wait until it is done.
@@ -87,11 +97,12 @@ Parts the message does not know, such as data parts you send from your server, g
 | --- | --- | --- |
 | `message` | A message with `id`, `role` and `parts` | |
 | `streaming` | This answer is still arriving. The buttons wait until it is done | `false` |
-| `tools` | `{ title, icon, approval }` for each tool, by its name | |
+| `tools` | `{ title, icon, approval, question }` for each tool, by its name | |
 | `actions` | Copy, try again and the thumbs under an answer | `true` |
 | `v-model:feedback` | `good`, `bad` or `null` | `null` |
 | `author` | Read before the message by screen readers | `You` or `Assistant` |
 | `@approve` | A confirmation was answered. Receives `{ id, approved }` | |
+| `@answer` | A tool's questions were answered. Receives the answers and the part | |
 | `@retry` | Try again was clicked | |
 
 Leave out `message`, give a `role`, and write the inside yourself in the default slot.

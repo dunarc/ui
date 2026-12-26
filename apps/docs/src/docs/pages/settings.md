@@ -54,6 +54,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `badge` | `variant` |
 | `bottomSheet` | `size` |
 | `button` | `size`, `shape` |
+| `chatQuestion` | `other`, `skippable`, and `labels` for the words |
 | `code` | `lineNumbers`, `collapse` |
 | `colorPicker` | `swatches`, `placeholder` |
 | `commentBox` | `placeholder`, `submitText`, `attach` |
@@ -92,6 +93,8 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `separator` | `variant` |
 | `settingsDialog` | `title`; `search`, whether the menu has a search box; `searchText`, `emptyText`, `closeText` and `backText` |
 | `sidebar` | `variant`, which is `default` or `floating` |
+| `signaturePad` | `typing`, `format`, `colors`, `pen`, `font`, `guide`, `ratio`, and `labels` for the words |
+| `slideConfirm` | `severity`, `size`, and `labels` for the words |
 | `slider` | `showValue` |
 | `starfield` | `speed`, `parallax`, `opacity`, `fade`, `scrim` |
 | `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade`, `scrim` |

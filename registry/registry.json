@@ -46,7 +46,7 @@
             "category": "AI elements",
             "files": ["ai-chat/index.ts", "ai-chat/ai-chat.md"],
             "dependencies": {},
-            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-message", "chat-plan", "chat-prompt", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool"]
+            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-message", "chat-plan", "chat-prompt", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool"]
         },
         {
             "name": "ai-summary",
@@ -222,7 +222,7 @@
             "category": "AI elements",
             "files": ["chat-message/XChatMessage.vue", "chat-message/index.ts", "chat-message/parts.ts", "chat-message/types.ts", "chat-message/chat-message.md"],
             "dependencies": {},
-            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "image-markup"]
+            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "image-markup"]
         },
         {
             "name": "chat-plan",
@@ -239,6 +239,14 @@
             "files": ["chat-prompt/XChatPrompt.vue", "chat-prompt/index.ts", "chat-prompt/types.ts", "chat-prompt/chat-prompt.md"],
             "dependencies": {},
             "requires": ["button", "chat-attachments", "dropdown-menu", "image-markup", "voice-input"]
+        },
+        {
+            "name": "chat-question",
+            "description": "Questions the assistant asks before it goes on, with answers to pick, a box for your own, and skip.",
+            "category": "AI elements",
+            "files": ["chat-question/XChatQuestion.vue", "chat-question/answers.ts", "chat-question/index.ts", "chat-question/labels.ts", "chat-question/types.ts", "chat-question/chat-question.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["badge", "button", "input", "kbd", "skeleton"]
         },
         {
             "name": "chat-reasoning",
@@ -933,6 +941,14 @@
             "requires": ["avatar", "button", "drawer", "link", "nav-menu"]
         },
         {
+            "name": "signature-pad",
+            "description": "Sign by drawing or typing a name, with ink that thins as the pen speeds up. Saves a PNG or SVG.",
+            "category": "Form fields",
+            "files": ["signature-pad/XSignaturePad.vue", "signature-pad/index.ts", "signature-pad/ink.ts", "signature-pad/labels.ts", "signature-pad/types.ts", "signature-pad/signature-pad.md"],
+            "dependencies": {},
+            "requires": ["button", "date-time", "field", "select-button"]
+        },
+        {
             "name": "simple-table",
             "description": "Short, fixed list in rows.",
             "category": "Data display",
@@ -947,6 +963,14 @@
             "files": ["skeleton/XSkeleton.vue", "skeleton/index.ts", "skeleton/skeleton.md"],
             "dependencies": {},
             "requires": []
+        },
+        {
+            "name": "slide-confirm",
+            "description": "A handle to slide across before something important, such as a payment or a delete.",
+            "category": "Feedback and status",
+            "files": ["slide-confirm/XSlideConfirm.vue", "slide-confirm/index.ts", "slide-confirm/types.ts", "slide-confirm/slide-confirm.md"],
+            "dependencies": {},
+            "requires": ["field"]
         },
         {
             "name": "slider",

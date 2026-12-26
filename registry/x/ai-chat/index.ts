@@ -6,6 +6,7 @@ export * from '@/components/x/chat-conversation';
 export * from '@/components/x/chat-message';
 export * from '@/components/x/chat-plan';
 export * from '@/components/x/chat-prompt';
+export * from '@/components/x/chat-question';
 export * from '@/components/x/chat-reasoning';
 export * from '@/components/x/chat-response';
 export * from '@/components/x/chat-sources';

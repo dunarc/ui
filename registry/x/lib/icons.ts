@@ -1,10 +1,11 @@
 import {
     ArrowDown,
     ArrowLeft,
+    ArrowsUpDown,
     ArrowUp,
     ArrowUpRight,
-    ArrowsUpDown,
     AtSign,
+    BadgeCheck,
     Ban,
     Bell,
     BellOff,
@@ -19,11 +20,13 @@ import {
     ChevronDown,
     ChevronLeft,
     ChevronRight,
+    ChevronsRight,
     ChevronsUpDown,
     Circle,
     CircleAlert,
     CircleCheck,
     CircleDashed,
+    CircleHelp,
     CircleX,
     Clock,
     Close,
@@ -33,6 +36,7 @@ import {
     Crop,
     Download,
     Enter,
+    Eraser,
     Eye,
     EyeOff,
     FileCode,
@@ -90,6 +94,7 @@ import {
     Settings,
     ShieldQuestion,
     Shrink,
+    SkipForward,
     Sparkles,
     SpellCheck,
     Square,
@@ -128,6 +133,7 @@ export const xDefaultIcons = {
     chevronLeft: ChevronLeft, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronRight: ChevronRight, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronsUpDown: ChevronsUpDown, // Sheet nav, Table (not sorted)
+    slide: ChevronsRight, // Slide to confirm
     arrowUp: ArrowUp, // Table (sorted up)
     arrowDown: ArrowDown, // Table (sorted down), Chat conversation (scroll down)
     arrowLeft: ArrowLeft, // Notifications (back from settings)
@@ -163,6 +169,7 @@ export const xDefaultIcons = {
     // Status
     info: Info, // Alert, Toast, Status badge
     success: CircleCheck, // Alert, Toast, Status badge, Password, and more
+    verified: BadgeCheck, // Signature pad (signed)
     warning: TriangleAlert, // Alert, Toast, Status badge
     error: CircleAlert, // Alert, Toast, Input (status)
     blocked: Ban, // Status badge
@@ -225,6 +232,8 @@ export const xDefaultIcons = {
     reasoning: Brain, // Chat reasoning
     tool: Wrench, // Chat tool
     approval: ShieldQuestion, // Chat confirmation
+    question: CircleHelp, // Chat question
+    skip: SkipForward, // Chat question
     good: ThumbsUp, // Chat actions
     bad: ThumbsDown, // Chat actions
     attach: Plus, // Chat prompt
@@ -232,6 +241,7 @@ export const xDefaultIcons = {
     stop: Square, // Chat prompt
     microphone: Mic, // Voice input
     pen: PenLine, // Image markup
+    erase: Eraser, // Signature pad
     arrow: ArrowUpRight, // Image markup
     box: Square, // Image markup
     circle: Circle, // Image markup

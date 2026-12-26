@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, Close, Copy, FileSheet, FileText, Loader, Plus, Refresh, Search, ShieldQuestion, ThumbsDown, ThumbsUp } from '@dunarc/icons';
+import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, CircleHelp, Close, Copy, FileSheet, FileText, Loader, Plus, Refresh, Search, ShieldQuestion, ThumbsDown, ThumbsUp } from '@dunarc/icons';
 
 defineProps<{ name: string }>();
 </script>
@@ -41,6 +41,11 @@ defineProps<{ name: string }>();
     <span v-else-if="name === 'chat-prompt'" class="flex w-4/5 flex-col gap-3 rounded-[1.25rem] border border-border bg-card p-3 text-start text-[0.8125rem]">
         <span class="text-muted-foreground">Ask anything</span>
         <span class="flex items-center justify-between"><Plus class="size-4" :stroke-width="1.5" /><span class="flex size-7 items-center justify-center rounded-pill bg-primary text-primary-foreground"><ArrowUp class="size-3.5" :stroke-width="1.75" /></span></span>
+    </span>
+    <span v-else-if="name === 'chat-question'" class="flex w-4/5 flex-col gap-2 rounded-card border border-border bg-card p-3.5 text-start text-[0.8125rem]">
+        <span class="flex items-center gap-2 font-semibold"><CircleHelp class="size-4" :stroke-width="1.5" />Which currency?</span>
+        <span class="flex items-center gap-2 rounded-lg border border-ring px-2.5 py-1.5 font-medium inset-ring inset-ring-ring"><span class="flex size-3.5 items-center justify-center rounded-full bg-primary"><span class="size-1.5 rounded-full bg-primary-foreground" /></span>Naira</span>
+        <span class="flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5"><span class="size-3.5 rounded-full border border-border-strong" />US dollar</span>
     </span>
     <span v-else-if="name === 'chat-reasoning'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
         <span class="flex items-center gap-1.5 text-muted-foreground"><Brain class="size-4" :stroke-width="1.5" />Thought for 4 seconds<ChevronRight class="size-3.5 rotate-90" :stroke-width="1.5" /></span>

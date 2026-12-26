@@ -33,6 +33,14 @@ export type XComponentDefaults = {
     badge?: { variant?: 'soft' | 'solid' | 'outline' };
     bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
+    chatQuestion?: {
+        /** Adds "Something else" to every question. */
+        other?: boolean;
+        /** Shows Skip. */
+        skippable?: boolean;
+        /** The words on it, such as `{ skip: 'Not now' }`. See XChatQuestionLabels. */
+        labels?: Partial<Record<'suggested' | 'other' | 'otherPlaceholder' | 'back' | 'skip' | 'next' | 'send' | 'sendCount' | 'sending' | 'progress' | 'answered' | 'skipped' | 'allSkipped', string>>;
+    };
     code?: { lineNumbers?: boolean; /** Lines to show before a "Show all" button. */ collapse?: number };
     colorPicker?: { swatches?: string[]; placeholder?: string };
     commentBox?: { placeholder?: string; submitText?: string; /** Shows the paperclip for files. */ attach?: boolean };
@@ -275,6 +283,30 @@ export type XComponentDefaults = {
         backText?: string;
     };
     sidebar?: { /** `floating` puts the sidebar in a rounded panel on a tinted page, with no bar above the page. */ variant?: 'default' | 'floating' };
+    signaturePad?: {
+        /** People can type their name instead of drawing. */
+        typing?: boolean;
+        /** A drawing is saved as PNG or SVG. */
+        format?: 'png' | 'svg';
+        /** The inks to pick from. Dark colours, because the picture is made for white paper. */
+        colors?: { value: string; label: string }[];
+        /** The thickest the line gets, in pixels. */
+        pen?: number;
+        /** The font of a typed signature. */
+        font?: string;
+        /** The line to sign on. */
+        guide?: boolean;
+        /** Width divided by height. */
+        ratio?: number;
+        /** The words on it, such as `{ here: 'Sign here' }`. See XSignaturePadLabels. */
+        labels?: Partial<Record<'draw' | 'type' | 'way' | 'here' | 'name' | 'undo' | 'clear' | 'ink' | 'signedBy' | 'signed' | 'empty', string>>;
+    };
+    slideConfirm?: {
+        severity?: 'primary' | 'success' | 'danger';
+        size?: 'sm' | 'md' | 'lg';
+        /** The words besides the label, such as `{ done: 'Paid' }`. See XSlideConfirmLabels. */
+        labels?: Partial<Record<'again' | 'loading' | 'done' | 'retry', string>>;
+    };
     slider?: { /** Writes the value opposite the label. */ showValue?: boolean };
     starfield?: {
         /** Seconds for the nearest stars to rise across the sky once. The others take two and three times as long. */

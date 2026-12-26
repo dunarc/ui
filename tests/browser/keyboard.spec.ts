@@ -347,3 +347,38 @@ test('the settings dialog moves between sections by keyboard and holds unsaved c
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 });
+
+test('questions are answered with the keyboard', async ({ page }) => {
+    await open(page, 'chat-question');
+
+    const card = page.locator('.x-chat-question').first();
+
+    await card.getByRole('radio', { name: 'App store listing' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(card.getByRole('radio', { name: 'Launch week' })).toBeChecked();
+    await page.keyboard.press('4');
+    await expect(card.getByRole('textbox')).toBeFocused();
+    await page.keyboard.type('Press kit');
+    await page.keyboard.press('Enter');
+
+    await expect(card.getByText('2 of 2')).toBeVisible();
+    await page.keyboard.press('1');
+    await page.keyboard.press('3');
+    await card.getByRole('button', { name: 'Send' }).press('Enter');
+
+    await expect(card.locator('dd')).toHaveText(['Press kit', 'Email newsletter, Blog post']);
+    await expect(card).toBeFocused();
+});
+
+test('a slider confirms with two presses', async ({ page }) => {
+    await open(page, 'slide-confirm');
+
+    const handle = page.locator('.x-slide-confirm').first().getByRole('button');
+
+    await handle.focus();
+    await page.keyboard.press('Enter');
+    await expect(handle).toHaveAccessibleName('Press again to confirm');
+    await page.waitForTimeout(450);
+    await page.keyboard.press('Enter');
+    await expect(handle).toHaveAccessibleName('Paid');
+});

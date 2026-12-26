@@ -69,12 +69,15 @@ import { XButton } from '@/components/x/button';
 | Signing up or changing a password, with its rules | `password`, never a plain `input` of type password |
 | A bell, a list of what happened and live alerts | `notifications`, with `XNotificationAlerts` once in the layout |
 | An assistant chat, with answers, reasoning, tools and sources | `ai-chat`. It takes the AI SDK's `useChat` messages as they are, and Laravel AI streams with `usingVercelDataProtocol()` |
-| One part of a chat, such as only the prompt box or the reasoning | The element on its own: `chat-prompt`, `chat-message`, `chat-response`, `chat-reasoning`, `chat-tool`, `chat-confirmation`, `chat-sources`, `chat-actions`, `chat-suggestions`, `chat-plan`, `chat-attachments` or `chat-conversation`. `ai-chat` adds them all |
+| One part of a chat, such as only the prompt box or the reasoning | The element on its own: `chat-prompt`, `chat-message`, `chat-response`, `chat-reasoning`, `chat-tool`, `chat-confirmation`, `chat-question`, `chat-sources`, `chat-actions`, `chat-suggestions`, `chat-plan`, `chat-attachments` or `chat-conversation`. `ai-chat` adds them all |
 | Rewriting a text field with AI, then keeping or undoing it | `ai-writer` |
 | A short AI summary on a dashboard | `ai-summary`, kept in a cache and sent as a deferred prop |
 | Speaking instead of typing | `voice-input` |
 | Drawing on a screenshot or photo before sending it | `image-markup`. The chat prompt already opens pictures with it |
 | What a command prints while it runs, such as a deploy, a backup or tests | `terminal`, with Laravel's `response()->stream` and `useStream`. For commands people copy, `code-block` with `terminal` |
+| An assistant that asks the person something before it goes on | `chat-question`, or `question: true` on the tool in `chat-message` |
+| Signing a contract, a form or a delivery | `signature-pad`. It gives a picture to save, and takes `readonly` to show it later |
+| Confirming a payment or a delete by sliding, mostly on phones | `slide-confirm`. For a plain question, `confirm` |
 | Several steps in order | `wizard` |
 | Links in a side menu, as deep as needed | `nav-menu`. The `sidebar` already uses it |
 | Folders and files, or rows inside other rows | `tree-view` |

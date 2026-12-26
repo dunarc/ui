@@ -5,7 +5,7 @@ import DemoStage from '../components/DemoStage.vue';
 import GuideText from './GuideText.vue';
 import type { GuideBlock } from './types';
 
-const props = defineProps<{ blocks: GuideBlock[]; /** Live examples, by the id of the heading they belong to. */ examples?: Record<string, Component> }>();
+const props = defineProps<{ blocks: GuideBlock[]; /** Live examples, by the id of the heading they belong to. */ examples?: Record<string, Component>; /** The examples can be started again. */ replay?: boolean }>();
 
 /** An example sits above the first code under its heading. */
 const exampleAt = computed(() => {
@@ -25,7 +25,7 @@ const exampleAt = computed(() => {
 
 <template>
     <template v-for="(block, index) in blocks" :key="index">
-        <DemoStage v-if="exampleAt[index]" small><component :is="exampleAt[index]" /></DemoStage>
+        <DemoStage v-if="exampleAt[index]" small :replay="replay"><component :is="exampleAt[index]" /></DemoStage>
         <h3 v-if="block.type === 'heading' && block.level === 3" :id="block.id" class="mt-3 scroll-mt-6 text-lg font-semibold tracking-tight">{{ block.text }}</h3>
         <h2 v-else-if="block.type === 'heading'" :id="block.id" class="mt-6 scroll-mt-6 text-2xl font-semibold tracking-tight">{{ block.text }}</h2>
         <p v-else-if="block.type === 'text'" class="leading-relaxed text-pretty text-muted-foreground"><GuideText :parts="block.parts" /></p>

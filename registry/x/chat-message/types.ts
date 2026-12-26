@@ -1,5 +1,6 @@
 import type { Component } from 'vue';
 import type { XChatApproval } from '@/components/x/chat-confirmation';
+import type { XChatQuestionItem } from '@/components/x/chat-question';
 import type { XChatToolPart } from '@/components/x/chat-tool';
 
 /** The shape the AI SDK's `useChat` gives back, so its messages can be passed in as they are. */
@@ -42,4 +43,6 @@ export interface XChatToolInfo {
     title?: string;
     icon?: Component;
     approval?: (input: unknown) => XChatApproval;
+    /** The tool asks the person something, and their answers are its result. `true` when its input is `{ questions }`, or a function that reads them from the input. */
+    question?: true | ((input: unknown) => XChatQuestionItem[]);
 }

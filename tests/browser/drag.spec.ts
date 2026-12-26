@@ -40,3 +40,60 @@ test('a full kanban column refuses a dragged card', async ({ page }) => {
     await expect(board.locator('[data-kanban-column]').nth(1).locator('[data-kanban-card]')).toHaveCount(2);
     await expect(board.locator('[data-kanban-column]').first().locator('[data-kanban-card]')).toHaveCount(2);
 });
+
+test('a signature is drawn, rewound and typed', async ({ page }) => {
+    await open(page, 'signature-pad');
+
+    const pad = page.locator('.x-signature-pad').first();
+
+    await pad.scrollIntoViewIfNeeded();
+
+    const box = (await pad.boundingBox())!;
+
+    await page.mouse.move(box.x + 60, box.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + 30, { steps: 8 });
+    await page.mouse.move(box.x + 200, box.y + 90, { steps: 8 });
+    await page.mouse.up();
+
+    await expect(pad.locator('svg path[fill^="#"]')).toHaveCount(1);
+    await expect(pad.getByRole('status')).toHaveText('Signed');
+    await pad.getByRole('button', { name: 'Clear' }).click();
+    await expect(pad.getByRole('status')).toHaveText('Not signed yet');
+
+    await page.getByRole('button', { name: 'Type', exact: true }).first().click();
+    await expect(pad.getByRole('textbox', { name: 'Your name' })).toHaveValue('Amara Okafor');
+    await expect(pad.getByRole('status')).toHaveText('Signed');
+});
+
+test('a slider confirms at the end, and goes back when it is let go early', async ({ page }) => {
+    await open(page, 'slide-confirm');
+
+    const slider = page.locator('.x-slide-confirm').first();
+
+    await slider.scrollIntoViewIfNeeded();
+
+    const handle = slider.getByRole('button');
+    const box = (await handle.boundingBox())!;
+    const slide = async (distance: number) => {
+        await page.mouse.move(box.x + 20, box.y + 20);
+        await page.mouse.down();
+        await page.mouse.move(box.x + 20 + distance, box.y + 20, { steps: 10 });
+        await page.mouse.up();
+    };
+
+    const track = (await slider.boundingBox())!;
+    const travel = track.width - box.width - 8;
+
+    // Nearly there is not there.
+    await slide(travel - 12);
+    await expect(handle).toHaveAccessibleName('Slide to pay ₦48,500');
+    await expect.poll(async () => (await handle.boundingBox())!.x).toBe(box.x);
+
+    await slide(travel + 10);
+    await expect(slider.getByRole('status')).toHaveText('Paying');
+    await expect(slider.getByRole('status')).toHaveText('Paid');
+
+    await page.getByRole('button', { name: 'Start again' }).first().click();
+    await expect(handle).toHaveAccessibleName('Slide to pay ₦48,500');
+});

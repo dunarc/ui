@@ -41,6 +41,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <span v-else-if="name === 'select-button'" class="flex rounded-lg bg-muted p-1 text-[0.8125rem] font-medium"><span class="rounded-md bg-card px-3.5 py-2">7 days</span><span class="px-3.5 py-2 text-muted-foreground">30 days</span></span>
     <span v-else-if="name === 'slider'" class="relative h-1.5 w-3/5 rounded-pill bg-border"><span class="absolute inset-y-0 start-0 w-3/5 rounded-pill bg-primary-ink" /><span class="absolute start-3/5 top-1/2 size-5 -translate-1/2 rounded-pill border-2 border-primary-ink bg-background" /></span>
     <XSwitch v-else-if="name === 'switch'" :model-value="true" aria-label="Example" />
+    <span v-else-if="name === 'signature-pad'" class="relative flex h-24 w-4/5 items-center justify-center rounded-lg border border-border bg-card"><span class="absolute inset-x-4 bottom-6 border-b border-dashed border-border-strong" /><img src="/signature.svg" alt="" class="relative h-14 dark:invert" /></span>
     <span v-else-if="name === 'textarea'" class="h-22 w-4/5 rounded-lg border border-border bg-card p-3.5 text-start text-muted-foreground">Write a note</span>
     <TileField v-else-if="name === 'user-select'" label="Manager" value="Ada Okafor"><XAvatar decorative colorful size="xs" name="Ada Okafor" :src="cast.ada.src" /></TileField>
     <span v-else-if="name === 'value-stepper'" class="flex items-center gap-4"><ChevronLeft class="size-4" :stroke-width="1.5" />December 2026<ChevronRight class="size-4" :stroke-width="1.5" /></span>

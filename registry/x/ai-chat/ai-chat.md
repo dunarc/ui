@@ -47,6 +47,7 @@ Each element can also be added on its own, such as `npx dunarc add chat-prompt` 
 | XChatReasoning | The model's thoughts, in a row that opens |
 | XChatTool | A tool the model used, and how it went |
 | XChatConfirmation | A question before a tool runs |
+| XChatQuestion | Questions the assistant asks before it goes on |
 | XChatSources | The sources an answer used |
 | XChatActions | Copy, try again and the thumbs |
 | XChatSuggestions | Questions to ask with one tap |

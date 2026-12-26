@@ -6,6 +6,7 @@ import { XChatActions } from '@/components/x/chat-actions';
 import { XChatAttachments } from '@/components/x/chat-attachments';
 import { XImageMarkup } from '@/components/x/image-markup';
 import { XChatConfirmation, type XChatApproval } from '@/components/x/chat-confirmation';
+import { XChatQuestion, type XChatAnswer, type XChatQuestionItem } from '@/components/x/chat-question';
 import { XChatReasoning } from '@/components/x/chat-reasoning';
 import { XChatResponse } from '@/components/x/chat-response';
 import { XChatSources } from '@/components/x/chat-sources';
@@ -34,6 +35,8 @@ const props = withDefaults(
 defineEmits<{
     /** The person answered a tool's confirmation. Pass it to the AI SDK's addToolApprovalResponse. */
     approve: [response: { id: string; approved: boolean }, part: XChatToolPart];
+    /** The person answered a tool's questions. Pass them to the AI SDK's addToolOutput. */
+    answer: [answers: XChatAnswer[], part: XChatToolPart];
     retry: [];
 }>();
 
@@ -57,6 +60,28 @@ const waiting = computed(() => props.streaming && !parts.value.some((part) => pa
 const infoOf = (part: XChatToolPart) => props.tools[toolNameOf(part)] ?? {};
 const titleOf = (part: XChatToolPart) => infoOf(part).title ?? toolTitle(toolNameOf(part));
 const approvalOf = (part: XChatToolPart): XChatApproval => infoOf(part).approval?.(part.input) ?? { title: `Allow "${titleOf(part)}"?` };
+
+/** The questions and answers of a tool that asks something. Undefined for other tools, and once it failed, so they show as usual. */
+function questionOf(part: XChatToolPart): { questions: XChatQuestionItem[]; answers?: XChatAnswer[]; streaming: boolean } | undefined {
+    const { question } = infoOf(part);
+    const answered = part.state === 'output-available';
+
+    if (!question || (answered && !Array.isArray(part.output)) || !['input-streaming', 'input-available', 'output-available'].includes(part.state)) {
+        return undefined;
+    }
+
+    const questions = question === true ? (part.input as { questions?: XChatQuestionItem[] } | undefined)?.questions : question(part.input);
+
+    return {
+        questions: Array.isArray(questions) ? questions : [],
+        answers: answered ? (part.output as XChatAnswer[]) : undefined,
+        streaming: part.state === 'input-streaming',
+    };
+}
+
+/** The answer goes on once the person has answered. */
+const asking = computed(() => parts.value.some((part) => isToolPart(part) && part.state !== 'output-available' && questionOf(part)));
+
 const asTool = (part: XChatPart) => part as XChatToolPart;
 const asText = (part: XChatPart) => part as { text: string; state?: string };
 
@@ -85,7 +110,8 @@ const view = (index: number) => {
                     <XChatReasoning v-if="part.type === 'reasoning'" :text="asText(part).text" :streaming="asText(part).state === 'streaming'" />
                     <XChatResponse v-else-if="part.type === 'text'" :text="asText(part).text" :sources="sources" />
                     <template v-else-if="isToolPart(part)">
-                        <XChatTool :part="asTool(part)" :title="titleOf(asTool(part))" :icon="infoOf(asTool(part)).icon" />
+                        <XChatQuestion v-if="questionOf(asTool(part))" v-bind="questionOf(asTool(part))" @answer="(answers) => $emit('answer', answers, asTool(part))" />
+                        <XChatTool v-else :part="asTool(part)" :title="titleOf(asTool(part))" :icon="infoOf(asTool(part)).icon" />
                         <XChatConfirmation
                             v-if="asTool(part).state === 'approval-requested' && asTool(part).approval"
                             v-bind="approvalOf(asTool(part))"
@@ -98,7 +124,7 @@ const view = (index: number) => {
                 <span v-if="waiting" class="x-chat-shimmer self-start text-[0.9375rem]">Working on it</span>
                 <XChatAttachments :files="files" openable open-label="View" @open="view" />
                 <XChatSources :sources="sources" />
-                <template v-if="!streaming && message">
+                <template v-if="!streaming && !asking && message">
                     <slot name="actions">
                         <XChatActions v-if="actions && text" v-model:feedback="feedback" :text="text" @retry="$emit('retry')" />
                     </slot>
