@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { formatFileSize } from '@/components/x/file-picker';
 import { focusClass } from '@/components/x/lib/control';
@@ -30,7 +30,10 @@ const emit = defineEmits<{
 
 const tone: Record<XMediaKind, XTone> = { image: 'info', video: 'neutral', audio: 'warning', pdf: 'danger', word: 'info', excel: 'success', file: 'neutral' };
 
-const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+// Dates are in the reader's own language and time zone. The server knows neither, so they come once the list is in the browser.
+const day = ref<Intl.DateTimeFormat>();
+
+onMounted(() => (day.value = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })));
 
 function who(file: XMediaFile): string {
     const name = typeof file.uploadedBy === 'string' ? file.uploadedBy : file.uploadedBy?.name;
@@ -46,7 +49,7 @@ const rows = computed(() =>
             file,
             extension: (extensionOf(file.name) || mediaKind(file)).slice(0, 4).toUpperCase(),
             tone: tintClass[tone[mediaKind(file)]],
-            meta: [file.size !== undefined && formatFileSize(file.size), who(file), date && !Number.isNaN(date.getTime()) && day.format(date)].filter(Boolean).join(' · '),
+            meta: [file.size !== undefined && formatFileSize(file.size), who(file), date && !Number.isNaN(date.getTime()) && day.value?.format(date)].filter(Boolean).join(' · '),
             href: props.href ? props.href(file) : file.url,
             external: !props.href,
         };
