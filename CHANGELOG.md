@@ -43,6 +43,10 @@ A starter kit that makes a whole SaaS app, your code in your indentation, and a 
 - Line and bar charts take `selectable`: people pick a point with the mouse or the arrow keys, and its card stays open.
 - Progress has `variant="blocks"`: one block for each unit of `max`, filled up to the value, such as seats in a plan.
 
+### Fixed
+
+- The short list of files in Media library writes its dates once it is in the browser. Pages drawn on the server gave a hydration warning when the reader's language wrote dates another way.
+
 ## 0.5.0
 
 Coding agents can now look up the components while they work, through an MCP server.

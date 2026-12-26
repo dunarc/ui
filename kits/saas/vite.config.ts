@@ -59,6 +59,7 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            '.agents/**',
             '.github/**',
             'composer.json',
             'resources/views/mail/*',

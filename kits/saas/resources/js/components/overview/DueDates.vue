@@ -65,6 +65,19 @@ function move(weeks: number): void {
 /** Today is filled until another day is picked. */
 const filled = (day: DueWeek['days'][number]) =>
     picked.value === null ? day.today : picked.value === day.date;
+
+function dayClass(day: DueWeek['days'][number]): string {
+    if (filled(day)) {
+        return 'bg-foreground text-background';
+    }
+
+    if (day.today) {
+        return 'bg-muted';
+    }
+
+    return props.empty ? '' : 'hover:bg-muted';
+}
+
 const left = (count: number) =>
     `${count} ${count === 1 ? 'milestone' : 'milestones'} left`;
 </script>
@@ -120,11 +133,7 @@ const left = (count: number) =>
                 :aria-current="day.today ? 'date' : undefined"
                 :class="[
                     'flex flex-col items-center gap-px rounded-lg pt-2 pb-1.75',
-                    filled(day)
-                        ? 'bg-foreground text-background'
-                        : day.today
-                          ? 'bg-muted'
-                          : !empty && 'hover:bg-muted',
+                    dayClass(day),
                     !empty &&
                         'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 ]"

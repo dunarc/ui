@@ -8,7 +8,7 @@ import { XProgress } from '@/components/x/progress';
 import type { OverviewFigure } from '@/types/overview';
 
 /* The four tiles, each with a bar that shows its share. The first one is dark in light mode, and light in dark mode. */
-defineProps<{
+const props = defineProps<{
     figures: OverviewFigure[];
     /** Before the first project: outlines only. */
     empty?: boolean;
@@ -30,6 +30,32 @@ const tones: Record<OverviewFigure['tone'], string> = {
     warn: 'bg-warning/15 text-warning-ink',
     flat: 'bg-muted text-muted-foreground',
 };
+
+const looks = {
+    empty: {
+        tile: 'border-dashed border-border-strong',
+        icon: 'bg-card',
+        bar: 'bg-border',
+    },
+    first: {
+        tile: 'border-foreground bg-foreground text-background dark:text-card',
+        icon: 'bg-current/15',
+        bar: 'bg-current/20',
+    },
+    plain: {
+        tile: 'border-card-border bg-card',
+        icon: 'bg-muted',
+        bar: 'bg-border/70',
+    },
+};
+
+function lookOf(index: number): (typeof looks)['plain'] {
+    if (props.empty) {
+        return looks.empty;
+    }
+
+    return index === 0 ? looks.first : looks.plain;
+}
 </script>
 
 <template>
@@ -42,22 +68,14 @@ const tones: Record<OverviewFigure['tone'], string> = {
             :key="figure.key"
             :class="[
                 'flex min-w-0 flex-col gap-3 rounded-card border p-3.5 md:gap-3.5 md:p-4.5',
-                empty
-                    ? 'border-dashed border-border-strong'
-                    : index === 0
-                      ? 'border-foreground bg-foreground text-background dark:text-card'
-                      : 'border-card-border bg-card',
+                lookOf(index).tile,
             ]"
         >
             <div class="flex min-h-7 items-center gap-2 md:gap-2.5">
                 <span
                     :class="[
                         'grid size-8 shrink-0 place-items-center rounded-md md:size-9 xl:max-[85rem]:hidden',
-                        empty
-                            ? 'bg-card'
-                            : index === 0
-                              ? 'bg-current/15'
-                              : 'bg-muted',
+                        lookOf(index).icon,
                     ]"
                 >
                     <component :is="icons[figure.key]" class="size-4.5" />
@@ -101,13 +119,7 @@ const tones: Record<OverviewFigure['tone'], string> = {
                 :value="figure.share"
                 size="sm"
                 color="currentColor"
-                :class="
-                    empty
-                        ? 'bg-border'
-                        : index === 0
-                          ? 'bg-current/20'
-                          : 'bg-border/70'
-                "
+                :class="lookOf(index).bar"
                 :label="`${figure.label}: ${figure.value ?? 0}${figure.unit} ${figure.about}`"
             />
         </div>

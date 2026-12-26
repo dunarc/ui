@@ -3,7 +3,8 @@ import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import axe from 'axe-core';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { clampCrop, cropForRatio, outputSize, resizeCrop, straightenScale } from './media-library/edit';
 import { checkFile, columnStyle, unwrap, unwrapPage } from './media-library/media';
 import {
@@ -340,8 +341,10 @@ describe('XMediaLibrary', () => {
 });
 
 describe('XMediaFileList', () => {
-    it('lists files with their type, size, who added them and when, opening each in a new tab', () => {
+    it('lists files with their type, size, who added them and when, opening each in a new tab', async () => {
         const wrapper = track(mount(XMediaFileList, { props: { files: files.slice(3) } }));
+        // Dates show once the list is in the browser.
+        await nextTick();
         const rows = wrapper.findAll('li');
 
         expect(wrapper.get('ul').attributes('aria-label')).toBe('Files');
@@ -351,6 +354,20 @@ describe('XMediaFileList', () => {
         expect(rows[0]!.text()).toContain('371 KB · Ada ·');
         expect(rows[0]!.get('a').attributes()).toMatchObject({ href: '/price-list.pdf', target: '_blank', rel: 'noopener' });
         expect(rows[1]!.text()).toContain('DOCX');
+    });
+
+    it('writes dates in the browser only, as the server does not know the reader\'s language', async () => {
+        const file: XMediaFile = { ...files[3]!, createdAt: '2026-12-04T12:00:00Z' };
+        const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(file.createdAt!));
+        const html = await renderToString(createSSRApp({ render: () => h(XMediaFileList, { files: [file] }) }));
+
+        expect(html).toContain('371 KB · Ada');
+        expect(html).not.toContain(date);
+
+        const wrapper = track(mount(XMediaFileList, { props: { files: [file] } }));
+        await nextTick();
+
+        expect(wrapper.get('li').text()).toContain(`371 KB · Ada · ${date}`);
     });
 
     it('sends rows to your own page, and says when there are none', async () => {
