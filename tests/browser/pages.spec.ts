@@ -21,7 +21,8 @@ for (const path of pages) {
 
         // Colors are the same on a phone, so it checks one theme.
         for (const theme of isMobile ? ['light'] : ['light', 'dark']) {
-            await page.addInitScript((value) => localStorage.setItem('appearance', value), theme);
+            // Only in the page itself: a sandboxed frame in an example has no storage.
+            await page.addInitScript((value) => window === window.top && localStorage.setItem('appearance', value), theme);
             await page.goto(path, { waitUntil: 'networkidle' });
             await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/);
 

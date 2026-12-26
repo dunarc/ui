@@ -25,12 +25,31 @@ A starter kit that makes a whole SaaS app, your code in your indentation, and a 
 - **Comment box and activity feed.** Added Comment box, where typing @ lists people to mention, with ⌘Enter to post and files when you want them. Mentions are saved as `@[Name](id)`, and the ids come with the comment so the server can notify each person. Added Activity feed, a timeline of changes and comments with times that move on by themselves, icons for things the app did, and buttons under comments. Its `list` variant suits a card on a dashboard. Two icon names are new, `mention` and `attachFile`.
 - **Pricing.** Added plan cards, a Monthly and Yearly switch that says how much yearly saves, and a table that compares plans. On a billing page the cards outline the current plan, work out totals for the seats, and name each button by what it does, such as "Upgrade to Business" or "Switch to monthly". Prices are in minor units, as payment providers store them.
 - **Settings dialog.** Added Settings dialog, a large dialog with a side menu in groups, a search that finds sections by keyword, and one section at a time, each with its own address. Its footer takes an inline Save bar: while there are changes, the dialog stays open on that section and nudges the bar. On phones it fills the screen, with the menu first and a back button on each section.
+- **Chat question.** Added Chat question, for an assistant that asks before it goes on. People pick one answer or several, type their own or skip, and several questions come one after the other. In a chat, set `question: true` on the tool and XChatMessage asks, then `@answer` gives you the tool's result.
+- **Signature pad.** Added Signature pad, where the ink thins as the pen speeds up. People can undo a stroke, clear, pick black or blue, or type their name in place of drawing. It saves a PNG or SVG cut to the ink with a clear background, and `readonly` shows who signed and when.
+- **Slide confirm.** Added Slide confirm, a handle to slide across before a payment or a delete. It waits while you send it, goes back when there is an error, and has two presses in place of the slide for the keyboard and people who can't drag.
+- **Image compare.** Added Image compare, two pictures with a line to drag between them, for before and after. It also goes up and down, follows the mouse, or holds anything else, such as a screen in light and dark.
+- **Emoji reactions.** Added Emoji reactions for messages, comments and posts. The picker grows the emoji under the pointer, a hover says who picked one, and the plus opens every emoji, or a list of your own. It can be a single like button too.
+- **Emoji picker.** Added Emoji picker, with every emoji by kind, a search that knows more than the names, skin tones, and the ones used last. The device draws the emoji, so there is no package to install. It takes your own pictures too, such as a logo, and lies at the bottom of the screen on phones.
+- **Step player.** Added Step player, which moves through steps by itself and shows how long is left: dots in a pill, bars as in stories, or a list of features. It waits while people look, and starts by itself only when you say so.
+- **Eye tracker.** Added Eye tracker, a character whose eyes follow the pointer. On a sign-in page it reads along, shuts its eyes for the password, and peeks when the password is shown.
+- **Video player.** Added Video player, with chapters on the line, captions, speed, quality, picture in picture and full screen. It offers to carry on from where someone stopped, and starts what comes next. It takes YouTube and Vimeo addresses too, and loads nothing from them until someone presses play. A list of chapters and the words to read along follow the video.
+- **Audio player.** Added Audio player, with the real shape of the sound or a plain line. It is a card, a small one that opens on a press, a line in a list, a voice note in a chat, or a bar that keeps playing at the bottom of the screen.
+- **Playlist.** Added Playlist, for lessons, episodes and chapters beside a player: what plays, what is done and what is locked.
+- **Chat artifact.** Added Chat artifact, a panel beside the chat for a page, a document or code the assistant makes. It has a preview, the code and every version, marks new lines, follows the code as it is written, and offers to have a broken page fixed. Pages run in a sandboxed frame. `useChatArtifacts` finds everything in the AI SDK's messages.
+- **Chat history.** Added Chat history, the list of earlier chats by day, with pins, a search that marks the words, renaming in place, and Undo after a delete. On small screens it slides in from the side.
+- **Chat versions.** Added Chat versions. Trying again keeps the earlier answers and changing a question keeps the old one, with arrows to go back, even while a new answer is being written. `XChatChoice` shows two answers side by side to choose from.
+- Tooltip takes `v-model:open`, to open it yourself.
 
 ### Changed
 
+- Chat actions and Chat message take `retries`, a menu of ways to try again. Chat message also takes `editable`, `error`, and a slot for each tool, such as `#tool-writePage`.
+- Code block takes `plain`, for only the lines, and code keeps its colours while it is being written.
+- Drawer takes `bare`, for content of your own up to the edges.
 - Pint now skips the PHP files that come with components, as other formatters already skip the components, so they keep updating.
 - The Create page has an Indentation choice for new projects, and its AI prompt mentions the code style.
 - The MCP server's project summary includes the indentation.
+- The media library plays sound with the new Audio player.
 - Sidebar has a `switcher` slot under the logo, such as for picking a team. It is told when the menu is collapsed, and it shows in the phone menu too.
 - Radio options in dropdown and context menus can have a description, a picture and keys, such as a role with what it allows or a team with its logo.
 - User select takes `multiple`, and shows each person as a chip with their picture. Select has a `chip` slot for drawing chips your own way.

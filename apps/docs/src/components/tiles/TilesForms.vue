@@ -19,6 +19,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <XButton v-else-if="name === 'button'">Save changes</XButton>
     <span v-else-if="name === 'button-group'" class="flex rounded-lg border border-border bg-card font-medium *:px-3.5 *:py-2.5"><span>Day</span><span class="border-x border-border">Week</span><span>Month</span></span>
     <span v-else-if="name === 'checkbox'" class="flex items-center gap-2.5"><XCheckbox :model-value="true" aria-label="Example" />I agree</span>
+    <span v-else-if="name === 'emoji-picker'" class="grid grid-cols-5 rounded-card border border-border bg-card p-2 text-xl *:flex *:size-9 *:items-center *:justify-center *:rounded-md"><span v-for="emoji in ['😀', '😍', '🥳', '🤔', '😎', '👋', '👏', '🙏', '🎉', '🔥']" :key="emoji" :class="emoji === '🥳' && 'bg-muted'">{{ emoji }}</span></span>
     <TileField v-else-if="name === 'color-picker'" label="Color" value="#0F766E"><span class="size-5 rounded-sm bg-[#0f766e]" /></TileField>
     <span v-else-if="name === 'combobox'" class="w-3/5 rounded-card border border-border bg-card p-1.5 text-start text-[0.8125rem]"><span class="block px-2.5 py-1.5 text-muted-foreground">Search</span><span class="block rounded-md bg-muted px-2.5 py-1.5">Sales</span><span class="block px-2.5 py-1.5">Support</span></span>
     <span v-else-if="name === 'countries'" class="flex gap-3"><XFlag v-for="code in ['NG', 'GB', 'JP']" :key="code" :code="code" class="h-6 w-9" /></span>
@@ -41,6 +42,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <span v-else-if="name === 'select-button'" class="flex rounded-lg bg-muted p-1 text-[0.8125rem] font-medium"><span class="rounded-md bg-card px-3.5 py-2">7 days</span><span class="px-3.5 py-2 text-muted-foreground">30 days</span></span>
     <span v-else-if="name === 'slider'" class="relative h-1.5 w-3/5 rounded-pill bg-border"><span class="absolute inset-y-0 start-0 w-3/5 rounded-pill bg-primary-ink" /><span class="absolute start-3/5 top-1/2 size-5 -translate-1/2 rounded-pill border-2 border-primary-ink bg-background" /></span>
     <XSwitch v-else-if="name === 'switch'" :model-value="true" aria-label="Example" />
+    <span v-else-if="name === 'signature-pad'" class="relative flex h-24 w-4/5 items-center justify-center rounded-lg border border-border bg-card"><span class="absolute inset-x-4 bottom-6 border-b border-dashed border-border-strong" /><img src="/signature.svg" alt="" class="relative h-14 dark:invert" /></span>
     <span v-else-if="name === 'textarea'" class="h-22 w-4/5 rounded-lg border border-border bg-card p-3.5 text-start text-muted-foreground">Write a note</span>
     <TileField v-else-if="name === 'user-select'" label="Manager" value="Ada Okafor"><XAvatar decorative colorful size="xs" name="Ada Okafor" :src="cast.ada.src" /></TileField>
     <span v-else-if="name === 'value-stepper'" class="flex items-center gap-4"><ChevronLeft class="size-4" :stroke-width="1.5" />December 2026<ChevronRight class="size-4" :stroke-width="1.5" /></span>

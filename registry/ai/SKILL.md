@@ -69,13 +69,27 @@ import { XButton } from '@/components/x/button';
 | Signing up or changing a password, with its rules | `password`, never a plain `input` of type password |
 | A bell, a list of what happened and live alerts | `notifications`, with `XNotificationAlerts` once in the layout |
 | An assistant chat, with answers, reasoning, tools and sources | `ai-chat`. It takes the AI SDK's `useChat` messages as they are, and Laravel AI streams with `usingVercelDataProtocol()` |
-| One part of a chat, such as only the prompt box or the reasoning | The element on its own: `chat-prompt`, `chat-message`, `chat-response`, `chat-reasoning`, `chat-tool`, `chat-confirmation`, `chat-sources`, `chat-actions`, `chat-suggestions`, `chat-plan`, `chat-attachments` or `chat-conversation`. `ai-chat` adds them all |
+| One part of a chat, such as only the prompt box or the reasoning | The element on its own: `chat-prompt`, `chat-message`, `chat-response`, `chat-reasoning`, `chat-tool`, `chat-confirmation`, `chat-question`, `chat-sources`, `chat-actions`, `chat-suggestions`, `chat-plan`, `chat-attachments`, `chat-artifact`, `chat-history`, `chat-versions` or `chat-conversation`. `ai-chat` adds them all |
 | Rewriting a text field with AI, then keeping or undoing it | `ai-writer` |
 | A short AI summary on a dashboard | `ai-summary`, kept in a cache and sent as a deferred prop |
 | Speaking instead of typing | `voice-input` |
 | Drawing on a screenshot or photo before sending it | `image-markup`. The chat prompt already opens pictures with it |
 | What a command prints while it runs, such as a deploy, a backup or tests | `terminal`, with Laravel's `response()->stream` and `useStream`. For commands people copy, `code-block` with `terminal` |
+| What an assistant makes, such as a page, a document or code, beside the chat | `chat-artifact`. `useChatArtifacts(messages, 'toolName')` finds it in the AI SDK's messages |
+| The list of earlier chats | `chat-history` |
+| Going back to an earlier answer or question, or choosing between two answers | `chat-versions` |
+| An assistant that asks the person something before it goes on | `chat-question`, or `question: true` on the tool in `chat-message` |
+| Signing a contract, a form or a delivery | `signature-pad`. It gives a picture to save, and takes `readonly` to show it later |
+| Confirming a payment or a delete by sliding, mostly on phones | `slide-confirm`. For a plain question, `confirm` |
 | Several steps in order | `wizard` |
+| Photos, features or stories that move on by themselves | `step-player` |
+| Playing a video: a file, YouTube or Vimeo | `video-player`, never a plain `<video controls>`. Its `XVideoChapters` and `XVideoTranscript` follow the same `v-model:time` |
+| Playing sound: an episode, a recording or a voice note in a chat | `audio-player`. Save `readPeaks(file)` with the upload, and pass it as `peaks` |
+| Lessons, episodes or chapters beside a player | `playlist` |
+| Before and after, in one picture | `image-compare` |
+| Picking any emoji, for a message, an email or an icon | `emoji-picker`. `insertEmoji` puts it at the cursor |
+| Emoji under a message, a comment or a post, or one like button | `emoji-reactions` |
+| A friendly character on a sign-in page or a landing page | `eye-tracker`. It watches the form by itself |
 | Links in a side menu, as deep as needed | `nav-menu`. The `sidebar` already uses it |
 | Folders and files, or rows inside other rows | `tree-view` |
 | Cards that move between columns, such as tasks by status | `kanban`. Save the move in its `move` event |

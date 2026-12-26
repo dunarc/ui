@@ -46,7 +46,7 @@
             "category": "AI elements",
             "files": ["ai-chat/index.ts", "ai-chat/ai-chat.md"],
             "dependencies": {},
-            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-message", "chat-plan", "chat-prompt", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool"]
+            "requires": ["chat-actions", "chat-artifact", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-history", "chat-message", "chat-plan", "chat-prompt", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool", "chat-versions"]
         },
         {
             "name": "ai-summary",
@@ -87,6 +87,14 @@
             "files": ["asset-gallery/XAssetGallery.vue", "asset-gallery/XAssetViewer.vue", "asset-gallery/XPdfPage.vue", "asset-gallery/XPdfThumb.vue", "asset-gallery/assets.ts", "asset-gallery/index.ts", "asset-gallery/pdf.ts", "asset-gallery/asset-gallery.md"],
             "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
             "requires": ["badge", "button", "empty-state", "image-zoom", "loaders"]
+        },
+        {
+            "name": "audio-player",
+            "description": "Plays recordings, episodes and voice notes, with the shape of the sound or a plain line, as a card, small, in a chat or at the bottom of the screen.",
+            "category": "Data display",
+            "files": ["audio-player/XAudioPlayer.vue", "audio-player/XAudioButton.vue", "audio-player/XAudioLine.vue", "audio-player/index.ts", "audio-player/peaks.ts", "audio-player/types.ts", "audio-player/audio-player.md"],
+            "dependencies": {},
+            "requires": ["playlist"]
         },
         {
             "name": "autocomplete",
@@ -188,9 +196,17 @@
             "name": "chat-actions",
             "description": "Copy, try again and thumbs up or down under an answer.",
             "category": "AI elements",
-            "files": ["chat-actions/XChatActions.vue", "chat-actions/index.ts", "chat-actions/chat-actions.md"],
+            "files": ["chat-actions/XChatActions.vue", "chat-actions/index.ts", "chat-actions/types.ts", "chat-actions/chat-actions.md"],
             "dependencies": {},
-            "requires": ["button", "code-block"]
+            "requires": ["button", "chat-versions", "code-block", "dropdown-menu"]
+        },
+        {
+            "name": "chat-artifact",
+            "description": "A panel beside the chat for what the assistant makes, with a preview, the code and every version.",
+            "category": "AI elements",
+            "files": ["chat-artifact/XChatArtifact.vue", "chat-artifact/XChatArtifactAsk.vue", "chat-artifact/XChatArtifactCard.vue", "chat-artifact/XChatArtifactFrame.vue", "chat-artifact/artifacts.ts", "chat-artifact/content.ts", "chat-artifact/index.ts", "chat-artifact/labels.ts", "chat-artifact/types.ts", "chat-artifact/chat-artifact.md"],
+            "dependencies": {},
+            "requires": ["button", "chat-response", "chat-tool", "chat-versions", "code-block", "dropdown-menu", "select-button", "shimmer-text"]
         },
         {
             "name": "chat-attachments",
@@ -217,12 +233,20 @@
             "requires": ["button"]
         },
         {
+            "name": "chat-history",
+            "description": "The list of earlier chats, by day, with search, pins, renaming and undo.",
+            "category": "AI elements",
+            "files": ["chat-history/XChatHistory.vue", "chat-history/XChatHistoryList.vue", "chat-history/groups.ts", "chat-history/index.ts", "chat-history/labels.ts", "chat-history/types.ts", "chat-history/chat-history.md"],
+            "dependencies": {},
+            "requires": ["button", "drawer", "dropdown-menu", "input", "link", "skeleton"]
+        },
+        {
             "name": "chat-message",
             "description": "One message, with its text, reasoning, tools, files and sources in order. Takes the AI SDK's messages.",
             "category": "AI elements",
             "files": ["chat-message/XChatMessage.vue", "chat-message/index.ts", "chat-message/parts.ts", "chat-message/types.ts", "chat-message/chat-message.md"],
             "dependencies": {},
-            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "image-markup"]
+            "requires": ["button", "chat-actions", "chat-attachments", "chat-confirmation", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "chat-versions", "image-markup"]
         },
         {
             "name": "chat-plan",
@@ -239,6 +263,14 @@
             "files": ["chat-prompt/XChatPrompt.vue", "chat-prompt/index.ts", "chat-prompt/types.ts", "chat-prompt/chat-prompt.md"],
             "dependencies": {},
             "requires": ["button", "chat-attachments", "dropdown-menu", "image-markup", "voice-input"]
+        },
+        {
+            "name": "chat-question",
+            "description": "Questions the assistant asks before it goes on, with answers to pick, a box for your own, and skip.",
+            "category": "AI elements",
+            "files": ["chat-question/XChatQuestion.vue", "chat-question/answers.ts", "chat-question/index.ts", "chat-question/labels.ts", "chat-question/types.ts", "chat-question/chat-question.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["badge", "button", "input", "kbd", "skeleton"]
         },
         {
             "name": "chat-reasoning",
@@ -279,6 +311,14 @@
             "files": ["chat-tool/XChatTool.vue", "chat-tool/index.ts", "chat-tool/tool.ts", "chat-tool/types.ts", "chat-tool/chat-tool.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["code-block"]
+        },
+        {
+            "name": "chat-versions",
+            "description": "Earlier answers and questions kept as versions, and two answers side by side to choose from.",
+            "category": "AI elements",
+            "files": ["chat-versions/XChatChoice.vue", "chat-versions/XChatVersions.vue", "chat-versions/branches.ts", "chat-versions/index.ts", "chat-versions/labels.ts", "chat-versions/types.ts", "chat-versions/chat-versions.md"],
+            "dependencies": {},
+            "requires": ["badge", "button", "chat-response"]
         },
         {
             "name": "checkbox",
@@ -442,6 +482,22 @@
             "requires": ["avatar", "link"]
         },
         {
+            "name": "emoji-picker",
+            "description": "Every emoji by kind, with a search, skin tones and the ones used last.",
+            "category": "Form fields",
+            "files": ["emoji-picker/XEmojiPicker.vue", "emoji-picker/XEmojiPanel.vue", "emoji-picker/XEmojiList.vue", "emoji-picker/emoji.ts", "emoji-picker/emojis.ts", "emoji-picker/insertEmoji.ts", "emoji-picker/index.ts", "emoji-picker/types.ts", "emoji-picker/emoji-picker.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["input", "popover"]
+        },
+        {
+            "name": "emoji-reactions",
+            "description": "Emoji people add to a message or a post, with a picker, counts and who picked them.",
+            "category": "Feedback and status",
+            "files": ["emoji-reactions/XEmojiReactions.vue", "emoji-reactions/choices.ts", "emoji-reactions/index.ts", "emoji-reactions/types.ts", "emoji-reactions/emoji-reactions.md"],
+            "dependencies": {},
+            "requires": ["emoji-picker", "popover", "tooltip"]
+        },
+        {
             "name": "empty-overlay",
             "description": "Empty card with a faint sketch of what will be there.",
             "category": "Feedback and status",
@@ -456,6 +512,14 @@
             "files": ["empty-state/XEmptyState.vue", "empty-state/XEmptyStateAvatars.vue", "empty-state/XEmptyStateFile.vue", "empty-state/XEmptyStateIcon.vue", "empty-state/XEmptyStateIllustration.vue", "empty-state/XEmptyStatePattern.vue", "empty-state/index.ts", "empty-state/types.ts", "empty-state/empty-state.md"],
             "dependencies": {},
             "requires": ["avatar"]
+        },
+        {
+            "name": "eye-tracker",
+            "description": "A character whose eyes follow the pointer, read along in a form and shut for a password.",
+            "category": "Effects",
+            "files": ["eye-tracker/XEyeTracker.vue", "eye-tracker/field.ts", "eye-tracker/index.ts", "eye-tracker/shapes.ts", "eye-tracker/types.ts", "eye-tracker/eye-tracker.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "field",
@@ -558,6 +622,14 @@
             "description": "Grid squares that light up under the pointer and fade behind it.",
             "category": "Backgrounds",
             "files": ["hover-grid/XHoverGrid.vue", "hover-grid/index.ts", "hover-grid/hover-grid.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "image-compare",
+            "description": "Two pictures with a line to drag between them, for before and after.",
+            "category": "Data display",
+            "files": ["image-compare/XImageCompare.vue", "image-compare/index.ts", "image-compare/types.ts", "image-compare/image-compare.md"],
             "dependencies": {},
             "requires": []
         },
@@ -669,9 +741,9 @@
             "name": "media-library",
             "description": "A media library: the page or a panel, a details dialog with picture editing, a chooser, a short list of files and an upload queue.",
             "category": "Data display",
-            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFileList.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
+            "files": ["media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFileList.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
             "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
-            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "dropdown-menu", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
+            "requires": ["asset-gallery", "audio-player", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "dropdown-menu", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
         },
         {
             "name": "media-picker",
@@ -787,6 +859,14 @@
             "dependencies": {"libphonenumber-js": "^1.13.18", "reka-ui": "^2.12.0"},
             "requires": ["combobox", "countries", "field"],
             "laravel": {"files": ["app/Actions/Phone/NormalizePhoneNumber.php", "app/Rules/PhoneNumber.php"], "composer": {"giggsey/libphonenumber-for-php": "^9.0"}}
+        },
+        {
+            "name": "playlist",
+            "description": "A list of lessons, episodes or chapters that shows what plays, what is done and what is locked.",
+            "category": "Data display",
+            "files": ["playlist/XPlaylist.vue", "playlist/XSkipIcon.vue", "playlist/index.ts", "playlist/player.ts", "playlist/types.ts", "playlist/playlist.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "popover",
@@ -933,6 +1013,14 @@
             "requires": ["avatar", "button", "drawer", "link", "nav-menu"]
         },
         {
+            "name": "signature-pad",
+            "description": "Sign by drawing or typing a name, with ink that thins as the pen speeds up. Saves a PNG or SVG.",
+            "category": "Form fields",
+            "files": ["signature-pad/XSignaturePad.vue", "signature-pad/index.ts", "signature-pad/ink.ts", "signature-pad/labels.ts", "signature-pad/types.ts", "signature-pad/signature-pad.md"],
+            "dependencies": {},
+            "requires": ["button", "date-time", "field", "select-button"]
+        },
+        {
             "name": "simple-table",
             "description": "Short, fixed list in rows.",
             "category": "Data display",
@@ -947,6 +1035,14 @@
             "files": ["skeleton/XSkeleton.vue", "skeleton/index.ts", "skeleton/skeleton.md"],
             "dependencies": {},
             "requires": []
+        },
+        {
+            "name": "slide-confirm",
+            "description": "A handle to slide across before something important, such as a payment or a delete.",
+            "category": "Feedback and status",
+            "files": ["slide-confirm/XSlideConfirm.vue", "slide-confirm/index.ts", "slide-confirm/types.ts", "slide-confirm/slide-confirm.md"],
+            "dependencies": {},
+            "requires": ["field"]
         },
         {
             "name": "slider",
@@ -996,6 +1092,14 @@
             "dependencies": {},
             "requires": [],
             "laravel": {"files": ["app/Enums/Concerns/DisplaysStatus.php", "app/Enums/StatusColour.php"], "composer": {}}
+        },
+        {
+            "name": "step-player",
+            "description": "Moves through steps by itself, as dots, bars or a list, with play and pause.",
+            "category": "Navigation",
+            "files": ["step-player/XStepPlayer.vue", "step-player/index.ts", "step-player/types.ts", "step-player/step-player.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "stripes",
@@ -1124,6 +1228,14 @@
             "files": ["value-stepper/XValueStepper.vue", "value-stepper/index.ts", "value-stepper/value-stepper.md"],
             "dependencies": {},
             "requires": ["button"]
+        },
+        {
+            "name": "video-player",
+            "description": "Plays files, YouTube and Vimeo, with chapters, captions, speed, quality, a transcript, carry on and up next.",
+            "category": "Data display",
+            "files": ["video-player/XVideoPlayer.vue", "video-player/XVideoChapters.vue", "video-player/XVideoMenu.vue", "video-player/XVideoTimeline.vue", "video-player/XVideoTranscript.vue", "video-player/XVideoVolume.vue", "video-player/captions.ts", "video-player/embed.ts", "video-player/index.ts", "video-player/labels.ts", "video-player/types.ts", "video-player/video-player.md"],
+            "dependencies": {},
+            "requires": ["button", "playlist"]
         },
         {
             "name": "voice-input",

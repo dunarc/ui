@@ -50,10 +50,17 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `accordion` | `variant` |
 | `activityFeed` | `emptyText`, `groupByDay`, `youText`, and `variant`, which is `timeline`, `compact` or `list` |
 | `avatar` | `size`, `shape` |
+| `audioPlayer` | `variant`, `wave`, `download`, `autoplay`, `loop`, `preload`, `speeds`, `rememberSpeed`, `step`, and `labels` for the words |
 | `avatarField` | `variant`, `cropStyle`, `maxSize`, `minPixels` |
 | `badge` | `variant` |
 | `bottomSheet` | `size` |
 | `button` | `size`, `shape` |
+| `chatActions` | `retry`, `retries`, `rate` |
+| `chatArtifact` | `askable`, `restorable`, `fixable`, `changes`, `download`, `expandable`, and `labels` for the words |
+| `chatHistory` | `actions`, `search`, `create`, `drawer`, `undo`, and `labels` for the words |
+| `chatMessage` | `actions`, `editable` |
+| `chatQuestion` | `other`, `skippable`, and `labels` for the words |
+| `chatVersions` | `labels` for the words on the arrows, and `choiceLabels` for those on XChatChoice |
 | `code` | `lineNumbers`, `collapse` |
 | `colorPicker` | `swatches`, `placeholder` |
 | `commentBox` | `placeholder`, `submitText`, `attach` |
@@ -64,7 +71,10 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade`, `scrim` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
+| `emojiPicker` | `custom`, `search`, `kinds`, `tones`, `preview`, `recent`, `columns`, `closeOnPick`, `side`, `align`, and `labels` for the words |
+| `emojiReactions` | `emojis` and `more`, the emoji to pick from; `single`, `max`, `size`, and `labels` for the words |
 | `emptyState` | `iconVariant`, `pattern` |
+| `eyeTracker` | `shape`, `color`, `eyeColor`, `follow`, `fields` |
 | `filePicker` | `title`, `maxSize`, and `variant`, which is `default` or `large` |
 | `filterChips` | `addText`, `clearText`, `searchFrom` |
 | `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade`, `scrim` |
@@ -72,6 +82,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade`, `scrim` |
 | `hoverCard` | `side`, `align`, `delay` |
 | `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade`, `scrim` |
+| `imageCompare` | `orientation`, `follow`, `hint`, `ratio`, `showLabels`, and `labels` for the words |
 | `imageMarkup` | `size` |
 | `kanban` | `columnWidth`, `counts`, `addable` |
 | `kpiTile` | `variant`, `valueFirst`, `empty` |
@@ -82,6 +93,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `money` | `empty` |
 | `notifications` | `sound`, the starting sound until someone picks their own. `position` and `alert`, where live alerts appear and how they look. `list`, the look of the list. `icon` and `mutedIcon`, the bell's icons |
 | `password` | `requirements`, which is `list`, `popover` or `none` |
+| `playlist` | `variant`, and `labels` for screen readers |
 | `popover` | `side`, `align` |
 | `pricing` | `currency` and `labels` for the cards; `monthlyText`, `yearlyText` and `saveText` for the switch; `featureText`, `includedText` and `excludedText` for the table |
 | `progress` | `size`, `variant` |
@@ -92,10 +104,13 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `separator` | `variant` |
 | `settingsDialog` | `title`; `search`, whether the menu has a search box; `searchText`, `emptyText`, `closeText` and `backText` |
 | `sidebar` | `variant`, which is `default` or `floating` |
+| `signaturePad` | `typing`, `format`, `colors`, `pen`, `font`, `guide`, `ratio`, and `labels` for the words |
+| `slideConfirm` | `severity`, `size`, and `labels` for the words |
 | `slider` | `showValue` |
 | `starfield` | `speed`, `parallax`, `opacity`, `fade`, `scrim` |
 | `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade`, `scrim` |
 | `statusBadge` | `scheme`, `size` |
+| `stepPlayer` | `variant`, `duration`, `autoplay`, `loop`, `pauseOnHover`, `controls`, `arrows`, `showCount`, `max`, `size`, and `labels` for the words |
 | `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade`, `scrim` |
 | `table` | `selectionBar`, bulk actions in a floating bar instead of the strip; `filterChips`, filters as chips beside the search |
 | `tabs` | `variant` |
@@ -104,6 +119,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `toast` | `position`, `expand`, `visibleToasts`, `duration`, `closeButton` |
 | `tooltip` | `side`, `delay` |
 | `tour` | `spotlight`, which is `dim` or `none`. `progress`, which is `text`, `dots` or `bar`. `width` and `centerWidth`, the card beside an element and in the middle. `blur`, `true` or pixels |
+| `videoPlayer` | `nextDelay`, `autoplay`, `muted`, `loop`, `preload`, `speeds`, `rememberSpeed`, `step`, `hideAfter`, `ratio`, `crossorigin`, and `labels` for the words |
 | `wizard` | `clickable`, so done steps in XWizardSteps go back to them |
 
 ## App, region and backdrop

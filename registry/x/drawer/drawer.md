@@ -49,6 +49,7 @@ function save() {
 | `side` | `right` or `left` | `right` |
 | `size` | `sm`, `md` or `lg` | `md` |
 | `floating` | A gap around the drawer, with round corners | `true` |
+| `bare` | Only your content, up to the edges, with no title or close button. Screen readers still read the title | `false` |
 | `persistent` | Only your buttons can close it | `false` |
 | `v-model:open` | Open or close it yourself | |
 

@@ -20,6 +20,7 @@ The names in our examples are made up. They are not the names of the people in t
 | people/man-6.webp | [Ben Saenz](https://unsplash.com/@benj1s) | [JYxKv6TWgJ0](https://unsplash.com/photos/a-man-in-a-suit-and-tie-smiling-at-the-camera-JYxKv6TWgJ0) |
 | homes/front.webp | [Arthur BAUDRY](https://unsplash.com/@bipow) | [4vioYQ9Nn9Y](https://unsplash.com/photos/modern-house-exterior-glows-with-lights-4vioYQ9Nn9Y) |
 | homes/living-room.webp | [Spacejoy](https://unsplash.com/@spacejoy) | [9M66C_w_ToM](https://unsplash.com/photos/white-and-brown-living-room-set-9M66C_w_ToM) |
+| homes/living-room-before.webp (made darker) | [Spacejoy](https://unsplash.com/@spacejoy) | [9M66C_w_ToM](https://unsplash.com/photos/white-and-brown-living-room-set-9M66C_w_ToM) |
 | homes/kitchen.webp | [Jakob Owens](https://unsplash.com/@jakobowens1) | [DJV40FsmPSg](https://unsplash.com/photos/black-flat-screen-tv-on-white-wooden-tv-rack-DJV40FsmPSg) |
 | homes/bedroom.webp | [Spacejoy](https://unsplash.com/@spacejoy) | [XM-miHibz64](https://unsplash.com/photos/bedroom-with-bed-and-wall-art-XM-miHibz64) |
 | homes/bathroom.webp | [Clay Banks](https://unsplash.com/@claybanks) | [Fuguvv3goCA](https://unsplash.com/photos/modern-bathroom-with-marble-accents-and-a-large-plant-Fuguvv3goCA) |
@@ -57,6 +58,9 @@ The names in our examples are made up. They are not the names of the people in t
 | File | Made from |
 | --- | --- |
 | media/house-tour.mp4 | homes/front.webp, homes/living-room.webp, homes/kitchen.webp and homes/garden.webp |
-| media/shop-jingle.mp3 | A tune we made, free to use |
+| media/lesson-720.mp4 and lesson-360.mp4 | homes/front.webp, homes/living-room.webp, homes/kitchen.webp, homes/bedroom.webp and homes/garden.webp, with a tune we made |
+| media/lesson.en.vtt | Words we wrote |
+| media/shop-jingle.mp3, market.mp3 and lagoon.mp3 | Tunes we made, free to use |
+| media/big-buck-bunny.webp | Big Buck Bunny, © 2008 Blender Foundation, peach.blender.org, CC BY 3.0 |
 | media/tour/glide, copy and hints (.av1.mp4, .mp4 and .jpg) | Clips we made from scenes drawn with the site's own look, free to use |
 | media/price-list-2027.pdf, media/delivery-terms.docx, media/price-list.csv | Made up for the examples |

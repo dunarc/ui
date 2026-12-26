@@ -13,10 +13,14 @@ const props = withDefaults(
         delay?: number;
         /** Leaves only the slot. */
         disabled?: boolean;
+        /** Opens it yourself, such as on a long press. Left out, it opens on hover and focus. */
+        open?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
-    { side: 'top', delay: 0, ...xConfig.components.tooltip },
+    { side: 'top', delay: 0, open: undefined, ...xConfig.components.tooltip },
 );
+
+defineEmits<{ 'update:open': [open: boolean] }>();
 
 defineSlots<{
     /** One button or link. */
@@ -28,7 +32,7 @@ defineSlots<{
 
 <template>
     <TooltipProvider :delay-duration="delay" ignore-non-keyboard-focus>
-        <TooltipRoot :disabled="disabled">
+        <TooltipRoot :open="open" :disabled="disabled" @update:open="$emit('update:open', $event)">
             <TooltipTrigger as-child><slot /></TooltipTrigger>
             <XTooltipBubble :text="text" :side="side" :class="props.class">
                 <template v-if="$slots.trailing" #trailing><slot name="trailing" /></template>

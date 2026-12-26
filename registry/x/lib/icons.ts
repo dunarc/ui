@@ -1,10 +1,12 @@
 import {
+    Apple,
     ArrowDown,
     ArrowLeft,
+    ArrowsUpDown,
     ArrowUp,
     ArrowUpRight,
-    ArrowsUpDown,
     AtSign,
+    BadgeCheck,
     Ban,
     Bell,
     BellOff,
@@ -15,15 +17,20 @@ import {
     Calendar,
     Camera,
     CapsLock,
+    Captions,
     Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
+    ChevronsLeftRight,
+    ChevronsRight,
     ChevronsUpDown,
+    ChevronUp,
     Circle,
     CircleAlert,
     CircleCheck,
     CircleDashed,
+    CircleHelp,
     CircleX,
     Clock,
     Close,
@@ -33,6 +40,7 @@ import {
     Crop,
     Download,
     Enter,
+    Eraser,
     Eye,
     EyeOff,
     FileCode,
@@ -44,11 +52,15 @@ import {
     FileText,
     FileWarning,
     Filter,
+    Flag,
     FlipHorizontal,
     FlipVertical,
     Folder,
     FolderOpen,
     Globe,
+    Hand,
+    Heart,
+    History,
     ImageIcon,
     ImagePlus,
     Images,
@@ -57,6 +69,8 @@ import {
     Italic,
     LayoutGrid,
     LayoutList,
+    Leaf,
+    Lightbulb,
     Link,
     List,
     ListOrdered,
@@ -64,8 +78,10 @@ import {
     Lock,
     Mail,
     MailOpen,
+    Maximize,
     Menu,
     Mic,
+    Minimize,
     Minus,
     Monitor,
     Moon,
@@ -75,9 +91,14 @@ import {
     PanelLeft,
     Paperclip,
     Pause,
+    Pencil,
     PenLine,
     Phone,
+    PictureInPicture,
+    Pin,
+    PinOff,
     Pipette,
+    Plane,
     Play,
     Plus,
     Redo,
@@ -88,11 +109,16 @@ import {
     Search,
     SearchX,
     Settings,
+    Share,
     ShieldQuestion,
     Shrink,
+    SkipForward,
+    Smile,
+    SmilePlus,
     Sparkles,
     SpellCheck,
     Square,
+    SquarePen,
     Star,
     Sun,
     Terminal,
@@ -103,9 +129,12 @@ import {
     TrendingDown,
     TrendingUp,
     TriangleAlert,
+    Trophy,
     Type,
     Undo,
     Upload,
+    Volume,
+    VolumeOff,
     Wand,
     Wrench,
     ZoomIn,
@@ -125,18 +154,22 @@ export const xDefaultIcons = {
     minus: Minus, // Checkbox (partly checked), Number field
     plus: Plus, // Number field, Autocomplete (create), Avatar field
     chevronDown: ChevronDown, // Accordion, Select, Phone input, Date picker, and more
+    chevronUp: ChevronUp, // Audio player
     chevronLeft: ChevronLeft, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronRight: ChevronRight, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronsUpDown: ChevronsUpDown, // Sheet nav, Table (not sorted)
+    slide: ChevronsRight, // Slide to confirm
+    compare: ChevronsLeftRight, // Image compare
+    compareVertical: ChevronsUpDown, // Image compare (up and down)
     arrowUp: ArrowUp, // Table (sorted up)
     arrowDown: ArrowDown, // Table (sorted down), Chat conversation (scroll down)
-    arrowLeft: ArrowLeft, // Notifications (back from settings)
+    arrowLeft: ArrowLeft, // Notifications (back from settings), Chat artifact (back to the chat)
     sort: ArrowsUpDown, // Table (sort button on phones)
     search: Search, // Combobox, Command palette, Search trigger, Table
     noResults: SearchX, // Table
     loading: Loader, // Input, Chat plan, Chat tool, Terminal
     more: MoreVertical, // Table row menu
-    moreHorizontal: MoreHorizontal, // Breadcrumb (folded levels)
+    moreHorizontal: MoreHorizontal, // Breadcrumb (folded levels), Chat history
     filter: Filter, // Table
     columns: Columns, // Table
     menu: Menu, // Sidebar (phone)
@@ -160,9 +193,14 @@ export const xDefaultIcons = {
     pickColor: Pipette, // Color picker
     capsLock: CapsLock, // Password
     primary: Star, // Media picker
+    rename: Pencil, // Chat history, Chat message (edit)
+    pin: Pin, // Chat history
+    unpin: PinOff, // Chat history
+    share: Share, // Chat history
     // Status
     info: Info, // Alert, Toast, Status badge
     success: CircleCheck, // Alert, Toast, Status badge, Password, and more
+    verified: BadgeCheck, // Signature pad (signed)
     warning: TriangleAlert, // Alert, Toast, Status badge
     error: CircleAlert, // Alert, Toast, Input (status)
     blocked: Ban, // Status badge
@@ -188,10 +226,18 @@ export const xDefaultIcons = {
     addImage: ImagePlus, // Avatar field
     camera: Camera, // Avatar field
     video: Play, // Empty state
-    play: Play, // Tour (clips)
-    pause: Pause, // Tour (clips)
-    audio: Music, // Empty state
-    code: Code, // Empty state
+    play: Play, // Tour (clips), Step player, Video player, Audio player
+    pause: Pause, // Tour (clips), Step player, Video player, Audio player
+    audio: Music, // Empty state, Audio player
+    skipBack: RotateBack, // Video player, Audio player
+    skipForward: RotateForward, // Video player, Audio player
+    volume: Volume, // Video player
+    muted: VolumeOff, // Video player
+    captions: Captions, // Video player
+    pictureInPicture: PictureInPicture, // Video player
+    fullScreen: Maximize, // Video player, Chat artifact
+    exitFullScreen: Minimize, // Video player, Chat artifact
+    code: Code, // Empty state, Chat artifact
     terminal: Terminal, // Code block, Terminal
     empty: Inbox, // Empty state, Table
     calendar: Calendar, // Date picker
@@ -225,6 +271,20 @@ export const xDefaultIcons = {
     reasoning: Brain, // Chat reasoning
     tool: Wrench, // Chat tool
     approval: ShieldQuestion, // Chat confirmation
+    question: CircleHelp, // Chat question
+    newChat: SquarePen, // Chat history
+    addEmoji: SmilePlus, // Emoji reactions
+    emojiRecent: History, // Emoji picker
+    emojiSmileys: Smile, // Emoji picker
+    emojiPeople: Hand, // Emoji picker
+    emojiNature: Leaf, // Emoji picker
+    emojiFood: Apple, // Emoji picker
+    emojiTravel: Plane, // Emoji picker
+    emojiActivities: Trophy, // Emoji picker
+    emojiObjects: Lightbulb, // Emoji picker
+    emojiSymbols: Heart, // Emoji picker
+    emojiFlags: Flag, // Emoji picker
+    skip: SkipForward, // Chat question
     good: ThumbsUp, // Chat actions
     bad: ThumbsDown, // Chat actions
     attach: Plus, // Chat prompt
@@ -232,6 +292,7 @@ export const xDefaultIcons = {
     stop: Square, // Chat prompt
     microphone: Mic, // Voice input
     pen: PenLine, // Image markup
+    erase: Eraser, // Signature pad
     arrow: ArrowUpRight, // Image markup
     box: Square, // Image markup
     circle: Circle, // Image markup

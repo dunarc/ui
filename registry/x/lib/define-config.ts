@@ -19,6 +19,26 @@ export type XComponentDefaults = {
         variant?: 'timeline' | 'compact' | 'list';
     };
     avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; shape?: 'circle' | 'square' };
+    audioPlayer?: {
+        variant?: 'card' | 'compact' | 'inline' | 'note' | 'bar';
+        /** Shows the shape of the sound. Without it, a plain line. */
+        wave?: boolean;
+        /** A button that saves the file. */
+        download?: boolean;
+        autoplay?: boolean;
+        loop?: boolean;
+        /** What the browser reads before someone presses play. */
+        preload?: 'none' | 'metadata' | 'auto';
+        speeds?: number[];
+        /** Keeps the speed for the next file, on this device. */
+        rememberSpeed?: boolean;
+        /** Seconds that the back and forward buttons move. */
+        step?: number;
+        /** The words on it, such as `{ download: 'Save' }`. See XAudioLabels. */
+        labels?: Partial<
+            Record<'play' | 'pause' | 'back' | 'forward' | 'seek' | 'position' | 'speed' | 'download' | 'more' | 'less' | 'close' | 'loading' | 'failed' | 'retry', string>
+        >;
+    };
     avatarField?: {
         variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
         /** `studio` adds the picture at three sizes, a zoom slider and a quarter turn to the crop window. */
@@ -33,6 +53,63 @@ export type XComponentDefaults = {
     badge?: { variant?: 'soft' | 'solid' | 'outline' };
     bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
+    chatActions?: {
+        /** Shows "Try again". */
+        retry?: boolean;
+        /** Other ways to try again, such as `{ label: 'Shorter', value: 'shorter' }`. */
+        retries?: { label: string; value: string; icon?: Component }[];
+        /** Shows the thumbs. */
+        rate?: boolean;
+    };
+    chatArtifact?: {
+        /** Lets people pick words and ask for a change to them. */
+        askable?: boolean;
+        /** Shows "Use this one" on an older version. */
+        restorable?: boolean;
+        /** Shows "Ask to fix it" when a preview breaks. */
+        fixable?: boolean;
+        /** Marks the lines that are new since the version before. */
+        changes?: boolean;
+        download?: boolean;
+        /** The button that fills the page. */
+        expandable?: boolean;
+        /** The words on it, such as `{ preview: 'Page' }`. See XChatArtifactLabels. */
+        labels?: Partial<Record<'version' | 'open' | 'making' | 'lines' | 'line' | 'choose' | 'view' | 'preview' | 'code' | 'copy' | 'copied' | 'download' | 'expand' | 'shrink' | 'close' | 'back' | 'writing' | 'older' | 'newest' | 'restore' | 'ask' | 'send' | 'broken' | 'brokenAt' | 'fix' | 'seeCode', string>>;
+    };
+    chatHistory?: {
+        /** What the menu of a chat offers. */
+        actions?: ('rename' | 'pin' | 'share' | 'delete')[];
+        /** The search field. */
+        search?: boolean;
+        /** The button for a new chat. */
+        create?: boolean;
+        /** Slides in from the side below 1024 pixels, in place of standing beside the chat. */
+        drawer?: boolean;
+        /** How long a deleted chat can be brought back, in milliseconds. 0 deletes at once. */
+        undo?: number;
+        /** The words on it, such as `{ create: 'New question' }`. See XChatHistoryLabels. */
+        labels?: Partial<Record<'title' | 'create' | 'search' | 'clear' | 'pinned' | 'today' | 'yesterday' | 'week' | 'month' | 'options' | 'rename' | 'name' | 'pin' | 'unpin' | 'share' | 'delete' | 'deleted' | 'undo' | 'busy' | 'unread' | 'loading' | 'noResults' | 'emptyTitle' | 'emptyText' | 'failed' | 'retry', string>>;
+    };
+    chatMessage?: {
+        /** Copy, try again and the thumbs under an answer. */
+        actions?: boolean;
+        /** Lets people change their question. */
+        editable?: boolean;
+    };
+    chatQuestion?: {
+        /** Adds "Something else" to every question. */
+        other?: boolean;
+        /** Shows Skip. */
+        skippable?: boolean;
+        /** The words on it, such as `{ skip: 'Not now' }`. See XChatQuestionLabels. */
+        labels?: Partial<Record<'suggested' | 'other' | 'otherPlaceholder' | 'back' | 'skip' | 'next' | 'send' | 'sendCount' | 'sending' | 'progress' | 'answered' | 'skipped' | 'allSkipped', string>>;
+    };
+    chatVersions?: {
+        /** The words on the arrows, such as `{ progress: '{current}/{total}' }`. See XChatVersionsLabels. */
+        labels?: Partial<Record<'group' | 'previous' | 'next' | 'progress', string>>;
+        /** The words on XChatChoice, such as `{ choose: 'Pick {letter}' }`. See XChatChoiceLabels. */
+        choiceLabels?: Partial<Record<'group' | 'answer' | 'choose' | 'chosen', string>>;
+    };
     code?: { lineNumbers?: boolean; /** Lines to show before a "Show all" button. */ collapse?: number };
     colorPicker?: { swatches?: string[]; placeholder?: string };
     commentBox?: { placeholder?: string; submitText?: string; /** Shows the paperclip for files. */ attach?: boolean };
@@ -56,10 +133,55 @@ export type XComponentDefaults = {
     };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
+    emojiPicker?: {
+        /** Groups of your own before the others, such as your logo and team faces. */
+        custom?: { title: string; emojis: { emoji: string; name: string; words?: string; src?: string }[] }[];
+        /** The search field. */
+        search?: boolean;
+        /** The row of kinds. */
+        kinds?: boolean;
+        /** The button for skin tones. */
+        tones?: boolean;
+        /** The name of the emoji under the pointer, at the bottom. */
+        preview?: boolean;
+        /** How many recently used ones to remember, or 0 for none. */
+        recent?: number;
+        /** How many are in a row. */
+        columns?: number;
+        /** Off, it stays open so people can pick a few. */
+        closeOnPick?: boolean;
+        side?: Side;
+        align?: Align;
+        /** The words on it, such as `{ search: 'Find' }`. See XEmojiPickerLabels. */
+        labels?: Partial<Record<'title' | 'search' | 'kinds' | 'recent' | 'smileys' | 'people' | 'nature' | 'food' | 'travel' | 'activities' | 'objects' | 'symbols' | 'flags' | 'tone' | 'found' | 'foundOne' | 'none' | 'noneHint', string>> & { tones?: string[] };
+    };
+    emojiReactions?: {
+        /** The emoji in the picker. */
+        emojis?: { emoji: string; name: string }[];
+        /** The plus in the picker, which opens every emoji. A list offers only those, and `false` takes it away. */
+        more?: boolean | { emoji: string; name: string }[];
+        /** One reaction each. */
+        single?: boolean;
+        /** How many show before the rest fold away. */
+        max?: number;
+        size?: 'sm' | 'md' | 'lg';
+        /** The words on it, such as `{ add: 'React' }`. See XEmojiReactionsLabels. */
+        labels?: Partial<Record<'reactions' | 'add' | 'pick' | 'more' | 'you' | 'others' | 'other' | 'show', string>>;
+    };
     emptyState?: {
         /** The box around the icon. */
         iconVariant?: 'box' | 'frame' | 'soft' | 'gradient' | 'solid' | 'ring';
         pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
+    };
+    eyeTracker?: {
+        shape?: 'square' | 'circle' | 'flower' | 'arch' | 'drop' | 'none';
+        /** The color of the body. */
+        color?: string;
+        eyeColor?: string;
+        /** The eyes go after the pointer. */
+        follow?: boolean;
+        /** Reads along in text fields, and shuts its eyes for a password. */
+        fields?: boolean;
     };
     filePicker?: {
         title?: string;
@@ -128,6 +250,19 @@ export type XComponentDefaults = {
         /** Clears a soft area in the middle, so text over the background stays easy to read. */
         scrim?: boolean;
     };
+    imageCompare?: {
+        orientation?: 'horizontal' | 'vertical';
+        /** The line follows the mouse, with no dragging. */
+        follow?: boolean;
+        /** The line moves a little when it first comes into view. */
+        hint?: boolean;
+        /** Width divided by height. */
+        ratio?: number;
+        /** Writes the two labels on the pictures. */
+        showLabels?: boolean;
+        /** The words on it, such as `{ before: 'Draft' }`. See XImageCompareLabels. */
+        labels?: Partial<Record<'before' | 'after' | 'compare', string>>;
+    };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
     kpiTile?: {
         /** `default`, `hero` with the brand colour, or `inset` inside a card. */
@@ -195,6 +330,10 @@ export type XComponentDefaults = {
         mutedIcon?: Component;
     };
     password?: { /** Where the rules for a new password show. */ requirements?: 'list' | 'popover' | 'none' };
+    playlist?: {
+        variant?: 'list' | 'chips';
+        labels?: Partial<Record<'list' | 'done' | 'locked', string>>;
+    };
     popover?: { side?: Side; align?: Align };
     pricing?: {
         /** Three letters, such as NGN, in place of the region's currency. */
@@ -275,6 +414,30 @@ export type XComponentDefaults = {
         backText?: string;
     };
     sidebar?: { /** `floating` puts the sidebar in a rounded panel on a tinted page, with no bar above the page. */ variant?: 'default' | 'floating' };
+    signaturePad?: {
+        /** People can type their name instead of drawing. */
+        typing?: boolean;
+        /** A drawing is saved as PNG or SVG. */
+        format?: 'png' | 'svg';
+        /** The inks to pick from. Dark colours, because the picture is made for white paper. */
+        colors?: { value: string; label: string }[];
+        /** The thickest the line gets, in pixels. */
+        pen?: number;
+        /** The font of a typed signature. */
+        font?: string;
+        /** The line to sign on. */
+        guide?: boolean;
+        /** Width divided by height. */
+        ratio?: number;
+        /** The words on it, such as `{ here: 'Sign here' }`. See XSignaturePadLabels. */
+        labels?: Partial<Record<'draw' | 'type' | 'way' | 'here' | 'name' | 'undo' | 'clear' | 'ink' | 'signedBy' | 'signed' | 'empty', string>>;
+    };
+    slideConfirm?: {
+        severity?: 'primary' | 'success' | 'danger';
+        size?: 'sm' | 'md' | 'lg';
+        /** The words besides the label, such as `{ done: 'Paid' }`. See XSlideConfirmLabels. */
+        labels?: Partial<Record<'again' | 'loading' | 'done' | 'retry', string>>;
+    };
     slider?: { /** Writes the value opposite the label. */ showValue?: boolean };
     starfield?: {
         /** Seconds for the nearest stars to rise across the sky once. The others take two and three times as long. */
@@ -313,6 +476,28 @@ export type XComponentDefaults = {
         scrim?: boolean;
     };
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
+    stepPlayer?: {
+        variant?: 'dots' | 'bars' | 'list';
+        /** Milliseconds for each step. */
+        duration?: number;
+        /** Plays once it is on the page. */
+        autoplay?: boolean;
+        /** Goes back to the first step after the last. */
+        loop?: boolean;
+        /** Waits while the pointer or the keyboard is on the content. */
+        pauseOnHover?: boolean;
+        /** The play button. */
+        controls?: boolean;
+        /** Back and next buttons. */
+        arrows?: boolean;
+        /** Writes "2 of 5" beside the dots. */
+        showCount?: boolean;
+        /** The most dots at once. */
+        max?: number;
+        size?: 'sm' | 'md' | 'lg';
+        /** The words on it, such as `{ play: 'Start' }`. See XStepPlayerLabels. */
+        labels?: Partial<Record<'player' | 'play' | 'pause' | 'again' | 'previous' | 'next' | 'step' | 'count', string>>;
+    };
     stripes?: {
         /** Space between the lines, in pixels. */
         gap?: number;
@@ -361,6 +546,27 @@ export type XComponentDefaults = {
         centerWidth?: number | string;
         /** Blurs the dimmed page as well. true blurs by 8 pixels, or give the pixels. */
         blur?: boolean | number;
+    };
+    videoPlayer?: {
+        /** Seconds before the next video starts. 0 waits for a press. */
+        nextDelay?: number;
+        autoplay?: boolean;
+        muted?: boolean;
+        loop?: boolean;
+        /** What the browser reads before someone presses play. */
+        preload?: 'none' | 'metadata' | 'auto';
+        speeds?: number[];
+        /** Keeps the speed for the next video, on this device. */
+        rememberSpeed?: boolean;
+        /** Seconds that the back and forward buttons and the arrow keys move. */
+        step?: number;
+        /** Milliseconds before the controls leave. */
+        hideAfter?: number;
+        /** Shape of the player, such as `16 / 9`. */
+        ratio?: string;
+        crossorigin?: 'anonymous' | 'use-credentials';
+        /** The words on it, such as `{ resume: 'Continue' }`. See XVideoLabels. */
+        labels?: Partial<Record<string, string>>;
     };
     wizard?: { /** In XWizardSteps, done steps are buttons that go back to them. */ clickable?: boolean };
 };

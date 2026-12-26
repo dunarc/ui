@@ -45,7 +45,7 @@ const severities: Record<XButtonSeverity, { text: string; label: string }> = {
                         <p class="text-[4rem] leading-none font-semibold tracking-tighter whitespace-nowrap">38 kB</p>
                         <p class="mt-2.5 max-w-58 text-[0.8125rem] text-muted-foreground">JavaScript for a page with one button, zipped. Vue is included.</p>
                     </div>
-                    <XSelectButton v-model="all" :options="amounts" aria-label="Components in the project" class="border-border bg-background max-sm:*:px-3 **:data-[state=on]:bg-primary **:data-[state=on]:text-primary-foreground" />
+                    <XSelectButton v-model="all" :options="amounts" aria-label="Components in the project" class="border-border bg-background max-sm:*:px-3 *:aria-hidden:bg-primary **:data-[state=on]:bg-primary **:data-[state=on]:text-primary-foreground" />
                 </div>
                 <div class="flex flex-col gap-4">
                     <div class="grid grid-cols-[repeat(auto-fill,minmax(1.125rem,1fr))] gap-1.5 sm:grid-cols-[repeat(12,1.375rem)] sm:gap-1.75" aria-hidden="true">

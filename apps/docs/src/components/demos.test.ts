@@ -20,8 +20,8 @@ it.each(Object.entries(demos))('%s has no accessibility errors', async (_, load)
     const demo = mount(await load(), { attachTo: document.body });
     await flushPromises();
 
-    // Contrast needs a real browser, and the page around a demo has the landmarks.
-    const { violations } = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
+    // Contrast and frames need a real browser, and the page around a demo has the landmarks.
+    const { violations } = await axe.run(document.body, { iframes: false, rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } });
     demo.unmount();
 
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.html).join(' ')}`)).toEqual([]);
