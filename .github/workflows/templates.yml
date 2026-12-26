@@ -3,10 +3,10 @@ name: Templates
 # Also runs every Monday, because new versions of Laravel, Nuxt and Astro can break a new project.
 on:
   pull_request:
-    paths: [registry/**, packages/**, tests/template.sh, .github/workflows/templates.yml]
+    paths: [registry/**, packages/**, tests/template.sh, tests/packed-cli.sh, .github/workflows/templates.yml]
   push:
     branches: [main]
-    paths: [registry/**, packages/**, tests/template.sh, .github/workflows/templates.yml]
+    paths: [registry/**, packages/**, tests/template.sh, tests/packed-cli.sh, .github/workflows/templates.yml]
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:

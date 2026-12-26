@@ -4,9 +4,10 @@
 set -euo pipefail
 
 template=${1:?Name a template: laravel, vite, nuxt or astro}
-cli="$(cd "$(dirname "$0")/.." && pwd)/packages/cli/dist/index.js"
+root="$(cd "$(dirname "$0")/.." && pwd)"
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
+cli=$("$root/tests/packed-cli.sh" "$folder")
 
 cd "$folder"
 node "$cli" create demo "--$template" --all </dev/null

@@ -7,7 +7,6 @@ set -euo pipefail
 
 variant=${1:?Name a variant: off, teams-stripe, stripe-demo, teams-paddle-social-admin, paddle-demo, stripe-centered, webhooks, admin, admin-stripe, teams-admin or teams-floating}
 root="$(cd "$(dirname "$0")/.." && pwd)"
-cli="$root/packages/cli/dist/index.js"
 
 case $variant in
     # What the site gives when nothing is picked.
@@ -30,6 +29,7 @@ esac
 
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
+cli=$("$root/tests/packed-cli.sh" "$folder")
 
 cd "$folder"
 node "$cli" create demo --kit saas "${flags[@]}" </dev/null
@@ -40,6 +40,9 @@ if grep -rnE '@kit\b|^\s*(//|#|<!--|\{\{--|/\*)\s*@(end|else)\b' . --exclude-dir
     echo "::error::These markers were left in the $variant app."
     exit 1
 fi
+
+# Without it, .env with its secrets could end up in Git.
+grep -qx '.env' .gitignore || { echo "::error::The app has no .gitignore, or it does not cover .env."; exit 1; }
 
 # The routes of the features that were picked are there, and no others.
 php artisan route:list --json > "$folder/routes.json"
