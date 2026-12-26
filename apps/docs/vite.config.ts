@@ -167,6 +167,24 @@ const extraFiles: Plugin = {
     },
 };
 
+/**
+ * Cloudflare Web Analytics, before the end of the body. It only takes visits to ui.dunarc.com, and gives errors in the
+ * console anywhere else, so only the build that Cloudflare Pages makes of the main branch has it.
+ */
+const analytics: Plugin = {
+    name: 'analytics',
+    transformIndexHtml: () =>
+        process.env.CF_PAGES_BRANCH === 'main'
+            ? [
+                {
+                    tag: 'script',
+                    attrs: { type: 'module', src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': '{"token": "27c1c75bffff46ac85be77f7c289ee5f"}' },
+                    injectTo: 'body',
+                },
+            ]
+            : [],
+};
+
 /** One flat file per page, so the host serves /components and not /components.html. */
 const ssgOptions: ViteSSGOptions = {
     dirStyle: 'flat',
@@ -176,7 +194,7 @@ const ssgOptions: ViteSSGOptions = {
 };
 
 export default defineConfig({
-    plugins: [guides, iconUses, extraFiles, vue(), tailwindcss()],
+    plugins: [guides, iconUses, extraFiles, analytics, vue(), tailwindcss()],
     resolve: {
         alias: [
             // The site is a project that uses the library, so it has its own settings file.
