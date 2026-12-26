@@ -79,6 +79,10 @@ import { XButton } from '@/components/x/button';
 | Signing a contract, a form or a delivery | `signature-pad`. It gives a picture to save, and takes `readonly` to show it later |
 | Confirming a payment or a delete by sliding, mostly on phones | `slide-confirm`. For a plain question, `confirm` |
 | Several steps in order | `wizard` |
+| Photos, features or stories that move on by themselves | `step-player` |
+| Before and after, in one picture | `image-compare` |
+| Emoji under a message, a comment or a post, or one like button | `emoji-reactions` |
+| A friendly character on a sign-in page or a landing page | `eye-tracker`. It watches the form by itself |
 | Links in a side menu, as deep as needed | `nav-menu`. The `sidebar` already uses it |
 | Folders and files, or rows inside other rows | `tree-view` |
 | Cards that move between columns, such as tasks by status | `kanban`. Save the move in its `move` event |

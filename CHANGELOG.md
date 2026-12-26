@@ -28,6 +28,11 @@ A starter kit that makes a whole SaaS app, your code in your indentation, and a 
 - **Chat question.** Added Chat question, for an assistant that asks before it goes on. People pick one answer or several, type their own or skip, and several questions come one after the other. In a chat, set `question: true` on the tool and XChatMessage asks, then `@answer` gives you the tool's result.
 - **Signature pad.** Added Signature pad, where the ink thins as the pen speeds up. People can undo a stroke, clear, pick black or blue, or type their name in place of drawing. It saves a PNG or SVG cut to the ink with a clear background, and `readonly` shows who signed and when.
 - **Slide confirm.** Added Slide confirm, a handle to slide across before a payment or a delete. It waits while you send it, goes back when there is an error, and has two presses in place of the slide for the keyboard and people who can't drag.
+- **Image compare.** Added Image compare, two pictures with a line to drag between them, for before and after. It also goes up and down, follows the mouse, or holds anything else, such as a screen in light and dark.
+- **Emoji reactions.** Added Emoji reactions for messages, comments and posts. The picker grows the emoji under the pointer, a hover says who picked one, and `more` adds a longer list with a search. It can be a single like button too.
+- **Step player.** Added Step player, which moves through steps by itself and shows how long is left: dots in a pill, bars as in stories, or a list of features. It waits while people look, and starts by itself only when you say so.
+- **Eye tracker.** Added Eye tracker, a character whose eyes follow the pointer. On a sign-in page it reads along, shuts its eyes for the password, and peeks when the password is shown.
+- Tooltip takes `v-model:open`, to open it yourself.
 
 ### Changed
 

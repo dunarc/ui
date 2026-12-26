@@ -24,6 +24,8 @@ export const people = {
 export const homePhotos = {
     front: '/images/homes/front.webp',
     livingRoom: '/images/homes/living-room.webp',
+    /** The same photo before editing. */
+    livingRoomBefore: '/images/homes/living-room-before.webp',
     kitchen: '/images/homes/kitchen.webp',
     bedroom: '/images/homes/bedroom.webp',
     garden: '/images/homes/garden.webp',

@@ -97,3 +97,49 @@ test('a slider confirms at the end, and goes back when it is let go early', asyn
     await page.getByRole('button', { name: 'Start again' }).first().click();
     await expect(handle).toHaveAccessibleName('Slide to pay ₦48,500');
 });
+
+test('the line between two pictures is dragged, and follows the mouse when asked', async ({ page }) => {
+    await open(page, 'image-compare');
+
+    const dragged = page.locator('.x-image-compare').first();
+    const line = dragged.getByRole('slider');
+
+    await dragged.scrollIntoViewIfNeeded();
+
+    const box = (await dragged.boundingBox())!;
+
+    await page.mouse.move(box.x + box.width / 2, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.2, box.y + 60, { steps: 8 });
+    await page.mouse.up();
+    await expect(line).toHaveAttribute('aria-valuenow', '20');
+
+    const following = page.locator('.x-image-compare').nth(2);
+
+    await following.scrollIntoViewIfNeeded();
+
+    const place = (await following.boundingBox())!;
+
+    await page.mouse.move(place.x + place.width * 0.8, place.y + 60, { steps: 4 });
+    await expect(following.getByRole('slider')).toHaveAttribute('aria-valuenow', '80');
+});
+
+test('steps play by themselves, wait under the pointer and end', async ({ page }) => {
+    await open(page, 'step-player');
+
+    const player = page.locator('.x-step-player').first();
+    const dots = player.getByRole('slider');
+
+    await player.getByRole('button', { name: 'Play' }).click();
+    await expect(dots).toHaveAttribute('aria-valuetext', 'Step 2: Living room', { timeout: 6000 });
+
+    await player.locator('img').hover();
+    await page.waitForTimeout(3500);
+    await expect(dots).toHaveAttribute('aria-valuetext', 'Step 2: Living room');
+
+    const box = (await dots.boundingBox())!;
+
+    await dots.click({ position: { x: box.width - 14, y: box.height / 2 } });
+    await expect(dots).toHaveAttribute('aria-valuetext', 'Step 5: Garden');
+    await expect(player.getByRole('button', { name: 'Play again' })).toBeVisible({ timeout: 6000 });
+});

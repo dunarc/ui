@@ -65,7 +65,9 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade`, `scrim` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
+| `emojiReactions` | `emojis` and `more`, the emoji to pick from; `single`, `max`, `size`, and `labels` for the words |
 | `emptyState` | `iconVariant`, `pattern` |
+| `eyeTracker` | `shape`, `color`, `eyeColor`, `follow`, `fields` |
 | `filePicker` | `title`, `maxSize`, and `variant`, which is `default` or `large` |
 | `filterChips` | `addText`, `clearText`, `searchFrom` |
 | `flickerGrid` | `size`, `gap`, `chance`, `opacity`, `fade`, `scrim` |
@@ -73,6 +75,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `horizonGrid` | `angle`, `size`, `opacity`, `speed`, `fade`, `scrim` |
 | `hoverCard` | `side`, `align`, `delay` |
 | `hoverGrid` | `size`, `trail`, `opacity`, `squareOpacity`, `fade`, `scrim` |
+| `imageCompare` | `orientation`, `follow`, `hint`, `ratio`, `showLabels`, and `labels` for the words |
 | `imageMarkup` | `size` |
 | `kanban` | `columnWidth`, `counts`, `addable` |
 | `kpiTile` | `variant`, `valueFirst`, `empty` |
@@ -99,6 +102,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `starfield` | `speed`, `parallax`, `opacity`, `fade`, `scrim` |
 | `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade`, `scrim` |
 | `statusBadge` | `scheme`, `size` |
+| `stepPlayer` | `variant`, `duration`, `autoplay`, `loop`, `pauseOnHover`, `controls`, `arrows`, `showCount`, `max`, `size`, and `labels` for the words |
 | `stripes` | `gap`, `direction`, `dashed`, `opacity`, `width`, `fade`, `scrim` |
 | `table` | `selectionBar`, bulk actions in a floating bar instead of the strip; `filterChips`, filters as chips beside the search |
 | `tabs` | `variant` |

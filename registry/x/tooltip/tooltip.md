@@ -125,6 +125,7 @@ Give only the text when that is all you need.
 | `text` | What it says | Required |
 | `side` | `top`, `right`, `bottom` or `left` | `top` |
 | `delay` | Milliseconds before it opens on hover | `0` |
+| `v-model:open` | Opens it yourself. Left out, it opens on hover and focus | |
 | `disabled` | Turns it off and leaves the button | `false` |
 | `class` | Classes for the bubble | |
 

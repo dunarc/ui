@@ -450,6 +450,14 @@
             "requires": ["avatar", "link"]
         },
         {
+            "name": "emoji-reactions",
+            "description": "Emoji people add to a message or a post, with a picker, counts and who picked them.",
+            "category": "Feedback and status",
+            "files": ["emoji-reactions/XEmojiReactions.vue", "emoji-reactions/choices.ts", "emoji-reactions/index.ts", "emoji-reactions/types.ts", "emoji-reactions/emoji-reactions.md"],
+            "dependencies": {},
+            "requires": ["input", "popover", "tooltip"]
+        },
+        {
             "name": "empty-overlay",
             "description": "Empty card with a faint sketch of what will be there.",
             "category": "Feedback and status",
@@ -464,6 +472,14 @@
             "files": ["empty-state/XEmptyState.vue", "empty-state/XEmptyStateAvatars.vue", "empty-state/XEmptyStateFile.vue", "empty-state/XEmptyStateIcon.vue", "empty-state/XEmptyStateIllustration.vue", "empty-state/XEmptyStatePattern.vue", "empty-state/index.ts", "empty-state/types.ts", "empty-state/empty-state.md"],
             "dependencies": {},
             "requires": ["avatar"]
+        },
+        {
+            "name": "eye-tracker",
+            "description": "A character whose eyes follow the pointer, read along in a form and shut for a password.",
+            "category": "Effects",
+            "files": ["eye-tracker/XEyeTracker.vue", "eye-tracker/field.ts", "eye-tracker/index.ts", "eye-tracker/shapes.ts", "eye-tracker/types.ts", "eye-tracker/eye-tracker.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "field",
@@ -566,6 +582,14 @@
             "description": "Grid squares that light up under the pointer and fade behind it.",
             "category": "Backgrounds",
             "files": ["hover-grid/XHoverGrid.vue", "hover-grid/index.ts", "hover-grid/hover-grid.md"],
+            "dependencies": {},
+            "requires": []
+        },
+        {
+            "name": "image-compare",
+            "description": "Two pictures with a line to drag between them, for before and after.",
+            "category": "Data display",
+            "files": ["image-compare/XImageCompare.vue", "image-compare/index.ts", "image-compare/types.ts", "image-compare/image-compare.md"],
             "dependencies": {},
             "requires": []
         },
@@ -1020,6 +1044,14 @@
             "dependencies": {},
             "requires": [],
             "laravel": {"files": ["app/Enums/Concerns/DisplaysStatus.php", "app/Enums/StatusColour.php"], "composer": {}}
+        },
+        {
+            "name": "step-player",
+            "description": "Moves through steps by itself, as dots, bars or a list, with play and pause.",
+            "category": "Navigation",
+            "files": ["step-player/XStepPlayer.vue", "step-player/index.ts", "step-player/types.ts", "step-player/step-player.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "stripes",

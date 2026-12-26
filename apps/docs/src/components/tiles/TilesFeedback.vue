@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, ChevronsRight, CircleCheck, Inbox, TriangleAlert } from '@dunarc/icons';
+import { Bell, ChevronsRight, CircleCheck, Inbox, SmilePlus, TriangleAlert } from '@dunarc/icons';
 import { XBadge } from '@/components/x/badge';
 import { XButton } from '@/components/x/button';
 import { XChip } from '@/components/x/chip';
@@ -18,6 +18,7 @@ defineProps<{ name: string }>();
     <span v-else-if="name === 'chip'" class="flex gap-2"><XChip label="Design" removable /><XChip label="Laravel" removable /></span>
     <span v-else-if="name === 'confirm'" class="flex flex-col gap-3.5 rounded-card border border-border bg-card p-3.5 text-start"><span class="text-[0.9375rem] font-semibold">Are you sure?</span><XButton size="xs" severity="danger">Delete invoice</XButton></span>
     <span v-else-if="name === 'confirm-popup'" class="relative flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 text-[0.8125rem] font-medium before:absolute before:start-1/2 before:-top-1.5 before:size-2.75 before:-translate-x-1/2 before:rotate-45 before:border-s before:border-t before:border-border before:bg-card">Remove item?<XButton size="xs" severity="danger">Remove</XButton></span>
+    <span v-else-if="name === 'emoji-reactions'" class="flex gap-1.5 text-sm font-medium *:flex *:h-8.5 *:items-center *:gap-1.5 *:rounded-pill *:border *:px-2.5"><span class="border-border bg-card">🚀 3</span><span class="border-foreground bg-muted">🔥 2</span><span class="border-border bg-card text-muted-foreground"><SmilePlus class="size-4.5" :stroke-width="1.5" /></span></span>
     <span v-else-if="name === 'empty-overlay'" class="relative flex w-3/5 flex-col gap-2.5"><span v-for="row in 4" :key="row" class="h-5 rounded-md bg-muted" /><span class="absolute inset-0 flex items-center justify-center bg-linear-to-b from-transparent to-card font-medium">No sales yet</span></span>
     <span v-else-if="name === 'empty-state'" class="flex flex-col items-center gap-2.5"><Inbox class="size-6 text-muted-foreground" :stroke-width="1.5" />No customers yet</span>
     <span v-else-if="name === 'gauge'" class="w-36"><XGauge :value="72" label="Example" tone="success" /></span>

@@ -21,6 +21,7 @@ import {
     ChevronLeft,
     ChevronRight,
     ChevronsRight,
+    ChevronsLeftRight,
     ChevronsUpDown,
     Circle,
     CircleAlert,
@@ -95,6 +96,7 @@ import {
     ShieldQuestion,
     Shrink,
     SkipForward,
+    SmilePlus,
     Sparkles,
     SpellCheck,
     Square,
@@ -134,6 +136,8 @@ export const xDefaultIcons = {
     chevronRight: ChevronRight, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronsUpDown: ChevronsUpDown, // Sheet nav, Table (not sorted)
     slide: ChevronsRight, // Slide to confirm
+    compare: ChevronsLeftRight, // Image compare
+    compareVertical: ChevronsUpDown, // Image compare (up and down)
     arrowUp: ArrowUp, // Table (sorted up)
     arrowDown: ArrowDown, // Table (sorted down), Chat conversation (scroll down)
     arrowLeft: ArrowLeft, // Notifications (back from settings)
@@ -195,8 +199,8 @@ export const xDefaultIcons = {
     addImage: ImagePlus, // Avatar field
     camera: Camera, // Avatar field
     video: Play, // Empty state
-    play: Play, // Tour (clips)
-    pause: Pause, // Tour (clips)
+    play: Play, // Tour (clips), Step player
+    pause: Pause, // Tour (clips), Step player
     audio: Music, // Empty state
     code: Code, // Empty state
     terminal: Terminal, // Code block, Terminal
@@ -233,6 +237,7 @@ export const xDefaultIcons = {
     tool: Wrench, // Chat tool
     approval: ShieldQuestion, // Chat confirmation
     question: CircleHelp, // Chat question
+    addEmoji: SmilePlus, // Emoji reactions
     skip: SkipForward, // Chat question
     good: ThumbsUp, // Chat actions
     bad: ThumbsDown, // Chat actions

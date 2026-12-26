@@ -20,6 +20,7 @@ import { XGauge } from '@/components/x/gauge';
 import { XGlare } from '@/components/x/glare';
 import { XImageZoom } from '@/components/x/image-zoom';
 import { XKpiTile } from '@/components/x/kpi-tile';
+import { XEyeTracker } from '@/components/x/eye-tracker';
 import { XMagnetic } from '@/components/x/magnetic';
 import { XMoney } from '@/components/x/money';
 import { XNumberField } from '@/components/x/number-field';
@@ -432,6 +433,16 @@ const cards = [
                         <XMagnetic><XButton icon severity="secondary" aria-label="Like"><Heart class="size-4" /></XButton></XMagnetic>
                         <XMagnetic :strength="0.45"><XButton shape="pill">Get started</XButton></XMagnetic>
                     </div>
+                </div>
+            </section>
+
+            <section class="motion-card">
+                <h2>Eye tracker</h2>
+                <p>The eyes follow the pointer. On a sign-in page they shut for the password.</p>
+                <div class="flex flex-wrap items-end gap-5">
+                    <XEyeTracker class="w-20" />
+                    <XEyeTracker shape="flower" color="#f2b53a" eye-color="#0d0d0d" class="w-20" />
+                    <XEyeTracker shape="arch" color="#2f6fd6" eye-color="#fff" class="w-20" />
                 </div>
             </section>
 

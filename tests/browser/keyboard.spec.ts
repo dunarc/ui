@@ -382,3 +382,41 @@ test('a slider confirms with two presses', async ({ page }) => {
     await page.keyboard.press('Enter');
     await expect(handle).toHaveAccessibleName('Paid');
 });
+
+test('a reaction is picked and taken back with the keyboard', async ({ page }) => {
+    await open(page, 'emoji-reactions');
+
+    const reactions = page.locator('.x-emoji-reactions').first();
+    const add = reactions.getByRole('button', { name: 'Add a reaction' });
+
+    await add.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Thumbs up', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(reactions.getByRole('button', { name: 'Heart, 1' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(add).toBeFocused();
+
+    await reactions.getByRole('button', { name: 'Heart, 1' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(reactions.getByRole('button', { name: 'Heart, 1' })).toHaveCount(0);
+});
+
+test('the characters shut their eyes for a password', async ({ page }) => {
+    await open(page, 'eye-tracker');
+
+    const eyes = page.locator('.x-eye-tracker').first();
+    const password = page.getByLabel('Password', { exact: true });
+
+    await page.getByLabel('Email').fill('ada@example.com');
+    await expect(eyes).toHaveAttribute('data-mood', 'open');
+    await password.fill('lagos');
+    await expect(eyes).toHaveAttribute('data-mood', 'shut');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(eyes).toHaveAttribute('data-mood', 'peek');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(eyes).toHaveAttribute('data-mood', 'sad');
+    await password.fill('lagos2026');
+    await password.press('Enter');
+    await expect(eyes).toHaveAttribute('data-mood', 'happy');
+});

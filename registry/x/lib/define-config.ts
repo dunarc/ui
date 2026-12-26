@@ -64,10 +64,33 @@ export type XComponentDefaults = {
     };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
+    emojiReactions?: {
+        /** The emoji in the picker. */
+        emojis?: { emoji: string; name: string }[];
+        /** A longer list with a search, behind a plus in the picker. */
+        more?: { emoji: string; name: string }[];
+        /** One reaction each. */
+        single?: boolean;
+        /** How many show before the rest fold away. */
+        max?: number;
+        size?: 'sm' | 'md' | 'lg';
+        /** The words on it, such as `{ add: 'React' }`. See XEmojiReactionsLabels. */
+        labels?: Partial<Record<'reactions' | 'add' | 'pick' | 'more' | 'search' | 'none' | 'you' | 'others' | 'other' | 'show', string>>;
+    };
     emptyState?: {
         /** The box around the icon. */
         iconVariant?: 'box' | 'frame' | 'soft' | 'gradient' | 'solid' | 'ring';
         pattern?: 'none' | 'circle' | 'square' | 'grid' | 'grid-check';
+    };
+    eyeTracker?: {
+        shape?: 'square' | 'circle' | 'flower' | 'arch' | 'drop' | 'none';
+        /** The color of the body. */
+        color?: string;
+        eyeColor?: string;
+        /** The eyes go after the pointer. */
+        follow?: boolean;
+        /** Reads along in text fields, and shuts its eyes for a password. */
+        fields?: boolean;
     };
     filePicker?: {
         title?: string;
@@ -135,6 +158,19 @@ export type XComponentDefaults = {
         fade?: XBackgroundFade;
         /** Clears a soft area in the middle, so text over the background stays easy to read. */
         scrim?: boolean;
+    };
+    imageCompare?: {
+        orientation?: 'horizontal' | 'vertical';
+        /** The line follows the mouse, with no dragging. */
+        follow?: boolean;
+        /** The line moves a little when it first comes into view. */
+        hint?: boolean;
+        /** Width divided by height. */
+        ratio?: number;
+        /** Writes the two labels on the pictures. */
+        showLabels?: boolean;
+        /** The words on it, such as `{ before: 'Draft' }`. See XImageCompareLabels. */
+        labels?: Partial<Record<'before' | 'after' | 'compare', string>>;
     };
     imageMarkup?: { size?: 'md' | 'lg' | 'xl' | 'full' };
     kpiTile?: {
@@ -345,6 +381,28 @@ export type XComponentDefaults = {
         scrim?: boolean;
     };
     statusBadge?: { scheme?: 'light' | 'solid' | 'outline' | 'dot' | 'pulse'; size?: 'sm' | 'md' };
+    stepPlayer?: {
+        variant?: 'dots' | 'bars' | 'list';
+        /** Milliseconds for each step. */
+        duration?: number;
+        /** Plays once it is on the page. */
+        autoplay?: boolean;
+        /** Goes back to the first step after the last. */
+        loop?: boolean;
+        /** Waits while the pointer or the keyboard is on the content. */
+        pauseOnHover?: boolean;
+        /** The play button. */
+        controls?: boolean;
+        /** Back and next buttons. */
+        arrows?: boolean;
+        /** Writes "2 of 5" beside the dots. */
+        showCount?: boolean;
+        /** The most dots at once. */
+        max?: number;
+        size?: 'sm' | 'md' | 'lg';
+        /** The words on it, such as `{ play: 'Start' }`. See XStepPlayerLabels. */
+        labels?: Partial<Record<'player' | 'play' | 'pause' | 'again' | 'previous' | 'next' | 'step' | 'count', string>>;
+    };
     stripes?: {
         /** Space between the lines, in pixels. */
         gap?: number;

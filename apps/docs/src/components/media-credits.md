@@ -20,6 +20,7 @@ The names in our examples are made up. They are not the names of the people in t
 | people/man-6.webp | [Ben Saenz](https://unsplash.com/@benj1s) | [JYxKv6TWgJ0](https://unsplash.com/photos/a-man-in-a-suit-and-tie-smiling-at-the-camera-JYxKv6TWgJ0) |
 | homes/front.webp | [Arthur BAUDRY](https://unsplash.com/@bipow) | [4vioYQ9Nn9Y](https://unsplash.com/photos/modern-house-exterior-glows-with-lights-4vioYQ9Nn9Y) |
 | homes/living-room.webp | [Spacejoy](https://unsplash.com/@spacejoy) | [9M66C_w_ToM](https://unsplash.com/photos/white-and-brown-living-room-set-9M66C_w_ToM) |
+| homes/living-room-before.webp (made darker) | [Spacejoy](https://unsplash.com/@spacejoy) | [9M66C_w_ToM](https://unsplash.com/photos/white-and-brown-living-room-set-9M66C_w_ToM) |
 | homes/kitchen.webp | [Jakob Owens](https://unsplash.com/@jakobowens1) | [DJV40FsmPSg](https://unsplash.com/photos/black-flat-screen-tv-on-white-wooden-tv-rack-DJV40FsmPSg) |
 | homes/bedroom.webp | [Spacejoy](https://unsplash.com/@spacejoy) | [XM-miHibz64](https://unsplash.com/photos/bedroom-with-bed-and-wall-art-XM-miHibz64) |
 | homes/bathroom.webp | [Clay Banks](https://unsplash.com/@claybanks) | [Fuguvv3goCA](https://unsplash.com/photos/modern-bathroom-with-marble-accents-and-a-large-plant-Fuguvv3goCA) |

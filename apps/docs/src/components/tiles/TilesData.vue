@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, FileText, ImageIcon } from '@dunarc/icons';
+import { ChevronDown, ChevronsLeftRight, FileText, ImageIcon } from '@dunarc/icons';
 import { XAvatar, XAvatarGroup } from '@/components/x/avatar';
 import { XBadge } from '@/components/x/badge';
 import { XFlag } from '@/components/x/countries';
@@ -21,6 +21,7 @@ const rows = [['Acme Ltd', 'Paid', 'success'], ['Northwind', 'Sent', 'info'], ['
     <span v-else-if="name === 'card'" class="flex w-3/5 flex-col gap-2.5 rounded-card border border-border bg-card p-4"><span class="text-start font-semibold">Team</span><span class="h-2 rounded-pill bg-border" /><span class="h-2 w-2/3 rounded-pill bg-border" /></span>
     <span v-else-if="name === 'chart'" class="block w-3/5"><MiniBars /></span>
     <span v-else-if="name === 'date-time'">6 Dec, 2026 at 9:30 AM</span>
+    <span v-else-if="name === 'image-compare'" class="relative h-28 w-4/5 overflow-hidden rounded-lg"><img :src="homePhotos.livingRoom" alt="" class="size-full object-cover" /><img :src="homePhotos.livingRoomBefore" alt="" class="absolute inset-0 size-full object-cover [clip-path:inset(0_50%_0_0)]" /><span class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white" /><span class="absolute top-1/2 left-1/2 flex size-7 -translate-1/2 items-center justify-center rounded-full bg-white text-black"><ChevronsLeftRight class="size-3.5" :stroke-width="1.5" /></span></span>
     <XKbdGroup v-else-if="name === 'kbd'"><XKbd>Ctrl</XKbd> + <XKbd>B</XKbd></XKbdGroup>
     <span v-else-if="name === 'kpi-period-tile'" class="text-start"><span class="flex items-center gap-1 text-muted-foreground">Sales today<ChevronDown class="size-3.5" :stroke-width="1.5" /></span><span class="text-[2rem] font-semibold tracking-tight">$420</span></span>
     <span v-else-if="name === 'kpi-tile'" class="rounded-card bg-primary px-5 py-4 text-start text-primary-foreground"><span class="block text-[0.8125rem]">Revenue</span><span class="text-2xl font-semibold tracking-tight">$12,480</span></span>
