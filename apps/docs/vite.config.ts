@@ -100,8 +100,8 @@ const commands: Record<string, string> = {
 
 /** What the share image of each page says. */
 const shares: Record<string, () => Share> = {
-    '/': () => ({ title: 'Vue components you own.', text: `${components.length} free components for Vue and Laravel.`, command: 'npx dunarc init' }),
-    '/components': () => ({ title: 'All components', text: `${components.length} free components. Add only what a project needs.`, command: 'npx dunarc add button' }),
+    '/': () => ({ title: 'Vue components you own.', text: 'Free components for Vue and Laravel.', command: 'npx dunarc init' }),
+    '/components': () => ({ title: 'All components', text: 'Free components. Add only what a project needs.', command: 'npx dunarc add button' }),
     '/create': () => ({ title: 'Create', text: 'Design your own component library, then start a project with one command.', command: createCommand() }),
     '/starter-kits': () => ({ title: 'Starter kits', text: 'Whole apps in Laravel and Vue. Pick one, choose what it needs, and run one command.', command: kitCommand('saas') }),
     ...Object.fromEntries(kits.flatMap(({ name, title, text, href }) => (href ? [[href, () => ({ title, text, command: kitCommand(name) })]] : []))),

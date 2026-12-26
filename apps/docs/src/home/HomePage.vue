@@ -33,7 +33,7 @@ const questions = [
 ];
 
 const title = 'DunarcUI: Vue components you own';
-const description = `${components.length} free Vue and Laravel components. Add only what a project needs, set the brand in one file, and let your AI tool build the pages.`;
+const description = 'Free Vue and Laravel components. Add only what a project needs, set the brand in one file, and let your AI tool build the pages.';
 
 usePageHead({
     title,
