@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Close, Menu, Moon, Search, Sun } from '@dunarc/icons';
+import { ArrowRight, ArrowUpRight, Close, Menu, Moon, Search, Sun } from '@dunarc/icons';
 import { DialogClose, DialogContent, DialogPortal, DialogRoot, DialogTitle, DialogTrigger } from 'reka-ui';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -9,9 +9,14 @@ import { XLink } from '@/components/x/link';
 import { xConfig } from '@/components/x/config';
 import { revealTheme, useTheme } from '@/components/x/theme-toggle';
 import DocsMenu from '../docs/DocsMenu.vue';
-import { categories, components } from './catalog';
+import { components } from './catalog';
 import CommandLine from './CommandLine.vue';
 import { GITHUB } from './links';
+import ProductCard from './ProductCard.vue';
+import ProductRow from './ProductRow.vue';
+import { products } from './products';
+import ProductScreen from './ProductScreen.vue';
+import ProductWall from './ProductWall.vue';
 import { searching } from './search';
 import SiteGlow from './SiteGlow.vue';
 import SiteLogo from './SiteLogo.vue';
@@ -21,11 +26,7 @@ const route = useRoute();
 const { preference, setPreference } = useTheme();
 
 const pages = [
-    { label: 'Components', href: '/components' },
     { label: 'Docs', href: '/docs' },
-    { label: 'Icons', href: '/icons' },
-    { label: 'Create', href: '/create' },
-    { label: 'Starter kits', href: '/starter-kits' },
     { label: 'GitHub', href: GITHUB },
 ];
 const modes = [
@@ -69,36 +70,21 @@ function search(): void {
                     </button>
                 </div>
 
-                <nav aria-label="Main" class="flex flex-col divide-y divide-muted px-5 pt-7 pb-2">
-                    <XLink
-                        v-for="(page, index) in pages"
-                        :key="page.label"
-                        :href="page.href"
-                        :external="page.href.startsWith('http')"
-                        :class="['flex min-h-16 animate-rise items-center gap-2.5 px-1 text-3xl font-semibold tracking-tighter', focusClass]"
-                        :style="{ animationDelay: `${50 + index * 50}ms` }"
-                    >
-                        {{ page.label }}
-                        <span v-if="index === 0" class="mt-1.5 self-start font-mono text-[0.8125rem] font-medium tracking-normal text-muted-foreground">{{ components.length }}</span>
-                        <ArrowRight class="order-last ms-auto size-5 text-border-strong" :stroke-width="1.5" aria-hidden="true" />
+                <nav aria-label="Main" class="flex animate-rise flex-col px-5 pt-7 [animation-delay:50ms]">
+                    <p class="px-1 pb-3.5 text-[0.8125rem] font-medium text-muted-foreground">Products</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <ProductCard small title="Components" :text="`${components.length} to choose from`" href="/components"><ProductWall class="zoom-62" /></ProductCard>
+                        <ProductCard small is-new title="Starter kits" text="A whole app" href="/starter-kits"><ProductScreen class="zoom-62" /></ProductCard>
+                    </div>
+                    <div class="-mx-2 flex flex-col pt-2.5 pb-3.5"><ProductRow v-for="product in products" :key="product.href" :product="product" /></div>
+                    <XLink v-for="page in pages" :key="page.label" :href="page.href" :external="page.href.startsWith('http')" :class="['flex min-h-15 items-center border-t border-border px-1 text-3xl font-semibold tracking-tighter last:border-b', focusClass]">
+                        {{ page.label }}<component :is="page.href.startsWith('http') ? ArrowUpRight : ArrowRight" class="order-last ms-auto size-5" :stroke-width="1.5" aria-hidden="true" />
                     </XLink>
                 </nav>
 
                 <div v-if="inDocs" class="animate-rise px-6 pt-5 [animation-delay:250ms]">
                     <p class="pb-4 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">In the docs</p>
                     <DocsMenu />
-                </div>
-                <div v-else class="animate-rise px-5 pt-5 [animation-delay:250ms]">
-                    <p class="px-1 pb-3 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">Browse by group</p>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <RouterLink v-for="category in categories" :key="category.title" :to="category.href" :class="['flex min-h-24 flex-col gap-3.5 rounded-[1.125rem] border border-border bg-card/75 p-3.5', focusClass]">
-                            <span class="flex items-center justify-between">
-                                <span class="flex size-8.5 items-center justify-center rounded-md bg-muted"><component :is="category.icon" class="size-4.5" :stroke-width="1.5" aria-hidden="true" /></span>
-                                <span class="font-mono text-xs font-medium text-muted-foreground">{{ category.count }}</span>
-                            </span>
-                            <span class="text-sm leading-tight font-medium">{{ category.title }}</span>
-                        </RouterLink>
-                    </div>
                 </div>
 
                 <div class="mt-auto flex animate-rise flex-col gap-3 px-5 pt-7 pb-6 [animation-delay:300ms]">

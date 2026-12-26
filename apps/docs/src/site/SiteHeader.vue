@@ -41,15 +41,13 @@ function toggleTheme(event: MouseEvent): void {
             <NavigationMenuRoot class="hidden md:block" aria-label="Main" :delay-duration="80">
                 <NavigationMenuList class="flex gap-1">
                     <NavigationMenuItem>
-                        <NavigationMenuTrigger :data-current="current('/components')" :class="['group', itemClass]">Components<ChevronDown class="size-3.5 transition-transform group-data-[state=open]:rotate-180" :stroke-width="1.5" aria-hidden="true" /></NavigationMenuTrigger>
-                        <NavigationMenuContent class="absolute top-full -left-36 w-[min(63.25rem,calc(100vw-3rem))] pt-6.5 data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in xl:-left-6">
+                        <NavigationMenuTrigger :data-current="['/icons', '/create', '/starter-kits'].some((path) => current(path) !== undefined) ? '' : undefined" :class="['group', itemClass]">Products<ChevronDown class="size-3.5 transition-transform group-data-[state=open]:rotate-180" :stroke-width="1.5" aria-hidden="true" /></NavigationMenuTrigger>
+                        <NavigationMenuContent class="absolute top-full -left-37 w-[min(65rem,calc(100vw-3rem))] pt-6.5 data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in xl:-left-6">
                             <SiteMenu />
                         </NavigationMenuContent>
                     </NavigationMenuItem>
+                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/components" :data-current="current('/components')" :class="itemClass">Components</RouterLink></NavigationMenuLink></NavigationMenuItem>
                     <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/docs" :data-current="current('/docs')" :class="itemClass">Docs</RouterLink></NavigationMenuLink></NavigationMenuItem>
-                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/icons" :data-current="current('/icons')" :class="itemClass">Icons</RouterLink></NavigationMenuLink></NavigationMenuItem>
-                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/create" :data-current="current('/create')" :class="itemClass">Create</RouterLink></NavigationMenuLink></NavigationMenuItem>
-                    <NavigationMenuItem><NavigationMenuLink as-child><RouterLink to="/starter-kits" :data-current="current('/starter-kits')" :class="itemClass">Starter kits</RouterLink></NavigationMenuLink></NavigationMenuItem>
                 </NavigationMenuList>
             </NavigationMenuRoot>
 
