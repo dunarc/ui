@@ -7,18 +7,29 @@ import { focusClass } from '@/components/x/lib/control';
 import { highlightClass, useXHighlight } from '@/components/x/lib/highlight';
 import { cn } from '@/components/x/lib/utils';
 import { XLink } from '@/components/x/link';
-import { menu } from '../site/catalog';
+import { menu, type MenuGroup } from '../site/catalog';
 import PageActions from './PageActions.vue';
 
-const props = defineProps<{ title: string; trail: { title: string; href: string }[]; /** Headings to list, by their id. Level 3 sits one step in. */ contents: { text: string; id: string; level?: 3 }[] }>();
+const props = withDefaults(
+    defineProps<{
+        title: string;
+        trail?: { title: string; href: string }[];
+        /** Headings to list, by their id. Level 3 sits one step in. */
+        contents: { text: string; id: string; level?: 3 }[];
+        /** The menu this page is in, for the previous and next page. */
+        groups?: MenuGroup[];
+    }>(),
+    { groups: () => menu },
+);
 
-const pages = menu.flatMap((group) => group.pages);
+const pages = props.groups.flatMap((group) => group.pages);
 // The page's own address, read once, so it does not change while the next page is opening.
 const path = useRoute().path.replace(/(.)\/$/, '$1');
 const index = pages.findIndex((page) => page.href === path);
 const previous = pages[index - 1];
 const next = computed(() => (index < 0 ? undefined : pages[index + 1]));
 const active = ref(props.contents[0]?.id);
+const article = useTemplateRef<HTMLElement>('article');
 const list = useTemplateRef<HTMLElement>('list');
 const bar = useXHighlight(list, '[aria-current]');
 
@@ -30,27 +41,33 @@ const barStyle = computed(() => ({
     translate: `-2px ${(bar.rect.value?.y ?? 0) + 7}px`,
 }));
 
-/** The last heading that has reached the top part of the window. */
+/** What the page scrolls in: the sheet it is in, or the window. */
+let sheet: HTMLElement | null = null;
+
+/** The last heading that has reached the top part of the window, or of the sheet. */
 function follow(): void {
-    const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    const passed = props.contents.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < (atEnd ? window.innerHeight : 160));
+    const { scrollTop, clientHeight, scrollHeight } = sheet ?? document.documentElement;
+    const atEnd = scrollTop > 0 && clientHeight + scrollTop >= scrollHeight - 2;
+    const line = (sheet?.getBoundingClientRect().top ?? 0) + (atEnd ? clientHeight : 160);
+    const passed = props.contents.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < line);
 
     active.value = (passed.at(-1) ?? props.contents[0])?.id;
 }
 
 onMounted(() => {
+    sheet = article.value!.closest('[data-page-scroll]');
     follow();
-    window.addEventListener('scroll', follow, { passive: true });
+    (sheet ?? window).addEventListener('scroll', follow, { passive: true });
 });
 
-onBeforeUnmount(() => window.removeEventListener('scroll', follow));
+onBeforeUnmount(() => (sheet ?? window).removeEventListener('scroll', follow));
 </script>
 
 <!-- Title, content and "On this page", in the layout every docs page shares. -->
 <template>
     <div class="flex min-w-0 flex-1 items-start gap-14">
-        <article class="flex min-w-0 flex-1 flex-col gap-5 pt-10 pb-22">
-            <nav aria-label="Breadcrumb" class="flex gap-1.5 text-sm text-muted-foreground">
+        <article ref="article" class="flex min-w-0 flex-1 flex-col gap-5 pt-10 pb-22">
+            <nav v-if="trail" aria-label="Breadcrumb" class="flex gap-1.5 text-sm text-muted-foreground">
                 <template v-for="(page, position) in trail" :key="page.href"><span v-if="position" aria-hidden="true">/</span><XLink :href="page.href" :class="['rounded-sm transition-colors hover:text-foreground', focusClass]">{{ page.title }}</XLink></template>
             </nav>
             <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
@@ -65,7 +82,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', follow));
                 <XButton v-if="next" as-child size="sm" severity="secondary" class="ms-auto"><RouterLink rel="next" :to="next.href"><span class="sr-only">Next page: </span>{{ next.title }}<ArrowRight class="size-4" :stroke-width="1.5" /></RouterLink></XButton>
             </nav>
         </article>
-        <nav aria-label="On this page" class="sticky top-0 hidden max-h-dvh w-52 shrink-0 flex-col gap-2 overflow-y-auto py-10 text-sm [scrollbar-width:none] xl:flex">
+        <nav aria-label="On this page" class="sticky top-0 hidden max-h-(--page-height,100dvh) w-52 shrink-0 flex-col gap-2 overflow-y-auto py-10 text-sm [scrollbar-width:none] xl:flex">
             <p class="flex items-center gap-2.5 text-[0.8125rem] font-medium text-muted-foreground">
                 <span class="flex size-6 shrink-0 items-center justify-center rounded-[0.4375rem] bg-muted"><AlignLeft class="size-3.5" :stroke-width="1.5" aria-hidden="true" /></span>
                 On this page

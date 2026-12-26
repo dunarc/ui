@@ -4,10 +4,15 @@ What changed in each version. To get the latest components and keep your edits, 
 
 ## Unreleased
 
-Your code, in your indentation, and a code style your AI tool follows.
+A starter kit that makes a whole SaaS app, your code in your indentation, and a code style your AI tool follows.
 
 ### New
 
+- **SaaS starter kit.** `npx dunarc@latest create my-app --kit saas` makes a working Laravel and Vue app, with sign-in, two-factor codes, projects, settings, notifications and a history of what changed. Every screen works on phones and in dark mode, and the app comes with its own tests. See [Starter kits](https://ui.dunarc.com/starter-kits).
+- **Choose what the kit's app has.** `--with` adds teams with roles and invites, Google and GitHub sign-in, webhooks handled on the queue, and an admin for you, the owner. `--billing` adds plans, checkout and invoices with Stripe or Paddle, and `--auth-layout` picks one of four sign-in pages. The app only gets the code for what you picked, and `--with none` leaves out every extra.
+- **Sample data for the kit.** `--demo` fills the app with sample projects, and one command takes them out again.
+- **A map of the kit's code.** Each app has a file that says where everything is and which files to change for common tasks, for you and your coding agent.
+- **Docs for the kit.** Eight pages on [the SaaS starter kit](https://ui.dunarc.com/starter-kits/saas/docs) cover projects, sign-in, teams, payments, webhooks, the owner admin and going live.
 - **Indentation.** `create` asks for 4 spaces, 2 spaces or tabs, or takes `--indent`. The components, the template and your settings all follow it, and updates still merge with your edits. `init` finds the indentation your project already uses. PHP keeps 4 spaces.
 - **`npx dunarc indent`.** Re-indents a whole project later: the components, `.editorconfig`, your formatter's settings and, with Prettier or Vite+, your own files.
 - **Code style skills.** `create` and `init` write `.agents/skills/coding-style`, so your AI tool writes code the way your project does, and a Laravel project also gets `.agents/skills/laravel-style` for controllers, Actions, Form Requests, enums, models and commands. Each skill keeps one rule file for each kind of code and says which to read for the task. `create` asks whether new models use auto-incrementing IDs or UUIDv7. The skills are written once and then belong to you. See [Code style](https://ui.dunarc.com/docs/skills#code-style).

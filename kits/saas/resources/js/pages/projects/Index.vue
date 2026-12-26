@@ -34,6 +34,16 @@ const current = computed(() =>
     props.views.find((view) => view.value === props.query.view),
 );
 
+const workspace = computed(() => {
+    // @kit teams
+    if (page.props.team) {
+        return page.props.team.current.name;
+    }
+
+    // @end
+    return page.props.name;
+});
+
 const view = computed({
     get: () => props.query.view,
     set: (value: string) =>
@@ -123,8 +133,7 @@ async function deleteView(): Promise<void> {
                         >
                     </div>
                     <p class="text-sm text-muted-foreground">
-                        Everything {{ page.props.name }} is working on, in one
-                        list.
+                        Everything {{ workspace }} is working on, in one list.
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2.5">

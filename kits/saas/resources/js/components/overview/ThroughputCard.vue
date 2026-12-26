@@ -17,7 +17,7 @@ const options = [
 ];
 
 const series = [
-    { key: 'started', label: 'Started' },
+    { key: 'started', label: 'Started', color: 'var(--color-primary)' },
     {
         key: 'completed',
         label: 'Completed',

@@ -12,14 +12,15 @@ defineProps<{ form: XForm<BillingDetailsFields> }>();
 
 <template>
     <div class="grid gap-4 sm:grid-cols-2">
-        <XInput
-            v-model="form.name"
-            label="Company or your name"
-            autocomplete="organization"
-            :error="form.errors.name"
-            required
-            class="sm:col-span-2"
-        />
+        <div class="sm:col-span-2">
+            <XInput
+                v-model="form.name"
+                label="Company or your name"
+                autocomplete="organization"
+                :error="form.errors.name"
+                required
+            />
+        </div>
         <XInput
             v-model="form.email"
             label="Email for receipts"
@@ -34,14 +35,15 @@ defineProps<{ form: XForm<BillingDetailsFields> }>();
             :error="form.errors.country"
             required
         />
-        <XInput
-            v-model="form.address"
-            label="Address"
-            autocomplete="street-address"
-            :error="form.errors.address"
-            required
-            class="sm:col-span-2"
-        />
+        <div class="sm:col-span-2">
+            <XInput
+                v-model="form.address"
+                label="Address"
+                autocomplete="street-address"
+                :error="form.errors.address"
+                required
+            />
+        </div>
         <XInput
             v-model="form.city"
             label="City"

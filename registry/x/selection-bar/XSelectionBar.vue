@@ -68,7 +68,7 @@ watch(
         :class="
             cn(
                 'x-selection-bar pointer-events-none z-40 flex justify-center px-2 sm:px-4',
-                position === 'fixed' ? 'fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))]' : 'sticky bottom-6 h-0 items-end',
+                position === 'fixed' ? 'fixed inset-x-0 bottom-[calc(var(--x-sidebar-tabs,0rem)+max(1.5rem,env(safe-area-inset-bottom)))]' : 'sticky bottom-[calc(var(--x-sidebar-tabs,0rem)+1.5rem)] h-0 items-end',
                 props.class,
             )
         "

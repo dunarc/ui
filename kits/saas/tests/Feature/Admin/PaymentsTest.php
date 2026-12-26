@@ -41,6 +41,27 @@ function recordedFor(User $user, array $attributes = []): BillingInvoice
     ]);
 }
 
+test('⌘K finds payments by invoice number and by who paid', function () {
+    signedInAdmin();
+    $invoice = recordedFor(yearlyPro(), [
+        'number'  => 'KIT-0042',
+        'paid_at' => now()->subMonths(3),
+    ]);
+    recordedFor(yearlyPro('Brightlane'));
+
+    $found = fn (string $search) => $this->getJson(route('admin.search', ['q' => $search]))->collect()->where('group', 'Payments')->values();
+
+    expect($found('kit-0042'))->toHaveCount(1)
+        ->and($found('kit-0042')[0]['label'])->toBe('KIT-0042 · Lagos Ride Co')
+        ->and($found('Lagos')->pluck('label')->all())->toBe(['KIT-0042 · Lagos Ride Co']);
+
+    // An older payment opens on its own day, as the list starts at this month.
+    $this->get($found('kit-0042')[0]['href'])
+        ->assertInertia(fn ($page) => $page
+            ->has('payments.data', 1)
+            ->where('payments.data.0.id', $invoice->id));
+});
+
 test('the payments of this month are listed, with tabs, search and figures', function () {
     signedInAdmin();
     $user = yearlyPro();

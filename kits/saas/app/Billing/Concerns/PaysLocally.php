@@ -8,6 +8,7 @@ use App\Billing\AddOn;
 use App\Billing\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 use App\Billing\PaymentProblem;
 use Illuminate\Support\Facades\Log;
 
@@ -236,7 +237,7 @@ trait PaysLocally
     {
         $line = "{$plan->name()} {$period}";
 
-        return $plan->perSeat() ? "{$line}, {$seats} seats" : $line;
+        return $plan->perSeat() ? "{$line}, {$seats} ".Str::plural('seat', $seats) : $line;
     }
 
     /**

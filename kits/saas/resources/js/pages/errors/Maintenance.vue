@@ -236,15 +236,16 @@ onBeforeUnmount(() => window.clearInterval(timer));
                 novalidate
                 @submit.prevent="subscribe"
             >
-                <XInput
-                    v-model="form.email"
-                    type="email"
-                    aria-label="Your email"
-                    placeholder="you@company.com"
-                    autocomplete="email"
-                    :error="form.errors.email"
-                    class="w-full flex-1"
-                />
+                <div class="w-full flex-1">
+                    <XInput
+                        v-model="form.email"
+                        type="email"
+                        aria-label="Your email"
+                        placeholder="you@company.com"
+                        autocomplete="email"
+                        :error="form.errors.email"
+                    />
+                </div>
                 <XButton
                     type="submit"
                     :loading="form.processing"

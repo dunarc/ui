@@ -46,7 +46,7 @@ final class Overview
     {
         $joined = $this->user->created_at?->setTimezone($this->now->getTimezone())->format('j F');
 
-        return [
+        $steps = [
             [
                 'key'   => 'account',
                 'title' => 'Create your account',
@@ -59,13 +59,29 @@ final class Overview
                 'note'  => 'Give it a name, an owner and a due date.',
                 'done'  => false,
             ],
-            [
-                'key'   => 'photo',
-                'title' => 'Add your photo',
-                'note'  => 'It shows next to your name, so people know who did what.',
-                'done'  => $this->user->avatar_path !== null,
-            ],
         ];
+
+        // @kit teams
+        $team = $this->user->currentTeamOrFail();
+
+        if ($this->user->runs($team)) {
+            $steps[] = [
+                'key'   => 'invite',
+                'title' => 'Invite your team',
+                'note'  => "They get an email with a link to join {$team->name}.",
+                'done'  => $team->members()->count() > 1,
+            ];
+        }
+
+        // @end
+        $steps[] = [
+            'key'   => 'photo',
+            'title' => 'Add your photo',
+            'note'  => 'It shows next to your name, so people know who did what.',
+            'done'  => $this->user->avatar_path !== null,
+        ];
+
+        return $steps;
     }
 
     /**

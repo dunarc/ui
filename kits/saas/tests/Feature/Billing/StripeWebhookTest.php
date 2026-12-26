@@ -47,6 +47,7 @@ function stripeEvent(string $name): array
 }
 
 test('a failed renewal is kept, with the next try, and the people who pay hear of it', function () {
+    config(['billing.plans.pro.per' => 'seat']);
     $user = customer();
 
     $this->postJson(route('cashier.webhook'), stripeEvent('invoice.payment_failed'))->assertOk();

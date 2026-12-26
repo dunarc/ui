@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { Camera, Check, Plus } from '@dunarc/icons';
+// @kit teams
+import { UserPlus } from '@dunarc/icons';
+// @end
 import { Link } from '@inertiajs/vue3';
+// @kit teams
+import { usePage } from '@inertiajs/vue3';
+// @end
 import { computed } from 'vue';
 import { XButton } from '@/components/x/button';
 import { XProgress } from '@/components/x/progress';
 import { useNewProject } from '@/composables/useNewProject';
 import { show as settings } from '@/routes/settings';
+// @kit teams
+import type { SharedProps } from '@/types';
+// @end
 import type { SetupStep } from '@/types/overview';
 
 /* A new account's first steps. It goes once the first project is made. */
@@ -13,6 +22,17 @@ const props = defineProps<{ steps: SetupStep[] }>();
 
 const newProject = useNewProject();
 
+const name = computed(() => {
+    // @kit teams
+    const team = usePage<SharedProps>().props.team?.current;
+
+    if (team) {
+        return team.name;
+    }
+
+    // @end
+    return 'your account';
+});
 const done = computed(() => props.steps.filter((step) => step.done).length);
 
 // Where each step's button goes. A step with no place to go yet shows no button.
@@ -22,6 +42,13 @@ const actions: Partial<
         { label: string; href: string; icon: typeof Camera }
     >
 > = {
+    // @kit teams
+    invite: {
+        label: 'Invite',
+        href: settings({ section: 'members' }).url,
+        icon: UserPlus,
+    },
+    // @end
     photo: {
         label: 'Open settings',
         href: settings({ section: 'profile' }).url,
@@ -35,7 +62,7 @@ const actions: Partial<
         class="flex min-w-0 flex-col gap-3.5 rounded-card border border-card-border bg-card px-5 pt-5 pb-2 sm:px-6"
     >
         <div class="flex items-baseline gap-3">
-            <h2 class="text-base font-semibold">Set up your account</h2>
+            <h2 class="text-base font-semibold">Set up {{ name }}</h2>
             <span
                 class="ml-auto font-mono text-[0.8125rem] text-muted-foreground"
                 >{{ done }} of {{ steps.length }} done</span

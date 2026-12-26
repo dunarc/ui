@@ -88,7 +88,8 @@ final class ProjectData
                 'done'  => (int) $project->completed_milestones_count,
                 'total' => (int) $project->milestones_count,
             ],
-            // Comments and events, for the delete dialog.
+            // Files, comments and events, for the delete dialog.
+            'fileCount'       => $project->files()->count(),
             'events'          => (int) $project->activities_count,
             // How long it can be restored once deleted.
             'keepDays'        => (int) config('projects.keep_deleted_days'),

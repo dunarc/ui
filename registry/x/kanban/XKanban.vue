@@ -604,7 +604,8 @@ const cardClass = cn(
                     :data-target="(drag && !drag.keyboard && drag.to === column.id && drag.from !== column.id) || undefined"
                     class="flex min-w-0 flex-col gap-2 self-start rounded-card border border-border bg-muted/50 p-2 transition-colors data-refused:border-destructive/60 data-target:border-primary/50"
                 >
-                    <div class="flex min-h-8 items-center gap-2 pr-0.5 pl-1.5">
+                    <!-- Relative keeps the words for screen readers inside the scroll area, so they do not widen the page. -->
+                    <div class="relative flex min-h-8 items-center gap-2 pr-0.5 pl-1.5">
                         <span v-if="column.color" class="size-2 shrink-0 rounded-full" :style="{ background: column.color }" aria-hidden="true" />
                         <span :id="`${id}-${column.id}`" class="min-w-0 truncate text-sm font-semibold">{{ column.label }}</span>
                         <span v-if="counts" :class="cn('font-mono text-xs tabular-nums text-muted-foreground', isFull(column) && 'text-warning-ink')">

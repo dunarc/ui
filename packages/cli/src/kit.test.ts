@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { items } from './registry';
-import { appTitle, applyMarkers, buildKit, withCommandPrefix, completePicks, kitsDir, composerJson, envExample, excluded, globPattern, kitParts, leftoverMarkers, listFiles, packageJson, readKit, withUuids, writeKit, type Kit, type KitPicks } from './kit';
+import { appTitle, applyMarkers, buildKit, withCommandPrefix, completePicks, kitsDir, composerJson, envExample, excluded, featureList, globPattern, kitParts, leftoverMarkers, listFiles, packageJson, readKit, withUuids, writeKit, type Kit, type KitPicks } from './kit';
 
 const kit: Kit = {
     name: 'test',
@@ -152,6 +152,15 @@ describe('markers', () => {
         expect(() => markers('// @kit team\nb\n// @end')).toThrow('file:1: the kit has no feature or choice called "team".');
     });
 
+    it('turns the lines that wait as comments into code, only in the apps that get them', () => {
+        const content = "a\n// @kit !teams\n    // + 'blurb' => 'One',\n// @else\n    'blurb' => 'Many',\n// @end\nb";
+
+        expect(markers(content)).toBe("a\n    'blurb' => 'One',\nb");
+        expect(markers(content, ['teams'])).toBe("a\n    'blurb' => 'Many',\nb");
+        expect(markers('// @kit !teams\n// + one\n// +\n// + two\n// @end')).toBe('one\n\ntwo');
+        expect(() => markers("// + 'blurb' => 'One',")).toThrow('goes inside a @kit block.');
+    });
+
     it('refuses a block with no @end, and an @end or @else with no block', () => {
         expect(() => markers('a\n// @kit teams\nb')).toThrow('file:2: this @kit block has no @end.');
         expect(() => markers('a\n// @end')).toThrow('file:2: @end has no @kit before it.');
@@ -202,6 +211,12 @@ describe('globs', () => {
 describe('picks', () => {
     it('fills in the default of every choice', () => {
         expect(completePicks(kit, {})).toEqual({ features: [], choices: { billing: 'stripe', 'auth-layout': 'split' }, ids: 'increments', indent: 4 });
+    });
+
+    it('reads a list of features, or none', () => {
+        expect(featureList('teams, social,')).toEqual(['teams', 'social']);
+        expect(featureList('none')).toEqual([]);
+        expect(() => completePicks(kit, { features: featureList('none,teams') })).toThrow('no feature called "none"');
     });
 
     it('refuses features, choices and options the kit does not have', () => {
@@ -589,5 +604,41 @@ describe('the saas kit', () => {
         expect(paddle).toContain('php artisan acme:admin:add');
         expect(paddle).toContain('\n    BILLING_PRO_MONTHLY=pri_...');
         expect(paddle).not.toMatch(/Stripe|\*\*Teams\*\*/);
+    });
+
+    describe('the map in the code style skill', () => {
+        const mapFile = '.agents/skills/coding-style/rules/map.md';
+        const apps = variants.filter((picks) => picks.ids === 'increments' && picks.choices['auth-layout'] === 'split').map((picks) => ({ picks: JSON.stringify(picks), files: buildKit(source, picks, 'acme').files }));
+        const pathsIn = (map: string): string[] => [...map.matchAll(/`((?:app|bootstrap|config|database|resources|routes|tests)(?:\/[\w.-]+)*)`/g)].map((match) => match[1]!);
+        // Written after the kit is copied: by init and add, and by Wayfinder.
+        const written = /^(?:resources\/js\/components\/x|resources\/css\/x|resources\/js\/routes|resources\/js\/actions)(?:\/|$)|^app\/Rules$/;
+
+        it('names only files and folders the app has', () => {
+            for (const { picks, files } of apps) {
+                const paths = [...files.keys()];
+                const missing = pathsIn(files.get(mapFile) as string).filter((path) => !written.test(path) && !paths.some((file) => file === path || file.startsWith(`${path}/`)));
+
+                expect(missing, picks).toEqual([]);
+            }
+        });
+
+        it('has a place for every file of the app\'s code', () => {
+            for (const { picks, files } of apps) {
+                const named = pathsIn(files.get(mapFile) as string);
+                const code = [...files.keys()].filter((path) => /^(?:app|resources\/js|resources\/css|routes)\//.test(path));
+                const lost = code.filter((path) => !named.some((place) => path === place || path.startsWith(`${place}/`)));
+
+                expect(lost, picks).toEqual([]);
+            }
+        });
+
+        it('says nothing about features that were not picked', () => {
+            const map = (picks: Parameters<typeof completePicks>[1]) => buildKit(source, completePicks(saas, picks), 'acme').files.get(mapFile) as string;
+
+            expect(map({})).not.toMatch(/team|billing|payment|webhook|admin|Google/i);
+            expect(map({})).toContain('php artisan acme:demo:load');
+            expect(map({})).not.toMatch(/\n{3}/);
+            expect(map({ features: ['teams', 'billing'] })).toContain('`manage-billing`');
+        });
     });
 });

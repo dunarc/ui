@@ -6,13 +6,15 @@ import { defineConfig, type Plugin } from 'vite';
 import registry from '../../registry/registry.json' with { type: 'json' };
 import type { ViteSSGOptions } from 'vite-ssg';
 import { installNames, installPath, installTitle } from './src/docs/installs.ts';
+import { kitDocPages } from './src/kits/docs.ts';
+import { kits } from './src/kits/kits.ts';
 import { createCommand, frameworks, intro, manualAbout, startMarkdown } from './src/docs/start.ts';
 import { toMarkdown } from './src/guide/markdown.ts';
 import { groups as iconGroups, iconHref, icons, nameWords } from './src/icons/data.ts';
 import { readIconUses } from './src/icons/uses.ts';
 import { parseGuide } from './src/guide/parse.ts';
 import { components } from './src/site/catalog.ts';
-import { llms, robots, sitemap } from './src/site/crawlers.ts';
+import { kitLlms, kitLlmsPath, kitsWithDocs, llms, robots, sitemap } from './src/site/crawlers.ts';
 import { sharePath } from './src/site/links.ts';
 import { shareImage, type Share } from './src/site/shareImage.ts';
 import { titleOf } from './src/site/title.ts';
@@ -26,6 +28,7 @@ const folders = readdirSync(library, { withFileTypes: true }).filter((entry) => 
 const guideFiles = new Map([
     ...readdirSync(path('./src/docs/pages')).map((file): [string, string] => [`/docs/${file.replace('.md', '')}`, path(`./src/docs/pages/${file}`)]),
     ['/docs/patterns', path('../../registry/ai/patterns.md')],
+    ...kitDocPages.map(({ href, file }): [string, string] => [href, path(`./src/kits/${file}`)]),
 ]);
 const docs = [...guideFiles.keys()];
 
@@ -85,15 +88,23 @@ const markdown: Record<string, () => string> = {
 };
 
 const iconPages = ['/icons', '/icons/all', ...iconGroups.map((group) => group.href), ...icons.map(iconHref)];
-const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', ...iconPages];
+const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', '/starter-kits', ...kits.flatMap(({ href }) => href ?? []), ...iconPages];
 
-const commands: Record<string, string> = { '/docs/forms': 'npx dunarc add form', '/docs/icons': 'npm install @dunarc/icons', '/docs/updating': 'npx dunarc update' };
+const kitCommand = (kit: string) => `npx dunarc create my-app --kit ${kit}`;
+const commands: Record<string, string> = {
+    '/docs/forms': 'npx dunarc add form',
+    '/docs/icons': 'npm install @dunarc/icons',
+    '/docs/updating': 'npx dunarc update',
+    ...Object.fromEntries(kitDocPages.map(({ kit, href }) => [href, kitCommand(kit)])),
+};
 
 /** What the share image of each page says. */
 const shares: Record<string, () => Share> = {
     '/': () => ({ title: 'Vue components you own.', text: `${components.length} free components for Vue and Laravel.`, command: 'npx dunarc init' }),
     '/components': () => ({ title: 'All components', text: `${components.length} free components. Add only what a project needs.`, command: 'npx dunarc add button' }),
     '/create': () => ({ title: 'Create', text: 'Design your own component library, then start a project with one command.', command: createCommand() }),
+    '/starter-kits': () => ({ title: 'Starter kits', text: 'Whole apps in Laravel and Vue. Pick one, choose what it needs, and run one command.', command: kitCommand('saas') }),
+    ...Object.fromEntries(kits.flatMap(({ name, title, text, href }) => (href ? [[href, () => ({ title, text, command: kitCommand(name) })]] : []))),
     '/docs': () => ({ title: 'Get started', text: intro, command: 'npx dunarc init' }),
     ...Object.fromEntries(
         installNames.map((name) => [installPath(name), () => ({ title: installTitle(name), text: name === 'manual' ? manualAbout : frameworks[name].about, command: name === 'manual' ? 'npx dunarc add button' : createCommand(name) })]),
@@ -115,12 +126,15 @@ const shares: Record<string, () => Share> = {
     ...Object.fromEntries(icons.map((icon) => [iconHref(icon), () => ({ title: `${icon.name} icon`, text: `The ${nameWords(icon.name)} icon, free in line and duotone.`, command: `import { ${icon.name} } from '@dunarc/icons'` })])),
 };
 
+/** The first paragraph of a page says what it is about. */
+const about = (href: string) => markdown[`${href}.md`]!().split('\n\n')[1]!;
+
 const files: Record<string, () => string | Promise<Buffer>> = {
     ...markdown,
     '/robots.txt': robots,
     '/sitemap.xml': () => sitemap(pages),
-    // The first paragraph of a page says what it is about.
-    '/llms.txt': () => llms((href) => markdown[`${href}.md`]!().split('\n\n')[1]!),
+    '/llms.txt': () => llms(about),
+    ...Object.fromEntries(kitsWithDocs.map(({ name }) => [kitLlmsPath(name), () => kitLlms(name, about)])),
     ...Object.fromEntries(pages.map((page) => [sharePath(page), () => shareImage(shares[page]!())])),
 };
 const types: Record<string, string> = { md: 'text/markdown; charset=utf-8', txt: 'text/plain; charset=utf-8', xml: 'application/xml; charset=utf-8', jpg: 'image/jpeg' };

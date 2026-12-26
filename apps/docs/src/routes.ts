@@ -4,6 +4,8 @@ import DocsLayout from './docs/DocsLayout.vue';
 import { installNames, installPath } from './docs/installs';
 import type { Guide } from './guide/types';
 import HomePage from './home/HomePage.vue';
+import { kitDocPages, kitDocs } from './kits/docs';
+import { kits } from './kits/kits';
 import { components } from './site/catalog';
 
 const guides = import.meta.glob<Guide>('../../../registry/x/*/*.md', { query: '?guide', import: 'default' });
@@ -12,6 +14,7 @@ const pages = {
     ...import.meta.glob<Guide>('./docs/pages/*.md', { query: '?guide', import: 'default' }),
     ...import.meta.glob<Guide>('../../../registry/ai/patterns.md', { query: '?guide', import: 'default' }),
 };
+const kitPages = import.meta.glob<Guide>('./kits/docs/*/*.md', { query: '?guide', import: 'default' });
 const demos = import.meta.glob<Component>('./components/demos/*.vue', { import: 'default' });
 const sources = import.meta.glob<string>('./components/demos/*.vue', { query: '?raw', import: 'default' });
 
@@ -55,6 +58,19 @@ const guideRoutes = Object.entries(pages).map(([file, load]) => {
     };
 });
 
+/** The docs of a kit, which open in a sheet over the kit's own page. */
+const kitDocRoutes = (name: string): RouteRecordRaw[] =>
+    kitDocPages.filter(({ kit }) => kit === name).map(({ href, file }) => ({
+        path: href,
+        meta: { sheet: true },
+        component: async () => {
+            const [{ default: page }, guide] = await Promise.all([import('./docs/GuidePage.vue'), kitPages[`./kits/${file}`]!()]);
+            const { title, href: home } = kits.find((kit) => kit.name === name)!;
+
+            return defineComponent(() => () => h(page, { guide, path: href, kit: { title, href: home!, groups: kitDocs[name]! } }));
+        },
+    }));
+
 const installRoutes = installNames.map((name) => ({
     path: installPath(name),
     component: async () => {
@@ -85,6 +101,8 @@ export const routes: RouteRecordRaw[] = [
     { path: '/icons/all/:group?', component: freshFor('group', () => import('./icons/IconsBrowse.vue')) },
     { path: '/icons/:name', component: freshFor('name', () => import('./icons/IconPage.vue')) },
     { path: '/create', component: () => import('./create/CreatePage.vue'), meta: { fullScreen: true } },
+    { path: '/starter-kits', component: () => import('./kits/KitsPage.vue') },
+    { path: '/starter-kits/saas', component: () => import('./kits/SaasPage.vue'), children: kitDocRoutes('saas') },
     { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...installRoutes, ...guideRoutes, ...componentRoutes] },
     { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
 ];

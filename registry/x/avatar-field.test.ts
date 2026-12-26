@@ -58,6 +58,19 @@ describe('XAvatarField', () => {
         wrapper.unmount();
     });
 
+    it('is about a logo when the setting look is square', async () => {
+        const wrapper = show({ variant: 'setting', shape: 'square', label: 'Team logo', src: '/halcyon.png' });
+
+        expect(wrapper.get('[aria-label="Change logo"]').text()).toBe('Change');
+        expect(wrapper.get('.x-avatar').element.parentElement!.className).toContain('rounded-[1.125rem]');
+
+        await wrapper.get('[aria-label="Remove logo"]').trigger('click');
+
+        expect(document.body.textContent).toContain('Remove this logo?');
+        expect(document.body.textContent).toContain('The initials will show instead.');
+        wrapper.unmount();
+    });
+
     it('opens the studio crop window, with a way to choose another picture', async () => {
         const wrapper = show({ cropStyle: 'studio' });
         const file = new File([new Uint8Array(10)], 'ada.png', { type: 'image/png' });

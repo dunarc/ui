@@ -92,6 +92,9 @@ function hasPhpstan(cwd: string): boolean {
 const keep = (content: string, block: string, on: boolean): string =>
     content.replace(new RegExp(`\\n?<!-- ${block} -->\\n([\\s\\S]*?)<!-- /${block} -->\\n?`, 'g'), (_, inner: string) => (on ? `\n${inner}` : '\n'));
 
+/** Where each kind of file lives. A starter kit brings it, so it is there before the skill is written. */
+const mapFile = `.agents/skills/${styleSkill}/rules/map.md`;
+
 /** The indentation section, which `indent` rewrites. */
 export function indentSection(indent: Indent, config: Pick<Config, 'components'>, laravel: boolean): string {
     return [
@@ -123,6 +126,7 @@ function fillTemplate(content: string, { cwd, config, installed, indent, ids }: 
     filled = keep(filled, 'uuid', ids === 'uuid');
     filled = keep(filled, 'increments', ids === 'increments');
     filled = keep(filled, 'phpstan', hasPhpstan(cwd));
+    filled = keep(filled, 'map', existsSync(join(cwd, mapFile)));
     filled = withIndentSection(filled, indent, config);
 
     filled = filled

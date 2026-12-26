@@ -138,6 +138,7 @@ public function update(Request $request): RedirectResponse
 | `name` | The person or company. Its initials show until there is a photo | |
 | `src` | The current photo | |
 | `variant` | `row`, `setting`, `centered`, `drop-zone`, `logo`, `cover` or `presets` | `row` |
+| `shape` | `circle`, or `square` for a logo in the `setting` look | `circle` |
 | `crop-style` | `simple`, or `studio` for the larger crop window | `simple` |
 | `min-pixels` | Smallest picture, in pixels across. Zooming in stops there too | `0` |
 | `cover` | The current cover, for `cover` | |

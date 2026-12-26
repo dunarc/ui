@@ -66,7 +66,7 @@ export type RecentProject = {
 };
 
 export type SetupStep = {
-    key: 'account' | 'project' | 'photo';
+    key: 'account' | 'project' | 'invite' | 'photo';
     title: string;
     note: string;
     done: boolean;

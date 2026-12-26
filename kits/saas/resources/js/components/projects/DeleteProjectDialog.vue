@@ -11,7 +11,7 @@ const props = withDefaults(
     defineProps<{
         project: { key: string; name: string };
         /** What goes with it, when the page knows. */
-        counts?: { milestones: number; events: number } | null;
+        counts?: { milestones: number; files: number; events: number } | null;
         keepDays?: number;
         /** Stay on this page after, such as the list. The project's own pages go to the list. */
         stay?: boolean;
@@ -63,7 +63,7 @@ function archiveInstead(): void {
     >
         <ul
             v-if="counts"
-            class="grid grid-cols-2 gap-2"
+            class="grid grid-cols-3 gap-2"
             aria-label="What goes with it"
         >
             <li
@@ -74,6 +74,16 @@ function archiveInstead(): void {
                 }}</span>
                 <span class="text-xs text-muted-foreground">{{
                     counts.milestones === 1 ? 'milestone' : 'milestones'
+                }}</span>
+            </li>
+            <li
+                class="flex flex-col gap-0.5 rounded-lg border border-border px-3 py-2.5"
+            >
+                <span class="font-mono text-base font-medium">{{
+                    counts.files
+                }}</span>
+                <span class="text-xs text-muted-foreground">{{
+                    counts.files === 1 ? 'file' : 'files'
                 }}</span>
             </li>
             <li

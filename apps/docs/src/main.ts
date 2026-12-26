@@ -7,7 +7,14 @@ export const createApp = ViteSSG(
     App,
     {
         routes,
-        scrollBehavior: (to, _, saved) => saved ?? (to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }),
+        scrollBehavior(to, from, saved) {
+            // A kit's docs open over the kit's page, which stays where it is. The sheet scrolls by itself.
+            if ((to.meta.sheet || from.meta.sheet) && to.matched[0] === from.matched[0]) {
+                return false;
+            }
+
+            return saved ?? (to.hash && !to.meta.sheet ? { el: to.hash, behavior: 'smooth' } : { top: 0 });
+        },
     },
     undefined,
     // The built pages are already complete, so Vue takes them over and does not draw them again. Development has no built page.

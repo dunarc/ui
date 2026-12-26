@@ -207,6 +207,13 @@ export function kitParts(kit: Kit, given: KitPicks): Part[] {
     return [...features, ...options];
 }
 
+/** Reads --with. `none` is an app without extras, which skips the question. */
+export function featureList(value: string): string[] {
+    const names = value.split(',').map((name) => name.trim()).filter(Boolean);
+
+    return names.length === 1 && names[0] === 'none' ? [] : names;
+}
+
 /** Fills in defaults and refuses features, choices and options the kit does not have. */
 export function completePicks(kit: Kit, picks: Partial<KitPicks>): KitPicks {
     const features = withRequired(kit, picks.features ?? []);
@@ -244,6 +251,8 @@ export function conditionNames(kit: Kit): Set<string> {
 
 /** A marker on a line of its own, in the comment style of any of the kit's files. */
 const markerLine = /^\s*(?:\/\/|#|<!--|\{\{--|\/\*)\s*@(kit|else|end)\b\s*(.*?)\s*(?:-->|--\}\}|\*\/)?\s*$/;
+/** A line only some apps get, kept as a comment in the kit because it would clash with the kit's own. */
+const waitingLine = /^(\s*)\/\/ \+(?: (.*))?$/;
 const condition = /^!?[a-z][a-z\d-]*(?::[a-z][a-z\d-]*)?$/;
 const opens = /[{[(]\s*$/;
 const closes = /^\s*(?:[}\])]|<\/)/;
@@ -251,6 +260,7 @@ const closes = /^\s*(?:[}\])]|<\/)/;
 /**
  * Keeps or drops the code between `@kit <condition>` and `@end`, with an optional `@else`, and removes the
  * marker lines. A block that is dropped never leaves two blank lines, or a blank line just inside a bracket.
+ * A line that starts with `// + ` inside a block is a comment in the kit and code in the app.
  */
 export function applyMarkers(content: string, isOn: (name: string) => boolean, known: Set<string>, file = 'file'): string {
     const stack: { line: number; parent: boolean; value: boolean; otherwise: boolean }[] = [];
@@ -320,6 +330,12 @@ export function applyMarkers(content: string, isOn: (name: string) => boolean, k
             return;
         }
 
+        const waiting = waitingLine.exec(line);
+
+        if (waiting && stack.length === 0) {
+            throw new Error(`${where}: a "// + " line goes inside a @kit block.`);
+        }
+
         const blank = line.trim() === '';
         const last = out.at(-1);
 
@@ -331,7 +347,7 @@ export function applyMarkers(content: string, isOn: (name: string) => boolean, k
             out.pop();
         }
 
-        out.push(line);
+        out.push(waiting ? (waiting[2] ? `${waiting[1]}${waiting[2]}` : '') : line);
         cut = cut && blank;
     });
 

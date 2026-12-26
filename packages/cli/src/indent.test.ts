@@ -286,6 +286,20 @@ describe('the code style skills', () => {
         expect(text(cwd, styleFile)).toContain('Mine.');
     });
 
+    it('link to the map of a starter kit, and only there', async () => {
+        const map = '.agents/skills/coding-style/rules/map.md';
+        const plain = project();
+        const kit = project({ [map]: '# Where things are\n' });
+
+        await init(plain, initOptions);
+        await init(kit, initOptions);
+
+        expect(text(plain, styleFile)).not.toMatch(/map/);
+        expect(text(kit, styleFile)).toContain('[rules/map.md](rules/map.md) says where each kind of file lives');
+        expect(text(kit, styleFile)).not.toMatch(/<!-- \/?map -->/);
+        expect(text(kit, map)).toBe('# Where things are\n');
+    });
+
     it('leave Laravel out of other projects, and find UUIDs already in use', async () => {
         const vue = mkdtempSync(join(tmpdir(), 'dunarc-'));
 

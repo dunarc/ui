@@ -146,7 +146,7 @@ trait KeepsBillingRecords
         $started = $yearly ? $renews->subYear() : $renews->subMonth();
         $before = $plan->perSeat() ? max(1, $seats - 2) : 1;
         $line = fn (int $count): string => $plan->perSeat() ?
-            "{$plan->name()} {$period}, {$count} seats" :
+            "{$plan->name()} {$period}, {$count} ".Str::plural('seat', $count) :
             "{$plan->name()} {$period}";
         $records = [
             [$line($before), $plan->total($period, $before), $yearly ? $started->subYear() : $started->subMonth(), false],

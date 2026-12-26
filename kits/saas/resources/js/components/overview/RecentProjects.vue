@@ -114,7 +114,7 @@ const columns = [
             <template #cell-due="{ row }">
                 <span
                     :class="[
-                        'font-mono text-xs',
+                        'font-mono text-xs whitespace-nowrap',
                         row.late
                             ? 'text-destructive-ink'
                             : 'text-muted-foreground',

@@ -28,6 +28,7 @@ test('everyone is on the free plan until they pay', function () {
 });
 
 test('a subscription gives its plan, period and seats', function () {
+    config(['billing.plans.pro.per' => 'seat']);
     $user = User::factory()->create();
     $payer = payerOf($user);
     $payer->startDemoSubscription(Plans::find('pro'), 'yearly', 4);

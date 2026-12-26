@@ -23,6 +23,8 @@ export type XComponentDefaults = {
         variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
         /** `studio` adds the picture at three sizes, a zoom slider and a quarter turn to the crop window. */
         cropStyle?: 'simple' | 'studio';
+        /** The outline of the `setting` look: `circle` for a person, `square` for a team or a company. */
+        shape?: 'circle' | 'square';
         /** Largest picture, in megabytes. */
         maxSize?: number;
         /** Smallest picture, in pixels across. */
@@ -331,6 +333,8 @@ export type XComponentDefaults = {
         selectionBar?: boolean;
         /** Filters as chips beside the search instead of the Filters button and its panel. */
         filterChips?: boolean;
+        /** Leaves out the row with the search, filters and column buttons. */
+        hideToolbar?: boolean;
     };
     tabs?: { variant?: 'pill' | 'underline' | 'ghost' };
     textarea?: { rows?: number; /** The note at the end of the toolbar. */ toolbarHint?: string };

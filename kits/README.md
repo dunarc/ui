@@ -48,6 +48,12 @@ The kit is written with auto-incrementing IDs. When an app picks UUIDv7, the fil
 
 Name Artisan commands `app:domain:action`. A new app gets its own name in place of `app`.
 
+## The map
+
+`.agents/skills/coding-style/rules/map.md` says where each kind of file lives, for people and for coding agents. It is the only file in the kit's `.agents` folder that Git keeps, and it has markers like any other file, so each app gets a map of what it has. `create` writes the rest of the code style beside it and links to it.
+
+Change the map when you add a folder or a feature. Unit tests check that every path in it exists in each app, and that every file in `app`, `routes`, `resources/js` and `resources/css` has a place in it.
+
 ## Markers
 
 Code that only some features need sits between two comments, in the comment style of the file:
@@ -81,6 +87,16 @@ $page = [
 ];
 // @end
 $url = route('settings.show', $page);
+```
+
+When the `!teams` side can only be a list entry, an array key or a test, write its lines as comments that start with `// + `. They stay comments in the kit and become code in the apps that keep the block:
+
+```php
+// @kit !teams
+// + 'Unlimited projects',
+// @else
+'Unlimited members and projects',
+// @end
 ```
 
 The generator refuses a name the kit does not have, a block with no `@end`, and a marker that shares its line with code. A unit test builds every combination of features, options and ID types, and CI makes ten real apps with the CLI (`npm run test:kit off`, `teams-stripe`, `stripe-demo`, `teams-paddle-social-admin`, `paddle-demo`, `stripe-centered`, `webhooks`, `admin`, `admin-stripe` and `teams-admin`), so each payment provider runs with and without teams, and the demo data loads with each. A marker left in any of them fails the job.

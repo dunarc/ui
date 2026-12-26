@@ -66,7 +66,7 @@ const themes: { value: XThemePreference; label: string }[] = [
                 :icon="collapsed"
                 :block="!collapsed"
                 :class="!collapsed && 'h-auto px-2 py-2'"
-                :aria-label="`Account menu for ${user.name}`"
+                :aria-label="`${user.name}, ${subtitle ?? user.email}, account menu`"
             >
                 <XAvatar
                     :name="user.name"

@@ -10,7 +10,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cli="$root/packages/cli/dist/index.js"
 
 case $variant in
-    off) flags=(--no-demo) ;;
+    # What the site gives when nothing is picked.
+    off) flags=(--with none --no-demo) ;;
     teams-stripe) flags=(--with teams --billing stripe --demo) ;;
     stripe-demo) flags=(--billing stripe --demo) ;;
     teams-paddle-social-admin) flags=(--with teams,social,admin --billing paddle --no-demo) ;;

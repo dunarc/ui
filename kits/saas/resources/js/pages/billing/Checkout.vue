@@ -227,14 +227,15 @@ function pay(): void {
                         seatNote
                     }}</span>
                 </span>
-                <XNumberField
-                    v-model="form.seats"
-                    aria-label="Seats"
-                    :min="taken"
-                    :max="999"
-                    :error="form.errors.seats"
-                    class="w-36"
-                />
+                <div class="w-36">
+                    <XNumberField
+                        v-model="form.seats"
+                        aria-label="Seats"
+                        :min="taken"
+                        :max="999"
+                        :error="form.errors.seats"
+                    />
+                </div>
             </section>
 
             <section
@@ -307,15 +308,16 @@ function pay(): void {
                         />
                     </div>
                     <div v-else-if="addingCode" class="flex items-start gap-2">
-                        <XInput
-                            v-model="typedCode"
-                            aria-label="Promotion code"
-                            placeholder="Code"
-                            autocomplete="off"
-                            :error="codeError"
-                            class="flex-1"
-                            @keydown.enter.prevent="applyCode"
-                        />
+                        <div class="min-w-0 flex-1">
+                            <XInput
+                                v-model="typedCode"
+                                aria-label="Promotion code"
+                                placeholder="Code"
+                                autocomplete="off"
+                                :error="codeError"
+                                @keydown.enter.prevent="applyCode"
+                            />
+                        </div>
                         <XButton
                             severity="neutral"
                             scheme="outline"

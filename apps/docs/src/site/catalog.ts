@@ -4,6 +4,9 @@ import registry from '../../../../registry/registry.json' with { type: 'json' };
 import { installNames, installPath, installs } from '../docs/installs.ts';
 import { titleOf } from './title.ts';
 
+/** A titled part of a side menu. */
+export type MenuGroup = { title: string; icon: Component; pages: { title: string; href: string }[] };
+
 const icons: Record<string, Component> = {
     'Form fields': InputCursor,
     'Data display': Rows,
@@ -44,7 +47,7 @@ export const guidePages = [
 ];
 
 /** Every page in the side menu. "Previous" and "next" follow the same order. */
-export const menu = [
+export const menu: MenuGroup[] = [
     { title: 'Start', icon: Rocket, pages: [{ title: 'Get started', href: '/docs' }, ...installNames.map((name) => ({ title: installs[name], href: installPath(name) }))] },
     { title: 'Guides', icon: BookOpen, pages: guidePages },
     ...['Overlays', 'Navigation', 'Form fields', 'Data display', 'Feedback and status', 'AI', 'AI elements', 'Effects', 'Backgrounds', 'Layout and type'].map((title) => ({

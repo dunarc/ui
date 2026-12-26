@@ -28,7 +28,7 @@ const read = (row: T, key: string): unknown => (row as Record<string, unknown>)[
 </script>
 
 <template>
-    <div role="region" tabindex="0" :aria-label="label" :class="cn('x-simple-table w-full overflow-x-auto rounded-lg', focusClass, props.class)">
+    <div role="region" tabindex="0" :aria-label="label" :class="cn('x-simple-table relative w-full overflow-x-auto rounded-lg', focusClass, props.class)">
         <table class="w-full border-collapse text-sm">
             <thead>
                 <tr class="border-b border-border">

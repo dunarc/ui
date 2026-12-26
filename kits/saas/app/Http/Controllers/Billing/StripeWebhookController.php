@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Billing\AddOn;
 use App\Billing\Plans;
 use Stripe\PaymentIntent;
+use Illuminate\Support\Str;
 use Laravel\Cashier\Cashier;
 use Illuminate\Support\Carbon;
 use App\Billing\BillingInvoice;
@@ -310,7 +311,7 @@ class StripeWebhookController extends WebhookController
 
         [$plan, $period] = $found;
         $seats = (int) ($line['quantity'] ?? 1);
-        $text = $plan->perSeat() ? "{$plan->name()} {$period}, {$seats} seats" : "{$plan->name()} {$period}";
+        $text = $plan->perSeat() ? "{$plan->name()} {$period}, {$seats} ".Str::plural('seat', $seats) : "{$plan->name()} {$period}";
         $end = $line['period']['end'] ?? null;
 
         return ($invoice['billing_reason'] ?? '') === 'subscription_update' && is_int($end) ?

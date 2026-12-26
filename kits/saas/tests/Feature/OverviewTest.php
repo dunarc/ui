@@ -25,7 +25,11 @@ test('a new account gets its set-up steps and empty figures', function () {
             ->where('greeting', 'Good afternoon, Tobi')
             ->where('hasProjects', false)
             ->where('setup.0.note', 'Done on 17 December.')
-            ->where('setup.2.done', false)
+            ->where('setup', fn ($steps) => $steps->pluck('done', 'key')->only(['account', 'project', 'photo'])->all() === [
+                'account' => true,
+                'project' => false,
+                'photo'   => false,
+            ])
             ->where('figures.0.value', null)
             ->where('throughput', null)
             ->where('waiting', []));

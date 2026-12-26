@@ -32,7 +32,7 @@ const tint = (planId: string) => planId === props.highlight && 'bg-primary/[0.04
         tabindex="0"
         role="region"
         :aria-label="label"
-        :class="cn('x-plan-compare @container w-full min-w-0 overflow-x-auto rounded-2xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring', props.class)"
+        :class="cn('x-plan-compare @container relative w-full min-w-0 overflow-x-auto rounded-2xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring', props.class)"
     >
         <table class="w-full border-separate border-spacing-0 text-sm" :style="{ minWidth: `${9 + plans.length * 8}rem` }">
             <caption class="sr-only">{{ label }}</caption>

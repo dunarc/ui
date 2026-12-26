@@ -216,8 +216,8 @@ function refund(payment: AdminPayment): void {
                             scheme="outline"
                             :aria-label="
                                 days
-                                    ? `Days, ${day(days.start)} to ${day(days.end)}`
-                                    : 'Days, any'
+                                    ? `Days, ${day(days.start)} – ${day(days.end)}`
+                                    : 'Any day, choose days'
                             "
                         >
                             <Calendar class="size-4" />

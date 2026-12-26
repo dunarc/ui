@@ -52,19 +52,13 @@ const currentPlan = computed(() =>
 
 /* Seats: at least one for each member and open invite. */
 const needed = Math.max(props.seats.taken, props.seats.members);
-const seats = ref(
-    props.seats.auto ? props.seats.members : (props.seats.bought ?? needed),
-);
+const seats = ref(props.seats.bought ?? needed);
 const seatsChanged = computed(
     () => paying.value && seats.value !== props.seats.bought,
 );
 
 const seatText = computed(() => {
     const members = props.seats.members;
-
-    if (props.seats.auto) {
-        return `Seats follow your members: each join or leave changes the bill. You have ${members} members today.`;
-    }
 
     return `Each member takes a seat. You have ${members} ${members === 1 ? 'member' : 'members'} today.`;
 });
@@ -289,18 +283,17 @@ const moveUpText = computed(() =>
                     seatText
                 }}</span>
             </span>
-            <template v-if="!props.seats.auto">
+            <div class="w-36">
                 <XNumberField
                     v-model="seats"
                     aria-label="Seats"
                     :min="props.seats.taken"
                     :max="999"
-                    class="w-36"
                 />
-                <span class="w-40 text-xs text-muted-foreground">{{
-                    seatNote
-                }}</span>
-            </template>
+            </div>
+            <span class="w-40 text-xs text-muted-foreground">{{
+                seatNote
+            }}</span>
         </section>
 
         <XPlanCards

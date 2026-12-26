@@ -56,6 +56,12 @@ let searchLabel = 'Search users…';
 // @kit teams
 searchLabel = 'Search users and teams…';
 // @end
+// @kit billing
+searchLabel = 'Search users and payments…';
+// @kit teams
+searchLabel = 'Search users, teams and payments…';
+// @end
+// @end
 
 const groups = computed<XNavGroup[]>(() => {
     const manage: XNavGroup = {
@@ -225,7 +231,7 @@ watch(
             <div class="ml-auto flex items-center gap-2">
                 <XSearchTrigger
                     :label="searchLabel"
-                    class="hidden w-75 md:flex"
+                    class="hidden w-84 md:flex"
                     @click="searching = true"
                 />
                 <XButton

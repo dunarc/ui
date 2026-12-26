@@ -239,7 +239,7 @@ const statusText = (upload: XMediaUpload) =>
         </ul>
 
         <!-- List -->
-        <div v-else class="overflow-x-auto rounded-lg border border-border">
+        <div v-else class="relative overflow-x-auto rounded-lg border border-border">
             <table class="w-full min-w-[30rem] text-sm">
                 <caption class="sr-only">{{ label }}</caption>
                 <thead>

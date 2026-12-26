@@ -183,12 +183,14 @@ const statuses = {
                             >of {{ billing.seats.bought }}</span
                         >
                     </dd>
-                    <XProgress
-                        variant="blocks"
-                        :value="billing.seats.taken"
-                        :max="billing.seats.bought"
-                        :label="`${billing.seats.taken} of ${billing.seats.bought} seats taken`"
-                    />
+                    <dd>
+                        <XProgress
+                            variant="blocks"
+                            :value="billing.seats.taken"
+                            :max="billing.seats.bought"
+                            :label="`${billing.seats.taken} of ${billing.seats.bought} seats taken`"
+                        />
+                    </dd>
                 </div>
                 <div class="flex flex-col gap-1 px-5.5 py-3.5">
                     <dt class="text-xs text-muted-foreground">
@@ -220,12 +222,14 @@ const statuses = {
                             >of {{ storageSize(billing.storage.limit) }}</span
                         >
                     </dd>
-                    <XProgress
-                        v-if="billing.storage.limit"
-                        :value="storagePercent"
-                        :label="`${storagePercent}% of the storage used`"
-                        class="mt-1"
-                    />
+                    <dd>
+                        <XProgress
+                            v-if="billing.storage.limit"
+                            :value="storagePercent"
+                            :label="`${storagePercent}% of the storage used`"
+                            class="mt-1"
+                        />
+                    </dd>
                 </div>
             </dl>
         </div>

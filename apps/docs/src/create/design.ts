@@ -145,7 +145,8 @@ export function shuffled(design: Design, locked: ReadonlySet<Setting>): Design {
     return checked({ ...random, ...Object.fromEntries([...locked].map((setting) => [setting, design[setting]])) });
 }
 
-const runners = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' };
+/** How each package manager runs a command without installing it. */
+export const runners = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' };
 
 export type Manager = keyof typeof runners;
 export const managers = Object.keys(runners) as Manager[];

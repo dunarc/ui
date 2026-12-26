@@ -56,11 +56,13 @@ const table = useXTable<Invoice>({
 | `groupBy` | `{ by, label?, order? }` |
 | `mobileKey` | Main column on phones. Default is the first |
 
-Component props: `table`, `rows`, `meta`, `title`, `item-label`, `loading`, `empty-title`, `empty-description`, `empty-icon`, `selection-bar`, `filter-chips`. Slots: `cell-<key>` (`row`, `value`, `text`), `row-actions`, `row-detail`, `bulk-actions`, `mobile-card`, `empty`, `group-footer`, `toolbar`, `footer`.
+Component props: `table`, `rows`, `meta`, `title`, `item-label`, `loading`, `empty-title`, `empty-description`, `empty-icon`, `selection-bar`, `filter-chips`, `hide-toolbar`. Slots: `cell-<key>` (`row`, `value`, `text`), `row-actions`, `row-detail`, `bulk-actions`, `mobile-card`, `empty`, `group-footer`, `toolbar`, `footer`.
 
 With `selection-bar`, the bulk actions float at the bottom of the window in an [XSelectionBar](/components/selection-bar) instead of the strip above the rows. Use XSelectionBarAction for them there. `table.selectionBar` in `config.ts` turns it on for every table.
 
 With `filter-chips`, the filters show as [XFilterChips](/components/filter-chips) beside the search and change as they are picked, instead of the Filters button and its panel. A filter's `icon`, and an option's `color`, show in the chips. `table.filterChips` in `config.ts` turns it on for every table.
+
+`hide-toolbar` leaves out the row above the table, for a page that draws its own search and filters. Bind them to `table.filterValues` and `table.setFilters`.
 
 Put an "Add" button in the page heading, not in the table. Use `toolbar` for extra controls beside the filters.
 
