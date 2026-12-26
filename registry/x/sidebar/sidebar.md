@@ -37,6 +37,7 @@ const groups: XNavGroup[] = [
 | `indicator` | How children show they belong to their parent: `line`, `dots`, `curve`, `arrow` or `hook`. See the nav menu |
 | `branches` | For curves and arrows: `all`, or `current` for only the path to the current page |
 | `tabs` | A bar of up to five tabs along the bottom of phones. See below |
+| `variant` | `default`, or `floating` for a rounded sidebar on a tinted page. See below |
 
 XSidebar already pads the page, so pages inside it need no padding of their own. The `logo` slot shows on large screens, and the `footer` slot everywhere. In a Laravel starter kit this replaces the content of `layouts/app/AppSidebarLayout.vue`. `AccountMenu` is your own file, because every app signs out differently:
 
@@ -55,6 +56,24 @@ XSidebar already pads the page, so pages inside it need no padding of their own.
 ```
 
 Give every top-level item an icon, because it is all that shows when collapsed. `children` can have children of their own, and parents above the current page open by themselves. Use XSidebar once, in the layout. `useSidebar()` gives `open`, `mobileOpen` and `toggle`. For Laravel to render the saved width, share the cookie and pass it as `open`, as the starter kits do with `sidebarOpen`.
+
+## Floating
+
+`variant="floating"` draws the sidebar as a rounded panel with a gap around it, on a lightly tinted page. The button that collapses it moves beside the logo, and there is no bar above the page: the `header` slot becomes a plain row that scrolls with the page, which suits a page title with search and buttons beside it. On phones the tabs become a rounded bar of icons, and their labels are still read out.
+
+```vue
+<template>
+    <XSidebar variant="floating" :groups="groups" :current="page.url" :tabs="tabs">
+        <template #header>
+            <h1 class="text-2xl font-semibold">Good afternoon, Amara</h1>
+            <XSearchTrigger class="ms-auto" @click="searching = true" />
+        </template>
+        <slot />
+    </XSidebar>
+</template>
+```
+
+To use it for every sidebar in the app, set `sidebar: { variant: 'floating' }` under `components` in `config.ts`.
 
 ## A team switcher
 

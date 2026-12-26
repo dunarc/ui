@@ -222,6 +222,21 @@ describe('XCommentBox', () => {
 describe('XActivityFeed', () => {
     const minutes = (count: number) => new Date(Date.now() - count * 60_000).toISOString();
 
+    it('keeps the rows of a list short', () => {
+        const items: XActivity[] = [
+            { id: 1, actor: { name: 'Zainab Musa' }, action: 'commented on **Brand refresh**', comment: 'The heavier H is in.', at: minutes(5) },
+            { id: 2, actor: { name: 'Kelechi Obi' }, action: 'added a file', files: [{ name: 'logo.svg', href: '#' }], at: minutes(9) },
+        ];
+        const wrapper = mount(XActivityFeed, { props: { items, variant: 'list' }, slots: { actions: '<button>Delete</button>' } });
+        wrappers.push(wrapper);
+
+        expect(wrapper.findAll('ol > li')).toHaveLength(2);
+        expect(wrapper.text()).toContain('Zainab Musa commented on Brand refresh');
+        expect(wrapper.text()).not.toContain('heavier');
+        expect(wrapper.find('a').exists()).toBe(false);
+        expect(wrapper.find('button').exists()).toBe(false);
+    });
+
     it('writes what happened and when', () => {
         const now = new Date(2026, 11, 16, 15, 0);
 

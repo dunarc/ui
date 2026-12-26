@@ -33,7 +33,7 @@ Send the items from the controller, newest first. Times can be any date the brow
 | `empty-text` | Shown when there is nothing yet | `No activity yet` |
 | `group-by-day` | A heading for each day, such as Today or Dec 5 | `false` |
 | `you-text` | Follows the name on items marked `you` | `(you)` |
-| `variant` | `timeline` joins the pictures with a line. `compact` suits phones | `timeline` |
+| `variant` | `timeline` joins the pictures with a line. `compact` suits phones, and `list` a card on a dashboard | `timeline` |
 
 The `actions` slot puts buttons under each comment and gets the `item`. The `comment` slot takes the place of a comment's bubble, and the `empty` slot replaces the empty text. Set `emptyText`, `groupByDay` and `youText` for every feed with `activityFeed` in `config.ts`.
 
@@ -180,6 +180,25 @@ const items: XActivity[] = [
 
 ```html
 <XActivityFeed :items="items" variant="compact" group-by-day class="w-full max-w-sm" />
+```
+
+## In a card
+
+`variant="list"` suits a card on a dashboard. Each row has a larger picture in the person's own colour, the sentence, and the time under it, with a line between rows. Comment text and files stay out, so every row is short:
+
+```ts
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
+
+const items: XActivity[] = [
+    { id: 4, actor: people.grace, action: 'finished **Final files** in **Brand refresh**', at: ago(40) },
+    { id: 3, actor: people.tunde, action: 'commented on **Mobile app v2**', comment: 'The beta build is up.', at: ago(130) },
+    { id: 2, actor: people.ada, you: true, action: 'added 2 files to **Brand refresh**', at: ago(300) },
+    { id: 1, actor: people.kelechi, action: 'moved **Lagos launch** to review', at: ago(1500) },
+];
+```
+
+```html
+<XActivityFeed :items="items" variant="list" class="w-full max-w-sm" />
 ```
 
 ## Buttons under comments

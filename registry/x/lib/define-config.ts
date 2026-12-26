@@ -16,7 +16,7 @@ export type XComponentDefaults = {
         /** Follows the name of the person reading. */
         youText?: string;
         /** `timeline` joins the pictures with a line. `compact` suits phones: no line, and the context beside the time. */
-        variant?: 'timeline' | 'compact';
+        variant?: 'timeline' | 'compact' | 'list';
     };
     avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; shape?: 'circle' | 'square' };
     avatarField?: {
@@ -274,6 +274,7 @@ export type XComponentDefaults = {
         /** Names the button that goes back to the menu on phones. */
         backText?: string;
     };
+    sidebar?: { /** `floating` puts the sidebar in a rounded panel on a tinted page, with no bar above the page. */ variant?: 'default' | 'floating' };
     slider?: { /** Writes the value opposite the label. */ showValue?: boolean };
     starfield?: {
         /** Seconds for the nearest stars to rise across the sky once. The others take two and three times as long. */
