@@ -78,3 +78,25 @@ test('the emoji picker lies at the bottom of a phone', async ({ page }) => {
     await expect(page.getByLabel('Message')).toHaveValue(/😀/);
     await expect(picker).toBeVisible();
 });
+
+test('an artifact covers the chat on a phone, and the chats wait in a drawer', async ({ page }) => {
+    await open(page, 'chat-artifact');
+
+    const panel = page.locator('.x-chat-artifact').first();
+
+    await panel.scrollIntoViewIfNeeded();
+    await panel.getByRole('button', { name: 'Back to the chat' }).tap();
+    await page.locator('.x-chat-artifact-card').first().tap();
+    await expect(panel.getByText('1 of 3')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Back to the chat' })).toBeVisible();
+
+    await open(page, 'chat-history');
+    await page.getByRole('button', { name: 'Show chats' }).tap();
+
+    const drawer = page.getByRole('dialog', { name: 'Chats' });
+
+    await expect(drawer.getByRole('button', { name: 'New chat' })).toBeVisible();
+    await drawer.getByRole('button', { name: 'Names for a delivery service' }).first().tap();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Names for a delivery service' })).toBeVisible();
+});

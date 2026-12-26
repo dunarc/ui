@@ -79,6 +79,16 @@ Pass `streaming` to the last message while its answer is arriving. Until the fir
 />
 ```
 
+## Trying again and changing a question
+
+`retries` adds other ways to try again, such as shorter. With `editable`, people can change their own question in its place, and `@edit` gives the new text and the files that came with it. [Chat versions](/components/chat-versions) keeps the answers and questions they replace, with arrows to go back.
+
+When an answer goes wrong, set `error` on the message. It says so and offers “Try again”:
+
+```html
+<XChatMessage role="assistant" :error="error ? 'The answer stopped half way.' : false" @retry="regenerate()" />
+```
+
 ## Your own parts
 
 Parts the message does not know, such as data parts you send from your server, go to the `part` slot. Replace the buttons under an answer with the `actions` slot, or turn them off with `:actions="false"`.
@@ -91,6 +101,14 @@ Parts the message does not know, such as data parts you send from your server, g
 </XChatMessage>
 ```
 
+Show a tool your own way in a slot with its name, such as `tool-writePage` for a tool named `writePage`. [Chat artifact](/components/chat-artifact) uses it for the card that opens what was made.
+
+```html
+<XChatMessage :message="message">
+    <template #tool-writePage="{ part }"><PageCard :page="part.input" /></template>
+</XChatMessage>
+```
+
 ## Props
 
 | Prop | Purpose | Default |
@@ -99,11 +117,17 @@ Parts the message does not know, such as data parts you send from your server, g
 | `streaming` | This answer is still arriving. The buttons wait until it is done | `false` |
 | `tools` | `{ title, icon, approval, question }` for each tool, by its name | |
 | `actions` | Copy, try again and the thumbs under an answer | `true` |
+| `retries` | Other ways to try again, each `{ label, value, icon }` | |
+| `editable` | People can change their question | `false` |
+| `versions` | How many versions of this message there are | |
+| `v-model:version` | The one that shows, counted from 1 | `1` |
+| `error` | The answer went wrong. A text takes the place of the usual words | `false` |
 | `v-model:feedback` | `good`, `bad` or `null` | `null` |
 | `author` | Read before the message by screen readers | `You` or `Assistant` |
 | `@approve` | A confirmation was answered. Receives `{ id, approved }` | |
 | `@answer` | A tool's questions were answered. Receives the answers and the part | |
-| `@retry` | Try again was clicked | |
+| `@retry` | Try again was chosen. Receives the `value` of one of `retries`, or nothing | |
+| `@edit` | The question was changed. Receives the new text and its files | |
 
 Leave out `message`, give a `role`, and write the inside yourself in the default slot.
 

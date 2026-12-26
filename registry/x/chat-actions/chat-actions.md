@@ -22,6 +22,16 @@ const tries = ref(0);
 
 XChatMessage shows these under each finished answer. Save the feedback with the message, so you can see which answers people found useful.
 
+## Other ways to try again
+
+With `retries`, “Try again” opens a menu. `@retry` gets the `value` of the way that was chosen, or nothing for a plain second try:
+
+```html
+<XChatActions :text="answer" :retries="[{ label: 'Shorter', value: 'shorter' }, { label: 'Another model', value: 'thorough' }]" @retry="(how) => tryAgain(how)" />
+```
+
+Give it `versions` and `v-model:version` to go back to earlier answers. [Chat versions](/components/chat-versions) keeps them for you.
+
 ## Your own buttons
 
 Put more buttons after the others in the default slot, and hide the ones you do not need:
@@ -38,9 +48,13 @@ Put more buttons after the others in the default slot, and hide the ones you do 
 | --- | --- | --- |
 | `text` | Copied by the copy button. Leave it out to hide the button | |
 | `retry` | Shows “Try again” | `true` |
+| `retries` | Other ways to try again, each `{ label, value, icon }` | |
 | `rate` | Shows the thumbs | `true` |
+| `versions` | How many versions of the answer there are | `1` |
+| `v-model:version` | The one that shows, counted from 1 | `1` |
+| `label` | Names the buttons for screen readers | `Answer actions` |
 | `v-model:feedback` | `good`, `bad` or `null` | `null` |
-| `@retry` | Try again was clicked | |
+| `@retry` | Try again was chosen. Receives the `value` of one of `retries`, or nothing | |
 
 ## Accessibility
 

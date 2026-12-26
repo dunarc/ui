@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { framePage } from '../../registry/x/chat-artifact/content';
 import { open } from './open';
 
 test('focus is easy to see on buttons, links, tabs and questions', async ({ page }) => {
@@ -448,4 +449,101 @@ test('emoji are searched and put where the cursor is, with the keyboard', async 
     await page.keyboard.press('Escape');
     await expect(picker).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Add an emoji' })).toBeFocused();
+});
+
+test('an artifact goes through its versions, fills the page and gives the focus back', async ({ page }) => {
+    await open(page, 'chat-artifact');
+
+    const box = page.locator('article .\\@container').filter({ has: page.locator('.x-chat-conversation') }).first();
+    const panel = box.locator('.x-chat-artifact');
+    const frame = panel.frameLocator('iframe');
+    const card = box.locator('.x-chat-artifact-card').last();
+
+    await panel.scrollIntoViewIfNeeded();
+    await expect(frame.getByAltText('Kitchen')).toBeVisible();
+    await panel.getByRole('button', { name: 'Previous version' }).press('Enter');
+    await expect(panel.getByText('You are looking at an older version.')).toBeVisible();
+    await expect(frame.getByText('Book a visit')).toBeVisible();
+    await expect(frame.getByAltText('Kitchen')).toHaveCount(0);
+
+    // Over the whole page, the chat behind can't be reached. Escape brings it back.
+    await panel.getByRole('button', { name: 'Fill the page' }).press('Enter');
+    await expect(box.locator(':scope > [inert]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(box.locator(':scope > [inert]')).toHaveCount(0);
+
+    await panel.getByRole('button', { name: 'Close', exact: true }).press('Enter');
+    await card.press('Enter');
+    await expect(frame.getByAltText('Kitchen')).toBeVisible();
+    await panel.getByRole('button', { name: 'Close', exact: true }).press('Enter');
+    await expect(card).toBeFocused();
+});
+
+test('a page that breaks says so, and cannot reach the site', async ({ page }) => {
+    await open(page, 'chat-artifact');
+
+    const load = (html: string) =>
+        page.evaluate(
+            (srcdoc) =>
+                new Promise((resolve) => {
+                    const frame = document.createElement('iframe');
+
+                    window.addEventListener('message', (event) => event.source === frame.contentWindow && resolve(event.data), { once: true });
+                    frame.setAttribute('sandbox', 'allow-scripts');
+                    frame.srcdoc = srcdoc;
+                    document.body.append(frame);
+                }),
+            framePage(html),
+        );
+
+    expect(await load('<!doctype html>\n<p>Hi</p>\n<script>rooms.map(String)</script>')).toEqual({ xArtifactError: expect.stringContaining('rooms is not defined'), line: 3 });
+    expect(await load('<script>document.cookie</script>')).toMatchObject({ xArtifactError: expect.stringContaining('sandboxed') });
+});
+
+test('a chat is renamed in its place and a delete can be undone', async ({ page }) => {
+    await open(page, 'chat-history');
+
+    const list = page.locator('.x-chat-history').first();
+    const choose = async (title: string, action: string) => {
+        await list.getByRole('button', { name: `Options for ${title}` }).press('Enter');
+        await page.getByRole('menuitem', { name: action }).press('Enter');
+    };
+
+    await choose('Opening hours for December', 'Rename');
+    await expect(list.getByRole('textbox', { name: 'Name of the chat' })).toBeFocused();
+    await page.keyboard.type('Sunday hours');
+    await page.keyboard.press('Enter');
+    await expect(list.getByRole('button', { name: 'Sunday hours', exact: true })).toBeFocused();
+
+    await choose('Sunday hours', 'Delete');
+    await expect(list.getByRole('button', { name: 'Sunday hours', exact: true })).toHaveCount(0);
+    await list.getByRole('button', { name: 'Undo' }).press('Enter');
+    await expect(list.getByRole('button', { name: 'Sunday hours', exact: true })).toBeVisible();
+});
+
+test('answers and questions keep their versions', async ({ page }) => {
+    await open(page, 'chat-versions');
+
+    const demo = page.locator('article .x-chat-message').first().locator('..');
+    const answer = demo.locator('[data-role=assistant]');
+
+    await answer.getByRole('button', { name: 'Try again' }).press('Enter');
+    await page.getByRole('menuitem', { name: 'Shorter' }).press('Enter');
+    await expect(answer.getByText('2 of 2')).toBeVisible();
+
+    // The answer before can be read while the new one is written.
+    await answer.getByRole('button', { name: 'Previous version' }).press('Enter');
+    await expect(answer).toContainText('Say it before they find out');
+    await expect(answer.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await answer.getByRole('button', { name: 'Next version' }).press('Enter');
+    await expect(answer).toContainText('Orders you have already placed keep the old price.');
+
+    await demo.getByRole('button', { name: 'Edit your question' }).press('Enter');
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('And our oldest customers?');
+    await page.keyboard.press('Enter');
+    await expect(answer).toContainText('from a price list.');
+    await demo.getByRole('group', { name: 'Question actions' }).getByRole('button', { name: 'Previous version' }).press('Enter');
+    await expect(answer).toContainText('keep the old price.');
+    await expect(answer.getByText('2 of 2')).toBeVisible();
 });

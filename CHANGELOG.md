@@ -36,10 +36,16 @@ A starter kit that makes a whole SaaS app, your code in your indentation, and a 
 - **Video player.** Added Video player, with chapters on the line, captions, speed, quality, picture in picture and full screen. It offers to carry on from where someone stopped, and starts what comes next. It takes YouTube and Vimeo addresses too, and loads nothing from them until someone presses play. A list of chapters and the words to read along follow the video.
 - **Audio player.** Added Audio player, with the real shape of the sound or a plain line. It is a card, a small one that opens on a press, a line in a list, a voice note in a chat, or a bar that keeps playing at the bottom of the screen.
 - **Playlist.** Added Playlist, for lessons, episodes and chapters beside a player: what plays, what is done and what is locked.
+- **Chat artifact.** Added Chat artifact, a panel beside the chat for a page, a document or code the assistant makes. It has a preview, the code and every version, marks new lines, follows the code as it is written, and offers to have a broken page fixed. Pages run in a sandboxed frame. `useChatArtifacts` finds everything in the AI SDK's messages.
+- **Chat history.** Added Chat history, the list of earlier chats by day, with pins, a search that marks the words, renaming in place, and Undo after a delete. On small screens it slides in from the side.
+- **Chat versions.** Added Chat versions. Trying again keeps the earlier answers and changing a question keeps the old one, with arrows to go back, even while a new answer is being written. `XChatChoice` shows two answers side by side to choose from.
 - Tooltip takes `v-model:open`, to open it yourself.
 
 ### Changed
 
+- Chat actions and Chat message take `retries`, a menu of ways to try again. Chat message also takes `editable`, `error`, and a slot for each tool, such as `#tool-writePage`.
+- Code block takes `plain`, for only the lines, and code keeps its colours while it is being written.
+- Drawer takes `bare`, for content of your own up to the edges.
 - Pint now skips the PHP files that come with components, as other formatters already skip the components, so they keep updating.
 - The Create page has an Indentation choice for new projects, and its AI prompt mentions the code style.
 - The MCP server's project summary includes the indentation.

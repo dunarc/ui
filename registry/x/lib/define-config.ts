@@ -53,6 +53,49 @@ export type XComponentDefaults = {
     badge?: { variant?: 'soft' | 'solid' | 'outline' };
     bottomSheet?: { size?: 'sm' | 'md' | 'lg' | 'full' };
     button?: { size?: 'xs' | 'sm' | 'md' | 'lg'; shape?: 'default' | 'pill' };
+    chatActions?: {
+        /** Shows "Try again". */
+        retry?: boolean;
+        /** Other ways to try again, such as `{ label: 'Shorter', value: 'shorter' }`. */
+        retries?: { label: string; value: string; icon?: Component }[];
+        /** Shows the thumbs. */
+        rate?: boolean;
+    };
+    chatArtifact?: {
+        /** Lets people pick words and ask for a change to them. */
+        askable?: boolean;
+        /** Shows "Use this one" on an older version. */
+        restorable?: boolean;
+        /** Shows "Ask to fix it" when a preview breaks. */
+        fixable?: boolean;
+        /** Marks the lines that are new since the version before. */
+        changes?: boolean;
+        download?: boolean;
+        /** The button that fills the page. */
+        expandable?: boolean;
+        /** The words on it, such as `{ preview: 'Page' }`. See XChatArtifactLabels. */
+        labels?: Partial<Record<'version' | 'open' | 'making' | 'lines' | 'line' | 'choose' | 'view' | 'preview' | 'code' | 'copy' | 'copied' | 'download' | 'expand' | 'shrink' | 'close' | 'back' | 'writing' | 'older' | 'newest' | 'restore' | 'ask' | 'send' | 'broken' | 'brokenAt' | 'fix' | 'seeCode', string>>;
+    };
+    chatHistory?: {
+        /** What the menu of a chat offers. */
+        actions?: ('rename' | 'pin' | 'share' | 'delete')[];
+        /** The search field. */
+        search?: boolean;
+        /** The button for a new chat. */
+        create?: boolean;
+        /** Slides in from the side below 1024 pixels, in place of standing beside the chat. */
+        drawer?: boolean;
+        /** How long a deleted chat can be brought back, in milliseconds. 0 deletes at once. */
+        undo?: number;
+        /** The words on it, such as `{ create: 'New question' }`. See XChatHistoryLabels. */
+        labels?: Partial<Record<'title' | 'create' | 'search' | 'clear' | 'pinned' | 'today' | 'yesterday' | 'week' | 'month' | 'options' | 'rename' | 'name' | 'pin' | 'unpin' | 'share' | 'delete' | 'deleted' | 'undo' | 'busy' | 'unread' | 'loading' | 'noResults' | 'emptyTitle' | 'emptyText' | 'failed' | 'retry', string>>;
+    };
+    chatMessage?: {
+        /** Copy, try again and the thumbs under an answer. */
+        actions?: boolean;
+        /** Lets people change their question. */
+        editable?: boolean;
+    };
     chatQuestion?: {
         /** Adds "Something else" to every question. */
         other?: boolean;
@@ -60,6 +103,12 @@ export type XComponentDefaults = {
         skippable?: boolean;
         /** The words on it, such as `{ skip: 'Not now' }`. See XChatQuestionLabels. */
         labels?: Partial<Record<'suggested' | 'other' | 'otherPlaceholder' | 'back' | 'skip' | 'next' | 'send' | 'sendCount' | 'sending' | 'progress' | 'answered' | 'skipped' | 'allSkipped', string>>;
+    };
+    chatVersions?: {
+        /** The words on the arrows, such as `{ progress: '{current}/{total}' }`. See XChatVersionsLabels. */
+        labels?: Partial<Record<'group' | 'previous' | 'next' | 'progress', string>>;
+        /** The words on XChatChoice, such as `{ choose: 'Pick {letter}' }`. See XChatChoiceLabels. */
+        choiceLabels?: Partial<Record<'group' | 'answer' | 'choose' | 'chosen', string>>;
     };
     code?: { lineNumbers?: boolean; /** Lines to show before a "Show all" button. */ collapse?: number };
     colorPicker?: { swatches?: string[]; placeholder?: string };

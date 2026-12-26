@@ -31,6 +31,8 @@ const props = withDefaults(
         lineNumbers?: boolean;
         /** Lines to show before a "Show all" button. */
         collapse?: number;
+        /** Only the lines, with no box, header or copy button, for a panel that has its own. */
+        plain?: boolean;
         class?: HTMLAttributes['class'];
     }>(),
     { code: '', lineNumbers: true, ...xConfig.components.code },
@@ -90,10 +92,11 @@ const count = (sign: XCodeLine['sign']) => lines.value.filter((line) => line.sig
 onMounted(() =>
     watch(
         [source, language],
-        async ([code, lang], _, onCleanup) => {
+        async ([code, lang], previous, onCleanup) => {
             let current = true;
             onCleanup(() => (current = false));
-            tokens.value = undefined;
+            // Lines that did not change keep their colours, so code does not flicker while it is being written.
+            tokens.value = lang === previous?.[1] ? tokens.value : undefined;
 
             if (props.terminal || !lang) {
                 return;
@@ -110,6 +113,13 @@ onMounted(() =>
 );
 
 onBeforeUnmount(() => clearTimeout(copiedTimer));
+
+/** The colours of a line, unless its text has changed since. */
+function tokensOf(line: XCodeLine, index: number): XCodeToken[] | undefined {
+    const found = tokens.value?.[index];
+
+    return found?.map((token) => token.content).join('') === line.text ? found : undefined;
+}
 
 function lineClass(line: XCodeLine, number: number): string {
     if (line.sign === '+') {
@@ -132,8 +142,8 @@ async function copy(event: MouseEvent): Promise<void> {
 
 <!-- "overflow-clip", because a column layout can squeeze a box with "overflow-hidden" and cut off its last lines. -->
 <template>
-    <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-clip rounded-card border border-border bg-card text-start text-card-foreground', scrollFocusClass, props.class)">
-        <div class="flex min-h-12 items-center gap-2 border-b border-border bg-muted/50 ps-4 pe-2">
+    <TabsRoot v-model="activeTab" :class="cn('x-code @container relative min-w-0 overflow-clip rounded-card border border-border bg-card text-start text-card-foreground', scrollFocusClass, plain && 'overflow-visible rounded-none border-0 bg-transparent', props.class)">
+        <div v-if="!plain" class="flex min-h-12 items-center gap-2 border-b border-border bg-muted/50 ps-4 pe-2">
             <span v-if="files" class="me-1 hidden shrink-0 gap-1.5 @md:flex" aria-hidden="true"><span v-for="dot in 3" :key="dot" class="size-2.5 rounded-pill bg-border" /></span>
             <XIcon name="terminal" v-else-if="terminal" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 
@@ -180,13 +190,13 @@ async function copy(event: MouseEvent): Promise<void> {
         <component
             :is="(tabs.length ? TabsContent : 'div') as Component"
             :key="activeTab"
-            v-bind="tabs.length ? { value: activeTab } : { role: 'group', tabindex: 0, 'aria-labelledby': titleId }"
+            v-bind="tabs.length ? { value: activeTab } : { role: 'group', tabindex: 0, ...(plain ? { 'aria-label': title } : { 'aria-labelledby': titleId }) }"
             dir="ltr"
             data-scroll
             class="overflow-x-auto outline-none"
         >
             <!-- Lines are joined by real line breaks, so selected code pastes correctly. -->
-            <pre class="w-max min-w-full py-3.5 font-mono text-[0.8125rem] leading-[1.75]"><code><template v-for="(line, index) in shown" :key="index"><span :class="cn('inline-block min-h-[1lh] min-w-full border-s-[3px] pe-5 align-top', numbered ? 'ps-2' : 'ps-4', lineClass(line, index + 1))"><span v-if="numbered" class="me-4 inline-block w-8 text-end text-muted-foreground select-none" aria-hidden="true">{{ index + 1 }}</span><span v-if="diff || terminal" :class="cn('inline-block w-[2ch] select-none', line.sign === '+' ? 'text-success-ink' : line.sign === '−' ? 'text-destructive-ink' : 'text-muted-foreground')" aria-hidden="true">{{ line.sign }}</span><template v-if="tokens?.[index]"><span v-for="(token, part) in tokens[index]" :key="part" :style="{ color: token.color }">{{ token.content }}</span></template><span v-else :class="line.output && 'text-muted-foreground'">{{ line.text }}</span></span>{{ index < shown.length - 1 ? '\n' : '' }}</template></code></pre>
+            <pre class="w-max min-w-full py-3.5 font-mono text-[0.8125rem] leading-[1.75]"><code><template v-for="(line, index) in shown" :key="index"><span :class="cn('inline-block min-h-[1lh] min-w-full border-s-[3px] pe-5 align-top', numbered ? 'ps-2' : 'ps-4', lineClass(line, index + 1))"><span v-if="numbered" class="me-4 inline-block w-8 text-end text-muted-foreground select-none" aria-hidden="true">{{ index + 1 }}</span><span v-if="diff || terminal" :class="cn('inline-block w-[2ch] select-none', line.sign === '+' ? 'text-success-ink' : line.sign === '−' ? 'text-destructive-ink' : 'text-muted-foreground')" aria-hidden="true">{{ line.sign }}</span><template v-if="tokensOf(line, index)"><span v-for="(token, part) in tokensOf(line, index)" :key="part" :style="{ color: token.color }">{{ token.content }}</span></template><span v-else :class="line.output && 'text-muted-foreground'">{{ line.text }}</span></span>{{ index < shown.length - 1 ? '\n' : '' }}</template></code></pre>
         </component>
 
         <div v-if="isLong" :class="cn('flex justify-center pb-4', !expanded && 'pointer-events-none absolute inset-x-0 bottom-0 items-end bg-linear-to-b from-transparent to-card to-70% pt-16')">

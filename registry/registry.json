@@ -46,7 +46,7 @@
             "category": "AI elements",
             "files": ["ai-chat/index.ts", "ai-chat/ai-chat.md"],
             "dependencies": {},
-            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-message", "chat-plan", "chat-prompt", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool"]
+            "requires": ["chat-actions", "chat-artifact", "chat-attachments", "chat-confirmation", "chat-conversation", "chat-history", "chat-message", "chat-plan", "chat-prompt", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-suggestions", "chat-tool", "chat-versions"]
         },
         {
             "name": "ai-summary",
@@ -196,9 +196,17 @@
             "name": "chat-actions",
             "description": "Copy, try again and thumbs up or down under an answer.",
             "category": "AI elements",
-            "files": ["chat-actions/XChatActions.vue", "chat-actions/index.ts", "chat-actions/chat-actions.md"],
+            "files": ["chat-actions/XChatActions.vue", "chat-actions/index.ts", "chat-actions/types.ts", "chat-actions/chat-actions.md"],
             "dependencies": {},
-            "requires": ["button", "code-block"]
+            "requires": ["button", "chat-versions", "code-block", "dropdown-menu"]
+        },
+        {
+            "name": "chat-artifact",
+            "description": "A panel beside the chat for what the assistant makes, with a preview, the code and every version.",
+            "category": "AI elements",
+            "files": ["chat-artifact/XChatArtifact.vue", "chat-artifact/XChatArtifactAsk.vue", "chat-artifact/XChatArtifactCard.vue", "chat-artifact/XChatArtifactFrame.vue", "chat-artifact/artifacts.ts", "chat-artifact/content.ts", "chat-artifact/index.ts", "chat-artifact/labels.ts", "chat-artifact/types.ts", "chat-artifact/chat-artifact.md"],
+            "dependencies": {},
+            "requires": ["button", "chat-response", "chat-tool", "chat-versions", "code-block", "dropdown-menu", "select-button", "shimmer-text"]
         },
         {
             "name": "chat-attachments",
@@ -225,12 +233,20 @@
             "requires": ["button"]
         },
         {
+            "name": "chat-history",
+            "description": "The list of earlier chats, by day, with search, pins, renaming and undo.",
+            "category": "AI elements",
+            "files": ["chat-history/XChatHistory.vue", "chat-history/XChatHistoryList.vue", "chat-history/groups.ts", "chat-history/index.ts", "chat-history/labels.ts", "chat-history/types.ts", "chat-history/chat-history.md"],
+            "dependencies": {},
+            "requires": ["button", "drawer", "dropdown-menu", "input", "link", "skeleton"]
+        },
+        {
             "name": "chat-message",
             "description": "One message, with its text, reasoning, tools, files and sources in order. Takes the AI SDK's messages.",
             "category": "AI elements",
             "files": ["chat-message/XChatMessage.vue", "chat-message/index.ts", "chat-message/parts.ts", "chat-message/types.ts", "chat-message/chat-message.md"],
             "dependencies": {},
-            "requires": ["chat-actions", "chat-attachments", "chat-confirmation", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "image-markup"]
+            "requires": ["button", "chat-actions", "chat-attachments", "chat-confirmation", "chat-question", "chat-reasoning", "chat-response", "chat-sources", "chat-tool", "chat-versions", "image-markup"]
         },
         {
             "name": "chat-plan",
@@ -295,6 +311,14 @@
             "files": ["chat-tool/XChatTool.vue", "chat-tool/index.ts", "chat-tool/tool.ts", "chat-tool/types.ts", "chat-tool/chat-tool.md"],
             "dependencies": {"reka-ui": "^2.12.0"},
             "requires": ["code-block"]
+        },
+        {
+            "name": "chat-versions",
+            "description": "Earlier answers and questions kept as versions, and two answers side by side to choose from.",
+            "category": "AI elements",
+            "files": ["chat-versions/XChatChoice.vue", "chat-versions/XChatVersions.vue", "chat-versions/branches.ts", "chat-versions/index.ts", "chat-versions/labels.ts", "chat-versions/types.ts", "chat-versions/chat-versions.md"],
+            "dependencies": {},
+            "requires": ["badge", "button", "chat-response"]
         },
         {
             "name": "checkbox",

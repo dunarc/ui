@@ -55,7 +55,12 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `badge` | `variant` |
 | `bottomSheet` | `size` |
 | `button` | `size`, `shape` |
+| `chatActions` | `retry`, `retries`, `rate` |
+| `chatArtifact` | `askable`, `restorable`, `fixable`, `changes`, `download`, `expandable`, and `labels` for the words |
+| `chatHistory` | `actions`, `search`, `create`, `drawer`, `undo`, and `labels` for the words |
+| `chatMessage` | `actions`, `editable` |
 | `chatQuestion` | `other`, `skippable`, and `labels` for the words |
+| `chatVersions` | `labels` for the words on the arrows, and `choiceLabels` for those on XChatChoice |
 | `code` | `lineNumbers`, `collapse` |
 | `colorPicker` | `swatches`, `placeholder` |
 | `commentBox` | `placeholder`, `submitText`, `attach` |

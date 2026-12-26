@@ -54,6 +54,9 @@ Each element can also be added on its own, such as `npx dunarc add chat-prompt` 
 | XChatPlan | The steps of a longer task |
 | XChatAttachments | Files in a message or waiting to be sent |
 | XChatPrompt | The box people type in |
+| XChatArtifact | A panel for what the assistant makes, with a preview and every version |
+| XChatHistory | The list of earlier chats |
+| XChatVersions | Earlier answers and questions, with arrows to go back |
 
 The elements work with any AI service, not only the AI SDK: give XChatMessage your own messages in the same shape, or use XChatResponse and the others with text you already have.
 

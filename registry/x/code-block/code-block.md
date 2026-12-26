@@ -37,6 +37,7 @@ const change = `  radius: 8,
 | `terminal` | Command style. `npm` and `npx` commands get tabs for npm, pnpm, yarn and bun, and the choice is remembered. Set `filename` to show a title instead |
 | `line-numbers` | On by default. Turn off with `:line-numbers="false"` |
 | `collapse` | Lines to show before a "Show all" button |
+| `plain` | Only the lines, with no box, header or copy button |
 
 To show what a command printed, start each command with `$ `. The other lines turn grey and are not copied.
 

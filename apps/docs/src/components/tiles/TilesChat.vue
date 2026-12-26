@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, CircleHelp, Close, Copy, FileSheet, FileText, Loader, Plus, Refresh, Search, ShieldQuestion, ThumbsDown, ThumbsUp } from '@dunarc/icons';
+import { ArrowDown, ArrowUp, Brain, ChevronRight, CircleCheck, CircleHelp, Close, Code, Copy, FileSheet, FileText, Loader, Plus, Refresh, Search, SquarePen, ShieldQuestion, ThumbsDown, ThumbsUp } from '@dunarc/icons';
 
 defineProps<{ name: string }>();
 </script>
@@ -14,6 +14,10 @@ defineProps<{ name: string }>();
         <span>Three customers owe $4,400.00.</span>
         <span class="flex gap-3.5 text-muted-foreground"><Copy class="size-4" :stroke-width="1.5" /><Refresh class="size-4" :stroke-width="1.5" /><ThumbsUp class="size-4 text-foreground" :stroke-width="1.5" /><ThumbsDown class="size-4" :stroke-width="1.5" /></span>
     </span>
+    <span v-else-if="name === 'chat-artifact'" class="flex w-4/5 overflow-hidden rounded-card border border-border bg-card text-start text-[0.8125rem]">
+        <span class="flex w-2/5 flex-col justify-end gap-2 p-2.5"><span class="h-4 w-4/5 self-end rounded-lg rounded-ee-sm bg-muted" /><span class="flex items-center gap-1.5 rounded-lg border border-foreground p-1.5 text-xs font-medium"><Code class="size-3.5 shrink-0" :stroke-width="1.5" />Page</span></span>
+        <span class="flex flex-1 flex-col border-s border-border"><span class="flex items-center justify-between border-b border-border px-2.5 py-2 text-xs"><span class="font-semibold">Page</span><span class="text-muted-foreground">3 of 3</span></span><span class="flex flex-col gap-1.5 bg-muted p-3"><span class="flex flex-col gap-1.5 rounded-md bg-card p-2.5"><span class="h-2 w-4/5 rounded-pill bg-foreground" /><span class="h-1.5 w-full rounded-pill bg-border" /><span class="mt-0.5 h-3.5 w-1/2 rounded-sm bg-success-ink" /></span></span></span>
+    </span>
     <span v-else-if="name === 'chat-attachments'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
         <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileText class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">contract.pdf</span><span class="text-xs text-muted-foreground">1.2 MB</span></span><Close class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
         <span class="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5 pe-2"><FileSheet class="m-2 size-4.5" :stroke-width="1.5" /><span class="flex flex-1 flex-col leading-tight"><span class="font-medium">prices.xlsx</span><span class="text-xs text-muted-foreground">84 KB</span></span><Close class="size-3.5 text-muted-foreground" :stroke-width="1.5" /></span>
@@ -27,6 +31,12 @@ defineProps<{ name: string }>();
         <span>Blue Harbour, by nine days.</span>
         <span class="self-end rounded-[1rem] rounded-ee-sm bg-muted px-3 py-1.5">Draft a reminder</span>
         <span class="absolute -bottom-3 left-1/2 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card"><ArrowDown class="size-3.5" :stroke-width="1.5" /></span>
+    </span>
+    <span v-else-if="name === 'chat-history'" class="flex w-3/5 flex-col gap-0.5 rounded-card border border-border bg-card p-2 text-start text-[0.8125rem]">
+        <span class="mb-1.5 flex items-center justify-center gap-1.5 rounded-lg bg-primary py-1.5 font-medium text-primary-foreground"><SquarePen class="size-3.5" :stroke-width="1.5" />New chat</span>
+        <span class="px-2 text-xs text-muted-foreground">Today</span>
+        <span class="truncate rounded-lg bg-muted px-2 py-1 font-medium">Letter to the landlord</span>
+        <span class="flex items-center gap-2 px-2 py-1"><span class="flex-1 truncate">Opening hours</span><span class="size-1.5 rounded-pill bg-info-ink" /></span>
     </span>
     <span v-else-if="name === 'chat-message'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
         <span class="flex items-center gap-1.5 text-muted-foreground"><Search class="size-3.5" :stroke-width="1.5" />Search invoices<span class="ms-auto text-success-ink">Done</span></span>
@@ -65,6 +75,10 @@ defineProps<{ name: string }>();
         <span class="rounded-pill border border-border bg-card px-3 py-1.5">Draft a reminder</span>
         <span class="rounded-pill border border-border bg-card px-3 py-1.5">Who pays late?</span>
         <span class="rounded-pill border border-border bg-card px-3 py-1.5">Show it by month</span>
+    </span>
+    <span v-else-if="name === 'chat-versions'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
+        <span>From 1 February, delivery costs <strong class="font-semibold">₦2,500</strong>.</span>
+        <span class="flex items-center gap-3.5 text-muted-foreground"><Copy class="size-4" :stroke-width="1.5" /><Refresh class="size-4" :stroke-width="1.5" /><span class="flex items-center gap-1.5 tabular-nums"><ChevronRight class="size-3.5 rotate-180" :stroke-width="1.5" />2 of 3<ChevronRight class="size-3.5" :stroke-width="1.5" /></span></span>
     </span>
     <span v-else-if="name === 'chat-tool'" class="flex w-4/5 flex-col gap-2 text-start text-[0.8125rem]">
         <span class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><Search class="size-4" :stroke-width="1.5" /><span class="flex-1 font-medium">Search invoices</span><span class="text-success-ink">Done</span></span>

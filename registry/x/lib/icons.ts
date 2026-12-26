@@ -91,9 +91,12 @@ import {
     PanelLeft,
     Paperclip,
     Pause,
+    Pencil,
     PenLine,
     Phone,
     PictureInPicture,
+    Pin,
+    PinOff,
     Pipette,
     Plane,
     Play,
@@ -106,6 +109,7 @@ import {
     Search,
     SearchX,
     Settings,
+    Share,
     ShieldQuestion,
     Shrink,
     SkipForward,
@@ -114,6 +118,7 @@ import {
     Sparkles,
     SpellCheck,
     Square,
+    SquarePen,
     Star,
     Sun,
     Terminal,
@@ -158,13 +163,13 @@ export const xDefaultIcons = {
     compareVertical: ChevronsUpDown, // Image compare (up and down)
     arrowUp: ArrowUp, // Table (sorted up)
     arrowDown: ArrowDown, // Table (sorted down), Chat conversation (scroll down)
-    arrowLeft: ArrowLeft, // Notifications (back from settings)
+    arrowLeft: ArrowLeft, // Notifications (back from settings), Chat artifact (back to the chat)
     sort: ArrowsUpDown, // Table (sort button on phones)
     search: Search, // Combobox, Command palette, Search trigger, Table
     noResults: SearchX, // Table
     loading: Loader, // Input, Chat plan, Chat tool, Terminal
     more: MoreVertical, // Table row menu
-    moreHorizontal: MoreHorizontal, // Breadcrumb (folded levels)
+    moreHorizontal: MoreHorizontal, // Breadcrumb (folded levels), Chat history
     filter: Filter, // Table
     columns: Columns, // Table
     menu: Menu, // Sidebar (phone)
@@ -188,6 +193,10 @@ export const xDefaultIcons = {
     pickColor: Pipette, // Color picker
     capsLock: CapsLock, // Password
     primary: Star, // Media picker
+    rename: Pencil, // Chat history, Chat message (edit)
+    pin: Pin, // Chat history
+    unpin: PinOff, // Chat history
+    share: Share, // Chat history
     // Status
     info: Info, // Alert, Toast, Status badge
     success: CircleCheck, // Alert, Toast, Status badge, Password, and more
@@ -226,9 +235,9 @@ export const xDefaultIcons = {
     muted: VolumeOff, // Video player
     captions: Captions, // Video player
     pictureInPicture: PictureInPicture, // Video player
-    fullScreen: Maximize, // Video player
-    exitFullScreen: Minimize, // Video player
-    code: Code, // Empty state
+    fullScreen: Maximize, // Video player, Chat artifact
+    exitFullScreen: Minimize, // Video player, Chat artifact
+    code: Code, // Empty state, Chat artifact
     terminal: Terminal, // Code block, Terminal
     empty: Inbox, // Empty state, Table
     calendar: Calendar, // Date picker
@@ -263,6 +272,7 @@ export const xDefaultIcons = {
     tool: Wrench, // Chat tool
     approval: ShieldQuestion, // Chat confirmation
     question: CircleHelp, // Chat question
+    newChat: SquarePen, // Chat history
     addEmoji: SmilePlus, // Emoji reactions
     emojiRecent: History, // Emoji picker
     emojiSmileys: Smile, // Emoji picker
