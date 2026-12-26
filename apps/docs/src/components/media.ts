@@ -71,13 +71,38 @@ export const foodPhotos = {
     tomatoes: '/images/farm/tomatoes.webp',
 };
 
-/** Files that are not photos, for the media library: a video made from the home photos, a short tune we made, and documents. */
+/** Files that are not photos, for the media library: a video made from the home photos, three short tunes we made, and documents. */
 export const mediaFiles = {
     houseTour: '/media/house-tour.mp4',
     shopJingle: '/media/shop-jingle.mp3',
+    marketTune: '/media/market.mp3',
+    lagoonTune: '/media/lagoon.mp3',
     priceList: '/media/price-list-2027.pdf',
     deliveryTerms: '/media/delivery-terms.docx',
     priceSheet: '/media/price-list.csv',
+};
+
+/** A lesson of a minute, made from the home photos, with captions we wrote. */
+export const lesson = {
+    sources: [
+        { src: '/media/lesson-720.mp4', height: 720 },
+        { src: '/media/lesson-360.mp4', height: 360 },
+    ],
+    captions: [{ src: '/media/lesson.en.vtt', lang: 'en', label: 'English', default: true }],
+    chapters: [
+        { start: 0, title: 'Start outside', image: homePhotos.front },
+        { start: 12, title: 'Living room', image: homePhotos.livingRoom },
+        { start: 24, title: 'Kitchen', image: homePhotos.kitchen },
+        { start: 36, title: 'Bedroom', image: homePhotos.bedroom },
+        { start: 48, title: 'Garden', image: homePhotos.garden },
+    ],
+};
+
+/** Big Buck Bunny, a free film from the Blender Foundation, on YouTube and Vimeo. */
+export const film = {
+    youtube: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+    vimeo: 'https://vimeo.com/1084537',
+    poster: '/media/big-buck-bunny.webp',
 };
 
 /** Logos of made-up businesses: a shop, and a customer that sells office furniture. */

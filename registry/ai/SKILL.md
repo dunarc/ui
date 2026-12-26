@@ -80,6 +80,9 @@ import { XButton } from '@/components/x/button';
 | Confirming a payment or a delete by sliding, mostly on phones | `slide-confirm`. For a plain question, `confirm` |
 | Several steps in order | `wizard` |
 | Photos, features or stories that move on by themselves | `step-player` |
+| Playing a video: a file, YouTube or Vimeo | `video-player`, never a plain `<video controls>`. Its `XVideoChapters` and `XVideoTranscript` follow the same `v-model:time` |
+| Playing sound: an episode, a recording or a voice note in a chat | `audio-player`. Save `readPeaks(file)` with the upload, and pass it as `peaks` |
+| Lessons, episodes or chapters beside a player | `playlist` |
 | Before and after, in one picture | `image-compare` |
 | Picking any emoji, for a message, an email or an icon | `emoji-picker`. `insertEmoji` puts it at the cursor |
 | Emoji under a message, a comment or a post, or one like button | `emoji-reactions` |

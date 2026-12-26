@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { XAudioPlayer } from '@/components/x/audio-player';
 import { XButton } from '@/components/x/button';
 import type { xMediaLabels } from './labels';
 import { describeMedia, mediaKind } from './media';
 import type { XMediaFile } from './types';
-import XMediaAudio from './XMediaAudio.vue';
 import XMediaPdf from './XMediaPdf.vue';
 import XMediaThumb from './XMediaThumb.vue';
 import XIcon from '@/components/x/lib/XIcon.vue';
@@ -23,7 +23,7 @@ watch(() => props.file.url, () => (failed.value = false));
         <div class="flex min-h-0 flex-1 items-center justify-center" :class="kind === 'pdf' ? '' : 'p-4 sm:p-7'">
             <img v-if="kind === 'image'" :key="file.url" :src="file.url" :alt="file.alt || file.name" class="max-h-full max-w-full rounded-sm object-contain" @error="failed = true" />
             <video v-else-if="kind === 'video'" :key="file.url" :src="file.url" :poster="file.thumbUrl ?? undefined" controls playsinline preload="metadata" class="max-h-full w-full rounded-sm bg-black" @error="failed = true" />
-            <XMediaAudio v-else-if="kind === 'audio'" :url="file.url" :name="file.name" :labels="labels" />
+            <XAudioPlayer v-else-if="kind === 'audio'" :src="file.url" :title="file.title || file.name" :length="file.duration" :download="false" :labels="{ play: labels.play, pause: labels.pause }" class="max-w-xl border-0 bg-transparent p-0" />
             <XMediaPdf v-else-if="kind === 'pdf'" :url="file.url" :labels="labels" @failed="failed = true" />
             <div v-else class="flex flex-col items-center gap-3 text-center">
                 <span class="block h-32 w-28"><XMediaThumb :file="file" class="bg-transparent" /></span>

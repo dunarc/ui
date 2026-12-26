@@ -19,6 +19,26 @@ export type XComponentDefaults = {
         variant?: 'timeline' | 'compact' | 'list';
     };
     avatar?: { size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; shape?: 'circle' | 'square' };
+    audioPlayer?: {
+        variant?: 'card' | 'compact' | 'inline' | 'note' | 'bar';
+        /** Shows the shape of the sound. Without it, a plain line. */
+        wave?: boolean;
+        /** A button that saves the file. */
+        download?: boolean;
+        autoplay?: boolean;
+        loop?: boolean;
+        /** What the browser reads before someone presses play. */
+        preload?: 'none' | 'metadata' | 'auto';
+        speeds?: number[];
+        /** Keeps the speed for the next file, on this device. */
+        rememberSpeed?: boolean;
+        /** Seconds that the back and forward buttons move. */
+        step?: number;
+        /** The words on it, such as `{ download: 'Save' }`. See XAudioLabels. */
+        labels?: Partial<
+            Record<'play' | 'pause' | 'back' | 'forward' | 'seek' | 'position' | 'speed' | 'download' | 'more' | 'less' | 'close' | 'loading' | 'failed' | 'retry', string>
+        >;
+    };
     avatarField?: {
         variant?: 'row' | 'setting' | 'centered' | 'drop-zone' | 'logo' | 'cover' | 'presets';
         /** `studio` adds the picture at three sizes, a zoom slider and a quarter turn to the crop window. */
@@ -261,6 +281,10 @@ export type XComponentDefaults = {
         mutedIcon?: Component;
     };
     password?: { /** Where the rules for a new password show. */ requirements?: 'list' | 'popover' | 'none' };
+    playlist?: {
+        variant?: 'list' | 'chips';
+        labels?: Partial<Record<'list' | 'done' | 'locked', string>>;
+    };
     popover?: { side?: Side; align?: Align };
     pricing?: {
         /** Three letters, such as NGN, in place of the region's currency. */
@@ -473,6 +497,27 @@ export type XComponentDefaults = {
         centerWidth?: number | string;
         /** Blurs the dimmed page as well. true blurs by 8 pixels, or give the pixels. */
         blur?: boolean | number;
+    };
+    videoPlayer?: {
+        /** Seconds before the next video starts. 0 waits for a press. */
+        nextDelay?: number;
+        autoplay?: boolean;
+        muted?: boolean;
+        loop?: boolean;
+        /** What the browser reads before someone presses play. */
+        preload?: 'none' | 'metadata' | 'auto';
+        speeds?: number[];
+        /** Keeps the speed for the next video, on this device. */
+        rememberSpeed?: boolean;
+        /** Seconds that the back and forward buttons and the arrow keys move. */
+        step?: number;
+        /** Milliseconds before the controls leave. */
+        hideAfter?: number;
+        /** Shape of the player, such as `16 / 9`. */
+        ratio?: string;
+        crossorigin?: 'anonymous' | 'use-credentials';
+        /** The words on it, such as `{ resume: 'Continue' }`. See XVideoLabels. */
+        labels?: Partial<Record<string, string>>;
     };
     wizard?: { /** In XWizardSteps, done steps are buttons that go back to them. */ clickable?: boolean };
 };

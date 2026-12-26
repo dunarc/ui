@@ -27,6 +27,7 @@ const synonyms: Record<string, string[]> = {
     'emoji-reactions': ['like button', 'reaction picker', 'emoji'],
     'empty-state': ['no results', 'no data', 'blank page'],
     'eye-tracker': ['eyes', 'mascot', 'login character', 'follow cursor'],
+    'audio-player': ['podcast', 'music player', 'waveform', 'voice note', 'sound', 'mp3', 'recording'],
     'file-picker': ['upload', 'dropzone', 'drag and drop', 'attach file'],
     form: ['validation', 'sign up', 'signup', 'login', 'sign in', 'zod'],
     gauge: ['meter', 'score dial'],
@@ -44,6 +45,7 @@ const synonyms: Record<string, string[]> = {
     pagination: ['pager', 'next page'],
     password: ['strength meter'],
     'phone-input': ['telephone', 'mobile number'],
+    playlist: ['lessons', 'episodes', 'course', 'tracks'],
     progress: ['percentage', 'upload bar'],
     'radio-cards': ['plan picker', 'pricing choice'],
     'select-button': ['segmented control', 'toggle group'],
@@ -62,6 +64,7 @@ const synonyms: Record<string, string[]> = {
     tour: ['onboarding', 'walkthrough', 'product tour', 'intro'],
     'tree-view': ['folders', 'hierarchy'],
     'user-select': ['assign', 'assignee', 'people picker'],
+    'video-player': ['youtube', 'vimeo', 'video', 'media player', 'captions', 'subtitles', 'transcript', 'chapters', 'course'],
     wizard: ['multi step', 'multistep', 'checkout steps'],
 };
 

@@ -58,6 +58,9 @@ The names in our examples are made up. They are not the names of the people in t
 | File | Made from |
 | --- | --- |
 | media/house-tour.mp4 | homes/front.webp, homes/living-room.webp, homes/kitchen.webp and homes/garden.webp |
-| media/shop-jingle.mp3 | A tune we made, free to use |
+| media/lesson-720.mp4 and lesson-360.mp4 | homes/front.webp, homes/living-room.webp, homes/kitchen.webp, homes/bedroom.webp and homes/garden.webp, with a tune we made |
+| media/lesson.en.vtt | Words we wrote |
+| media/shop-jingle.mp3, market.mp3 and lagoon.mp3 | Tunes we made, free to use |
+| media/big-buck-bunny.webp | Big Buck Bunny, © 2008 Blender Foundation, peach.blender.org, CC BY 3.0 |
 | media/tour/glide, copy and hints (.av1.mp4, .mp4 and .jpg) | Clips we made from scenes drawn with the site's own look, free to use |
 | media/price-list-2027.pdf, media/delivery-terms.docx, media/price-list.csv | Made up for the examples |

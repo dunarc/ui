@@ -89,6 +89,14 @@
             "requires": ["badge", "button", "empty-state", "image-zoom", "loaders"]
         },
         {
+            "name": "audio-player",
+            "description": "Plays recordings, episodes and voice notes, with the shape of the sound or a plain line, as a card, small, in a chat or at the bottom of the screen.",
+            "category": "Data display",
+            "files": ["audio-player/XAudioPlayer.vue", "audio-player/XAudioButton.vue", "audio-player/XAudioLine.vue", "audio-player/index.ts", "audio-player/peaks.ts", "audio-player/types.ts", "audio-player/audio-player.md"],
+            "dependencies": {},
+            "requires": ["playlist"]
+        },
+        {
             "name": "autocomplete",
             "description": "Suggestions while typing, with free text, chips and inline completion.",
             "category": "Form fields",
@@ -709,9 +717,9 @@
             "name": "media-library",
             "description": "A media library: the page or a panel, a details dialog with picture editing, a chooser, a short list of files and an upload queue.",
             "category": "Data display",
-            "files": ["media-library/XMediaAudio.vue", "media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFileList.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
+            "files": ["media-library/XMediaChips.vue", "media-library/XMediaChooser.vue", "media-library/XMediaDetails.vue", "media-library/XMediaEdit.vue", "media-library/XMediaFileList.vue", "media-library/XMediaFilters.vue", "media-library/XMediaGrid.vue", "media-library/XMediaLibrary.vue", "media-library/XMediaPdf.vue", "media-library/XMediaPreview.vue", "media-library/XMediaReplace.vue", "media-library/XMediaThumb.vue", "media-library/XUploadDock.vue", "media-library/drop.ts", "media-library/edit.ts", "media-library/index.ts", "media-library/labels.ts", "media-library/media.ts", "media-library/source.ts", "media-library/types.ts", "media-library/uploads.ts", "media-library/media-library.md"],
             "dependencies": {"pdfjs-dist": "^6.5.438", "reka-ui": "^2.12.0"},
-            "requires": ["asset-gallery", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "dropdown-menu", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
+            "requires": ["asset-gallery", "audio-player", "bottom-sheet", "button", "confirm", "date-picker", "dialog", "drawer", "dropdown-menu", "empty-state", "file-picker", "input", "loaders", "progress", "select", "select-button", "slider", "textarea", "tree-view"]
         },
         {
             "name": "media-picker",
@@ -827,6 +835,14 @@
             "dependencies": {"libphonenumber-js": "^1.13.18", "reka-ui": "^2.12.0"},
             "requires": ["combobox", "countries", "field"],
             "laravel": {"files": ["app/Actions/Phone/NormalizePhoneNumber.php", "app/Rules/PhoneNumber.php"], "composer": {"giggsey/libphonenumber-for-php": "^9.0"}}
+        },
+        {
+            "name": "playlist",
+            "description": "A list of lessons, episodes or chapters that shows what plays, what is done and what is locked.",
+            "category": "Data display",
+            "files": ["playlist/XPlaylist.vue", "playlist/XSkipIcon.vue", "playlist/index.ts", "playlist/player.ts", "playlist/types.ts", "playlist/playlist.md"],
+            "dependencies": {},
+            "requires": []
         },
         {
             "name": "popover",
@@ -1188,6 +1204,14 @@
             "files": ["value-stepper/XValueStepper.vue", "value-stepper/index.ts", "value-stepper/value-stepper.md"],
             "dependencies": {},
             "requires": ["button"]
+        },
+        {
+            "name": "video-player",
+            "description": "Plays files, YouTube and Vimeo, with chapters, captions, speed, quality, a transcript, carry on and up next.",
+            "category": "Data display",
+            "files": ["video-player/XVideoPlayer.vue", "video-player/XVideoChapters.vue", "video-player/XVideoMenu.vue", "video-player/XVideoTimeline.vue", "video-player/XVideoTranscript.vue", "video-player/XVideoVolume.vue", "video-player/captions.ts", "video-player/embed.ts", "video-player/index.ts", "video-player/labels.ts", "video-player/types.ts", "video-player/video-player.md"],
+            "dependencies": {},
+            "requires": ["button", "playlist"]
         },
         {
             "name": "voice-input",

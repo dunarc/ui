@@ -33,6 +33,9 @@ A starter kit that makes a whole SaaS app, your code in your indentation, and a 
 - **Emoji picker.** Added Emoji picker, with every emoji by kind, a search that knows more than the names, skin tones, and the ones used last. The device draws the emoji, so there is no package to install. It takes your own pictures too, such as a logo, and lies at the bottom of the screen on phones.
 - **Step player.** Added Step player, which moves through steps by itself and shows how long is left: dots in a pill, bars as in stories, or a list of features. It waits while people look, and starts by itself only when you say so.
 - **Eye tracker.** Added Eye tracker, a character whose eyes follow the pointer. On a sign-in page it reads along, shuts its eyes for the password, and peeks when the password is shown.
+- **Video player.** Added Video player, with chapters on the line, captions, speed, quality, picture in picture and full screen. It offers to carry on from where someone stopped, and starts what comes next. It takes YouTube and Vimeo addresses too, and loads nothing from them until someone presses play. A list of chapters and the words to read along follow the video.
+- **Audio player.** Added Audio player, with the real shape of the sound or a plain line. It is a card, a small one that opens on a press, a line in a list, a voice note in a chat, or a bar that keeps playing at the bottom of the screen.
+- **Playlist.** Added Playlist, for lessons, episodes and chapters beside a player: what plays, what is done and what is locked.
 - Tooltip takes `v-model:open`, to open it yourself.
 
 ### Changed
@@ -40,6 +43,7 @@ A starter kit that makes a whole SaaS app, your code in your indentation, and a 
 - Pint now skips the PHP files that come with components, as other formatters already skip the components, so they keep updating.
 - The Create page has an Indentation choice for new projects, and its AI prompt mentions the code style.
 - The MCP server's project summary includes the indentation.
+- The media library plays sound with the new Audio player.
 - Sidebar has a `switcher` slot under the logo, such as for picking a team. It is told when the menu is collapsed, and it shows in the phone menu too.
 - Radio options in dropdown and context menus can have a description, a picture and keys, such as a role with what it allows or a team with its logo.
 - User select takes `multiple`, and shows each person as a chip with their picture. Select has a `chip` slot for drawing chips your own way.

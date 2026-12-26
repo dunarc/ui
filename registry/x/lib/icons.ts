@@ -17,13 +17,15 @@ import {
     Calendar,
     Camera,
     CapsLock,
+    Captions,
     Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
-    ChevronsRight,
     ChevronsLeftRight,
+    ChevronsRight,
     ChevronsUpDown,
+    ChevronUp,
     Circle,
     CircleAlert,
     CircleCheck,
@@ -76,8 +78,10 @@ import {
     Lock,
     Mail,
     MailOpen,
+    Maximize,
     Menu,
     Mic,
+    Minimize,
     Minus,
     Monitor,
     Moon,
@@ -89,6 +93,7 @@ import {
     Pause,
     PenLine,
     Phone,
+    PictureInPicture,
     Pipette,
     Plane,
     Play,
@@ -123,6 +128,8 @@ import {
     Type,
     Undo,
     Upload,
+    Volume,
+    VolumeOff,
     Wand,
     Wrench,
     ZoomIn,
@@ -142,6 +149,7 @@ export const xDefaultIcons = {
     minus: Minus, // Checkbox (partly checked), Number field
     plus: Plus, // Number field, Autocomplete (create), Avatar field
     chevronDown: ChevronDown, // Accordion, Select, Phone input, Date picker, and more
+    chevronUp: ChevronUp, // Audio player
     chevronLeft: ChevronLeft, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronRight: ChevronRight, // Pagination, Date picker, Value stepper, Asset gallery, and more
     chevronsUpDown: ChevronsUpDown, // Sheet nav, Table (not sorted)
@@ -209,9 +217,17 @@ export const xDefaultIcons = {
     addImage: ImagePlus, // Avatar field
     camera: Camera, // Avatar field
     video: Play, // Empty state
-    play: Play, // Tour (clips), Step player
-    pause: Pause, // Tour (clips), Step player
-    audio: Music, // Empty state
+    play: Play, // Tour (clips), Step player, Video player, Audio player
+    pause: Pause, // Tour (clips), Step player, Video player, Audio player
+    audio: Music, // Empty state, Audio player
+    skipBack: RotateBack, // Video player, Audio player
+    skipForward: RotateForward, // Video player, Audio player
+    volume: Volume, // Video player
+    muted: VolumeOff, // Video player
+    captions: Captions, // Video player
+    pictureInPicture: PictureInPicture, // Video player
+    fullScreen: Maximize, // Video player
+    exitFullScreen: Minimize, // Video player
     code: Code, // Empty state
     terminal: Terminal, // Code block, Terminal
     empty: Inbox, // Empty state, Table

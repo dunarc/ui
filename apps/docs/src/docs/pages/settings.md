@@ -50,6 +50,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `accordion` | `variant` |
 | `activityFeed` | `emptyText`, `groupByDay`, `youText`, and `variant`, which is `timeline`, `compact` or `list` |
 | `avatar` | `size`, `shape` |
+| `audioPlayer` | `variant`, `wave`, `download`, `autoplay`, `loop`, `preload`, `speeds`, `rememberSpeed`, `step`, and `labels` for the words |
 | `avatarField` | `variant`, `cropStyle`, `maxSize`, `minPixels` |
 | `badge` | `variant` |
 | `bottomSheet` | `size` |
@@ -87,6 +88,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `money` | `empty` |
 | `notifications` | `sound`, the starting sound until someone picks their own. `position` and `alert`, where live alerts appear and how they look. `list`, the look of the list. `icon` and `mutedIcon`, the bell's icons |
 | `password` | `requirements`, which is `list`, `popover` or `none` |
+| `playlist` | `variant`, and `labels` for screen readers |
 | `popover` | `side`, `align` |
 | `pricing` | `currency` and `labels` for the cards; `monthlyText`, `yearlyText` and `saveText` for the switch; `featureText`, `includedText` and `excludedText` for the table |
 | `progress` | `size`, `variant` |
@@ -112,6 +114,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `toast` | `position`, `expand`, `visibleToasts`, `duration`, `closeButton` |
 | `tooltip` | `side`, `delay` |
 | `tour` | `spotlight`, which is `dim` or `none`. `progress`, which is `text`, `dots` or `bar`. `width` and `centerWidth`, the card beside an element and in the middle. `blur`, `true` or pixels |
+| `videoPlayer` | `nextDelay`, `autoplay`, `muted`, `loop`, `preload`, `speeds`, `rememberSpeed`, `step`, `hideAfter`, `ratio`, `crossorigin`, and `labels` for the words |
 | `wizard` | `clickable`, so done steps in XWizardSteps go back to them |
 
 ## App, region and backdrop
