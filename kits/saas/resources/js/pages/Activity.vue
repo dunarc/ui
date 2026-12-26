@@ -3,6 +3,9 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ActivityWeek from '@/components/activity/ActivityWeek.vue';
 import ShowOlder from '@/components/activity/ShowOlder.vue';
+// @kit dashboard-layout:sidebar
+import PageTitle from '@/components/PageTitle.vue';
+// @end
 import { XActivityFeed } from '@/components/x/activity-feed';
 import type { XActivity } from '@/components/x/activity-feed';
 import { XButton } from '@/components/x/button';
@@ -16,9 +19,18 @@ import { activity } from '@/routes';
 import { activity as projectActivity, show } from '@/routes/projects';
 import type { ActivityPageProps, WorkspaceActivity } from '@/types/activity';
 
-/* Everything that happened across the projects. app/Support/ActivityList.php reads the view and filters from the address. */
-defineOptions({ layout: { title: 'Activity' } });
+// @kit dashboard-layout:floating
+defineOptions({
+    layout: {
+        title: 'Activity',
+        summary: 'What happened across your projects, newest first.',
+    },
+});
+// @else
+// + defineOptions({ layout: { title: 'Activity' } });
+// @end
 
+/* Everything that happened across the projects. app/Support/ActivityList.php reads the view and filters from the address. */
 const props = defineProps<ActivityPageProps>();
 
 const wide = useMediaQuery('(min-width: 48rem)');
@@ -166,17 +178,14 @@ const emptyText = computed(() => {
     <Head title="Activity" />
 
     <div class="mx-auto flex w-full max-w-330 flex-col gap-4.5 md:px-2 md:py-4">
-        <div class="flex min-w-0 flex-col gap-1.5">
-            <h1
-                class="text-[1.875rem] leading-tight font-semibold tracking-[-0.03em] md:text-[2rem]"
-            >
-                Activity
-            </h1>
-            <p class="hidden text-sm text-muted-foreground md:block">
-                What happened across your projects, newest first.
-            </p>
-        </div>
+        <!-- @kit dashboard-layout:sidebar -->
+        <PageTitle
+            title="Activity"
+            summary="What happened across your projects, newest first."
+            brief
+        />
 
+        <!-- @end -->
         <XSelectButton
             v-model="view"
             :options="segments"

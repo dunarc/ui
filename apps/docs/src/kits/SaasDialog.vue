@@ -14,7 +14,7 @@ import BrandLogo from '../site/BrandLogo.vue';
 import type { Brand } from '../site/brandLogos';
 import { useCopied } from './copied';
 import KitPicture from './KitPicture.vue';
-import { billingNames, featureNames, layoutNames, pickedFeatures, projectName, saasCommand, type SaasFeature, type SaasPicks } from './saas';
+import { billingNames, dashboardNames, featureNames, layoutNames, pickedFeatures, projectName, saasCommand, type SaasFeature, type SaasPicks } from './saas';
 import type { GuideId } from './saasGuides';
 
 const open = defineModel<boolean>('open', { required: true });
@@ -41,6 +41,10 @@ const billings = [
     { value: 'paddle', label: billingNames.paddle, description: 'Paddle sells for you and takes care of sales tax.' },
 ];
 const layouts = Object.entries(layoutNames).map(([value, label]) => ({ value, label }));
+const dashboards = [
+    { value: 'sidebar', label: dashboardNames.sidebar, description: 'A full-height menu, with a bar along the top.' },
+    { value: 'floating', label: dashboardNames.floating, description: 'A rounded menu on a tinted page.' },
+];
 const idChoices = [
     { value: 'increments', label: 'Numbers' },
     { value: 'uuid', label: 'UUIDv7' },
@@ -53,6 +57,7 @@ const command = computed(() => saasCommand(picks.value, manager.value));
 const chosen = computed(() => [
     { title: 'Features', value: featureText.value || 'None' },
     { title: 'Payments', value: billingNames[picks.value.billing], logo: picks.value.billing === 'none' ? undefined : picks.value.billing },
+    { title: 'Dashboard', value: dashboardNames[picks.value.dashboard] },
     { title: 'Sign-in pages', value: layoutNames[picks.value.layout] },
     { title: 'Demo data', value: picks.value.demo ? 'Yes' : 'No' },
 ]);
@@ -129,6 +134,18 @@ const rowClass = 'flex min-h-16 flex-wrap items-center justify-between gap-x-4 g
             </template>
 
             <template v-else-if="step === 1">
+                <section class="flex flex-col gap-4">
+                    <h3 :id="`${id}-dashboard`" :class="heading">Dashboard</h3>
+                    <XRadioCards v-model="picks.dashboard" :options="dashboards" :aria-labelledby="`${id}-dashboard`" class="grid-cols-1 sm:grid-cols-2">
+                        <template #option="{ option, selected }">
+                            <span class="flex min-w-0 flex-1 flex-col gap-2.5">
+                                <span class="block overflow-hidden rounded-md border border-border"><KitPicture :src="`saas/dashboard-${option.value}`" /></span>
+                                <span class="flex items-center justify-between gap-2"><span class="text-[0.9375rem] font-semibold">{{ option.label }}</span><span :class="[markClass, 'rounded-full', markLook(selected)]" aria-hidden="true"><Check class="size-3.5" /></span></span>
+                                <span class="text-sm text-muted-foreground">{{ option.description }}</span>
+                            </span>
+                        </template>
+                    </XRadioCards>
+                </section>
                 <section class="flex flex-col gap-4">
                     <h3 :id="`${id}-layout`" :class="heading">Sign-in pages</h3>
                     <XRadioCards v-model="picks.layout" :options="layouts" :aria-labelledby="`${id}-layout`" class="grid-cols-2 sm:grid-cols-4">

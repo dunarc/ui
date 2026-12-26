@@ -70,6 +70,7 @@
     ],
     "exclude": [
         "**/.DS_Store",
+        "resources/js/lib/preview.ts",
         "vendor",
         "node_modules",
         ".env",
@@ -200,7 +201,12 @@
                 "projects.members.store",
                 "projects.move",
                 "projects.access"
-            ]
+            ],
+            "with": {
+                "billing": {
+                    "files": ["resources/js/composables/useSeats.ts"]
+                }
+            }
         },
         "webhooks": {
             "label": "Webhooks",
@@ -434,6 +440,60 @@
                         "resources/js/components/billing/paddle.ts"
                     ],
                     "overlay": ".kit/paddle"
+                }
+            }
+        },
+        "dashboard-layout": {
+            "label": "Dashboard layout",
+            "default": "sidebar",
+            "options": {
+                "sidebar": {
+                    "label": "Side menu",
+                    "description": "A full-height side menu, with a bar along the top",
+                    "files": [
+                        "resources/js/layouts/app/AppSidebar.vue",
+                        "resources/js/pages/overview/Sidebar.vue",
+                        "resources/js/components/PageTitle.vue",
+                        "resources/js/components/page/PageTitle.vue",
+                        "resources/js/components/projects/frame/Sidebar.vue",
+                        "resources/js/components/overview/FigureTiles.vue",
+                        "resources/js/components/overview/OverviewHeading.vue",
+                        "resources/js/components/overview/RecentActivity.vue",
+                        "resources/js/components/overview/RecentProjects.vue",
+                        "resources/js/components/overview/SetupChecklist.vue",
+                        "resources/js/components/overview/ThroughputCard.vue",
+                        "resources/js/components/overview/WaitingCard.vue"
+                    ],
+                    "moves": {
+                        "resources/js/layouts/app/AppSidebar.vue": "resources/js/layouts/AppLayout.vue",
+                        "resources/js/pages/overview/Sidebar.vue": "resources/js/pages/Overview.vue",
+                        "resources/js/components/page/PageTitle.vue": "resources/js/components/PageTitle.vue",
+                        "resources/js/components/projects/frame/Sidebar.vue": "resources/js/components/projects/ProjectsFrame.vue"
+                    }
+                },
+                "floating": {
+                    "label": "Floating menu",
+                    "description": "A rounded side menu on a tinted page, with the title of each page at the top",
+                    "files": [
+                        "resources/js/layouts/app/AppFloating.vue",
+                        "resources/js/pages/overview/Floating.vue",
+                        "resources/js/components/projects/frame/Floating.vue",
+                        "resources/js/lib/summaries.ts",
+                        "resources/js/components/overview/CardHeading.vue",
+                        "resources/js/components/overview/DueDates.vue",
+                        "resources/js/components/overview/NextProjectStrip.vue",
+                        "resources/js/components/overview/ProjectProgress.vue",
+                        "resources/js/components/overview/ProjectsTable.vue",
+                        "resources/js/components/overview/SetupSteps.vue",
+                        "resources/js/components/overview/ShareTiles.vue",
+                        "resources/js/components/overview/TeamCard.vue",
+                        "resources/js/components/overview/WaitingBanner.vue"
+                    ],
+                    "moves": {
+                        "resources/js/layouts/app/AppFloating.vue": "resources/js/layouts/AppLayout.vue",
+                        "resources/js/pages/overview/Floating.vue": "resources/js/pages/Overview.vue",
+                        "resources/js/components/projects/frame/Floating.vue": "resources/js/components/projects/ProjectsFrame.vue"
+                    }
                 }
             }
         },

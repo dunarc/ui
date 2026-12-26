@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\User;
 use App\Models\Project;
 use App\Models\Activity;
+use App\Models\Milestone;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
@@ -31,8 +32,16 @@ final class Overview
      */
     private Collection $dates;
 
-    public function __construct(private User $user)
+    // @kit dashboard-layout:floating
+    /**
+     * @param  int  $week  which week "Due dates" shows: 0 is this one, 1 the next, -1 the one before
+     */
+    public function __construct(private User $user, private int $week = 0)
     {
+        // @else
+        // + public function __construct(private User $user)
+        // + {
+        // @end
         $this->now = CarbonImmutable::now($user->timezone ?: config('app.timezone'));
         $this->today = $this->now->startOfDay();
     }
@@ -102,6 +111,10 @@ final class Overview
             ]);
 
         $hasProjects = $this->dates->isNotEmpty();
+        $figures = $this->figures($hasProjects);
+        // @kit dashboard-layout:floating
+        $figures = $this->withShares($figures, $hasProjects);
+        // @end
 
         return [
             'date'        => $this->now->format('l j F'),
@@ -114,11 +127,16 @@ final class Overview
                     ->count(),
                 'dueThisWeek' => $this->dueThisWeek()->count(),
             ],
-            'figures'    => $this->figures($hasProjects),
+            'figures'    => $figures,
             'throughput' => $hasProjects ? $this->throughput() : null,
             'waiting'    => $this->waiting(),
             'recent'     => $hasProjects ? $this->recent() : null,
             'activity'   => $hasProjects ? $this->activity() : null,
+            // @kit dashboard-layout:floating
+            'next'       => $hasProjects ? $this->next() : null,
+            'progress'   => $hasProjects ? $this->progress() : null,
+            'due'        => $this->due(),
+            // @end
         ];
     }
 
@@ -221,7 +239,11 @@ final class Overview
             [
                 ...$tile('due', 'Due this week'),
                 'value' => $due->count(),
+                // @kit dashboard-layout:sidebar
                 'delta' => $atRisk > 0 ? "{$atRisk} at risk" : 'none at risk',
+                // @else
+                // + 'delta' => "{$atRisk} at risk",
+                // @end
                 'tone'  => $atRisk > 0 ? 'warn' : 'flat',
                 'note'  => 'by Sunday',
                 'bars'  => $weeks->map(fn (array $week): int => $this->dates->filter(fn (array $p): bool => $this->within($p['due'], $week['start'], $week['end']))->count())
@@ -307,6 +329,14 @@ final class Overview
             'urgency' => 52,
             'kind'    => 'request',
             'href'    => route('projects.members', ['project' => $first->project->key]),
+            // @kit dashboard-layout:floating
+            // One request can be answered from the overview.
+            'request' => $count === 1 ? [
+                'id'     => $first->id,
+                'name'   => $first->user->name,
+                'avatar' => $first->user->avatar_url,
+            ] : null,
+            // @end
         ]];
     }
     // @end
@@ -443,6 +473,9 @@ final class Overview
                     'avatar' => $project->owner->avatar_url,
                 ],
                 'due'      => $project->due_on?->format('M j'),
+                // @kit dashboard-layout:floating
+                'dueDay'   => $this->dueDay($project),
+                // @end
                 'late'     => $project->isOverdue($this->today),
                 'progress' => $project->progress(),
                 'demo'     => $project->is_demo,
@@ -474,6 +507,245 @@ final class Overview
         ];
     }
 
+    // @kit dashboard-layout:floating
+    /**
+     * Gives each tile its bar: the figure as a share of a whole, from 0 to 100, and what that whole is.
+     *
+     * @param  list<array{key: string, label: string, value: int|null, unit: string, delta: string|null, tone: string, note: string|null, bars: array<int, int>}>  $figures
+     * @return list<array<string, mixed>>
+     */
+    private function withShares(array $figures, bool $hasProjects): array
+    {
+        $total = $this->dates->count();
+        $open = $this->open()->count();
+        $share = fn (int $part, int $whole): int => $whole === 0 ? 0 : min(100, (int) round($part / $whole * 100));
+
+        return array_map(function (array $figure) use ($hasProjects, $total, $open, $share): array {
+            $value = (int) $figure['value'];
+
+            [$about, $part] = match ($figure['key']) {
+                'active'    => [$hasProjects ? 'of '.$total.' '.Str::plural('project', $total) : 'none yet', $share($value, $total)],
+                'due'       => ['by Sunday', $share($value, $open)],
+                'completed' => ['in the last 30 days', $share($value, $total)],
+                // @kit teams
+                'members'   => $this->membersShare($value),
+                // @end
+                default     => [$figure['note'] ?? 'of what you finish', $value],
+            };
+
+            return [
+                ...$figure,
+                'about' => $about,
+                'share' => $part,
+            ];
+        }, $figures);
+    }
+
+    // @kit teams
+    /**
+     * The people in the team beside the invites still open. The bar is full once there is no room for more.
+     *
+     * @return array{string, int}
+     */
+    private function membersShare(int $members): array
+    {
+        $team = $this->user->currentTeamOrFail();
+        $invites = $team->invitations()->where('expires_at', '>', now())->count();
+        $taken = $members;
+        $room = $members + $invites;
+        // @kit billing
+        // On a plan with a limit, the bar is the seats taken.
+        $seats = TeamData::seats($team);
+        $taken = $seats['taken'] ?? $taken;
+        $room = $seats['limit'] ?? $room;
+        // @end
+
+        return [
+            match (true) {
+                $invites > 0   => 'and '.$invites.' '.Str::plural('invite', $invites),
+                $members === 1 => 'just you',
+                default        => 'in the team',
+            },
+            min(100, (int) round($taken / max(1, $room) * 100)),
+        ];
+    }
+
+    // @end
+    /**
+     * The open project with the nearest due date, the person's own before anyone else's.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function next(): ?array
+    {
+        $project = $this->projects()
+            ->withProgress()
+            ->with('owner')
+            ->where('status', '!=', ProjectStatus::Done)
+            ->whereNotNull('due_on')
+            ->orderByRaw('case when owner_id = ? then 0 else 1 end', [$this->user->id])
+            ->orderByRaw('case when due_on >= ? then 0 else 1 end', [$this->today->toDateString()])
+            ->orderBy('due_on')
+            ->first();
+
+        if ($project === null) {
+            return null;
+        }
+
+        $days = $this->daysLeft($project);
+        $people = $project->owner()->get();
+        // @kit teams
+        $people = $people->concat($project->members)->unique('id');
+        // @end
+
+        return [
+            'key'        => $project->key,
+            'name'       => $project->name,
+            'colour'     => $project->colour,
+            'status'     => $project->statusDisplay($this->today),
+            'lead'       => $project->owner->is($this->user) ? 'you' : $project->owner->name,
+            'due'        => $project->due_on?->format('D j M'),
+            'days'       => $days,
+            'milestones' => $this->milestonesOf($project),
+            'progress'   => $project->progress(),
+            'milestone'  => $project->milestones()->whereNull('completed_at')->value('title'),
+            'people'     => $people->map(fn (User $person): array => [
+                'name' => $person->name,
+                'src'  => $person->avatar_url,
+            ])->values()->all(),
+            'canUpdate'  => $this->user->can('update', $project),
+        ];
+    }
+
+    /**
+     * The open projects that are due first, and how far everything is, for "Project progress".
+     *
+     * @return array{rows: array<int, array<string, mixed>>, whole: array{done: int, total: int, unit: string}}
+     */
+    private function progress(): array
+    {
+        $rows = $this->projects()
+            ->withProgress()
+            ->where('status', '!=', ProjectStatus::Done)
+            ->orderByRaw('case when due_on is null then 1 else 0 end')
+            ->orderBy('due_on')
+            ->limit(5)
+            ->get();
+        $milestones = Milestone::query()
+            ->whereHas('project', fn (Builder $projects) => $projects->visibleTo($this->user)->notArchived());
+        $total = $milestones->count();
+
+        return [
+            'rows'  => $rows->map(fn (Project $project): array => [
+                'key'        => $project->key,
+                'name'       => $project->name,
+                'milestones' => $this->milestonesOf($project),
+                'progress'   => $project->progress(),
+                'due'        => $this->dueDay($project),
+                'urgency'    => $this->urgency($project),
+            ])->values()->all(),
+            // Projects count in place of milestones while no project has any.
+            'whole' => $total === 0 ?
+                [
+                    'done'  => $this->dates->count() - $this->open()->count(),
+                    'total' => $this->dates->count(),
+                    'unit'  => 'Projects',
+                ] :
+                [
+                    'done'  => $milestones->whereNotNull('completed_at')->count(),
+                    'total' => $total,
+                    'unit'  => 'Milestones',
+                ],
+        ];
+    }
+
+    /**
+     * Seven days from yesterday, or from a week further on, with the open projects due in them. This week starts
+     * with the late ones.
+     *
+     * @return array{week: int, month: string, days: array<int, array<string, mixed>>, projects: array<int, array<string, mixed>>}
+     */
+    private function due(): array
+    {
+        $from = $this->today->subDay()->addWeeks($this->week);
+        $to = $from->addDays(6);
+
+        $projects = $this->projects()
+            ->withProgress()
+            ->with('owner')
+            ->where('status', '!=', ProjectStatus::Done)
+            ->whereDate('due_on', '<=', $to->toDateString())
+            ->when($this->week !== 0, fn (Builder $query) => $query->whereDate('due_on', '>=', $from->toDateString()))
+            ->orderBy('due_on')
+            ->limit(50)
+            ->get();
+        $perDay = $projects->countBy(fn (Project $project): string => (string) $project->due_on?->toDateString());
+
+        return [
+            'week'     => $this->week,
+            'month'    => $from->isSameMonth($to) ? $from->format('F Y') : $from->format('M').' – '.$to->format('M Y'),
+            'days'     => collect(range(0, 6))
+                ->map(fn (int $day): CarbonImmutable => $from->addDays($day))
+                ->map(fn (CarbonImmutable $day): array => [
+                    'date'    => $day->toDateString(),
+                    'weekday' => $day->format('D'),
+                    'day'     => $day->day,
+                    'long'    => $day->format('D j F'),
+                    'today'   => $day->isSameDay($this->today),
+                    'count'   => $perDay->get($day->toDateString(), 0),
+                ])
+                ->all(),
+            'projects' => $projects->map(fn (Project $project): array => [
+                'key'     => $project->key,
+                'name'    => $project->name,
+                'colour'  => $project->colour,
+                'date'    => $project->due_on?->toDateString(),
+                'due'     => $this->dueDay($project),
+                'left'    => $this->milestonesOf($project)['total'] - $this->milestonesOf($project)['done'],
+                'lead'    => Str::before($project->owner->name, ' '),
+                'urgency' => $this->urgency($project),
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * @return array{done: int, total: int}
+     */
+    private function milestonesOf(Project $project): array
+    {
+        return [
+            'done'  => (int) $project->completed_milestones_count,
+            'total' => (int) $project->milestones_count,
+        ];
+    }
+
+    /**
+     * Such as "Today" or "Mon 28 Dec".
+     */
+    private function dueDay(Project $project): ?string
+    {
+        return $project->due_on !== null && $this->daysLeft($project) === 0 ? 'Today' : $project->due_on?->format('D j M');
+    }
+
+    /**
+     * Days until it is due. Below zero once it is late.
+     */
+    private function daysLeft(Project $project): int
+    {
+        return (int) $this->today->diffInDays($this->date((string) $project->due_on?->toDateString()), false);
+    }
+
+    private function urgency(Project $project): string
+    {
+        return match (true) {
+            $project->due_on === null       => 'later',
+            $this->daysLeft($project) < 0   => 'overdue',
+            $this->daysLeft($project) === 0 => 'today',
+            default                         => 'later',
+        };
+    }
+
+    // @end
     /**
      * @return Collection<int, array{status: ProjectStatus, created: string, starts: string|null, due: string|null, completed: string|null}>
      */

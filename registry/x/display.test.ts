@@ -577,7 +577,7 @@ describe('XSidebar', () => {
         const wrapper = show(XSidebar, { props: { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/projects/HAL-142', tabs } });
         const bar = wrapper.get('.x-sidebar-tabs');
 
-        expect(bar.findAll('a, button').map((tab) => tab.attributes('aria-label') ?? tab.text())).toEqual(['Overview', 'Projects', 'New project', 'AO You']);
+        expect(bar.findAll('a, button').map((tab) => tab.attributes('aria-label') ?? tab.text())).toEqual(['Overview', 'Projects', 'New project', 'AOYou']);
         expect(bar.find('[aria-current=page]').text()).toBe('Projects');
 
         await bar.get('button[aria-label="New project"]').trigger('click');
@@ -627,6 +627,18 @@ describe('XSidebar', () => {
         expect(html.indexOf('You are signed in as Kofi.')).toBeLessThan(html.indexOf('<aside'));
         expect(wrapper.get('.x-sidebar-top').classes()).toContain('sticky');
         expect(show(XSidebar, { props }).find('.x-sidebar-top').exists()).toBe(false);
+    });
+
+    it('floats, with its button beside the logo and tabs that show icons only', () => {
+        const tabs = [{ label: 'Overview', href: '/overview' }, { label: 'You', avatar: { name: 'Amara Okafor' }, menu: true }];
+        const props = { groups: [{ items: [{ label: 'Overview', href: '/overview' }] }], current: '/overview', variant: 'floating' as const };
+        const wrapper = show(XSidebar, { props: { ...props, tabs }, slots: { header: () => 'Good afternoon' } });
+
+        expect(wrapper.get('aside').find('button[aria-label="Collapse sidebar"]').exists()).toBe(true);
+        expect(wrapper.get('header').find('button').exists()).toBe(false);
+        expect(wrapper.get('.x-sidebar-tabs a .sr-only').text()).toBe('Overview');
+        // Without a tab that opens the menu, phones get the menu button.
+        expect(show(XSidebar, { props }).get('header').find('button[aria-label="Open menu"]').exists()).toBe(true);
     });
 
     it('puts the banner above the header, and leaves no space without one', () => {

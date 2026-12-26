@@ -42,6 +42,7 @@ const always = [
     { picture: 'settings', title: 'Settings', text: 'Profile, security, notifications, appearance and keyboard shortcuts, in one dialog.' },
     { picture: 'notifications', title: 'Notifications', text: 'By email and in the app. People choose which ones they get.' },
 ];
+const dashboards = ['sidebar', 'floating'];
 const layouts = ['split', 'centered', 'card', 'cover'];
 const senders: { name: Brand; top: string }[] = [{ name: 'stripe', top: '24%' }, { name: 'paddle', top: '50%' }, { name: 'github', top: '76%' }];
 
@@ -146,6 +147,11 @@ usePageHead({
                             <KitFeature title="Four sign-in pages" text="Split, centered, card or full screen.">
                                 <div class="absolute inset-0 grid grid-cols-2 content-center gap-3 p-4.5">
                                     <div v-for="layout in layouts" :key="layout" class="overflow-hidden rounded-md border border-border"><KitPicture :src="`saas/layout-${layout}`" /></div>
+                                </div>
+                            </KitFeature>
+                            <KitFeature title="Two dashboards" text="A full-height side menu, or a floating one on a tinted page with its own overview." class="md:col-span-2 md:[&>div:first-child]:aspect-32/11">
+                                <div class="absolute inset-0 grid grid-cols-2 content-center gap-3 p-4.5 md:gap-5 md:px-5.5">
+                                    <div v-for="dashboard in dashboards" :key="dashboard" class="overflow-hidden rounded-md border border-border"><KitPicture :src="`saas/dashboard-${dashboard}`" /></div>
                                 </div>
                             </KitFeature>
                         </div>

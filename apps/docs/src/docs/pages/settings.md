@@ -48,7 +48,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | Component | Settings |
 | --- | --- |
 | `accordion` | `variant` |
-| `activityFeed` | `emptyText`, `groupByDay`, `youText`, and `variant`, which is `timeline` or `compact` |
+| `activityFeed` | `emptyText`, `groupByDay`, `youText`, and `variant`, which is `timeline`, `compact` or `list` |
 | `avatar` | `size`, `shape` |
 | `avatarField` | `variant`, `cropStyle`, `maxSize`, `minPixels` |
 | `badge` | `variant` |
@@ -91,6 +91,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `selectionBar` | `position`, which is `fixed` or `sticky` |
 | `separator` | `variant` |
 | `settingsDialog` | `title`; `search`, whether the menu has a search box; `searchText`, `emptyText`, `closeText` and `backText` |
+| `sidebar` | `variant`, which is `default` or `floating` |
 | `slider` | `showValue` |
 | `starfield` | `speed`, `parallax`, `opacity`, `fade`, `scrim` |
 | `starSwarm` | `count`, `size`, `opacity`, `glow`, `speed`, `reach`, `pull`, `strength`, `collide`, `fade`, `scrim` |

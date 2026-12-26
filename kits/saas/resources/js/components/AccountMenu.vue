@@ -23,19 +23,40 @@ import { logout } from '@/routes';
 // @kit admin
 import { home as adminHome } from '@/routes/admin';
 // @end
+import type { SharedProps } from '@/types';
 
-/* The signed-in person at the foot of the sidebar, with their menu. */
-withDefaults(
+/* The signed-in person, with their menu. A row at the foot of the sidebar, or a button of your own in the trigger slot. */
+const props = withDefaults(
     defineProps<{
-        collapsed: boolean;
+        /** Only the picture, when the side menu is narrow. */
+        collapsed?: boolean;
         /** The line under the name. Their email by default; the owner admin shows their role. */
         subtitle?: string;
+        side?: 'top' | 'bottom';
+        align?: 'start' | 'end';
     }>(),
-    { subtitle: undefined },
+    {
+        collapsed: false,
+        subtitle: undefined,
+        side: 'top',
+        align: 'start',
+    },
 );
+
+defineSlots<{
+    trigger?: (props: {
+        user: NonNullable<SharedProps['auth']['user']>;
+        /** What the button is, for screen readers. */
+        label: string;
+    }) => unknown;
+}>();
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const label = computed(
+    () =>
+        `${user.value?.name}, ${props.subtitle ?? user.value?.email}, account menu`,
+);
 // @kit admin
 // Inside the admin the way back is "Back to the app", so the link in is not shown again.
 const inAdmin = computed(() => page.url.startsWith('/admin'));
@@ -58,36 +79,38 @@ const themes: { value: XThemePreference; label: string }[] = [
 </script>
 
 <template>
-    <XDropdownMenu v-if="user" side="top" align="start">
+    <XDropdownMenu v-if="user" :side :align>
         <template #trigger>
-            <XButton
-                severity="neutral"
-                scheme="ghost"
-                :icon="collapsed"
-                :block="!collapsed"
-                :class="!collapsed && 'h-auto px-2 py-2'"
-                :aria-label="`${user.name}, ${subtitle ?? user.email}, account menu`"
-            >
-                <XAvatar
-                    :name="user.name"
-                    :src="user.avatar"
-                    size="sm"
-                    colorful
-                    decorative
-                />
-                <span
-                    v-if="!collapsed"
-                    class="flex min-w-0 flex-1 flex-col text-left"
+            <slot name="trigger" :user :label>
+                <XButton
+                    severity="neutral"
+                    scheme="ghost"
+                    :icon="collapsed"
+                    :block="!collapsed"
+                    :class="!collapsed && 'h-auto px-2 py-2'"
+                    :aria-label="label"
                 >
-                    <span class="truncate text-[0.84375rem] font-medium">{{
-                        user.name
-                    }}</span>
+                    <XAvatar
+                        :name="user.name"
+                        :src="user.avatar"
+                        size="sm"
+                        colorful
+                        decorative
+                    />
                     <span
-                        class="truncate text-xs font-normal text-muted-foreground"
-                        >{{ subtitle ?? user.email }}</span
+                        v-if="!collapsed"
+                        class="flex min-w-0 flex-1 flex-col text-left"
                     >
-                </span>
-            </XButton>
+                        <span class="truncate text-[0.84375rem] font-medium">{{
+                            user.name
+                        }}</span>
+                        <span
+                            class="truncate text-xs font-normal text-muted-foreground"
+                            >{{ subtitle ?? user.email }}</span
+                        >
+                    </span>
+                </XButton>
+            </slot>
         </template>
         <XDropdownMenuLabel>{{ user.email }}</XDropdownMenuLabel>
         <XDropdownMenuItem

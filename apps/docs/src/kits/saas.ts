@@ -6,6 +6,7 @@ import { runners, type Manager } from '../create/design';
 export type SaasPicks = {
     features: SaasFeature[];
     billing: 'none' | 'stripe' | 'paddle';
+    dashboard: 'sidebar' | 'floating';
     layout: 'split' | 'centered' | 'card' | 'cover';
     name: string;
     ids: Ids;
@@ -18,9 +19,10 @@ export type SaasFeature = (typeof saasFeatures)[number];
 
 export const featureNames: Record<SaasFeature, string> = { teams: 'Teams', webhooks: 'Webhooks', social: 'Social sign-in', admin: 'Owner admin' };
 export const billingNames: Record<SaasPicks['billing'], string> = { none: 'None', stripe: 'Stripe', paddle: 'Paddle' };
+export const dashboardNames: Record<SaasPicks['dashboard'], string> = { sidebar: 'Side menu', floating: 'Floating menu' };
 export const layoutNames: Record<SaasPicks['layout'], string> = { split: 'Split', centered: 'Centered', card: 'Card', cover: 'Full screen' };
 
-export const startPicks = (): SaasPicks => ({ features: ['teams'], billing: 'stripe', layout: 'split', name: 'my-app', ids: 'increments', indent: 4, demo: true });
+export const startPicks = (): SaasPicks => ({ features: ['teams'], billing: 'stripe', dashboard: 'sidebar', layout: 'split', name: 'my-app', ids: 'increments', indent: 4, demo: true });
 
 /** The features in the order of the command. Payments bring webhooks along, so those are not named twice. */
 export const pickedFeatures = ({ features, billing }: SaasPicks): SaasFeature[] => saasFeatures.filter((name) => features.includes(name) && !(name === 'webhooks' && billing !== 'none'));
@@ -38,6 +40,7 @@ export function saasCommand(picks: SaasPicks, manager: Manager = 'npm'): string[
         '--kit saas',
         ...(features.length > 0 || !paid ? [`--with ${features.join(',') || 'none'}`] : []),
         ...(paid ? [`--billing ${picks.billing}`] : []),
+        `--dashboard-layout ${picks.dashboard}`,
         `--auth-layout ${picks.layout}`,
         `--ids ${picks.ids}`,
         `--indent ${picks.indent}`,

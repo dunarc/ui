@@ -56,6 +56,6 @@ Most apps are about something other than projects. Build your record beside them
 
 Start with a migration, a model and a policy, then a routes file loaded from the last group in `routes/web.php`. Pages in that group are for people who are signed in, and in an app with [teams](/starter-kits/saas/docs/teams) they open at the team's address.
 
-Add the new page to the side menu in `resources/js/layouts/AppLayout.vue`, and to the ⌘K menu in `resources/js/composables/useAppCommands.ts`.
+Add the new page to the side menu in `resources/js/composables/useAppMenu.ts`, and to the ⌘K menu in `resources/js/composables/useAppCommands.ts`.
 
 The overview and the activity page count projects. Change both before you remove projects from the app: they start in `app/Support/Overview.php` and `app/Support/ActivityList.php`.

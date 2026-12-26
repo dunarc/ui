@@ -200,3 +200,89 @@ test('the demo data fills every part of the overview', function () {
             ->where('recent.rows.0.demo', true)
             ->has('waiting', $waiting));
 });
+// @kit dashboard-layout:floating
+
+test('the next project is the person\'s own, with the nearest due date', function () {
+    $user = User::factory()->create();
+    Project::factory()
+        ->for($user, 'owner')
+        ->create([
+            'name'   => 'Late one',
+            'due_on' => '2026-12-14',
+        ]);
+    $next = Project::factory()
+        ->for($user, 'owner')
+        ->create([
+            'name'   => 'Brand refresh',
+            'due_on' => '2026-12-20',
+        ]);
+    Milestone::factory()->for($next)->done()->create();
+    Milestone::factory()->for($next)->create(['title' => 'Sign-off']);
+
+    $this->actingAs($user)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page
+            ->where('next.name', 'Brand refresh')
+            ->where('next.lead', 'you')
+            ->where('next.due', 'Sun 20 Dec')
+            ->where('next.days', 3)
+            ->where('next.milestone', 'Sign-off')
+            ->where('next.milestones', [
+                'done'  => 1,
+                'total' => 2,
+            ])
+            ->where('progress.rows.0.name', 'Late one')
+            ->where('progress.rows.0.urgency', 'overdue')
+            ->where('progress.whole', [
+                'done'  => 1,
+                'total' => 2,
+                'unit'  => 'Milestones',
+            ])
+            ->where('figures.0.about', 'of 2 projects')
+            ->where('figures.0.share', 100));
+});
+
+test('due dates start yesterday with the late projects, and move a week at a time', function () {
+    $user = User::factory()->create();
+    $due = fn (string $name, string $day) => Project::factory()
+        ->for($user, 'owner')
+        ->create([
+            'name'   => $name,
+            'due_on' => $day,
+        ]);
+    $due('Next week', '2026-12-24');
+    $due('Today', '2026-12-17');
+    $due('Long late', '2026-12-01');
+
+    $this->actingAs($user)
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page
+            ->where('due.month', 'December 2026')
+            ->where('due.days.0.date', '2026-12-16')
+            ->where('due.days.1.today', true)
+            ->where('due.days.1.count', 1)
+            ->where('due.projects', fn ($projects) => $projects->pluck('urgency', 'name')->all() === [
+                'Long late' => 'overdue',
+                'Today'     => 'today',
+            ]));
+
+    $this->actingAs($user)
+        ->get(route('overview', ['week' => 1]))
+        ->assertInertia(fn ($page) => $page
+            ->where('due.days.0.date', '2026-12-23')
+            ->has('due.projects', 1)
+            ->where('due.projects.0.name', 'Next week'));
+});
+
+test('a new account gets the days and empty bars', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('overview'))
+        ->assertInertia(fn ($page) => $page
+            ->where('next', null)
+            ->where('progress', null)
+            ->has('due.days', 7)
+            ->where('due.projects', [])
+            ->where('figures.0.about', 'none yet')
+            ->where('figures.0.share', 0));
+});
+// @end

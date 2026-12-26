@@ -49,6 +49,7 @@ test('the dialog gives the command for what was picked', async ({ page }) => {
     await dialog.getByRole('radio', { name: 'Paddle' }).click();
     await readable();
     await dialog.getByRole('button', { name: 'Next' }).click();
+    await dialog.getByRole('radio', { name: 'Floating menu' }).click();
     await dialog.getByRole('radio', { name: 'Card' }).click();
     await dialog.getByRole('textbox', { name: 'Name' }).fill('Acme Shop');
     await dialog.getByRole('button', { name: 'UUIDv7' }).click();
@@ -58,7 +59,7 @@ test('the dialog gives the command for what was picked', async ({ page }) => {
     await dialog.getByRole('button', { name: 'pnpm' }).click();
     await readable();
 
-    expect(run(await dialog.getByRole('paragraph').filter({ hasText: 'dunarc@latest' }).innerText())).toBe('pnpm dlx dunarc@latest create acme-shop --kit saas --with teams,admin --billing paddle --auth-layout card --ids uuid --indent 4 --no-demo');
+    expect(run(await dialog.getByRole('paragraph').filter({ hasText: 'dunarc@latest' }).innerText())).toBe('pnpm dlx dunarc@latest create acme-shop --kit saas --with teams,admin --billing paddle --dashboard-layout floating --auth-layout card --ids uuid --indent 4 --no-demo');
 
     await dialog.getByRole('button', { name: 'the Paddle setup guide' }).click();
     await expect(dialog).toBeHidden();

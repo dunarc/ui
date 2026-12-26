@@ -19,6 +19,11 @@ import { XSearchTrigger } from '@/components/x/command';
 import { XConfirmPopupHost } from '@/components/x/confirm-popup';
 import { XSidebar, type XNavGroup } from '@/components/x/sidebar';
 import { useXToast, XToaster } from '@/components/x/toast';
+// @kit dashboard-layout:floating
+// @kit dashboard-layout:sidebar
+import { floating } from '@/lib/preview';
+// @end
+// @end
 import { audit, home } from '@/routes/admin';
 // @kit billing
 import { index as payments } from '@/routes/admin/payments';
@@ -51,6 +56,18 @@ const toast = useXToast();
 const sidebarOpen = ref(page.props.sidebarOpen);
 const searching = ref(false);
 const frame = computed(() => page.props.admin as AdminFrame);
+// @kit dashboard-layout:floating
+// + const variant = 'floating';
+// + const headerClass = 'md:px-2';
+// @kit dashboard-layout:sidebar
+// One app never has both layouts, so these lines are only in the kit's own repo.
+const variant = floating ? 'floating' : 'default';
+const headerClass = floating ? 'md:px-2' : '';
+// @end
+// @else
+// + const variant = 'default';
+// + const headerClass = '';
+// @end
 
 let searchLabel = 'Search users…';
 // @kit teams
@@ -190,7 +207,7 @@ watch(
 </script>
 
 <template>
-    <XSidebar v-model:open="sidebarOpen" :groups :current="page.url">
+    <XSidebar v-model:open="sidebarOpen" :variant :groups :current="page.url">
         <template #logo="{ collapsed }">
             <span class="flex items-center gap-2.5">
                 <AppBrand :href="home().url" :mark-only="collapsed" />
@@ -220,30 +237,34 @@ watch(
         </template>
 
         <template #header>
-            <XBreadcrumb
-                class="min-w-0"
-                :items="[
-                    { title: 'Admin', href: home().url },
-                    ...trail,
-                    { title: title ?? '' },
-                ]"
-            />
-            <div class="ml-auto flex items-center gap-2">
-                <XSearchTrigger
-                    :label="searchLabel"
-                    class="hidden w-84 md:flex"
-                    @click="searching = true"
+            <div
+                :class="['flex min-w-0 flex-1 items-center gap-3', headerClass]"
+            >
+                <XBreadcrumb
+                    class="min-w-0"
+                    :items="[
+                        { title: 'Admin', href: home().url },
+                        ...trail,
+                        { title: title ?? '' },
+                    ]"
                 />
-                <XButton
-                    icon
-                    severity="secondary"
-                    scheme="outline"
-                    class="md:hidden"
-                    :aria-label="searchLabel"
-                    @click="searching = true"
-                >
-                    <Search class="size-4.5" />
-                </XButton>
+                <div class="ml-auto flex items-center gap-2">
+                    <XSearchTrigger
+                        :label="searchLabel"
+                        class="hidden w-84 md:flex"
+                        @click="searching = true"
+                    />
+                    <XButton
+                        icon
+                        severity="secondary"
+                        scheme="outline"
+                        class="md:hidden"
+                        :aria-label="searchLabel"
+                        @click="searching = true"
+                    >
+                        <Search class="size-4.5" />
+                    </XButton>
+                </div>
             </div>
         </template>
 

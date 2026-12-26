@@ -2,10 +2,10 @@
 # Makes an app from the SaaS starter kit with the real CLI, then runs the app's own checks and build.
 # Each payment provider runs with and without teams, and the demo data loads with each.
 # Usage: npm run test:kit off | teams-stripe | stripe-demo | teams-paddle-social-admin | paddle-demo |
-#        stripe-centered | webhooks | admin | admin-stripe | teams-admin
+#        stripe-centered | webhooks | admin | admin-stripe | teams-admin | teams-floating
 set -euo pipefail
 
-variant=${1:?Name a variant: off, teams-stripe, stripe-demo, teams-paddle-social-admin, paddle-demo, stripe-centered, webhooks, admin, admin-stripe or teams-admin}
+variant=${1:?Name a variant: off, teams-stripe, stripe-demo, teams-paddle-social-admin, paddle-demo, stripe-centered, webhooks, admin, admin-stripe, teams-admin or teams-floating}
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cli="$root/packages/cli/dist/index.js"
 
@@ -14,16 +14,17 @@ case $variant in
     off) flags=(--with none --no-demo) ;;
     teams-stripe) flags=(--with teams --billing stripe --demo) ;;
     stripe-demo) flags=(--billing stripe --demo) ;;
-    teams-paddle-social-admin) flags=(--with teams,social,admin --billing paddle --no-demo) ;;
-    paddle-demo) flags=(--billing paddle --demo) ;;
+    teams-paddle-social-admin) flags=(--with teams,social,admin --billing paddle --dashboard-layout floating --no-demo) ;;
+    paddle-demo) flags=(--billing paddle --dashboard-layout floating --demo) ;;
     # Also the other indentation and UUIDs, which change the files the kit writes.
     stripe-centered) flags=(--billing stripe --auth-layout centered --indent 2 --ids uuid --no-demo) ;;
     # Webhooks from other services, in an app that takes no payments.
     webhooks) flags=(--with webhooks --no-demo) ;;
     # The owner admin leaves out Teams and Payments with the features behind them.
-    admin) flags=(--with admin --no-demo) ;;
+    admin) flags=(--with admin --dashboard-layout floating --no-demo) ;;
     admin-stripe) flags=(--with admin --billing stripe --ids uuid --demo) ;;
     teams-admin) flags=(--with teams,admin --no-demo) ;;
+    teams-floating) flags=(--with teams --dashboard-layout floating --demo) ;;
     *) echo "There is no variant called $variant." && exit 1 ;;
 esac
 

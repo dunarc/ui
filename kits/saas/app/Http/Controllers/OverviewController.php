@@ -17,7 +17,12 @@ class OverviewController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $overview = (new Overview($user))->toArray();
+        // @kit dashboard-layout:floating
+        // "Due dates" moves a week at a time, up to a year away.
+        $overview = (new Overview($user, max(-52, min(52, $request->integer('week')))))->toArray();
+        // @else
+        // + $overview = (new Overview($user))->toArray();
+        // @end
 
         return Inertia::render('Overview', [
             ...$overview,

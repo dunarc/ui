@@ -4,7 +4,7 @@ import { completePicks, featureList, type Kit } from '../../../../packages/cli/s
 import { brands } from '../site/brandLogos';
 import { demoScreens } from './demo';
 import { filterOptions, fits, kits, noFilters } from './kits';
-import { billingNames, layoutNames, projectName, saasCommand, saasFeatures, startPicks, type SaasPicks } from './saas';
+import { billingNames, dashboardNames, layoutNames, projectName, saasCommand, saasFeatures, startPicks, type SaasPicks } from './saas';
 import { saasGuides } from './saasGuides';
 
 const kit = JSON.parse(readFileSync('kits/saas/kit.json', 'utf8')) as Kit;
@@ -34,16 +34,16 @@ describe('the list', () => {
 
 describe('the command', () => {
     it('names every choice', () => {
-        expect(command()).toBe('npx dunarc@latest create my-app --kit saas --with teams --billing stripe --auth-layout split --ids increments --indent 4 --demo');
+        expect(command()).toBe('npx dunarc@latest create my-app --kit saas --with teams --billing stripe --dashboard-layout sidebar --auth-layout split --ids increments --indent 4 --demo');
         expect(command({ features: ['admin', 'teams', 'webhooks'], billing: 'none', name: 'Acme Shop', ids: 'uuid', indent: 'tabs', demo: false }, 'pnpm')).toBe(
-            'pnpm dlx dunarc@latest create acme-shop --kit saas --with teams,webhooks,admin --auth-layout split --ids uuid --indent tabs --no-demo',
+            'pnpm dlx dunarc@latest create acme-shop --kit saas --with teams,webhooks,admin --dashboard-layout sidebar --auth-layout split --ids uuid --indent tabs --no-demo',
         );
     });
 
     it('says none, or nothing, when no feature is picked', () => {
-        expect(command({ features: [], billing: 'none' })).toContain('--kit saas --with none --auth-layout');
+        expect(command({ features: [], billing: 'none' })).toContain('--kit saas --with none --dashboard-layout');
         // Payments bring webhooks along.
-        expect(command({ features: ['webhooks'], billing: 'paddle' })).toContain('--kit saas --billing paddle --auth-layout');
+        expect(command({ features: ['webhooks'], billing: 'paddle' })).toContain('--kit saas --billing paddle --dashboard-layout');
     });
 
     it('makes a name the command takes', () => {
@@ -54,6 +54,7 @@ describe('the command', () => {
     it('offers what the kit has, and nothing else', () => {
         expect([...saasFeatures, 'billing'].sort()).toEqual(Object.keys(kit.features).sort());
         expect(Object.keys(billingNames).filter((name) => name !== 'none').sort()).toEqual(Object.keys(kit.choices.billing!.options).sort());
+        expect(Object.keys(dashboardNames).sort()).toEqual(Object.keys(kit.choices['dashboard-layout']!.options).sort());
         expect(Object.keys(layoutNames).sort()).toEqual(Object.keys(kit.choices['auth-layout']!.options).sort());
         expect(completePicks(kit, { features: featureList('none') }).features).toEqual([]);
     });
