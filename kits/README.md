@@ -23,6 +23,8 @@ composer run dev
 
 To see another sign-in layout, set `VITE_AUTH_LAYOUT` to `split`, `centered`, `card` or `cover` in the kit's `.env`. In a new app, the layout that was picked takes the place of `resources/js/layouts/AuthLayout.vue`.
 
+To see the other dashboard, set `VITE_DASHBOARD_LAYOUT` to `floating` in the kit's `.env`. The files `AppLayout.vue`, `Overview.vue`, `PageTitle.vue` and `ProjectsFrame.vue` pick between the two looks here only. In a new app, the version for the picked look takes the place of each one, as `moves` in `kit.json` says.
+
 To fill the kit with the sample people, run `php artisan app:demo:load`. Sign in as `amara@halcyon.studio` with the password `password`.
 
 ## kit.json
@@ -72,7 +74,7 @@ Route::get('teams', [TeamController::class, 'index'])->name('teams.index');
 <!-- @end -->
 ```
 
-`@kit` takes a feature (`teams`), its opposite (`!teams`), or an option (`billing:paddle`, `auth-layout:card`). Blocks can sit inside each other, and `@else` keeps the other side. Each marker has a line of its own, and the generator removes it. A dropped block never leaves two blank lines, or a blank line just inside a bracket.
+`@kit` takes a feature (`teams`), its opposite (`!teams`), or an option (`billing:paddle`, `auth-layout:card`). Blocks can sit inside each other. A block inside both options of a choice is only ever in this repo, which is how the kit previews the two dashboards. `@else` keeps the other side. Each marker has a line of its own, and the generator removes it. A dropped block never leaves two blank lines, or a blank line just inside a bracket.
 
 In TypeScript and Vue, put the imports that marked code uses inside the same markers. PHP does not need that, because Pint removes unused imports when the app is made.
 

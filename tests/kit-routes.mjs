@@ -8,7 +8,7 @@ const kit = JSON.parse(readFileSync(kitFile, 'utf8'));
 const routes = new Set(JSON.parse(readFileSync(routesFile, 'utf8')).map((route) => route.name).filter(Boolean));
 const flag = (name) => (flags.includes(name) ? flags[flags.indexOf(name) + 1] : undefined);
 const features = (flag('--with') ?? '').split(',').filter((name) => name && name !== 'none');
-const picked = { billing: flag('--billing'), 'auth-layout': flag('--auth-layout') };
+const picked = { billing: flag('--billing'), 'dashboard-layout': flag('--dashboard-layout'), 'auth-layout': flag('--auth-layout') };
 
 if (picked.billing && !features.includes('billing')) {
     features.push('billing');

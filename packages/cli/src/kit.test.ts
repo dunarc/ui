@@ -517,10 +517,14 @@ describe('the saas kit', () => {
     const { kit: saas } = source;
     const features = Object.keys(saas.features);
     const subsets = features.reduce<string[][]>((all, feature) => [...all, ...all.map((subset) => [...subset, feature])], [[]]);
+    const dashboards = Object.keys(saas.choices['dashboard-layout']!.options);
     const variants = subsets.flatMap((chosen) =>
         Object.keys(saas.choices.billing!.options).flatMap((billing) =>
-            Object.keys(saas.choices['auth-layout']!.options).flatMap((layout) =>
-                (['increments', 'uuid'] as const).map((ids) => completePicks(saas, { features: chosen, choices: { billing, 'auth-layout': layout }, ids })),
+            // The two layouts never touch the same files, so each sign-in layout is built with one dashboard, turn by turn.
+            Object.keys(saas.choices['auth-layout']!.options).flatMap((layout, index) =>
+                (['increments', 'uuid'] as const).map((ids) =>
+                    completePicks(saas, { features: chosen, choices: { billing, 'auth-layout': layout, 'dashboard-layout': dashboards[index % 2]! }, ids }),
+                ),
             ),
         ),
     );
@@ -544,7 +548,10 @@ describe('the saas kit', () => {
 
             expect(leftovers, JSON.stringify(variant)).toEqual([]);
             expect(built.files.has('resources/js/layouts/AuthLayout.vue')).toBe(true);
-            expect([...built.files.keys()].some((path) => path.startsWith('resources/js/layouts/auth/'))).toBe(false);
+            expect(built.files.has('resources/js/layouts/AppLayout.vue')).toBe(true);
+            expect([...built.files.keys()].filter((path) => /^resources\/js\/(?:layouts\/(?:auth|app)|pages\/overview|components\/page|lib\/preview)/.test(path))).toEqual([]);
+            // Nothing in the app reads the kit's own preview setting.
+            expect([...built.files].filter(([, content]) => typeof content === 'string' && content.includes('lib/preview')).map(([path]) => path)).toEqual([]);
         }
         // Hundreds of builds, which slow down while every test file runs at once.
     }, 120_000);
@@ -608,7 +615,7 @@ describe('the saas kit', () => {
 
     describe('the map in the code style skill', () => {
         const mapFile = '.agents/skills/coding-style/rules/map.md';
-        const apps = variants.filter((picks) => picks.ids === 'increments' && picks.choices['auth-layout'] === 'split').map((picks) => ({ picks: JSON.stringify(picks), files: buildKit(source, picks, 'acme').files }));
+        const apps = variants.filter((picks) => picks.ids === 'increments' && ['split', 'centered'].includes(picks.choices['auth-layout']!)).map((picks) => ({ picks: JSON.stringify(picks), files: buildKit(source, picks, 'acme').files }));
         const pathsIn = (map: string): string[] => [...map.matchAll(/`((?:app|bootstrap|config|database|resources|routes|tests)(?:\/[\w.-]+)*)`/g)].map((match) => match[1]!);
         // Written after the kit is copied: by init and add, and by Wayfinder.
         const written = /^(?:resources\/js\/components\/x|resources\/css\/x|resources\/js\/routes|resources\/js\/actions)(?:\/|$)|^app\/Rules$/;

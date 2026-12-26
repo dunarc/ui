@@ -20,6 +20,7 @@ npx dunarc@latest create my-app --kit saas --with teams,admin --billing stripe -
 | --- | --- |
 | `--with` | The features, separated by commas: `teams`, `webhooks`, `billing`, `social` and `admin`. Use `none` for an app without any |
 | `--billing` | Who takes the payments: `stripe` or `paddle`. This turns billing on, with the webhooks it needs |
+| `--dashboard-layout` | The look of the pages after sign-in: `sidebar` or `floating` |
 | `--auth-layout` | The look of the sign-in pages: `split`, `centered`, `card` or `cover` |
 | `--ids` | The IDs of new records: `increments` for Laravel's own numbers, or `uuid` for UUIDv7. Users keep Laravel's numbers |
 | `--indent` | The indentation: `4`, `2` or `tabs`. PHP always has 4 spaces |
@@ -71,6 +72,10 @@ The code is a regular Laravel app with Inertia. Controllers stay small: a Form R
 A full map comes with the app, in `.agents/skills/coding-style/rules/map.md`. It lists where each kind of file lives and which files to change for common tasks, such as adding a page to the side menu. Your coding agent reads it too.
 
 ## Change the look
+
+`--dashboard-layout` picks the look of the pages after sign-in. `sidebar` has a full-height side menu with a bar along the top. `floating` has a rounded menu on a tinted page, with the title of each page at the top, and its own overview: the project due next, a week of due dates, and how far each project is. Both have the same pages, and both fit phones.
+
+The frame is in `resources/js/layouts/AppLayout.vue` and the overview is in `resources/js/pages/Overview.vue`. The app only has the files of the look you picked.
 
 The colors, font and corners are in `resources/css/x/theme.css`, and the logo is in `resources/js/components/x/config.ts`. [Themes](/docs/themes) and [Project settings](/docs/settings) explain both files.
 

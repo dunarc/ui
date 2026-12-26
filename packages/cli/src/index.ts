@@ -264,11 +264,11 @@ function setUpClients(cwd: string, chosen: Client[], allowAdd = false): void {
     }
 }
 
-type KitFlags = { kit?: string; with?: string[]; billing?: string; authLayout?: string; demo?: boolean };
+type KitFlags = { kit?: string; with?: string[]; billing?: string; dashboardLayout?: string; authLayout?: string; demo?: boolean };
 
 /** A kit's features, choices and demo data, from flags or by asking. Billing named with --billing is on. */
 async function askKit(kit: Kit, flags: KitFlags): Promise<{ picks: Omit<KitPicks, 'ids' | 'indent'>; demo: boolean }> {
-    const given = { billing: flags.billing, 'auth-layout': flags.authLayout };
+    const given = { billing: flags.billing, 'dashboard-layout': flags.dashboardLayout, 'auth-layout': flags.authLayout };
     const features = flags.with ?? (interactive && !flags.billing
         ? await ask(prompts.multiselect({
             message: 'Features (space picks one, enter alone skips them all)',
@@ -314,6 +314,7 @@ withTheme(program.command('create'))
     .addOption(new Option('--kit <name>', 'a working Laravel app from a starter kit').choices(kitNames()))
     .option('--with <features>', 'starter kit features, such as teams,webhooks,billing,social,admin, or none', featureList)
     .option('--billing <provider>', 'starter kit payments: stripe or paddle (turns billing on)')
+    .option('--dashboard-layout <layout>', 'starter kit dashboard: sidebar or floating')
     .option('--auth-layout <layout>', 'starter kit sign-in pages: split, centered, card or cover')
     .option('--demo', 'starter kit: add sample data')
     .option('--no-demo', 'starter kit: start empty')
@@ -329,14 +330,14 @@ withTheme(program.command('create'))
 
         const kinds = Object.keys(templates) as Template[];
         const [chosen, another] = kinds.filter((kind) => flags[kind]);
-        const kitOnly = flags.with || flags.billing || flags.authLayout || flags.demo !== undefined;
+        const kitOnly = flags.with || flags.billing || flags.dashboardLayout || flags.authLayout || flags.demo !== undefined;
 
         if (flags.kit && chosen && chosen !== 'laravel') {
             throw new Error('Starter kits are Laravel apps, so leave out --' + chosen + '.');
         }
 
         if (kitOnly && !flags.kit) {
-            throw new Error('--with, --billing, --auth-layout and --demo are for starter kits. Add --kit saas.');
+            throw new Error('--with, --billing, --dashboard-layout, --auth-layout and --demo are for starter kits. Add --kit saas.');
         }
 
         if (another || (!chosen && !flags.kit && !interactive)) {

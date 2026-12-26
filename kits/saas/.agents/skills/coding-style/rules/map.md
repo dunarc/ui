@@ -105,7 +105,7 @@ Projects are the sample record. Copy how they are built for a record of your own
 ### Add a page to the side menu
 
 1. Add its route to the last group in `routes/web.php`, a controller, and a page in `resources/js/pages`
-2. Add its link to the side menu in `resources/js/layouts/AppLayout.vue`
+2. Add its link to the side menu in `resources/js/composables/useAppMenu.ts`
 3. Add it to ⌘K in `resources/js/composables/useAppCommands.ts`
 4. For a "Go to" key, add it to `resources/js/composables/useAppShortcuts.ts` and list it in `resources/js/components/settings/sections/shortcuts.ts`
 
