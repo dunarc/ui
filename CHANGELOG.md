@@ -2,7 +2,7 @@
 
 What changed in each version. To get the latest components and keep your edits, run `npx dunarc@latest update`.
 
-## Unreleased
+## 0.6.0
 
 A starter kit that makes a whole SaaS app, your code in your indentation, and a code style your AI tool follows.
 
