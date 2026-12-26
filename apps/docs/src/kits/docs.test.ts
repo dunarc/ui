@@ -18,7 +18,10 @@ it.each(files)('%s only names what the kit has', (file) => {
 
     for (const [, path] of text.matchAll(/`((?:app|config|routes|resources|tests)\/[\w./-]+)`/g)) {
         // The new app's sign-in layout is the one that was picked, so the kit has it under another name.
-        expect(existsSync(`kits/saas/${path}`), path).toBe(true);
+        // The CLI writes the `x` folders, so they are not in the kit's own files.
+        if (!path!.includes('/x/')) {
+            expect(existsSync(`kits/saas/${path}`), path).toBe(true);
+        }
     }
 
     for (const [, command] of text.matchAll(/artisan my-app:([a-z:-]+)/g)) {
