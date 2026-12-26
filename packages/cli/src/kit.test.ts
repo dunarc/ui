@@ -234,6 +234,13 @@ describe('picks', () => {
 });
 
 describe('files', () => {
+    it('gives back the dot that .gitignore and .npmrc lose in the npm package', () => {
+        const source = readKit(kitFolder({ gitignore: '.env\n', npmrc: 'audit=true\n', 'storage/framework/views/gitignore': '*\n' }));
+
+        expect([...source.files.keys()]).toEqual(expect.arrayContaining(['.gitignore', '.npmrc', 'storage/framework/views/.gitignore']));
+        expect([...source.files.keys()].filter((path) => /(?:^|\/)(?:gitignore|npmrc)$/.test(path))).toEqual([]);
+    });
+
     it('copies no excluded file, overlay or kit.json', () => {
         const paths = [...build().files.keys()];
 

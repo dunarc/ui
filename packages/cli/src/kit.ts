@@ -142,6 +142,9 @@ export function excluded(path: string, globs: string[]): boolean {
     return out;
 }
 
+/** npm leaves files called .gitignore and .npmrc out of a package, so scripts/copy-registry.mjs stores them without the dot. */
+const originalName = (path: string): string => path.replace(/(^|\/)(gitignore|npmrc)$/, '$1.$2');
+
 /** Every file in a folder, skipping excluded folders without opening them. */
 export function listFiles(folder: string, exclude: string[] = []): string[] {
     const found: string[] = [];
@@ -154,7 +157,7 @@ export function listFiles(folder: string, exclude: string[] = []): string[] {
                 if (!excluded(path, exclude)) {
                     visit(path);
                 }
-            } else if (!excluded(path, exclude)) {
+            } else if (!excluded(originalName(path), exclude)) {
                 found.push(path);
             }
         }
@@ -170,7 +173,7 @@ export function readKit(folder: string): KitSource {
     const kit = JSON.parse(readFileSync(join(folder, 'kit.json'), 'utf8')) as Kit;
     const overlayFolders = Object.values(kit.choices).flatMap((choice) => Object.values(choice.options)).concat(Object.values(kit.features)).flatMap((part) => (part.overlay ? [part.overlay] : []));
     const exclude = ['kit.json', ...overlayFolders.map((overlay) => `${overlay}/**`), ...kit.exclude];
-    const read = (base: string, paths: string[]) => new Map(paths.map((path) => [path, readFileSync(join(base, path))]));
+    const read = (base: string, paths: string[]) => new Map(paths.map((path) => [originalName(path), readFileSync(join(base, path))]));
 
     return {
         kit,
