@@ -64,18 +64,40 @@ export type XComponentDefaults = {
     };
     drawer?: { side?: 'left' | 'right'; size?: 'sm' | 'md' | 'lg'; /** A gap around it, in place of filling the edge of the screen. */ floating?: boolean };
     dropdownMenu?: { side?: Side; align?: Align };
+    emojiPicker?: {
+        /** Groups of your own before the others, such as your logo and team faces. */
+        custom?: { title: string; emojis: { emoji: string; name: string; words?: string; src?: string }[] }[];
+        /** The search field. */
+        search?: boolean;
+        /** The row of kinds. */
+        kinds?: boolean;
+        /** The button for skin tones. */
+        tones?: boolean;
+        /** The name of the emoji under the pointer, at the bottom. */
+        preview?: boolean;
+        /** How many recently used ones to remember, or 0 for none. */
+        recent?: number;
+        /** How many are in a row. */
+        columns?: number;
+        /** Off, it stays open so people can pick a few. */
+        closeOnPick?: boolean;
+        side?: Side;
+        align?: Align;
+        /** The words on it, such as `{ search: 'Find' }`. See XEmojiPickerLabels. */
+        labels?: Partial<Record<'title' | 'search' | 'kinds' | 'recent' | 'smileys' | 'people' | 'nature' | 'food' | 'travel' | 'activities' | 'objects' | 'symbols' | 'flags' | 'tone' | 'found' | 'foundOne' | 'none' | 'noneHint', string>> & { tones?: string[] };
+    };
     emojiReactions?: {
         /** The emoji in the picker. */
         emojis?: { emoji: string; name: string }[];
-        /** A longer list with a search, behind a plus in the picker. */
-        more?: { emoji: string; name: string }[];
+        /** The plus in the picker, which opens every emoji. A list offers only those, and `false` takes it away. */
+        more?: boolean | { emoji: string; name: string }[];
         /** One reaction each. */
         single?: boolean;
         /** How many show before the rest fold away. */
         max?: number;
         size?: 'sm' | 'md' | 'lg';
         /** The words on it, such as `{ add: 'React' }`. See XEmojiReactionsLabels. */
-        labels?: Partial<Record<'reactions' | 'add' | 'pick' | 'more' | 'search' | 'none' | 'you' | 'others' | 'other' | 'show', string>>;
+        labels?: Partial<Record<'reactions' | 'add' | 'pick' | 'more' | 'you' | 'others' | 'other' | 'show', string>>;
     };
     emptyState?: {
         /** The box around the icon. */

@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { xConfig } from '@/components/x/config';
-import { XInput } from '@/components/x/input';
+import { XEmojiPicker } from '@/components/x/emoji-picker';
 import { motionOf } from '@/components/x/lib/motion';
 import { cn } from '@/components/x/lib/utils';
 import XIcon from '@/components/x/lib/XIcon.vue';
@@ -15,8 +15,8 @@ const props = withDefaults(
     defineProps<{
         /** The emoji in the picker. */
         emojis?: XEmojiChoice[];
-        /** A longer list with a search, behind a plus in the picker. */
-        more?: XEmojiChoice[];
+        /** The plus in the picker, which opens every emoji. Pass a list to offer only those, or `false` for no plus. */
+        more?: boolean | XEmojiChoice[];
         /** Off, every emoji in `emojis` is a button of its own, such as one heart to like a post. */
         picker?: boolean;
         /** One reaction each. A new one takes the place of the last. */
@@ -35,7 +35,7 @@ const props = withDefaults(
         size: 'md',
         ...xConfig.components.emojiReactions,
         emojis: () => xConfig.components.emojiReactions?.emojis ?? quickEmojis,
-        more: () => xConfig.components.emojiReactions?.more ?? [],
+        more: () => xConfig.components.emojiReactions?.more ?? true,
         labels: undefined,
     },
 );
@@ -53,7 +53,6 @@ const text = computed<XEmojiReactionsLabels>(() => ({
 const row = useTemplateRef<HTMLElement>('row');
 const open = ref(false);
 const longer = ref(false);
-const query = ref('');
 const unfolded = ref(false);
 /** The emoji whose copies float up. */
 const flying = ref('');
@@ -84,11 +83,7 @@ const shown = computed(() => {
     return all.value.filter((reaction) => top.includes(reaction));
 });
 
-const found = computed(() => {
-    const words = query.value.trim().toLowerCase();
-
-    return words ? [...props.emojis, ...props.more].filter(({ name }) => name.toLowerCase().includes(words)) : props.more;
-});
+const moreGroups = computed(() => (Array.isArray(props.more) ? [{ title: text.value.more, emojis: props.more }] : undefined));
 
 const sizes = {
     sm: { chip: 'h-7 gap-1.5 px-2 text-[0.8125rem]', add: 'h-7 w-8', icon: 'size-4' },
@@ -208,10 +203,10 @@ function letGo(): void {
     held.value = '';
 }
 
-/** The arrow keys move between the emoji, up and down by a row of eight. */
+/** The arrow keys move between the emoji. */
 function move(event: KeyboardEvent): void {
     const buttons = [...(event.currentTarget as HTMLElement).querySelectorAll('button')];
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 }[event.key];
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     const next = buttons[buttons.indexOf(event.target as HTMLButtonElement) + (step ?? NaN)];
 
     if (next) {
@@ -223,7 +218,6 @@ function move(event: KeyboardEvent): void {
 watch(open, (value) => {
     if (value) {
         longer.value = false;
-        query.value = '';
     }
 });
 
@@ -278,7 +272,7 @@ onBeforeUnmount(letGo);
             +{{ all.length - shown.length }}
         </button>
 
-        <XPopover v-if="picker && !readonly" v-model:open="open" :label="longer ? text.more : text.pick" side="top" :class="longer ? 'w-86 rounded-xl p-3' : 'w-auto overflow-visible rounded-pill p-1'">
+        <XPopover v-if="picker && !readonly" v-model:open="open" :label="longer ? text.more : text.pick" side="top" :class="longer ? 'w-88.5 rounded-card p-0' : 'w-auto overflow-visible rounded-pill p-1'">
             <template #trigger>
                 <button
                     type="button"
@@ -292,23 +286,7 @@ onBeforeUnmount(letGo);
                 </button>
             </template>
 
-            <div v-if="longer" class="flex flex-col gap-2">
-                <XInput v-model="query" size="sm" autofocus :aria-label="text.search" :placeholder="text.search" />
-                <div v-if="found.length" class="grid max-h-56 grid-cols-8 gap-0.5 overflow-y-auto" @keydown="move">
-                    <button
-                        v-for="choice in found"
-                        :key="choice.emoji"
-                        type="button"
-                        :aria-label="choice.name"
-                        :title="choice.name"
-                        :class="['flex h-9 items-center justify-center rounded-md text-[1.3125rem] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:inset-ring-2 focus-visible:inset-ring-ring', emojiFont, isMine(choice.emoji) && 'bg-muted']"
-                        @click="react(choice)"
-                    >
-                        <span aria-hidden="true">{{ choice.emoji }}</span>
-                    </button>
-                </div>
-                <p v-else role="status" class="py-6 text-center text-sm text-muted-foreground">{{ text.none }}</p>
-            </div>
+            <XEmojiPicker v-if="longer" :groups="moreGroups" class="border-0" @pick="react" />
 
             <!-- The emoji under the pointer grows, and its neighbours lean in. -->
             <div v-else class="flex gap-0.5" @keydown="move">
@@ -329,7 +307,7 @@ onBeforeUnmount(letGo);
                     <span aria-hidden="true">{{ choice.emoji }}</span>
                 </button>
                 <button
-                    v-if="more.length"
+                    v-if="more"
                     type="button"
                     :aria-label="text.more"
                     class="m-1 flex size-8.5 items-center justify-center rounded-full bg-muted text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"

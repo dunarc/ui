@@ -19,9 +19,6 @@ export interface XEmojiReactionsLabels {
     add: string;
     pick: string;
     more: string;
-    search: string;
-    /** No emoji has the name that was searched for. */
-    none: string;
     you: string;
     /** `{names}` and `{count}` are filled in. */
     others: string;

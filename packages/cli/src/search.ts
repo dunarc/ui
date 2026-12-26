@@ -23,6 +23,7 @@ const synonyms: Record<string, string[]> = {
     dialog: ['modal', 'popup window'],
     drawer: ['side panel', 'slide over', 'offcanvas'],
     'dropdown-menu': ['actions menu', 'kebab', 'more options'],
+    'emoji-picker': ['emoji', 'emoticon', 'smiley', 'emoji keyboard'],
     'emoji-reactions': ['like button', 'reaction picker', 'emoji'],
     'empty-state': ['no results', 'no data', 'blank page'],
     'eye-tracker': ['eyes', 'mascot', 'login character', 'follow cursor'],

@@ -450,12 +450,20 @@
             "requires": ["avatar", "link"]
         },
         {
+            "name": "emoji-picker",
+            "description": "Every emoji by kind, with a search, skin tones and the ones used last.",
+            "category": "Form fields",
+            "files": ["emoji-picker/XEmojiPicker.vue", "emoji-picker/XEmojiPanel.vue", "emoji-picker/XEmojiList.vue", "emoji-picker/emoji.ts", "emoji-picker/emojis.ts", "emoji-picker/insertEmoji.ts", "emoji-picker/index.ts", "emoji-picker/types.ts", "emoji-picker/emoji-picker.md"],
+            "dependencies": {"reka-ui": "^2.12.0"},
+            "requires": ["input", "popover"]
+        },
+        {
             "name": "emoji-reactions",
             "description": "Emoji people add to a message or a post, with a picker, counts and who picked them.",
             "category": "Feedback and status",
             "files": ["emoji-reactions/XEmojiReactions.vue", "emoji-reactions/choices.ts", "emoji-reactions/index.ts", "emoji-reactions/types.ts", "emoji-reactions/emoji-reactions.md"],
             "dependencies": {},
-            "requires": ["input", "popover", "tooltip"]
+            "requires": ["emoji-picker", "popover", "tooltip"]
         },
         {
             "name": "empty-overlay",

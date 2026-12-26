@@ -1,4 +1,5 @@
 import {
+    Apple,
     ArrowDown,
     ArrowLeft,
     ArrowsUpDown,
@@ -49,11 +50,15 @@ import {
     FileText,
     FileWarning,
     Filter,
+    Flag,
     FlipHorizontal,
     FlipVertical,
     Folder,
     FolderOpen,
     Globe,
+    Hand,
+    Heart,
+    History,
     ImageIcon,
     ImagePlus,
     Images,
@@ -62,6 +67,8 @@ import {
     Italic,
     LayoutGrid,
     LayoutList,
+    Leaf,
+    Lightbulb,
     Link,
     List,
     ListOrdered,
@@ -83,6 +90,7 @@ import {
     PenLine,
     Phone,
     Pipette,
+    Plane,
     Play,
     Plus,
     Redo,
@@ -96,6 +104,7 @@ import {
     ShieldQuestion,
     Shrink,
     SkipForward,
+    Smile,
     SmilePlus,
     Sparkles,
     SpellCheck,
@@ -110,6 +119,7 @@ import {
     TrendingDown,
     TrendingUp,
     TriangleAlert,
+    Trophy,
     Type,
     Undo,
     Upload,
@@ -238,6 +248,16 @@ export const xDefaultIcons = {
     approval: ShieldQuestion, // Chat confirmation
     question: CircleHelp, // Chat question
     addEmoji: SmilePlus, // Emoji reactions
+    emojiRecent: History, // Emoji picker
+    emojiSmileys: Smile, // Emoji picker
+    emojiPeople: Hand, // Emoji picker
+    emojiNature: Leaf, // Emoji picker
+    emojiFood: Apple, // Emoji picker
+    emojiTravel: Plane, // Emoji picker
+    emojiActivities: Trophy, // Emoji picker
+    emojiObjects: Lightbulb, // Emoji picker
+    emojiSymbols: Heart, // Emoji picker
+    emojiFlags: Flag, // Emoji picker
     skip: SkipForward, // Chat question
     good: ThumbsUp, // Chat actions
     bad: ThumbsDown, // Chat actions

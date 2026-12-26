@@ -24,7 +24,7 @@ The counts change at once. Save the change in `@react`, which gives you the emoj
 
 ## A longer list
 
-The picker holds six emoji, or your own in `emojis`. Pass `more` and it gets a plus, which opens a longer list with a search:
+The picker holds six emoji, or your own in `emojis`. The plus beside them opens every emoji, in [Emoji picker](/components/emoji-picker). To offer only some, pass a list in `more`, or `false` for no plus:
 
 ```ts
 const more = [
@@ -69,7 +69,7 @@ From `max` on, the least used ones fold away behind a button:
 | --- | --- | --- |
 | `v-model` | The reactions: `{ emoji, name, count, mine, people }` | `[]` |
 | `emojis` | The emoji in the picker: `{ emoji, name }` | Six common ones |
-| `more` | A longer list with a search | `[]` |
+| `more` | The plus, which opens every emoji. A list offers only those, and `false` takes the plus away | `true` |
 | `picker` | Off, each emoji in `emojis` is a button | `true` |
 | `single` | One reaction each. A new one takes the place of the last | `false` |
 | `max` | How many show before the rest fold away | `8` |

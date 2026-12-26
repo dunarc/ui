@@ -420,3 +420,32 @@ test('the characters shut their eyes for a password', async ({ page }) => {
     await password.press('Enter');
     await expect(eyes).toHaveAttribute('data-mood', 'happy');
 });
+
+test('emoji are searched and put where the cursor is, with the keyboard', async ({ page }) => {
+    await open(page, 'emoji-picker');
+
+    const message = page.getByLabel('Message');
+
+    await message.focus();
+    await message.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(5, 5));
+    await page.getByRole('button', { name: 'Add an emoji' }).focus();
+    await page.keyboard.press('Enter');
+
+    const picker = page.locator('.x-popover');
+    const search = picker.getByRole('searchbox', { name: 'Search emoji' });
+
+    await expect(search).toBeFocused();
+    await page.keyboard.type('waving');
+    await expect(picker.locator('[data-at="0-0"]')).toHaveAccessibleName('Waving hand');
+    await page.keyboard.press('Enter');
+    await expect(message).toHaveValue(/^Hello👋 Ngozi/);
+
+    // Food is far down the list, and the row of kinds follows.
+    await picker.getByRole('button', { name: 'Food and drink' }).click();
+    await expect(picker.getByRole('button', { name: 'Grapes' })).toBeInViewport();
+    await expect(picker.getByRole('button', { name: 'Food and drink' })).toHaveAttribute('aria-current', 'true');
+
+    await page.keyboard.press('Escape');
+    await expect(picker).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add an emoji' })).toBeFocused();
+});

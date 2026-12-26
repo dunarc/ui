@@ -15,8 +15,6 @@ export const emojiReactionsLabels: XEmojiReactionsLabels = {
     add: 'Add a reaction',
     pick: 'Pick a reaction',
     more: 'More emoji',
-    search: 'Search emoji',
-    none: 'No emoji found',
     you: 'You',
     others: '{names} and {count} others',
     other: '{names} and 1 other',

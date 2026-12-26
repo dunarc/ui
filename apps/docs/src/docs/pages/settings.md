@@ -65,6 +65,7 @@ Your editor lists every setting as you type, and underlines a name or value that
 | `dotGrid` | `gap`, `size`, `opacity`, `glow`, `fade`, `scrim` |
 | `drawer` | `side`, `size`, `floating` |
 | `dropdownMenu` | `side`, `align` |
+| `emojiPicker` | `custom`, `search`, `kinds`, `tones`, `preview`, `recent`, `columns`, `closeOnPick`, `side`, `align`, and `labels` for the words |
 | `emojiReactions` | `emojis` and `more`, the emoji to pick from; `single`, `max`, `size`, and `labels` for the words |
 | `emptyState` | `iconVariant`, `pattern` |
 | `eyeTracker` | `shape`, `color`, `eyeColor`, `follow`, `fields` |

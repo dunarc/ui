@@ -19,6 +19,7 @@ const radio = 'flex size-5 shrink-0 items-center justify-center rounded-pill bor
     <XButton v-else-if="name === 'button'">Save changes</XButton>
     <span v-else-if="name === 'button-group'" class="flex rounded-lg border border-border bg-card font-medium *:px-3.5 *:py-2.5"><span>Day</span><span class="border-x border-border">Week</span><span>Month</span></span>
     <span v-else-if="name === 'checkbox'" class="flex items-center gap-2.5"><XCheckbox :model-value="true" aria-label="Example" />I agree</span>
+    <span v-else-if="name === 'emoji-picker'" class="grid grid-cols-5 rounded-card border border-border bg-card p-2 text-xl *:flex *:size-9 *:items-center *:justify-center *:rounded-md"><span v-for="emoji in ['😀', '😍', '🥳', '🤔', '😎', '👋', '👏', '🙏', '🎉', '🔥']" :key="emoji" :class="emoji === '🥳' && 'bg-muted'">{{ emoji }}</span></span>
     <TileField v-else-if="name === 'color-picker'" label="Color" value="#0F766E"><span class="size-5 rounded-sm bg-[#0f766e]" /></TileField>
     <span v-else-if="name === 'combobox'" class="w-3/5 rounded-card border border-border bg-card p-1.5 text-start text-[0.8125rem]"><span class="block px-2.5 py-1.5 text-muted-foreground">Search</span><span class="block rounded-md bg-muted px-2.5 py-1.5">Sales</span><span class="block px-2.5 py-1.5">Support</span></span>
     <span v-else-if="name === 'countries'" class="flex gap-3"><XFlag v-for="code in ['NG', 'GB', 'JP']" :key="code" :code="code" class="h-6 w-9" /></span>

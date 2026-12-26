@@ -81,6 +81,7 @@ import { XButton } from '@/components/x/button';
 | Several steps in order | `wizard` |
 | Photos, features or stories that move on by themselves | `step-player` |
 | Before and after, in one picture | `image-compare` |
+| Picking any emoji, for a message, an email or an icon | `emoji-picker`. `insertEmoji` puts it at the cursor |
 | Emoji under a message, a comment or a post, or one like button | `emoji-reactions` |
 | A friendly character on a sign-in page or a landing page | `eye-tracker`. It watches the form by itself |
 | Links in a side menu, as deep as needed | `nav-menu`. The `sidebar` already uses it |
