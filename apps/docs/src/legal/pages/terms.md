@@ -16,7 +16,7 @@ DunarcUI Pro is a paid set of tools, and it is not on sale yet. The [pricing pag
 
 ## Your Pro licence
 
-When you buy DunarcUI Pro, we give you a licence to use its code. The licence is for you, and you cannot sell it or pass it to someone else without asking us first. A developer licence covers one person. A team licence covers up to five people who work for the same company.
+When you buy DunarcUI Pro, we give you a licence to use its code. The licence is for you, and you cannot sell it or pass it to someone else without asking us first. A developer licence covers one person. A team licence covers up to ten people who work for the same company.
 
 You can:
 

@@ -12,7 +12,7 @@ const everyLicence = ['Every Pro tool', 'Two-tone and solid icons', 'A Figma kit
 
 export const proFeatures: Record<ProPlan, string[]> = {
     developer: ['For one developer', ...everyLicence],
-    team: ['For up to 5 developers', ...everyLicence],
+    team: ['For up to 10 developers', ...everyLicence],
 };
 
 export const freeFeatures = ['Every component', 'Every icon, in line and duotone', 'Starter kits', 'MCP server and AI skills', 'The code is yours to change'];
