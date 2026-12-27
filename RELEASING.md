@@ -34,6 +34,17 @@ To put a fix to the site live without a release, wait until Check and Browser te
 
 The hook builds the newest commit on `main`, so anything pushed after the release goes live with it.
 
+## The Pro list
+
+The form on the pricing page saves email addresses in a Cloudflare D1 database. `apps/docs/public/_worker.js` does the work, and `_routes.json` makes Cloudflare call it for `/api/` only. Set it up once, before the page goes live:
+
+1. In the Cloudflare dashboard, create a D1 database called `dunarc-leads`.
+2. Open its console and run `apps/docs/database/pro-list.sql`.
+3. In the Pages project, open Settings, then Bindings, and add a D1 database with the variable name `LEADS`. Do this for Production.
+4. Run Update the site, because a binding only starts to work with a new build.
+
+To see the list, run `SELECT * FROM pro_list ORDER BY created_at DESC` in the console. To remove someone, run `DELETE FROM pro_list WHERE email = 'you@example.com'`.
+
 ## How npm trusts GitHub
 
 No npm password or token is stored on GitHub. On npm, the package's trusted publisher is this repository, with the workflow `release.yml` and the environment `npm`. If one of those names changes, change it on npm too.

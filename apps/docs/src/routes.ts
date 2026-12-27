@@ -6,6 +6,7 @@ import type { Guide } from './guide/types';
 import HomePage from './home/HomePage.vue';
 import { kitDocPages, kitDocs } from './kits/docs';
 import { kits } from './kits/kits';
+import { legalPages } from './legal/legal';
 import { components } from './site/catalog';
 
 const guides = import.meta.glob<Guide>('../../../registry/x/*/*.md', { query: '?guide', import: 'default' });
@@ -15,6 +16,7 @@ const pages = {
     ...import.meta.glob<Guide>('../../../registry/ai/patterns.md', { query: '?guide', import: 'default' }),
 };
 const kitPages = import.meta.glob<Guide>('./kits/docs/*/*.md', { query: '?guide', import: 'default' });
+const policies = import.meta.glob<Guide>('./legal/pages/*.md', { query: '?guide', import: 'default' });
 const demos = import.meta.glob<Component>('./components/demos/*.vue', { import: 'default' });
 const sources = import.meta.glob<string>('./components/demos/*.vue', { query: '?raw', import: 'default' });
 
@@ -80,6 +82,15 @@ const installRoutes = installNames.map((name) => ({
     },
 }));
 
+const legalRoutes = legalPages.map(({ name, href }) => ({
+    path: href,
+    component: async () => {
+        const [{ default: page }, guide] = await Promise.all([import('./legal/LegalPage.vue'), policies[`./legal/pages/${name}.md`]!()]);
+
+        return defineComponent(() => () => h(page, { guide, path: href }));
+    },
+}));
+
 /** A page that starts afresh, with its own title, when this part of the address changes, such as from one icon to the next. */
 function freshFor(param: string, load: () => Promise<{ default: Component }>) {
     return async () => {
@@ -103,6 +114,8 @@ export const routes: RouteRecordRaw[] = [
     { path: '/create', component: () => import('./create/CreatePage.vue'), meta: { fullScreen: true } },
     { path: '/starter-kits', component: () => import('./kits/KitsPage.vue') },
     { path: '/starter-kits/saas', component: () => import('./kits/SaasPage.vue'), children: kitDocRoutes('saas') },
+    { path: '/pricing', component: () => import('./pricing/PricingPage.vue') },
+    ...legalRoutes,
     { path: '/docs', component: DocsLayout, children: [{ path: '', component: () => import('./docs/StartPage.vue') }, ...installRoutes, ...guideRoutes, ...componentRoutes] },
     { path: '/:path(.*)*', component: () => import('./site/NotFoundPage.vue') },
 ];
