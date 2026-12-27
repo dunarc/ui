@@ -13,6 +13,7 @@ import { toMarkdown } from './src/guide/markdown.ts';
 import { groups as iconGroups, iconHref, icons, nameWords } from './src/icons/data.ts';
 import { readIconUses } from './src/icons/uses.ts';
 import { parseGuide } from './src/guide/parse.ts';
+import { legalPages } from './src/legal/legal.ts';
 import { components } from './src/site/catalog.ts';
 import { kitLlms, kitLlmsPath, kitsWithDocs, llms, robots, sitemap } from './src/site/crawlers.ts';
 import { sharePath } from './src/site/links.ts';
@@ -88,7 +89,7 @@ const markdown: Record<string, () => string> = {
 };
 
 const iconPages = ['/icons', '/icons/all', ...iconGroups.map((group) => group.href), ...icons.map(iconHref)];
-const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', '/starter-kits', ...kits.flatMap(({ href }) => href ?? []), ...iconPages];
+const pages = ['/', '/components', ...folders.map((folder) => `/components/${folder}`), '/docs', ...installNames.map(installPath), ...docs, '/create', '/starter-kits', ...kits.flatMap(({ href }) => href ?? []), '/pricing', ...legalPages.map(({ href }) => href), ...iconPages];
 
 const kitCommand = (kit: string) => `npx dunarc create my-app --kit ${kit}`;
 const commands: Record<string, string> = {
@@ -105,6 +106,8 @@ const shares: Record<string, () => Share> = {
     '/create': () => ({ title: 'Create', text: 'Design your own component library, then start a project with one command.', command: createCommand() }),
     '/starter-kits': () => ({ title: 'Starter kits', text: 'Whole apps in Laravel and Vue. Pick one, choose what it needs, and run one command.', command: kitCommand('saas') }),
     ...Object.fromEntries(kits.flatMap(({ name, title, text, href }) => (href ? [[href, () => ({ title, text, command: kitCommand(name) })]] : []))),
+    '/pricing': () => ({ title: 'Pricing', text: 'The library is free. DunarcUI Pro is in development.', command: 'npx dunarc init' }),
+    ...Object.fromEntries(legalPages.map(({ title, href }) => [href, () => ({ title, text: 'For the website, the free library and DunarcUI Pro.', command: 'npx dunarc init' })])),
     '/docs': () => ({ title: 'Get started', text: intro, command: 'npx dunarc init' }),
     ...Object.fromEntries(
         installNames.map((name) => [installPath(name), () => ({ title: installTitle(name), text: name === 'manual' ? manualAbout : frameworks[name].about, command: name === 'manual' ? 'npx dunarc add button' : createCommand(name) })]),

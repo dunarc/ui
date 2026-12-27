@@ -5,3 +5,6 @@ export const sharePath = (page: string): string => `/share${page === '/' ? '/hom
 
 export const GITHUB = 'https://github.com/dunarc/ui';
 export const NPM = 'https://www.npmjs.com/package/dunarc';
+
+/** Where people write to us. The policies in legal/pages say it too. */
+export const EMAIL = 'admin@dunarc.com';
